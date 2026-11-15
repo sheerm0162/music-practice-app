@@ -1,7 +1,7 @@
 import { playableSongs } from '../logic/songs.js'
 
 // Home screen: streak + 4 menu buttons with live numbers.
-export default function Home({ library, knownChords, streakDays, weekMinutes, weekGoal, goTo }) {
+export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo }) {
   const withChords = library.filter((s) => s.chords)
   const canPlay = playableSongs(library, knownChords).length
   const notYet = withChords.length - canPlay
@@ -10,7 +10,7 @@ export default function Home({ library, knownChords, streakDays, weekMinutes, we
     <div className="page">
       <header className="home-header">
         <h1>🎸 My Practice</h1>
-        <span className="streak">🔥 {streakDays} days</span>
+        <span className="streak">🔥 {streakWeeks} {streakWeeks === 1 ? 'week' : 'weeks'}</span>
       </header>
 
       <button className="menu-card" onClick={() => goTo('playlist')}>
@@ -30,7 +30,7 @@ export default function Home({ library, knownChords, streakDays, weekMinutes, we
 
       <button className="menu-card" onClick={() => goTo('progress')}>
         <span className="menu-title">📈 My Progress</span>
-        <span className="menu-sub">This week: {weekMinutes} / {weekGoal} min</span>
+        <span className="menu-sub">This week: {weekDays} / {weekGoal} days</span>
       </button>
     </div>
   )

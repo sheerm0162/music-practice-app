@@ -8,6 +8,8 @@ import MyPlaylist from './pages/MyPlaylist.jsx'
 import SongPage from './pages/SongPage.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
+import MyProgress from './pages/MyProgress.jsx'
+import { weekStreak, daysThisWeek } from './logic/progress.js'
 import './App.css'
 
 // The main component: remembers which page is open and the user's data.
@@ -21,6 +23,8 @@ function App() {
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
+  const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
+  const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
 
   function showSong(song, from) {
     setOpenSong(song)
@@ -56,9 +60,9 @@ function App() {
       <Home
         library={library}
         knownChords={knownChords}
-        streakDays={0}
-        weekMinutes={0}
-        weekGoal={90}
+        streakWeeks={weekStreak(practiceDays, weekGoal)}
+        weekDays={daysThisWeek(practiceDays)}
+        weekGoal={weekGoal}
         goTo={setPage}
       />
     )
@@ -84,6 +88,18 @@ function App() {
         setMarks={setMarks}
         onImport={importPlaylist}
         onOpenSong={(song) => showSong(song, 'playlist')}
+        goBack={goHome}
+      />
+    )
+  }
+
+  if (page === 'progress') {
+    return (
+      <MyProgress
+        practiceDays={practiceDays}
+        setPracticeDays={setPracticeDays}
+        weekGoal={weekGoal}
+        setWeekGoal={setWeekGoal}
         goBack={goHome}
       />
     )

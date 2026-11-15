@@ -12,11 +12,12 @@
 | 5 | Tools (Node, Git, editor) | ✅ Installed |
 | 6 | GitHub account | ✅ Done (new personal account) |
 | 7 | Project setup (empty React project) | ✅ Done – React (Vite) in `app/`, Git on, private repo: https://github.com/sheerm0162/music-practice-app |
-| 8 | Sample data (playlist + chords) | ⏭️ **NEXT** – waiting for playlist export |
+| 8 | Sample data (playlist + chords) | ✅ Done – `data/playlist.txt` (1,228 songs, "הכל כולל הכל") + `data/song-chords.json` (40 songs: 30 English – chords from Claude, need checking; 10 Hebrew – chords from Tab4u) |
+| 9 | Build the screens | ⏭️ **NEXT** |
 
 ## Next steps
-1. **Sheer:** export one Apple Music playlist (Music app on Mac → File → Library → Export Playlist), save it in this folder, tell Claude the name.
-2. **Together:** #8 sample data (playlist + chords), then start building screens.
+1. **Together:** start building the screens (React).
+2. Hebrew: 10 songs added from Tab4u. "צרות טובות" artist not confirmed.
 
 ## Tech notes
 - Git identity for this repo only: sheerm0162 / GitHub noreply email (global Git stays the work email).

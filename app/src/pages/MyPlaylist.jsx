@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
+import { missingChords, songKey } from '../logic/songs.js'
+import SongRow from '../components/SongRow.jsx'
 
 // Filters at the top of the list.
 const FILTERS = [
@@ -20,13 +21,6 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
     const missing = missingChords(song, knownChords)
     if (missing === null) return 'none'
     return missing.length === 0 ? 'canPlay' : 'notYet'
-  }
-
-  // Turn "I know this song" or "Wishlist" on/off for a song.
-  function toggleMark(song, type) {
-    const key = songKey(song)
-    const current = marks[key] || {}
-    setMarks({ ...marks, [key]: { ...current, [type]: !current[type] } })
   }
 
   // Read the file the user picked and send its text up to App.
@@ -83,50 +77,16 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
       <p className="muted">{shown.length} shown</p>
 
       <ul className="song-list">
-        {shown.slice(0, 200).map((song) => {
-          const m = marks[songKey(song)] || {}
-          const s = status(song)
-          const missing = missingChords(song, knownChords)
-          return (
-            <li key={songKey(song)} className="song-row">
-              <span className="song-status">{s === 'canPlay' ? '✅' : s === 'notYet' ? '🔒' : '·'}</span>
-              <div className="song-info clickable" onClick={() => onOpenSong(song)} title="Open song page">
-                <span className="song-title">{song.title}</span>
-                <span className="song-artist">
-                  {song.artist}
-                  {s === 'none' && ' · no chords yet'}
-                </span>
-                {song.chords && (
-                  <div className="chip-row">
-                    {song.chords.map((c) => (
-                      <span key={c} className={missing.includes(c) ? 'chip missing' : 'chip'}>{c}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {/* ▶ opens the exact chord page. Songs without a saved page get 🔍 (a search on the site). */}
-              <a
-                className="play-btn"
-                href={chordSiteLink(song).href}
-                target="_blank"
-                rel="noreferrer"
-                title={song.url ? 'Play now – open chords + lyrics' : 'Search chords for this song'}
-              >
-                {song.url ? '▶' : '🔍'}
-              </a>
-              <button
-                className={m.known ? 'mark on' : 'mark'}
-                title="I know this song"
-                onClick={() => toggleMark(song, 'known')}
-              >🎸</button>
-              <button
-                className={m.wish ? 'mark on' : 'mark'}
-                title="Wishlist"
-                onClick={() => toggleMark(song, 'wish')}
-              >⭐</button>
-            </li>
-          )
-        })}
+        {shown.slice(0, 200).map((song) => (
+          <SongRow
+            key={songKey(song)}
+            song={song}
+            knownChords={knownChords}
+            marks={marks}
+            setMarks={setMarks}
+            onOpenSong={onOpenSong}
+          />
+        ))}
       </ul>
       {shown.length > 200 && <p className="muted">Showing first 200 – use search to find more.</p>}
     </div>

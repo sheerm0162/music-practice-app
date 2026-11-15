@@ -6,6 +6,8 @@ import Home from './pages/Home.jsx'
 import MyChords from './pages/MyChords.jsx'
 import MyPlaylist from './pages/MyPlaylist.jsx'
 import SongPage from './pages/SongPage.jsx'
+import Practice from './pages/Practice.jsx'
+import PlayByChord from './pages/PlayByChord.jsx'
 import './App.css'
 
 // The main component: remembers which page is open and the user's data.
@@ -18,11 +20,18 @@ function App() {
   const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets per song
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
+  const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
 
   function showSong(song, from) {
     setOpenSong(song)
     setBackTo(from)
     setPage('song')
+  }
+
+  // Go to a page; for Play by Chord we can also pass a chord to open with.
+  function goTo(target, chord) {
+    if (target === 'byChord') setChosenChord(chord || null)
+    setPage(target)
   }
 
   // Build the song library again only when the playlist changes.
@@ -76,6 +85,35 @@ function App() {
         onImport={importPlaylist}
         onOpenSong={(song) => showSong(song, 'playlist')}
         goBack={goHome}
+      />
+    )
+  }
+
+  if (page === 'practice') {
+    return (
+      <Practice
+        library={library}
+        knownChords={knownChords}
+        marks={marks}
+        setMarks={setMarks}
+        onOpenSong={(song) => showSong(song, 'practice')}
+        goTo={goTo}
+        goBack={goHome}
+      />
+    )
+  }
+
+  if (page === 'byChord') {
+    return (
+      <PlayByChord
+        library={library}
+        knownChords={knownChords}
+        marks={marks}
+        setMarks={setMarks}
+        onOpenSong={(song) => showSong(song, 'byChord')}
+        chord={chosenChord}
+        setChord={setChosenChord}
+        goBack={() => setPage('practice')}
       />
     )
   }

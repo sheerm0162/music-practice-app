@@ -95,3 +95,18 @@ h3 { margin: 12px 0 0; font-size: 16px; color: var(--muted); font-weight: 600; }
 a.play-btn { text-decoration: none; }
 .clickable { cursor: pointer; }
 .clickable:hover .song-title { color: var(--accent); }
+
+.unlock-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  background: var(--accent); color: #fff; border: none; border-radius: 16px;
+  padding: 18px; font: inherit; text-align: left; cursor: pointer;
+}
+.unlock-card .menu-sub { color: rgba(255, 255, 255, 0.85); }
+.unlock-title { font-size: 19px; font-weight: 700; }
+.unlock-list { display: flex; flex-direction: column; gap: 6px; }
+.unlock-row {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: 10px;
+  padding: 10px 12px; font: inherit; text-align: left; cursor: pointer;
+}
+.howto { background: var(--card); border: 1px dashed var(--accent); border-radius: 12px; padding: 12px; }

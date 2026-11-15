@@ -1,0 +1,46 @@
+import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
+
+// One song in a list: status, name, chord tags (missing = red), ▶ link, 🎸 / ⭐ marks.
+// Used on My Playlist, Practice and Play by Chord.
+export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong }) {
+  const key = songKey(song)
+  const m = marks[key] || {}
+  const missing = missingChords(song, knownChords)
+  const status = missing === null ? 'none' : missing.length === 0 ? 'canPlay' : 'notYet'
+
+  function toggleMark(type) {
+    setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
+  }
+
+  return (
+    <li className="song-row">
+      <span className="song-status">{status === 'canPlay' ? '✅' : status === 'notYet' ? '🔒' : '·'}</span>
+      <div className="song-info clickable" onClick={() => onOpenSong(song)} title="Open song page">
+        <span className="song-title">{song.title}</span>
+        <span className="song-artist">
+          {song.artist}
+          {status === 'none' && ' · no chords yet'}
+        </span>
+        {song.chords && (
+          <div className="chip-row">
+            {song.chords.map((c) => (
+              <span key={c} className={missing.includes(c) ? 'chip missing' : 'chip'}>{c}</span>
+            ))}
+          </div>
+        )}
+      </div>
+      {/* ▶ opens the exact chord page. Songs without a saved page get 🔍 (a search on the site). */}
+      <a
+        className="play-btn"
+        href={chordSiteLink(song).href}
+        target="_blank"
+        rel="noreferrer"
+        title={song.url ? 'Play now – open chords + lyrics' : 'Search chords for this song'}
+      >
+        {song.url ? '▶' : '🔍'}
+      </a>
+      <button className={m.known ? 'mark on' : 'mark'} title="I know this song" onClick={() => toggleMark('known')}>🎸</button>
+      <button className={m.wish ? 'mark on' : 'mark'} title="Wishlist" onClick={() => toggleMark('wish')}>⭐</button>
+    </li>
+  )
+}

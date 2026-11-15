@@ -14,7 +14,7 @@
 | 7 | Project setup (empty React project) | ✅ Done – React (Vite) in `app/`, Git on, private repo: https://github.com/sheerm0162/music-practice-app |
 | 8 | Sample data (playlist + chords) | ✅ Done – `data/playlist.txt` (1,228 songs, "הכל כולל הכל") + `data/song-chords.json` (40 songs: 30 English – chords from Claude, need checking; 10 Hebrew – chords from Tab4u) |
 | 9 | Build the screens | 🚧 In progress – ✅ logic (`app/src/logic/songs.js`), ✅ Home, ✅ My Chords, ✅ My Playlist (filters, search, chord tags with missing in red, 🎸/⭐ marks, ▶ opens exact Tab4u page), ✅ Song page (chords, paste-your-own sheet), ✅ Practice (unlock card, New songs / Songs I know tabs), ✅ Play by Chord, ✅ My Progress (month calendar – tap days practiced; goal = days/week; 🔥 streak = weeks in a row goal reached) · ALL 7 v0.1 SCREENS BUILT · ✅ success goal PASSED |
-| 10 | Support the whole playlist | ✅ Done (2026-11-16) – links: 1,052/1,217 (Tab4u 771, Ultimate Guitar 281) · chords: **1,010 songs** · 165 not found (before the covers pass). Exact chords (#15), two-name tags A# / Bb (#16), strict artist match (#17), loose/deep + bracket-words search (#19), covers 🎤 + Fix link (#20) |
+| 10 | Support the whole playlist | ✅ Done (2026-11-16) – links: **1,114/1,217** (Tab4u 823, Ultimate Guitar 291) · chords: **1,072 auto + 40 manual** · 103 not found. Exact chords (#15), two-name tags A# / Bb (#16), strict artist match (#17), loose/deep + bracket-words search (#19), covers 🎤 + Fix link (#20) |
 
 ## Next steps
 1. ✅ v0.1 success goal passed (2026-11-15).
@@ -22,7 +22,8 @@
 3. ✅ QA: `data/review-links.md`; 40 hand songs use Tab4u page chords (#18).
 4. ✅ Deep search (artist song list, loose names, Hebrew↔English by sound): +46 links. Sheer to check 5 suspicious: Merov Ahava (→ בועז בנאי, probably wrong), לא יוצא למסיבות (→ ג'יין בורדו), עניין של זמן 2, כשזה עמוק, Hakol Beseder Remix.
 5. ✅ Bracket-words search (`--variants`, "I Want You (She's So Heavy)"): +6 links.
-6. 🚧 Covers pass (`--covers`, song name only, only if ONE artist has it, marked 🎤) – running; then `fetch_chords.py`. Tests: 17/20 right (wrong: Beatles I Want You → Elvis Costello, Run the World → Dayglow). Fix those with 🔧 Fix link.
+6. ✅ Covers pass (`--covers`): +62 links, marked 🎤 in the app. 🔧 Fix link button built.
+**▶ WHERE WE STOPPED (2026-11-16):** all search passes done. Sheer checks the list in **`05-to-check.md`** (3 probably wrong, 9 to check) and fixes with 🔧 Fix link. Then: decide next feature (ideas below) or look at the 103 still not found.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## Tech notes
@@ -39,3 +40,4 @@
 - `02-problem-and-user.md` – problem statement + persona
 - `03-mvp-scope.md` – v0.1 scope
 - `04-screens.md` – screen sketches (7 screens)
+- `05-to-check.md` – links Sheer should check / fix

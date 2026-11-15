@@ -14,11 +14,11 @@
 | 7 | Project setup (empty React project) | ✅ Done – React (Vite) in `app/`, Git on, private repo: https://github.com/sheerm0162/music-practice-app |
 | 8 | Sample data (playlist + chords) | ✅ Done – `data/playlist.txt` (1,228 songs, "הכל כולל הכל") + `data/song-chords.json` (40 songs: 30 English – chords from Claude, need checking; 10 Hebrew – chords from Tab4u) |
 | 9 | Build the screens | 🚧 In progress – ✅ logic (`app/src/logic/songs.js`), ✅ Home, ✅ My Chords, ✅ My Playlist (filters, search, chord tags with missing in red, 🎸/⭐ marks, ▶ opens exact Tab4u page), ✅ Song page (chords, paste-your-own sheet), ✅ Practice (unlock card, New songs / Songs I know tabs), ✅ Play by Chord, ✅ My Progress (month calendar – tap days practiced; goal = days/week; 🔥 streak = weeks in a row goal reached) · ALL 7 v0.1 SCREENS BUILT · ✅ success goal PASSED |
-| 10 | Support the whole playlist | 🚧 In progress (2026-11-16) – ✅ links: 992/1,217 songs (Tab4u 716, Ultimate Guitar 276, 225 not found) via `tools/find_links.py` · 🚧 chord names for ~950 songs via `tools/fetch_chords.py` (running) |
+| 10 | Support the whole playlist | ✅ Done (2026-11-16) – links: 992/1,217 (Tab4u 716, Ultimate Guitar 276) · chords: **990/1,217 songs** (40 by hand + 950 auto) · 227 no chords found |
 
 ## Next steps
 1. ✅ v0.1 success goal passed (2026-11-15).
-2. 🚧 Finish chord reading (`python3 tools/fetch_chords.py` – resumes where it stopped), then check the app + commit `data/song-chords-auto.json`.
+2. ✅ Whole playlist supported: 990 songs with chords. Example: knowing G C D Em Am → 55 playable songs; next best chord F unlocks 52.
 3. Later: Chordify for the 225 songs not found? Chord diagrams (Tab4u pages include finger positions).
 2. Hebrew: 10 songs added from Tab4u. "צרות טובות" artist not confirmed.
 

@@ -5,6 +5,7 @@ export default function Home({ library, knownChords, streakWeeks, weekDays, week
   const withChords = library.filter((s) => s.chords)
   const canPlay = playableSongs(library, knownChords).length
   const notYet = withChords.length - canPlay
+  const noChords = library.length - withChords.length // songs we couldn't find chords for
 
   return (
     <div className="page">
@@ -15,7 +16,8 @@ export default function Home({ library, knownChords, streakWeeks, weekDays, week
 
       <button className="menu-card" onClick={() => goTo('playlist')}>
         <span className="menu-title">🎵 My Playlist</span>
-        <span className="menu-sub">{canPlay} can play · {notYet} not yet</span>
+        <span className="menu-sub">{library.length} songs uploaded</span>
+        <span className="menu-sub">{canPlay} can play · {notYet} not yet · {noChords} no chords found</span>
       </button>
 
       <button className="menu-card" onClick={() => goTo('chords')}>

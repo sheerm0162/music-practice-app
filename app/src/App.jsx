@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { defaultPlaylistText, chordData } from './data.js'
+import { defaultPlaylistText, chordData, songLinks } from './data.js'
 import { parsePlaylist, buildLibrary } from './logic/songs.js'
 import { usePersistentState } from './storage.js'
 import Home from './pages/Home.jsx'
@@ -40,7 +40,7 @@ function App() {
 
   // Build the song library again only when the playlist changes.
   const library = useMemo(
-    () => buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData),
+    () => buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks),
     [playlistText]
   )
 

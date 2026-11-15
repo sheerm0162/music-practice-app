@@ -9,6 +9,7 @@ const FILTERS = [
   { id: 'notYet', label: '🔒 Not yet' },
   { id: 'known', label: '🎸 I know' },
   { id: 'wish', label: '⭐ Wishlist' },
+  { id: 'none', label: '🚫 No chords' },
   { id: 'all', label: 'All songs' },
 ]
 
@@ -40,6 +41,7 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
     if (filter === 'notYet' && s !== 'notYet') return false
     if (filter === 'known' && !m.known) return false
     if (filter === 'wish' && !m.wish) return false
+    if (filter === 'none' && s !== 'none') return false
     const q = search.trim().toLowerCase()
     return !q || (song.title + ' ' + song.artist).toLowerCase().includes(q)
   })

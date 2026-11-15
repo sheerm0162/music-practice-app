@@ -25,3 +25,5 @@ Screens: see `04-screens.md`.
 
 ## Success goal
 v0.1 works when: **"I imported my playlist and found 5 songs I can play."** (Set 2026-11-15)
+
+✅ **PASSED** (2026-11-15) – Sheer tested it and found 5+ songs they can play.

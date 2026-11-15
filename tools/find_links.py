@@ -1,0 +1,299 @@
+"""
+Find a chord-page LINK for every song in the playlist (links only - no chords, no lyrics).
+
+1. Search Tab4u. If a result matches the song name + artist -> use it.
+2. If not found, search Ultimate Guitar (only "Chords" pages) -> use the best-rated match.
+3. If still not found -> no link (the app shows a 🔍 search button instead).
+
+Results are saved to data/song-links.json after every song, so the script can stop
+and continue later (songs already checked are skipped).
+
+Run:  python3 tools/find_links.py            (all songs)
+      python3 tools/find_links.py --limit 15 (only the first 15 new songs - for testing)
+      python3 tools/find_links.py --retry    (second, smarter pass for songs not found:
+                                              Hebrew names, better Ultimate Guitar search, covers)
+"""
+
+import difflib
+import html
+import json
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PLAYLIST = ROOT / "data" / "playlist.txt"
+CHORDS = ROOT / "data" / "song-chords.json"
+OUT = ROOT / "data" / "song-links.json"
+WORK = ROOT / "tools" / "song-links.work.json"  # progress while running (not read by the app)
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/124 Safari/537.36"
+}
+PAUSE = 1.0  # seconds between requests - be polite to the websites
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read().decode("utf-8", "ignore")
+
+
+# ---------- Cleaning & comparing names ----------
+
+def clean_title(title):
+    """'Wonderwall (Remastered)' -> 'Wonderwall'. Removes (...) [...] and ' - Live' parts."""
+    t = re.sub(r"\(.*?\)|\[.*?\]", " ", title)
+    t = re.sub(r"[()\[\]]", " ", t)          # leftover single brackets
+    t = re.sub(r"\s-\s.*$", "", t)            # 'Song - Live at ...'
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def norm(text):
+    """Lowercase, letters/digits only. Hebrew letters are kept."""
+    text = text.lower().replace("&", "and")
+    return re.sub(r"[^a-z0-9֐-׿]", "", text)
+
+
+def titles_match(a, b):
+    a, b = norm(clean_title(a)), norm(clean_title(b))
+    # Allow Hebrew 'ה' (the) at the start: 'גלשן' == 'הגלשן'
+    return a == b or a == "ה" + b or "ה" + a == b
+
+
+# Hebrew letter -> sound, to compare 'דני סנדרסון' with 'Danny Sanderson'
+HEB = {"א": "", "ב": "v", "ג": "g", "ד": "d", "ה": "", "ו": "", "ז": "z", "ח": "",
+       "ט": "t", "י": "", "כ": "k", "ך": "k", "ל": "l", "מ": "m", "ם": "m", "נ": "n",
+       "ן": "n", "ס": "s", "ע": "", "פ": "p", "ף": "f", "צ": "tz", "ץ": "tz", "ק": "k",
+       "ר": "r", "ש": "s", "ת": "t"}
+
+
+def skeleton(name):
+    """Consonant 'skeleton' of a name, so Hebrew and English spellings can be compared."""
+    s = "".join(HEB.get(ch, ch) for ch in name.lower())
+    s = s.replace("ch", "k").replace("kh", "k").replace("sh", "s").replace("b", "v").replace("c", "k")
+    s = re.sub(r"[^a-z]", "", s)
+    s = re.sub(r"[aeiouyhw]", "", s)          # drop vowels (Hebrew mostly has none)
+    return re.sub(r"(.)\1+", r"\1", s)        # 'nn' -> 'n'
+
+
+def artist_parts(artist):
+    """'Paul McCartney & Wings' -> ['Paul McCartney', 'Wings']"""
+    parts = re.split(r"\s*(?:&|,|\band\b|feat\.)\s*|\sו", artist)
+    return [p for p in parts if p.strip()] or [artist]
+
+
+def artist_score(playlist_artist, site_artist):
+    """0..1 - how similar two artist names are. Checks each artist in 'A & B', keeps the best."""
+    best = 0.0
+    for a in artist_parts(playlist_artist):
+        if norm(a) and norm(a) == norm(site_artist):
+            return 1.0
+        best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(site_artist)).ratio())
+    return best
+
+
+# ---------- Site searches ----------
+
+def search_tab4u(title, artist):
+    """Search Tab4u by song name; keep a result only if the artist matches too."""
+    q = urllib.parse.quote(clean_title(title))
+    page = fetch("https://www.tab4u.com/resultsSimple?tab=songs&q=" + q)
+    results = re.findall(
+        r'href="(tabs/songs/[^"]+)".*?<div class="sNameI19">(.*?)<.*?<div class="aNameI19">(.*?)</div>',
+        page, re.S)
+    best = None
+    for href, song, site_artist in results:
+        song, site_artist = html.unescape(song).strip(" /"), html.unescape(site_artist).strip()
+        if not titles_match(title, song):
+            continue
+        score = artist_score(artist, site_artist)
+        if score >= 0.6 and (best is None or score > best[0]):
+            best = (score, href, site_artist)
+    if best:
+        return {"site": "Tab4u", "url": "https://www.tab4u.com/" + html.unescape(best[1]),
+                "matchedArtist": best[2]}
+    return None
+
+
+def ug_results(query):
+    """Raw Ultimate Guitar search results for a query ([] if none)."""
+    try:
+        page = fetch("https://www.ultimate-guitar.com/search.php?search_type=title&value="
+                     + urllib.parse.quote(query))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:  # Ultimate Guitar answers 404 when there are no results
+            return []
+        raise
+    m = re.search(r'class="js-store" data-content="([^"]+)"', page)
+    if not m:
+        return []
+    data = json.loads(html.unescape(m.group(1)))
+    return data.get("store", {}).get("page", {}).get("data", {}).get("results", []) or []
+
+
+def search_ug(title, artist, query=None, title_only=False):
+    """
+    Search Ultimate Guitar "Chords" pages. Normally the artist must match.
+    title_only=True: accept any artist (for covers – e.g. a TV-show version of a famous song).
+    """
+    if query is None:
+        # UG search gets confused by 'The' (e.g. 'The Beatles') – use the first artist without it.
+        first = re.sub(r"^the\s+", "", artist_parts(artist)[0], flags=re.I)
+        query = clean_title(title) + " " + first
+    good = [r for r in ug_results(query)
+            if r.get("type") == "Chords"
+            and titles_match(title, r.get("song_name", ""))
+            and (title_only or artist_score(artist, r.get("artist_name", "")) >= 0.8)]
+    if not good:
+        return None
+    top = max(good, key=lambda r: r.get("votes") or 0)  # most-voted version
+    found = {"site": "Ultimate Guitar", "url": top["tab_url"], "matchedArtist": top["artist_name"]}
+    if title_only:
+        found["titleOnly"] = True  # matched by song name only (probably a cover)
+    return found
+
+
+# Hebrew names for songs whose title is written in English letters in the playlist.
+# Tab4u only knows the Hebrew name. (The artist must still match, so a wrong guess just isn't found.)
+HEBREW_TITLES = {
+    "Achshav Karov": "עכשיו קרוב", "Da'awinim": "דאווינים", "Or": "אור",
+    "Avudim Ba Halal": "אבודים בחלל", "Galgal Anak": "גלגל ענק", "Seharhoret": "סחרחורת",
+    "Besivuv": "בסיבוב", "Al Ha Rackevet": "על הרכבת", "Meleh HaKita": "מלך הכיתה",
+    "Eiromim": "עירומים", "Achshav O Lolam": "עכשיו או לעולם", "Sa": "סע",
+    "Lo Kmo Kulam": "לא כמו כולם", "Mechaka": "מחכה", "Brosh": "ברוש", "Achshav": "עכשיו",
+    "Hinach Yafah": "הינך יפה", "Ma Ani Nira Lecha": "מה אני נראה לך",
+    "Hachi Yafa Ba'olam": "הכי יפה בעולם", "Shuvi El Beyti": "שובי אל ביתי",
+    "Ksheat Bocha At Lo Yafa": "כשאת בוכה את לא יפה",
+    "Atur Mitzchech Zahav Shachor": "עטור מצחך זהב שחור",
+    "Lama Li Lakachat Lalev": "למה לי לקחת ללב", "Kama Tov Shebata Habaita": "כמה טוב שבאת הביתה",
+    "Achlom Lanetzach": "אחלום לנצח", "San Diego": "סן דייגו", "Rov Ha'Sha'ot": "רוב השעות",
+    "Shoshanim Atzuvot": "שושנים עצובות", "She'eriot Shel Ha'Chaim": "שאריות של החיים",
+    "Ba'Layla": "בלילה", "Medabrim Be'sheket": "מדברים בשקט",
+    "Mishehu Shomea Oti": "מישהו שומע אותי", "Achshav Tov": "עכשיו טוב",
+    "Kmo Kol Yom": "כמו כל יום", "Yachol Lihyiot She'ze Nigmar": "יכול להיות שזה נגמר",
+    "Rak Al Telchi": "רק אל תלכי", "Merov Ahava": "מרוב אהבה", "Ilu Tziporim": "אילו ציפורים",
+    "Milliard Toim": "מיליארד טועים", "Hazmana Lechatuna": "הזמנה לחתונה",
+    "Ani Roe Ota Baderech Lagimnasia": "אני רואה אותה בדרך לגימנסיה",
+    "Chalaliyot": "חלליות", "Kacha Ze": "ככה זה", "Nitzotzot": "ניצוצות",
+    "Kach Lecha Isha Ubne La Bait": "קח לך אישה ובנה לה בית", "Avshalom": "אבשלום",
+    "Sdot Goldberg": "שדות גולדברג", "Perach": "פרח",
+    "Basof Mitraglim Lehakol": "בסוף מתרגלים להכל",
+    "Shuv Yored Or Chaki Afruri": "שוב יורד אור חאקי אפרורי", "Nifgashnu": "נפגשנו",
+    "Zan Nadir": "זן נדיר", "Smartutim": "סמרטוטים", "Hakol Beseder": "הכל בסדר",
+    "Dimyon Hofshi": "דמיון חופשי", "Shavir": "שביר", "Monsoon": "מונסון",
+}
+
+
+def hebrew_alternatives(title):
+    """Other names to try on Tab4u: Hebrew text in brackets, or a known Hebrew translation."""
+    alts = re.findall(r"[\(\[]([^\)\]]*[֐-׿][^\)\]]*)[\)\]]", title)  # 'Hakina (הקנאה)'
+    base = clean_title(title)
+    if base in HEBREW_TITLES:
+        alts.append(HEBREW_TITLES[base])
+    return alts
+
+
+def search_again(title, artist):
+    """Second, smarter search for songs that weren't found the first time."""
+    # 1. Tab4u with the Hebrew name
+    for alt in hebrew_alternatives(title):
+        found = search_tab4u(alt, artist)
+        time.sleep(PAUSE)
+        if found:
+            return found
+    # 2. Ultimate Guitar with a better query (no 'The', first artist only)
+    found = search_ug(title, artist)
+    time.sleep(PAUSE)
+    if found:
+        return found
+    # 3. Ultimate Guitar by song name only, any artist – ONLY for clear cover versions
+    #    (TV show 'הכוכב הבא' or 'cover' in the title). For other songs this matched
+    #    wrong songs with the same name (e.g. Beatles 'I Want You' -> Bob Dylan 'I Want You').
+    is_cover = "הכוכב הבא" in artist or "cover" in title.lower()
+    if is_cover and not re.search(r"[֐-׿]", clean_title(title)):
+        found = search_ug(title, artist, query=clean_title(title), title_only=True)
+        time.sleep(PAUSE)
+    return found
+
+
+# ---------- Main ----------
+
+def read_playlist():
+    text = PLAYLIST.read_text(encoding="utf-8-sig")
+    lines = [l for l in re.split(r"\r\n|\r|\n", text) if l.strip()]
+    header = lines[0].split("\t")
+    name_i, artist_i = header.index("Name"), header.index("Artist")
+    songs, seen = [], set()
+    for line in lines[1:]:
+        cols = line.split("\t")
+        key = cols[name_i] + "|" + cols[artist_i]
+        if key not in seen:
+            seen.add(key)
+            songs.append((cols[name_i], cols[artist_i]))
+    return songs
+
+
+def main():
+    limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
+    links = json.loads(OUT.read_text()) if OUT.exists() else {}
+
+    # Songs we already have a checked link for (from song-chords.json) - no need to search.
+    for s in json.loads(CHORDS.read_text())["songs"]:
+        if s.get("url"):
+            links[s["title"] + "|" + s["artist"]] = {"site": "Tab4u", "url": s["url"], "checked": True}
+
+    # Progress is saved to a work file while running; the app's file is updated only at the end
+    # (otherwise the app reloads after every song).
+    if WORK.exists():
+        links.update(json.loads(WORK.read_text()))
+
+    retry = "--retry" in sys.argv  # second pass: only songs that weren't found before
+    if retry:
+        todo = [(t, a) for t, a in read_playlist()
+                if t + "|" + a in links and not links[t + "|" + a]["url"]
+                and not links[t + "|" + a].get("retried")]
+    else:
+        todo = [(t, a) for t, a in read_playlist() if t + "|" + a not in links]
+    if limit:
+        todo = todo[:limit]
+    print(f"{len(todo)} songs to search" + (" (second pass)" if retry else ""))
+
+    for i, (title, artist) in enumerate(todo, 1):
+        key = title + "|" + artist
+        found = None
+        try:
+            if retry:
+                found = search_again(title, artist)
+            else:
+                found = search_tab4u(title, artist)
+                time.sleep(PAUSE)
+                if not found:
+                    found = search_ug(title, artist)
+                    time.sleep(PAUSE)
+        except Exception as e:  # network error etc. - skip this song, try again next run
+            print(f"  ! error for {title}: {e}")
+            continue
+        links[key] = found or {"site": None, "url": None, "retried": retry}
+        WORK.write_text(json.dumps(links, ensure_ascii=False, indent=1))
+        mark = f"{found['site']:<15}" if found else "not found      "
+        extra = f"  ({found['matchedArtist']}{', song name only' if found.get('titleOnly') else ''})" if found else ""
+        print(f"[{i}/{len(todo)}] {mark} {title} – {artist}{extra}")
+
+    OUT.write_text(json.dumps(links, ensure_ascii=False, indent=1))
+    if WORK.exists():
+        WORK.unlink()
+
+    total = len(links)
+    by_site = {}
+    for v in links.values():
+        by_site[v["site"] or "not found"] = by_site.get(v["site"] or "not found", 0) + 1
+    print("\nDone.", total, "songs:", by_site)
+
+
+if __name__ == "__main__":
+    main()

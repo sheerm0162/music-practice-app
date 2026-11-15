@@ -27,34 +27,44 @@ export function songKey(song) {
   return song.title + '|' + song.artist
 }
 
-// "G/B" is played like "G" for a beginner, so we keep only the main chord.
+// Beginner version of a chord – the way a beginner actually plays it:
+// "G/B" -> "G", "Am7" -> "Am", "D9" -> "D", "Cmaj7" -> "C", "Ebdim7" -> "Ebdim".
+// Major / minor stay; only the extra "color" (7, 9, sus, add, bass note) is dropped.
 export function simplifyChord(chord) {
-  return chord.split('/')[0]
+  const m = chord.split('/')[0].match(/^([A-G][#b]?)(.*)$/)
+  if (!m) return chord
+  const [, root, rest] = m
+  if (rest.startsWith('dim') || rest.startsWith('°')) return root + 'dim'
+  if (rest.startsWith('m') && !rest.startsWith('maj')) return root + 'm'
+  return root
 }
 
-// 2. Join the playlist with the chord data we have.
+// 2. Join the playlist with the chord data and the chord-page links we have.
 //    Songs without chord data get chords = null ("no chords yet").
-export function buildLibrary(playlist, chordData) {
+//    links = { "title|artist": { site, url } } from tools/find_links.py
+export function buildLibrary(playlist, chordData, links = {}) {
   const chordsByKey = new Map(
     chordData.songs.map((s) => [s.title + '|' + s.artist, s])
   )
   return playlist.map((song) => {
-    const info = chordsByKey.get(song.title + '|' + song.artist)
-    if (!info) return { ...song, chords: null }
+    const key = song.title + '|' + song.artist
+    const info = chordsByKey.get(key)
+    const link = links[key] || {}
+    const base = { ...song, url: info?.url || link.url || null, site: info?.site || (info?.url ? 'Tab4u' : link.site || null) }
+    if (!info) return { ...base, chords: null }
     return {
-      ...song,
+      ...base,
       chords: [...new Set(info.chords.map(simplifyChord))],
       capo: info.capo,
       difficulty: info.difficulty,
-      url: info.url,
     }
   })
 }
 
-// Link to the song's chord page: the saved Tab4u page if we have one,
+// Link to the song's chord page: the exact page if we found one (Tab4u or Ultimate Guitar),
 // otherwise a search on Tab4u (Hebrew songs) or Ultimate Guitar (English songs).
 export function chordSiteLink(song) {
-  if (song.url) return { site: 'Tab4u', href: song.url }
+  if (song.url) return { site: song.site || 'Tab4u', href: song.url }
   const query = encodeURIComponent(song.title + ' ' + song.artist)
   if (/[֐-׿]/.test(song.title)) {
     return { site: 'Tab4u', href: 'https://www.tab4u.com/resultsSimple?tab=songs&q=' + encodeURIComponent(song.title) }

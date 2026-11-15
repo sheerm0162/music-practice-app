@@ -141,3 +141,9 @@ a.play-btn { text-decoration: none; }
 .cal-day.done { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 .cal-day.today { outline: 2px solid var(--text); outline-offset: 1px; }
 .cal-day.future { opacity: 0.35; cursor: default; }
+
+/* 🎤 other version note + Fix link box (Song page) */
+.cover-note { background: var(--card); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.fix-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.fix-box .search { flex: 1 1 260px; margin: 0; }
+.error { color: #d9534f; width: 100%; margin: 0; }

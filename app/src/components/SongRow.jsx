@@ -19,6 +19,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
         <span className="song-title">{song.title}</span>
         <span className="song-artist">
           {song.artist}
+          {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · 🎤 {song.cover}</span>}
           {status === 'none' && ' · no chords yet'}
         </span>
         {song.chords && (

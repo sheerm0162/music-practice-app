@@ -1,6 +1,6 @@
 # Progress – Where We Stopped
 
-**Last update:** 2026-11-15
+**Last update:** 2026-11-16
 
 ## "Before we start" checklist
 | # | Step | Status |
@@ -14,21 +14,23 @@
 | 7 | Project setup (empty React project) | ✅ Done – React (Vite) in `app/`, Git on, private repo: https://github.com/sheerm0162/music-practice-app |
 | 8 | Sample data (playlist + chords) | ✅ Done – `data/playlist.txt` (1,228 songs, "הכל כולל הכל") + `data/song-chords.json` (40 songs: 30 English – chords from Claude, need checking; 10 Hebrew – chords from Tab4u) |
 | 9 | Build the screens | 🚧 In progress – ✅ logic (`app/src/logic/songs.js`), ✅ Home, ✅ My Chords, ✅ My Playlist (filters, search, chord tags with missing in red, 🎸/⭐ marks, ▶ opens exact Tab4u page), ✅ Song page (chords, paste-your-own sheet), ✅ Practice (unlock card, New songs / Songs I know tabs), ✅ Play by Chord, ✅ My Progress (month calendar – tap days practiced; goal = days/week; 🔥 streak = weeks in a row goal reached) · ALL 7 v0.1 SCREENS BUILT · ✅ success goal PASSED |
-| 10 | Support the whole playlist | ✅ Done (2026-11-16) – links: 1,000/1,217 (Tab4u 724, Ultimate Guitar 276) · chords: **998/1,217 songs** · 219 no chords found. Exact chords (#15), two-name tags A# / Bb (#16), strict artist match (#17) |
+| 10 | Support the whole playlist | ✅ Done (2026-11-16) – links: 1,052/1,217 (Tab4u 771, Ultimate Guitar 281) · chords: **1,010 songs** · 165 not found (before the covers pass). Exact chords (#15), two-name tags A# / Bb (#16), strict artist match (#17), loose/deep + bracket-words search (#19), covers 🎤 + Fix link (#20) |
 
 ## Next steps
 1. ✅ v0.1 success goal passed (2026-11-15).
-2. ✅ Whole playlist supported: 998 songs with chords. Example: knowing G C D Em Am → 34 playable songs; next best chord F unlocks 36.
-3. ✅ QA (2026-11-16): `data/review-links.md` – 43 links with a different site name (all look correct). 30 hand-written English songs re-read from Tab4u: 29 differed (original key vs my capo versions, missing chords) → replaced with page chords (old guess kept as `chords_by_claude`).
-4. Ideas: "easy version with capo" (transpose), Chordify for the 219 without chords, chord diagrams (Tab4u finger positions).
-3. Later: Chordify for the 225 songs not found? Chord diagrams (Tab4u pages include finger positions).
-2. Hebrew: 10 songs added from Tab4u. "צרות טובות" artist not confirmed.
+2. ✅ Whole playlist supported (see #10).
+3. ✅ QA: `data/review-links.md`; 40 hand songs use Tab4u page chords (#18).
+4. ✅ Deep search (artist song list, loose names, Hebrew↔English by sound): +46 links. Sheer to check 5 suspicious: Merov Ahava (→ בועז בנאי, probably wrong), לא יוצא למסיבות (→ ג'יין בורדו), עניין של זמן 2, כשזה עמוק, Hakol Beseder Remix.
+5. ✅ Bracket-words search (`--variants`, "I Want You (She's So Heavy)"): +6 links.
+6. 🚧 Covers pass (`--covers`, song name only, only if ONE artist has it, marked 🎤) – running; then `fetch_chords.py`. Tests: 17/20 right (wrong: Beatles I Want You → Elvis Costello, Run the World → Dayglow). Fix those with 🔧 Fix link.
+7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## Tech notes
 - Git identity for this repo only: sheerm0162 / GitHub noreply email (global Git stays the work email).
 - `gh` CLI logged in as sheerm0162.
 - Run the app: `cd app && npm run dev`
-- Python tools: `tools/find_links.py` (links; `--retry` = smarter 2nd pass; `--deep` = artist song-list pass), `tools/fetch_chords.py` (chord names only). Both save progress to `tools/*.work.json` and write the app's data file only at the end.
+- Python tools: `tools/find_links.py` (links; `--retry` = smarter 2nd pass; `--deep` = artist song-list pass; `--variants` = keep bracket words; `--covers` = song name only, marked 🎤), `tools/fetch_chords.py` (chord names only). Both save progress to `tools/*.work.json` and write the app's data file only at the end.
+- 🔧 Fix link: song page → paste a Tab4u/UG link → dev server (`app/fix-link-plugin.js`, `/api/fix-link`) reads chord names → `data/link-fixes.json`. Fixed links win over everything. Works only with `npm run dev`.
 
 ## Files in this folder
 - `00-project-brief.md` – the full app idea

@@ -15,6 +15,28 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
   }
 
+  // Fix link
+  const [fixOpen, setFixOpen] = useState(false)
+  const [fixUrl, setFixUrl] = useState('')
+  const [fixBusy, setFixBusy] = useState(false)
+  const [fixError, setFixError] = useState('')
+
+  // Send the link to the dev server. It saves data/link-fixes.json and the app reloads with the new chords.
+  async function sendFix(url) {
+    setFixBusy(true)
+    setFixError('')
+    try {
+      const res = await fetch('/api/fix-link', { method: 'POST', body: JSON.stringify({ key, url }) })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error)
+      setFixOpen(false)
+    } catch (e) {
+      setFixError(e.message)
+    } finally {
+      setFixBusy(false)
+    }
+  }
+
   function saveSheet() {
     setSheets({ ...sheets, [key]: draft })
     setEditing(false)
@@ -46,9 +68,40 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
         <p className="muted">No chords yet for this song.</p>
       )}
 
+      {song.cover && (
+        <p className="cover-note">🎤 Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song. Wrong? Use 🔧 Fix link.</p>
+      )}
+
       <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">
         {song.url ? `▶ Play now on ${link.site}` : `🔍 Search chords on ${link.site}`}
       </a>
+
+      {/* Fix link: paste the right Tab4u / Ultimate Guitar page. The dev server reads its chords. */}
+      {fixOpen ? (
+        <div className="fix-box">
+          <input
+            className="search"
+            placeholder="Paste the right Tab4u or Ultimate Guitar link…"
+            value={fixUrl}
+            onChange={(e) => setFixUrl(e.target.value)}
+          />
+          <button className="primary" disabled={fixBusy || !fixUrl.trim()} onClick={() => sendFix(fixUrl.trim())}>
+            {fixBusy ? 'Reading chords…' : 'Save link'}
+          </button>
+          <button className="link-btn" onClick={() => setFixOpen(false)}>Cancel</button>
+          {fixError && <p className="error">⚠️ {fixError}</p>}
+        </div>
+      ) : (
+        <p>
+          <button className="link-btn" onClick={() => setFixOpen(true)}>🔧 Fix link</button>
+          {song.fixed && (
+            <>
+              {' '}<span className="muted">✔ Link fixed by you</span>{' '}
+              <button className="link-btn" onClick={() => sendFix('')}>↩ Undo fix</button>
+            </>
+          )}
+        </p>
+      )}
 
       <h3>My chord sheet</h3>
       {editing ? (

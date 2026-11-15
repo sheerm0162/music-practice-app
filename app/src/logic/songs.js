@@ -60,7 +60,15 @@ export function buildLibrary(playlist, chordData, links = {}) {
     const key = song.title + '|' + song.artist
     const info = chordsByKey.get(key)
     const link = links[key] || {}
-    const base = { ...song, url: info?.url || link.url || null, site: info?.site || (info?.url ? 'Tab4u' : link.site || null) }
+    const url = info?.url || link.url || null
+    const base = {
+      ...song,
+      url,
+      site: info?.site || (info?.url ? 'Tab4u' : link.site || null),
+      // 🎤 chords come from another version of the song (found by song name only – please check)
+      cover: !!(link.cover && link.url === url) ? link.matchedArtist : null,
+      fixed: !!info?.fixed, // the user fixed this link by hand
+    }
     if (!info) return { ...base, chords: null }
     return {
       ...base,

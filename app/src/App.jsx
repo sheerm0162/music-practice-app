@@ -143,7 +143,8 @@ function App() {
     return (
       <SongPage
         key={openSong.title + openSong.artist}
-        song={openSong}
+        // the latest version from the library (so a fixed link shows its new chords right away)
+        song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}
         knownChords={knownChords}
         marks={marks}
         setMarks={setMarks}

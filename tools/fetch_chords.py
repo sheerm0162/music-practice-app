@@ -88,9 +88,9 @@ def chords_from_ug(page):
 
 
 def difficulty(chords):
-    """Based on the BASIC chords: easy = only open chords (max 5) · hard = many chords or
-    3+ barre chords · else medium."""
-    simple = {basic(c) for c in chords}
+    """Chords exactly as written: easy = only open chords (max 5) · hard = many chords or
+    3+ other chords · else medium."""
+    simple = set(chords)
     barre = [c for c in simple if c not in OPEN_CHORDS]
     if not barre and len(simple) <= 5:
         return "easy"

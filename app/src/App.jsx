@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { defaultPlaylistText, chordData, songLinks } from './data.js'
-import { parsePlaylist, buildLibrary } from './logic/songs.js'
+import { parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
 import { usePersistentState } from './storage.js'
 import Home from './pages/Home.jsx'
 import MyChords from './pages/MyChords.jsx'
@@ -17,6 +17,11 @@ function App() {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
+  // Chords saved before the "A# / Bb" labels (e.g. "Bb") -> convert to the new label once.
+  useEffect(() => {
+    const fixed = [...new Set(knownChords.map(simplifyChord))]
+    if (fixed.join() !== knownChords.join()) setKnownChords(fixed)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [marks, setMarks] = usePersistentState('songMarks', {}) // { "title|artist": { known, wish } }
   const [playlistText, setPlaylistText] = usePersistentState('playlistText', null)
   const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets per song

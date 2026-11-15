@@ -68,32 +68,53 @@ def titles_match(a, b):
 # Hebrew letter -> sound, to compare 'דני סנדרסון' with 'Danny Sanderson'
 HEB = {"א": "", "ב": "v", "ג": "g", "ד": "d", "ה": "", "ו": "", "ז": "z", "ח": "",
        "ט": "t", "י": "", "כ": "k", "ך": "k", "ל": "l", "מ": "m", "ם": "m", "נ": "n",
-       "ן": "n", "ס": "s", "ע": "", "פ": "p", "ף": "f", "צ": "tz", "ץ": "tz", "ק": "k",
+       "ן": "n", "ס": "s", "ע": "", "פ": "p", "ף": "f", "צ": "s", "ץ": "s", "ק": "k",
        "ר": "r", "ש": "s", "ת": "t"}
 
 
 def skeleton(name):
-    """Consonant 'skeleton' of a name, so Hebrew and English spellings can be compared."""
+    """Consonant 'skeleton' of a name, so Hebrew and English spellings can be compared.
+    'Eifo Hayeled' and 'איפה הילד' -> 'pld'; 'Jane Bordeaux' and "ג'יין בורדו" -> 'gnvrd'."""
     s = "".join(HEB.get(ch, ch) for ch in name.lower())
-    s = s.replace("ch", "k").replace("kh", "k").replace("sh", "s").replace("b", "v").replace("c", "k")
+    for a, b in (("ph", "p"), ("ch", "k"), ("kh", "k"), ("ck", "k"), ("sh", "s"), ("tz", "s"), ("ts", "s"), ("z", "s"),
+                 ("b", "v"), ("c", "k"), ("q", "k"), ("f", "p"), ("j", "g"), ("x", "")):
+        s = s.replace(a, b)                    # letters that sound alike / Hebrew has one letter for
     s = re.sub(r"[^a-z]", "", s)
     s = re.sub(r"[aeiouyhw]", "", s)          # drop vowels (Hebrew mostly has none)
     return re.sub(r"(.)\1+", r"\1", s)        # 'nn' -> 'n'
 
 
+def words_match(a, b):
+    """Every word of the shorter name is in the longer one (by sound), at least 2 words:
+    'Idan Rafael Haviv' vs 'עידן חביב' -> True."""
+    wa = [skeleton(w) for w in re.split(r"[\s\-]+", a) if skeleton(w)]
+    wb = [skeleton(w) for w in re.split(r"[\s\-]+", b) if skeleton(w)]
+    short, long_ = sorted((wa, wb), key=len)
+    return len(short) >= 2 and all(w in long_ for w in short)
+
+
+ARTIST_MIN = 0.8  # how similar artist names must be (0..1). 0.6 let wrong artists through.
+
+
 def artist_parts(artist):
-    """'Paul McCartney & Wings' -> ['Paul McCartney', 'Wings']"""
-    parts = re.split(r"\s*(?:&|,|\band\b|feat\.)\s*|\sו", artist)
-    return [p for p in parts if p.strip()] or [artist]
+    """'Paul McCartney & Wings' -> ['Paul McCartney', 'Wings'];
+    'דיויד ברוזה ומאיר אריאל' -> ['דיויד ברוזה', 'מאיר אריאל'] (Hebrew 'ו' = 'and');
+    'נצ'י נצ' (רביד פלוטניק)' -> ["נצ'י נצ'", 'רביד פלוטניק']"""
+    artist = re.sub(r"[()]", ",", artist)
+    parts = re.split(r"\s*(?:&|,|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)", artist)
+    return [p.strip() for p in parts if p.strip()] or [artist]
 
 
 def artist_score(playlist_artist, site_artist):
-    """0..1 - how similar two artist names are. Checks each artist in 'A & B', keeps the best."""
+    """0..1 - how similar two artists are. Both sides can have several artists:
+    it's enough that ONE artist on each side matches (best pair wins)."""
     best = 0.0
-    for a in artist_parts(playlist_artist):
-        if norm(a) and norm(a) == norm(site_artist):
-            return 1.0
-        best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(site_artist)).ratio())
+    # Also compare the full names (e.g. 'Shuki Vedorit' = 'שוקי ודורית' – 'ו' here is part of the name).
+    for a in artist_parts(playlist_artist) + [playlist_artist]:
+        for b in artist_parts(site_artist) + [site_artist]:
+            if (norm(a) and norm(a) == norm(b)) or words_match(a, b):
+                return 1.0
+            best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(b)).ratio())
     return best
 
 
@@ -112,7 +133,7 @@ def search_tab4u(title, artist):
         if not titles_match(title, song):
             continue
         score = artist_score(artist, site_artist)
-        if score >= 0.6 and (best is None or score > best[0]):
+        if score >= ARTIST_MIN and (best is None or score > best[0]):
             best = (score, href, site_artist)
     if best:
         return {"site": "Tab4u", "url": "https://www.tab4u.com/" + html.unescape(best[1]),
@@ -148,7 +169,7 @@ def search_ug(title, artist, query=None, title_only=False):
     good = [r for r in ug_results(query)
             if r.get("type") == "Chords"
             and titles_match(title, r.get("song_name", ""))
-            and (title_only or artist_score(artist, r.get("artist_name", "")) >= 0.8)]
+            and (title_only or artist_score(artist, r.get("artist_name", "")) >= ARTIST_MIN)]
     if not good:
         return None
     top = max(good, key=lambda r: r.get("votes") or 0)  # most-voted version
@@ -221,6 +242,70 @@ def search_again(title, artist):
     return found
 
 
+# ---------- Deep search: through the artist's song list ----------
+
+ARTIST_PAGES = {}  # cache: artist name -> [(song name, url)] so each artist page is read once
+
+
+def tab4u_artist_names(artist, links):
+    """Possible Tab4u names for a playlist artist: names Tab4u used for this artist's
+    songs we already found (e.g. 'Jane Bordeaux' -> "ג'יין בורדו"), then the names as written."""
+    seen = {}
+    for key, v in links.items():
+        if v.get("site") == "Tab4u" and v.get("matchedArtist") and key.split("|", 1)[1] == artist:
+            seen[v["matchedArtist"]] = seen.get(v["matchedArtist"], 0) + 1
+    names = sorted(seen, key=seen.get, reverse=True)
+    return names + [a for a in artist_parts(artist) if a not in names]
+
+
+def tab4u_artist_songs(name):
+    """All songs on the Tab4u artist page for this name ([] if no artist page)."""
+    if name in ARTIST_PAGES:
+        return ARTIST_PAGES[name]
+    songs = []
+    page = fetch("https://www.tab4u.com/resultsSimple?tab=artists&q=" + urllib.parse.quote(name))
+    time.sleep(PAUSE)
+    art = re.search(r'href="(tabs/artists/[^"]+)"', page)
+    if art:
+        page = fetch("https://www.tab4u.com/" + html.unescape(art.group(1)))
+        time.sleep(PAUSE)
+        for href, song in re.findall(
+                r'href="\.\./songs/([^"]+)"[^>]*>\s*<span class=\'songNameInArtList\'>(.*?)</span>', page):
+            songs.append((html.unescape(song).strip(), "https://www.tab4u.com/tabs/songs/" + html.unescape(href)))
+    ARTIST_PAGES[name] = songs
+    return songs
+
+
+def loose_title_score(a, b):
+    """0..1 - loose name match: 'איך אפשר' vs 'איך אפשר שלא' -> high."""
+    a, b = norm(clean_title(a)), norm(clean_title(b))
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    short, long_ = sorted((a, b), key=len)
+    if len(short) < 4:  # very short names ('Or', 'אור') must match exactly
+        return 0.0
+    if long_.startswith(short):  # one name is the start of the other
+        return 0.9
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def search_deep(title, artist, links):
+    """Look for the song in the artist's full song list on Tab4u, with a loose name match."""
+    names_to_try = [title] + hebrew_alternatives(title)
+    for tab4u_name in tab4u_artist_names(artist, links)[:2]:
+        best = None
+        for song, url in tab4u_artist_songs(tab4u_name):
+            score = max(loose_title_score(t, song) for t in names_to_try)
+            if score >= 0.8 and (best is None or score > best[0]):
+                best = (score, song, url)
+        if best:
+            return {"site": "Tab4u", "url": best[2], "matchedArtist": tab4u_name,
+                    "matchedTitle": best[1]}
+    return None
+
+
 # ---------- Main ----------
 
 def read_playlist():
@@ -253,7 +338,12 @@ def main():
         links.update(json.loads(WORK.read_text()))
 
     retry = "--retry" in sys.argv  # second pass: only songs that weren't found before
-    if retry:
+    deep = "--deep" in sys.argv    # third pass: through the artist's song list on Tab4u
+    if deep:
+        todo = [(t, a) for t, a in read_playlist()
+                if t + "|" + a in links and not links[t + "|" + a]["url"]
+                and not links[t + "|" + a].get("deepTried")]
+    elif retry:
         todo = [(t, a) for t, a in read_playlist()
                 if t + "|" + a in links and not links[t + "|" + a]["url"]
                 and not links[t + "|" + a].get("retried")]
@@ -267,7 +357,9 @@ def main():
         key = title + "|" + artist
         found = None
         try:
-            if retry:
+            if deep:
+                found = search_deep(title, artist, links)
+            elif retry:
                 found = search_again(title, artist)
             else:
                 found = search_tab4u(title, artist)
@@ -278,10 +370,11 @@ def main():
         except Exception as e:  # network error etc. - skip this song, try again next run
             print(f"  ! error for {title}: {e}")
             continue
-        links[key] = found or {"site": None, "url": None, "retried": retry}
+        links[key] = found or {"site": None, "url": None, "retried": retry or deep, "deepTried": deep}
         WORK.write_text(json.dumps(links, ensure_ascii=False, indent=1))
         mark = f"{found['site']:<15}" if found else "not found      "
-        extra = f"  ({found['matchedArtist']}{', song name only' if found.get('titleOnly') else ''})" if found else ""
+        extra = (f"  ({found['matchedArtist']}{', song name only' if found.get('titleOnly') else ''}"
+                 f"{' – ' + found['matchedTitle'] if found.get('matchedTitle') else ''})") if found else ""
         print(f"[{i}/{len(todo)}] {mark} {title} – {artist}{extra}")
 
     OUT.write_text(json.dumps(links, ensure_ascii=False, indent=1))

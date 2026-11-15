@@ -27,16 +27,26 @@ export function songKey(song) {
   return song.title + '|' + song.artist
 }
 
-// Beginner version of a chord – the way a beginner actually plays it:
-// "G/B" -> "G", "Am7" -> "Am", "D9" -> "D", "Cmaj7" -> "C", "Ebdim7" -> "Ebdim".
-// Major / minor stay; only the extra "color" (7, 9, sus, add, bass note) is dropped.
+// Same note, two names (sharp / flat). E# = F etc. are just the natural note.
+const SHARP_FLAT = { 'C#': 'Db', 'D#': 'Eb', 'F#': 'Gb', 'G#': 'Ab', 'A#': 'Bb' }
+const FLAT_SHARP = Object.fromEntries(Object.entries(SHARP_FLAT).map(([s, f]) => [f, s]))
+const ODD = { 'E#': 'F', 'B#': 'C', Fb: 'E', Cb: 'B' }
+
+// Chords are used EXACTLY as written (decision #15): C9 is not C – it's a chord to learn.
+// The only change: chords that are the SAME chord with two names get one label with both
+// (decision #16): "Bbm" and "A#m" -> "A#m / Bbm". A bass note is written as a flat ("G/F#" -> "G/Gb").
 export function simplifyChord(chord) {
-  const m = chord.split('/')[0].match(/^([A-G][#b]?)(.*)$/)
-  if (!m) return chord
-  const [, root, rest] = m
-  if (rest.startsWith('dim') || rest.startsWith('°')) return root + 'dim'
-  if (rest.startsWith('m') && !rest.startsWith('maj')) return root + 'm'
-  return root
+  const m = chord.trim().match(/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/)
+  if (!m) return chord.trim()
+  let [, root, type, bass] = m
+  const toSharp = (n) => FLAT_SHARP[n] || n
+  const toFlat = (n) => SHARP_FLAT[n] || n
+  root = ODD[root] || root
+  bass = bass ? ODD[bass] || bass : null
+  const sharpName = toSharp(root) + type + (bass ? '/' + toSharp(bass) : '')
+  const flatName = toFlat(root) + type + (bass ? '/' + toFlat(bass) : '')
+  // Only one name exists (C, Am7, D/A…) -> show it once. Otherwise show both: "A#m / Bbm".
+  return sharpName === flatName ? sharpName : `${sharpName} / ${flatName}`
 }
 
 // 2. Join the playlist with the chord data and the chord-page links we have.

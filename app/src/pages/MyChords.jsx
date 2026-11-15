@@ -4,10 +4,13 @@
 const BASIC = ['C', 'G', 'D', 'A', 'E', 'Am', 'Em', 'Dm', 'F']
 
 export default function MyChords({ library, knownChords, setKnownChords, goBack }) {
-  // Every chord that appears in our songs.
-  const allChords = [...new Set(library.flatMap((s) => s.chords || []))]
+  // Every chord that appears in our songs, and how many songs use it.
+  const uses = new Map()
+  for (const song of library) for (const c of song.chords || []) uses.set(c, (uses.get(c) || 0) + 1)
+  const allChords = [...uses.keys()]
   const basic = BASIC.filter((c) => allChords.includes(c))
-  const more = allChords.filter((c) => !BASIC.includes(c)).sort()
+  // Most-used chords first – the most useful ones to learn.
+  const more = allChords.filter((c) => !BASIC.includes(c)).sort((a, b) => uses.get(b) - uses.get(a))
 
   function toggle(chord) {
     if (knownChords.includes(chord)) {
@@ -42,7 +45,7 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
       <h3>Basic chords</h3>
       <ChordGrid chords={basic} />
 
-      <h3>More chords</h3>
+      <h3>More chords · most used in your songs first</h3>
       <ChordGrid chords={more} />
     </div>
   )

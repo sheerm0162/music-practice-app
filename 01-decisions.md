@@ -13,3 +13,4 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 7 | 2026-11-15 | Chords for playlist songs **added by hand** in v0.1 | Automatic chord collection is big; test the core idea first |
 | 8 | 2026-11-15 | Home = menu: My Playlist, My Chords, Practice, **My Progress** (new) + streak | Simple, clear navigation; goals & streak in one place |
 | 9 | 2026-11-15 | **Added to v0.1 (scope increase, on purpose):** "I know this song" + Wishlist icons, weekly goal, practice log, streak | Fit the core motivation idea; accepted knowing v0.1 gets bigger |
+| 10 | 2026-11-15 | **No lyrics copied into the app.** ▶ Play now links to the exact Tab4u page; user can paste their own sheet (saved only in browser) | Lyrics are copyrighted + chord sites forbid copying; credit ≠ permission. Public app would need a license or a Tab4u partnership |

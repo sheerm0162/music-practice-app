@@ -1,31 +1,44 @@
-import { useState, useEffect } from 'react'
-import { library } from './data.js'
+import { useState, useMemo } from 'react'
+import { defaultPlaylistText, chordData } from './data.js'
+import { parsePlaylist, buildLibrary } from './logic/songs.js'
+import { usePersistentState } from './storage.js'
 import Home from './pages/Home.jsx'
 import MyChords from './pages/MyChords.jsx'
+import MyPlaylist from './pages/MyPlaylist.jsx'
+import SongPage from './pages/SongPage.jsx'
 import './App.css'
-
-// Read saved chords from the browser's storage (empty list if nothing saved).
-function loadKnownChords() {
-  try {
-    return JSON.parse(localStorage.getItem('knownChords')) || []
-  } catch {
-    return []
-  }
-}
 
 // The main component: remembers which page is open and the user's data.
 function App() {
   const [page, setPage] = useState('home')
-  const [knownChords, setKnownChords] = useState(loadKnownChords)
+  // Saved in the browser:
+  const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
+  const [marks, setMarks] = usePersistentState('songMarks', {}) // { "title|artist": { known, wish } }
+  const [playlistText, setPlaylistText] = usePersistentState('playlistText', null)
+  const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets per song
+  const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
+  const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
 
-  // Every time the chords change, save them in the browser.
-  useEffect(() => {
+  function showSong(song, from) {
+    setOpenSong(song)
+    setBackTo(from)
+    setPage('song')
+  }
+
+  // Build the song library again only when the playlist changes.
+  const library = useMemo(
+    () => buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData),
+    [playlistText]
+  )
+
+  function importPlaylist(text) {
     try {
-      localStorage.setItem('knownChords', JSON.stringify(knownChords))
+      if (parsePlaylist(text).length === 0) throw new Error('empty')
+      setPlaylistText(text)
     } catch {
-      // Storage blocked (e.g. private window) – the app still works, just won't remember.
+      alert('This file does not look like an Apple Music playlist export.')
     }
-  }, [knownChords])
+  }
 
   const goHome = () => setPage('home')
 
@@ -49,6 +62,35 @@ function App() {
         knownChords={knownChords}
         setKnownChords={setKnownChords}
         goBack={goHome}
+      />
+    )
+  }
+
+  if (page === 'playlist') {
+    return (
+      <MyPlaylist
+        library={library}
+        knownChords={knownChords}
+        marks={marks}
+        setMarks={setMarks}
+        onImport={importPlaylist}
+        onOpenSong={(song) => showSong(song, 'playlist')}
+        goBack={goHome}
+      />
+    )
+  }
+
+  if (page === 'song' && openSong) {
+    return (
+      <SongPage
+        key={openSong.title + openSong.artist}
+        song={openSong}
+        knownChords={knownChords}
+        marks={marks}
+        setMarks={setMarks}
+        sheets={sheets}
+        setSheets={setSheets}
+        goBack={() => setPage(backTo)}
       />
     )
   }

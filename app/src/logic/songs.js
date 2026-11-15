@@ -22,6 +22,11 @@ export function parsePlaylist(text) {
   return songs
 }
 
+// A unique id for a song (used to save "I know it" / "Wishlist").
+export function songKey(song) {
+  return song.title + '|' + song.artist
+}
+
 // "G/B" is played like "G" for a beginner, so we keep only the main chord.
 export function simplifyChord(chord) {
   return chord.split('/')[0]
@@ -41,8 +46,20 @@ export function buildLibrary(playlist, chordData) {
       chords: [...new Set(info.chords.map(simplifyChord))],
       capo: info.capo,
       difficulty: info.difficulty,
+      url: info.url,
     }
   })
+}
+
+// Link to the song's chord page: the saved Tab4u page if we have one,
+// otherwise a search on Tab4u (Hebrew songs) or Ultimate Guitar (English songs).
+export function chordSiteLink(song) {
+  if (song.url) return { site: 'Tab4u', href: song.url }
+  const query = encodeURIComponent(song.title + ' ' + song.artist)
+  if (/[֐-׿]/.test(song.title)) {
+    return { site: 'Tab4u', href: 'https://www.tab4u.com/resultsSimple?tab=songs&q=' + encodeURIComponent(song.title) }
+  }
+  return { site: 'Ultimate Guitar', href: 'https://www.ultimate-guitar.com/search.php?search_type=title&value=' + query }
 }
 
 // Chords in the song that I don't know yet.

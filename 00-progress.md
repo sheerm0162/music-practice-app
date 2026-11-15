@@ -13,10 +13,10 @@
 | 6 | GitHub account | ✅ Done (new personal account) |
 | 7 | Project setup (empty React project) | ✅ Done – React (Vite) in `app/`, Git on, private repo: https://github.com/sheerm0162/music-practice-app |
 | 8 | Sample data (playlist + chords) | ✅ Done – `data/playlist.txt` (1,228 songs, "הכל כולל הכל") + `data/song-chords.json` (40 songs: 30 English – chords from Claude, need checking; 10 Hebrew – chords from Tab4u) |
-| 9 | Build the screens | ⏭️ **NEXT** |
+| 9 | Build the screens | 🚧 In progress – ✅ logic (`app/src/logic/songs.js`), ✅ Home, ✅ My Chords · ⏭️ next: My Playlist, Practice, Play by Chord, Song page, My Progress |
 
 ## Next steps
-1. **Together:** start building the screens (React).
+1. **Together:** keep building screens. Next: My Playlist (or Practice).
 2. Hebrew: 10 songs added from Tab4u. "צרות טובות" artist not confirmed.
 
 ## Tech notes

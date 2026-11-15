@@ -1,0 +1,15 @@
+# Decisions Log
+
+A list of key decisions and why we made them. (PM habit: write down decisions so the team remembers the "why".)
+
+| # | Date | Decision | Why |
+|---|------|----------|-----|
+| 1 | 2026-11-15 | Start as a **web app** on the computer, not an iPhone app | Free, fast to test, no Apple payment yet |
+| 2 | 2026-11-15 | Use a **sample song list** first, no Apple Music yet | Apple Developer account costs $99/year; add music services later |
+| 3 | 2026-11-15 | **No server** at the start | Not needed for the first version; add later for user data, API keys, chords |
+| 4 | 2026-11-15 | **React** for the screens (frontend) | Most common way to build web screens in companies |
+| 5 | 2026-11-15 | **Python (FastAPI)** for the server later (backend) | Very common in startups; Sheer learns both languages |
+| 6 | 2026-11-15 | **Real Apple Music playlist in v0.1** via exported file (replaces #2 sample list) | The playlist is the main value; export is free, live connection later |
+| 7 | 2026-11-15 | Chords for playlist songs **added by hand** in v0.1 | Automatic chord collection is big; test the core idea first |
+| 8 | 2026-11-15 | Home = menu: My Playlist, My Chords, Practice, **My Progress** (new) + streak | Simple, clear navigation; goals & streak in one place |
+| 9 | 2026-11-15 | **Added to v0.1 (scope increase, on purpose):** "I know this song" + Wishlist icons, weekly goal, practice log, streak | Fit the core motivation idea; accepted knowing v0.1 gets bigger |

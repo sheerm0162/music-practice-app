@@ -19,7 +19,8 @@
 ## Next steps
 1. ✅ v0.1 success goal passed (2026-11-15).
 2. ✅ Whole playlist supported: 998 songs with chords. Example: knowing G C D Em Am → 34 playable songs; next best chord F unlocks 36.
-3. 🚧 QA: review list of links where site song name differs; re-read the 30 hand-written English songs from their pages.
+3. ✅ QA (2026-11-16): `data/review-links.md` – 43 links with a different site name (all look correct). 30 hand-written English songs re-read from Tab4u: 29 differed (original key vs my capo versions, missing chords) → replaced with page chords (old guess kept as `chords_by_claude`).
+4. Ideas: "easy version with capo" (transpose), Chordify for the 219 without chords, chord diagrams (Tab4u finger positions).
 3. Later: Chordify for the 225 songs not found? Chord diagrams (Tab4u pages include finger positions).
 2. Hebrew: 10 songs added from Tab4u. "צרות טובות" artist not confirmed.
 

@@ -1,7 +1,8 @@
 import { playableSongs } from '../logic/songs.js'
+import { supabase } from '../supabase.js'
 
-// Home screen: streak + 4 menu buttons with live numbers.
-export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo }) {
+// Home screen: streak + 4 menu buttons with live numbers + who is logged in.
+export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo, email }) {
   const withChords = library.filter((s) => s.chords)
   const canPlay = playableSongs(library, knownChords).length
   const notYet = withChords.length - canPlay
@@ -34,6 +35,11 @@ export default function Home({ library, knownChords, streakWeeks, weekDays, week
         <span className="menu-title">📈 My Progress</span>
         <span className="menu-sub">This week: {weekDays} / {weekGoal} days</span>
       </button>
+
+      {/* Log out: your data stays saved in your account. */}
+      <p className="muted logout">
+        {email} · <button className="link-btn" onClick={() => supabase.auth.signOut()}>Log out</button>
+      </p>
     </div>
   )
 }

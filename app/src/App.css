@@ -152,3 +152,4 @@ a.play-btn { text-decoration: none; }
 .login { max-width: 380px; margin: 40px auto; text-align: center; }
 .login-form { display: flex; flex-direction: column; gap: 10px; }
 .code-input { text-align: center; font-size: 24px; letter-spacing: 6px; }
+.logout { text-align: center; margin-top: 12px; font-size: 14px; }

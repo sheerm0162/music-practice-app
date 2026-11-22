@@ -11,11 +11,12 @@ import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
 import { supabase } from './supabase.js'
+import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
 import { weekStreak, daysThisWeek } from './logic/progress.js'
 import './App.css'
 
 // The main app: remembers which page is open and the user's data.
-function MainApp() {
+function MainApp({ email }) {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -71,6 +72,7 @@ function MainApp() {
         weekDays={daysThisWeek(practiceDays)}
         weekGoal={weekGoal}
         goTo={setPage}
+        email={email}
       />
     )
   }
@@ -166,9 +168,12 @@ function MainApp() {
   )
 }
 
-// The "gate": shows the Login page until you're logged in, then the app.
+// The "gate": shows the Login page until you're logged in, then gets my data from the cloud, then the app.
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
+  const [ready, setReady] = useState(false) // cloud data copied to this device?
+  const [version, setVersion] = useState(0) // +1 = reload the app's data (new data came from the cloud)
+  const userId = session?.user?.id
 
   useEffect(() => {
     // Already logged in on this device?
@@ -178,9 +183,30 @@ function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  useEffect(() => {
+    if (!userId) return
+    setSyncUser(userId)
+    // App opens: copy my cloud data to this device (or upload it the first time).
+    pullFromCloud().finally(() => setReady(true))
+
+    // Back to the app (e.g. switched from another app on the phone) → get changes from other devices.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') pullFromCloud().then((changed) => changed && setVersion((v) => v + 1))
+    }
+    // Internet is back → send what was saved offline.
+    const onOnline = () => sendPending()
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', onOnline)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [userId])
+
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
   if (!session) return <Login />
-  return <MainApp />
+  if (!ready) return <div className="page"><p className="muted">Loading your data…</p></div>
+  return <MainApp key={version} email={session.user.email} />
 }
 
 export default App

@@ -24,22 +24,17 @@ function MainApp({ email }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
-  const [design, setDesign] = usePersistentState('designTheme', 'playful') // 'playful' | 'pixel' (#42/#43 – two options to compare)
-  useEffect(() => {
-    if (design === 'retro') return setDesign('pixel') // Retro was replaced by Pixel (#43)
-    document.documentElement.dataset.theme = design
-  }, [design]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} guitar={guitar} setGuitar={setGuitar} design={design} setDesign={setDesign} />
+        <MainAppInner email={email} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
   )
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, guitar, setGuitar, design, setDesign }) {
+function MainAppInner({ email, guitar, setGuitar }) {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -109,7 +104,7 @@ function MainAppInner({ email, guitar, setGuitar, design, setDesign }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} design={design} setDesign={setDesign} />
+      return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} />
     }
 
     if (page === 'chords') {

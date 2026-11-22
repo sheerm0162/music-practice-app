@@ -27,12 +27,7 @@ function Choice({ options, value, onChange }) {
   )
 }
 
-const DESIGNS = [
-  { id: 'playful', label: '🎨 Playful' },
-  { id: 'pixel', label: '👾 Pixel' },
-]
-
-export default function MyProfile({ email, level, setLevel, guitar, setGuitar, design, setDesign }) {
+export default function MyProfile({ email, level, setLevel, guitar, setGuitar }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -53,10 +48,6 @@ export default function MyProfile({ email, level, setLevel, guitar, setGuitar, d
 
       <p className="muted">My guitar</p>
       <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
-
-      <h3>Design</h3>
-      <p className="muted small">Two looks to choose from – try both.</p>
-      <Choice options={DESIGNS} value={design} onChange={(v) => setDesign(v || design)} />
 
       <h3>Account</h3>
       <div className="row">

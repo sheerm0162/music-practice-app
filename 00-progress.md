@@ -35,7 +35,7 @@
 12. ✅ **v0.3 Chord diagrams DONE (2026-11-22)** – scope `07-chord-diagrams-scope.md`, decisions #25–31. chords-db (MIT) + own SVG (`src/components/ChordDiagram.jsx`, `src/logic/diagrams.js`), power chords + easy versions added by us, shape titles. Shows in Play by Chord (top), My Chords (👀 See how to play), Song page (tap a chord). 93% coverage.
 13. ✅ **v0.4 Easier with capo + 👤 My Profile – DONE (2026-11-22)** – scope `08-capo-scope.md`, decisions #32–36. `src/logic/capo.js` (best capo 0–7, fewest missing, lowest capo), "Capo N" in lists, Home "+ Y with capo", song page box + chord translation. Capo switch OFF by default (My Chords, synced). Tested by Sheer.
 **Roadmap note:** Phase 4 gets a **welcome setup** for new users (which chords you know, capo yes/no).
-**▶ WHERE WE STOPPED (2026-11-22):** Phase 3 started (Sheer: Phase 3 before the Phase 2 leftovers). ✅ Bottom tab bar (#40) + Home dashboard (#41) – both tested by Sheer on iPhone. New design step 1 online with 2 options – 🎨 Playful vs 👾 Pixel (#42, #43; switch in My Profile → Design). **Next:** Sheer picks one → step 2 = restyle all other screens, then chord data behind login. Full to-do = Roadmap section below.
+**▶ WHERE WE STOPPED (2026-11-22):** Phase 3 started (Sheer: Phase 3 before the Phase 2 leftovers). ✅ Bottom tab bar (#40) + Home dashboard (#41) – both tested by Sheer on iPhone. New design: Sheer chose 🎨 **Playful** (#44) – Pixel removed, no design switch. Step 1 (Home + tab bar) online. **Next:** step 2 = restyle all other screens in Playful, then chord data behind login. Full to-do = Roadmap section below.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## 🗺️ Roadmap / to-do (updated 2026-11-22)
@@ -55,7 +55,7 @@
 **Phase 3 – CV-ready** (Sheer: do Phase 3 before the Phase 2 leftovers)
 - 🚧 Clean up the look – ✅ bottom tab bar (Home · Playlist · Practice · Chords · Profile) instead of ← Back on main pages (#40); more look work next
 - ✅ Home = **my dashboard** (#41): this week + I practiced today, 3 big numbers, next chord to learn, almost there (1 chord away), wishlist
-- 🚧 **New design – 2 options to compare** (#42): 🎨 Playful (white + purple, colorful cards, cute guitar-pick mascots) and 👾 Pixel (#43, replaced Retro: arcade style, solid bright colors, thick outlines, block shadows, pixel fonts, pixel-art mascots). Switch: My Profile → Design. Step 1 = base + Home + tab-bar icons ✅; Sheer picks one → step 2 = all other screens in that style
+- 🚧 **New design = 🎨 Playful** (#42–#44: compared with Retro, then Pixel; Sheer chose Playful, others removed). Step 1 = base + Home + tab-bar icons ✅ · ⬜ step 2 = all other screens (Playlist, Practice, Chords, Profile, Song, Progress, Login)
 - ⬜ Move the chord data behind the login (v0.2 known limit)
 - ⬜ Demo account (small safe sample)
 - ⬜ Case study page · screenshots + short video

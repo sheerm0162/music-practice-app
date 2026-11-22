@@ -3,7 +3,7 @@ import { supabase } from '../supabase.js'
 
 // Login page (decision #22): email → we email you a code → type the code here.
 // The code is typed INSIDE the app, so it works in the iPhone home-screen app too.
-export default function Login() {
+export default function Login({ onDemo }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState('email') // 'email' → 'code'
@@ -78,6 +78,11 @@ export default function Login() {
       )}
 
       {error && <p className="error">⚠️ {error}</p>}
+
+      <div className="demo-box">
+        <p className="muted">No account? Try the app with 31 sample songs.</p>
+        <button type="button" className="primary demo-btn" onClick={onDemo}>🎸 Try the demo</button>
+      </div>
     </div>
   )
 }

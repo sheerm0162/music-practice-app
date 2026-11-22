@@ -1,5 +1,7 @@
 import { supabase } from '../supabase.js'
+import { useState } from 'react'
 import { useCapoSetting } from '../settings.js'
+import { uploadData, clearDataCache } from '../data.js'
 
 // My Profile: how I play (capo, level, guitar) + account + about.
 // Level and guitar are saved now and used later (recommendations, songs per guitar type).
@@ -14,6 +16,30 @@ const GUITARS = [
   { id: 'electric', label: 'Electric' },
 ]
 
+// Only on my computer (npm run dev): send the ../data files to the cloud (#45).
+// Do this after fixing links / running the search tools, before `npm run deploy`.
+function DevUpload() {
+  const [msg, setMsg] = useState('')
+  async function upload() {
+    setMsg('Uploading…')
+    try {
+      const n = await uploadData()
+      setMsg(`✓ Uploaded ${n} files`)
+    } catch (e) {
+      setMsg('✗ ' + (e.message || 'Upload failed'))
+    }
+  }
+  return (
+    <>
+      <h3>Developer</h3>
+      <div className="row">
+        <button className="link-btn" onClick={upload}>⬆️ Upload data to cloud</button>
+        <span className="muted small">{msg}</span>
+      </div>
+    </>
+  )
+}
+
 // A row of choices (one can be picked; tap again to clear).
 function Choice({ options, value, onChange }) {
   return (
@@ -27,7 +53,7 @@ function Choice({ options, value, onChange }) {
   )
 }
 
-export default function MyProfile({ email, level, setLevel, guitar, setGuitar }) {
+export default function MyProfile({ email, demo, onExitDemo, level, setLevel, guitar, setGuitar }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -50,10 +76,19 @@ export default function MyProfile({ email, level, setLevel, guitar, setGuitar })
       <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
 
       <h3>Account</h3>
-      <div className="row">
-        <span className="muted">{email}</span>
-        <button className="link-btn" onClick={() => supabase.auth.signOut()}>Log out</button>
-      </div>
+      {demo ? (
+        <div className="row">
+          <span className="muted">Demo – nothing is saved to an account</span>
+          <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+        </div>
+      ) : (
+        <div className="row">
+          <span className="muted">{email}</span>
+          <button className="link-btn" onClick={() => { clearDataCache(); supabase.auth.signOut() }}>Log out</button>
+        </div>
+      )}
+
+      {import.meta.env.DEV && <DevUpload />}
 
       <h3>About</h3>
       <p className="muted small">

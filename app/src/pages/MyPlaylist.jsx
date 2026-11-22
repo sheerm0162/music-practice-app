@@ -57,10 +57,12 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
       <h2>🎵 My Playlist</h2>
       <p className="muted">{library.length} songs</p>
 
-      <label className="import-btn">
-        📥 Import playlist (.txt from Apple Music)
-        <input type="file" accept=".txt" onChange={handleFile} hidden />
-      </label>
+      {onImport && ( // hidden in the demo (#46) – it has chords only for the sample songs
+        <label className="import-btn">
+          📥 Import playlist (.txt from Apple Music)
+          <input type="file" accept=".txt" onChange={handleFile} hidden />
+        </label>
+      )}
 
       <div className="filters">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (

@@ -1,0 +1,579 @@
+{
+ "playlist": "Name\tArtist\tGenre\nShake It Off\tTaylor Swift\tPop\nAs It Was\tHarry Styles\tPop\nWhen I Come Around\tGreen Day\tAlternative\nApplause\tLady Gaga\tPop\nNagha Bashamaim (נגעה בשמים)\tMashina\tRock\nRiptide\tVance Joy\tAlternative\nWish You Were Here\tPink Floyd\tRock\nGood Riddance (Time of Your Life)\tGreen Day\tAlternative\nOtherside\tRed Hot Chili Peppers\tAlternative\nLive Forever (Remastered)\tOasis\tRock\nהיא לא יודעת מה עובר עליי\tShlomo Artzi\tRock\nGirls Like You\tMaroon 5\tPop\nTreasure\tBruno Mars\tPop\nעל סבון וחיסכון\tJane Bordeaux\tPop\nDon't\tEd Sheeran\tPop\nCreep\tRadiohead\tAlternative\nDreams\tFleetwood Mac\tRock\nIm Telech\tThe Idan Raichel Project\tWorldwide\nLet It Be\tThe Beatles\tRock\nPaint It, Black\tThe Rolling Stones\tRock\nEleanor Rigby\tThe Beatles\tRock\nBlank Space\tTaylor Swift\tPop\nLet Her Go\tPassenger\tPop\nTwist and Shout\tThe Beatles\tRock\nאוהב להיות בבית\tArik Einstein & Miki Gavrielov\tRock\nChasing Cars\tSnow Patrol\tAlternative\nJust the Way You Are\tBruno Mars\tPop\nEasy On Me\tAdele\tPop\nSex On Fire\tKings of Leon\tAlternative\nBeliever\tImagine Dragons\tAlternative\nMemories\tMaroon 5\tPop",
+ "manualChords": {
+  "songs": []
+ },
+ "autoChords": {
+  "songs": [
+   {
+    "title": "Shake It Off",
+    "artist": "Taylor Swift",
+    "chords": [
+     "Am",
+     "C",
+     "G"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/77670_Taylor_Swift_-_Shake_It_Off.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "As It Was",
+    "artist": "Harry Styles",
+    "chords": [
+     "Am",
+     "D",
+     "G",
+     "C"
+    ],
+    "capo": 2,
+    "difficulty": "easy",
+    "url": "https://tabs.ultimate-guitar.com/tab/harry-styles/as-it-was-chords-4134073",
+    "site": "Ultimate Guitar"
+   },
+   {
+    "title": "When I Come Around",
+    "artist": "Green Day",
+    "chords": [
+     "G",
+     "D",
+     "Em",
+     "C",
+     "Am"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/75132_Green_day_-_When_I_Come_Around.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Applause",
+    "artist": "Lady Gaga",
+    "chords": [
+     "Em",
+     "D",
+     "C",
+     "Am"
+    ],
+    "capo": 3,
+    "difficulty": "easy",
+    "url": "https://tabs.ultimate-guitar.com/tab/lady-gaga/applause-chords-1411569",
+    "site": "Ultimate Guitar"
+   },
+   {
+    "title": "Nagha Bashamaim (נגעה בשמים)",
+    "artist": "Mashina",
+    "chords": [
+     "Am",
+     "C",
+     "F"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/2067_%D7%9E%D7%A9%D7%99%D7%A0%D7%94_-_%D7%A0%D7%92%D7%A2%D7%94_%D7%91%D7%A9%D7%9E%D7%99%D7%99%D7%9D.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Riptide",
+    "artist": "Vance Joy",
+    "chords": [
+     "Am",
+     "G",
+     "C",
+     "Fmaj7"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/5723_Vance_Joy_-_Riptide.html",
+    "site": null
+   },
+   {
+    "title": "Wish You Were Here",
+    "artist": "Pink Floyd",
+    "chords": [
+     "G",
+     "C",
+     "D/F#",
+     "Am"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/3164_Pink_floyd_-_Wish_You_Were_Here.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Good Riddance (Time of Your Life)",
+    "artist": "Green Day",
+    "chords": [
+     "G",
+     "Cadd9",
+     "D",
+     "C",
+     "Em"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/75894_Green_day_-_Good_Riddance_%28Time_Of_Your_Life%29.html",
+    "site": null
+   },
+   {
+    "title": "Otherside",
+    "artist": "Red Hot Chili Peppers",
+    "chords": [
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Em"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/3307_Red_Hot_Chili_Peppers_-_Otherside.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Live Forever (Remastered)",
+    "artist": "Oasis",
+    "chords": [
+     "G",
+     "D",
+     "Am",
+     "C",
+     "Em",
+     "F"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/7470_Oasis_-_Live_Forever.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "היא לא יודעת מה עובר עליי",
+    "artist": "Shlomo Artzi",
+    "chords": [
+     "Am",
+     "Em",
+     "C",
+     "B",
+     "G",
+     "D"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://tabs.ultimate-guitar.com/tab/4223563",
+    "site": "Ultimate Guitar"
+   },
+   {
+    "title": "Girls Like You",
+    "artist": "Maroon 5",
+    "chords": [
+     "C",
+     "G",
+     "Am",
+     "F"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/66542_Maroon_5_-_Girls_like_you.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Treasure",
+    "artist": "Bruno Mars",
+    "chords": [
+     "G",
+     "Em",
+     "A",
+     "D"
+    ],
+    "capo": 1,
+    "difficulty": "easy",
+    "url": "https://tabs.ultimate-guitar.com/tab/bruno-mars/treasure-chords-1227600",
+    "site": "Ultimate Guitar"
+   },
+   {
+    "title": "על סבון וחיסכון",
+    "artist": "Jane Bordeaux",
+    "chords": [
+     "D",
+     "A",
+     "G",
+     "C"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/6252_%D7%92%26%2339%3B%D7%99%D7%99%D7%9F_%D7%91%D7%95%D7%A8%D7%93%D7%95_-_%D7%A2%D7%9C_%D7%A1%D7%91%D7%95%D7%9F_%D7%95%D7%97%D7%99%D7%A1%D7%9B%D7%95%D7%9F.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Don't",
+    "artist": "Ed Sheeran",
+    "chords": [
+     "Em",
+     "Bm",
+     "C",
+     "D"
+    ],
+    "capo": 1,
+    "difficulty": "medium",
+    "url": "https://tabs.ultimate-guitar.com/tab/ed-sheeran/dont-chords-1476461",
+    "site": "Ultimate Guitar"
+   },
+   {
+    "title": "Creep",
+    "artist": "Radiohead",
+    "chords": [
+     "G",
+     "B",
+     "C",
+     "Cm"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/3006_Radiohead_-_Creep.html",
+    "site": null
+   },
+   {
+    "title": "Dreams",
+    "artist": "Fleetwood Mac",
+    "chords": [
+     "F",
+     "G",
+     "Am",
+     "Fmaj7"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/76375_Fleetwood_Mac_-_Dreams.html",
+    "site": null
+   },
+   {
+    "title": "Im Telech",
+    "artist": "The Idan Raichel Project",
+    "chords": [
+     "Am",
+     "F",
+     "Dm",
+     "G"
+    ],
+    "capo": 1,
+    "difficulty": "medium",
+    "url": "https://tabs.ultimate-guitar.com/tab/the-idan-raichel-project/im-telech-chords-1158294",
+    "site": "Ultimate Guitar"
+   },
+   {
+    "title": "Let It Be",
+    "artist": "The Beatles",
+    "chords": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "F6"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/2760_The_Beatles_-_Let_It_Be.html",
+    "site": null
+   },
+   {
+    "title": "Paint It, Black",
+    "artist": "The Rolling Stones",
+    "chords": [
+     "Em",
+     "B7",
+     "D",
+     "G",
+     "A"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/67651_Rolling_Stones_-_Paint_it%2C_Black.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Eleanor Rigby",
+    "artist": "The Beatles",
+    "chords": [
+     "C",
+     "Em",
+     "Em/D",
+     "Em/C#",
+     "Am"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/4787_The_Beatles_-_Eleanor_Rigby.html",
+    "site": null
+   },
+   {
+    "title": "Blank Space",
+    "artist": "Taylor Swift",
+    "chords": [
+     "D",
+     "Bm",
+     "G",
+     "A",
+     "Em"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/7847_Taylor_Swift_-_Blank_Space.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Let Her Go",
+    "artist": "Passenger",
+    "chords": [
+     "C",
+     "D",
+     "Em",
+     "G",
+     "Bm",
+     "D4"
+    ],
+    "capo": 7,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/5187_Passenger_-_Let_Her_Go.html",
+    "site": null
+   },
+   {
+    "title": "Twist and Shout",
+    "artist": "The Beatles",
+    "chords": [
+     "D",
+     "G",
+     "A",
+     "D9"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/4790_The_Beatles_-_Twist_And_Shout.html",
+    "site": null
+   },
+   {
+    "title": "אוהב להיות בבית",
+    "artist": "Arik Einstein & Miki Gavrielov",
+    "chords": [
+     "Em",
+     "A",
+     "B7",
+     "G"
+    ],
+    "capo": 0,
+    "difficulty": "easy",
+    "url": "https://www.tab4u.com/tabs/songs/2669_%D7%90%D7%A8%D7%99%D7%A7_%D7%90%D7%99%D7%99%D7%A0%D7%A9%D7%98%D7%99%D7%99%D7%9F_%D7%95%D7%9E%D7%99%D7%A7%D7%99_%D7%92%D7%91%D7%A8%D7%99%D7%90%D7%9C%D7%95%D7%91_-_%D7%90%D7%95%D7%94%D7%91_%D7%9C%D7%94%D7%99%D7%95%D7%AA_%D7%91%D7%91%D7%99%D7%AA.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Chasing Cars",
+    "artist": "Snow Patrol",
+    "chords": [
+     "A",
+     "A/Ab",
+     "Dadd9"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/5376_Snow_Patrol_-_Chasing_Cars.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Just the Way You Are",
+    "artist": "Bruno Mars",
+    "chords": [
+     "F",
+     "Dm",
+     "Bb"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/6031_Bruno_Mars_-_Just_The_Way_You_Are.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Easy On Me",
+    "artist": "Adele",
+    "chords": [
+     "F",
+     "Dm",
+     "C",
+     "Bb"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/69854_Adele_-_Easy_on_me.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Sex On Fire",
+    "artist": "Kings of Leon",
+    "chords": [
+     "E",
+     "C#m",
+     "A"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/5516_Kings_Of_Leon_-_Sex_On_Fire.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Believer",
+    "artist": "Imagine Dragons",
+    "chords": [
+     "Bbm",
+     "F#",
+     "F"
+    ],
+    "capo": 0,
+    "difficulty": "hard",
+    "url": "https://www.tab4u.com/tabs/songs/67759_Imagine_Dragons_-_Believer.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Memories",
+    "artist": "Maroon 5",
+    "chords": [
+     "Bm",
+     "A",
+     "F#m",
+     "G",
+     "D"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/67912_Maroon_5_-_Memories.html",
+    "site": "Tab4u"
+   }
+  ]
+ },
+ "foundLinks": {
+  "Shake It Off|Taylor Swift": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/77670_Taylor_Swift_-_Shake_It_Off.html"
+  },
+  "As It Was|Harry Styles": {
+   "site": "Ultimate Guitar",
+   "url": "https://tabs.ultimate-guitar.com/tab/harry-styles/as-it-was-chords-4134073"
+  },
+  "When I Come Around|Green Day": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/75132_Green_day_-_When_I_Come_Around.html"
+  },
+  "Applause|Lady Gaga": {
+   "site": "Ultimate Guitar",
+   "url": "https://tabs.ultimate-guitar.com/tab/lady-gaga/applause-chords-1411569"
+  },
+  "Nagha Bashamaim (נגעה בשמים)|Mashina": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/2067_%D7%9E%D7%A9%D7%99%D7%A0%D7%94_-_%D7%A0%D7%92%D7%A2%D7%94_%D7%91%D7%A9%D7%9E%D7%99%D7%99%D7%9D.html"
+  },
+  "Riptide|Vance Joy": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/5723_Vance_Joy_-_Riptide.html"
+  },
+  "Wish You Were Here|Pink Floyd": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/3164_Pink_floyd_-_Wish_You_Were_Here.html"
+  },
+  "Good Riddance (Time of Your Life)|Green Day": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/75894_Green_day_-_Good_Riddance_%28Time_Of_Your_Life%29.html"
+  },
+  "Otherside|Red Hot Chili Peppers": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/3307_Red_Hot_Chili_Peppers_-_Otherside.html"
+  },
+  "Live Forever (Remastered)|Oasis": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/7470_Oasis_-_Live_Forever.html"
+  },
+  "היא לא יודעת מה עובר עליי|Shlomo Artzi": {
+   "site": "Ultimate Guitar",
+   "url": "https://tabs.ultimate-guitar.com/tab/4223563"
+  },
+  "Girls Like You|Maroon 5": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/66542_Maroon_5_-_Girls_like_you.html"
+  },
+  "Treasure|Bruno Mars": {
+   "site": "Ultimate Guitar",
+   "url": "https://tabs.ultimate-guitar.com/tab/bruno-mars/treasure-chords-1227600"
+  },
+  "על סבון וחיסכון|Jane Bordeaux": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/6252_%D7%92%26%2339%3B%D7%99%D7%99%D7%9F_%D7%91%D7%95%D7%A8%D7%93%D7%95_-_%D7%A2%D7%9C_%D7%A1%D7%91%D7%95%D7%9F_%D7%95%D7%97%D7%99%D7%A1%D7%9B%D7%95%D7%9F.html"
+  },
+  "Don't|Ed Sheeran": {
+   "site": "Ultimate Guitar",
+   "url": "https://tabs.ultimate-guitar.com/tab/ed-sheeran/dont-chords-1476461"
+  },
+  "Creep|Radiohead": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/3006_Radiohead_-_Creep.html"
+  },
+  "Dreams|Fleetwood Mac": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/76375_Fleetwood_Mac_-_Dreams.html"
+  },
+  "Im Telech|The Idan Raichel Project": {
+   "site": "Ultimate Guitar",
+   "url": "https://tabs.ultimate-guitar.com/tab/the-idan-raichel-project/im-telech-chords-1158294"
+  },
+  "Let It Be|The Beatles": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/2760_The_Beatles_-_Let_It_Be.html"
+  },
+  "Paint It, Black|The Rolling Stones": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/67651_Rolling_Stones_-_Paint_it%2C_Black.html"
+  },
+  "Eleanor Rigby|The Beatles": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/4787_The_Beatles_-_Eleanor_Rigby.html"
+  },
+  "Blank Space|Taylor Swift": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/7847_Taylor_Swift_-_Blank_Space.html"
+  },
+  "Let Her Go|Passenger": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/5187_Passenger_-_Let_Her_Go.html"
+  },
+  "Twist and Shout|The Beatles": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/4790_The_Beatles_-_Twist_And_Shout.html"
+  },
+  "אוהב להיות בבית|Arik Einstein & Miki Gavrielov": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/2669_%D7%90%D7%A8%D7%99%D7%A7_%D7%90%D7%99%D7%99%D7%A0%D7%A9%D7%98%D7%99%D7%99%D7%9F_%D7%95%D7%9E%D7%99%D7%A7%D7%99_%D7%92%D7%91%D7%A8%D7%99%D7%90%D7%9C%D7%95%D7%91_-_%D7%90%D7%95%D7%94%D7%91_%D7%9C%D7%94%D7%99%D7%95%D7%AA_%D7%91%D7%91%D7%99%D7%AA.html"
+  },
+  "Chasing Cars|Snow Patrol": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/5376_Snow_Patrol_-_Chasing_Cars.html"
+  },
+  "Just the Way You Are|Bruno Mars": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/6031_Bruno_Mars_-_Just_The_Way_You_Are.html"
+  },
+  "Easy On Me|Adele": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/69854_Adele_-_Easy_on_me.html"
+  },
+  "Sex On Fire|Kings of Leon": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/5516_Kings_Of_Leon_-_Sex_On_Fire.html"
+  },
+  "Believer|Imagine Dragons": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/67759_Imagine_Dragons_-_Believer.html"
+  },
+  "Memories|Maroon 5": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/67912_Maroon_5_-_Memories.html"
+  }
+ },
+ "linkFixes": {}
+}

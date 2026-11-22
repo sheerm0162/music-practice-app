@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react'
-import { defaultPlaylistText, chordData, songLinks } from './data.js'
+import { loadData } from './data.js'
 import { parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
-import { usePersistentState } from './storage.js'
+import { usePersistentState, setStoragePrefix } from './storage.js'
+import { isDemo, startDemo, exitDemo, demoData, DEMO_PREFIX } from './demo.js'
 import Home from './pages/Home.jsx'
 import MyChords from './pages/MyChords.jsx'
 import MyPlaylist from './pages/MyPlaylist.jsx'
@@ -20,21 +21,22 @@ import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
-function MainApp({ email }) {
+function MainApp({ email, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} guitar={guitar} setGuitar={setGuitar} />
+        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
   )
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, guitar, setGuitar }) {
+function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
+  const { defaultPlaylistText, chordData, songLinks } = data
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -68,7 +70,7 @@ function MainAppInner({ email, guitar, setGuitar }) {
   // Build the song library again only when the playlist changes.
   const library = useMemo(
     () => buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks),
-    [playlistText]
+    [playlistText, defaultPlaylistText, chordData, songLinks]
   )
 
   function importPlaylist(text) {
@@ -104,7 +106,7 @@ function MainAppInner({ email, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} />
+      return <MyProfile email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} />
     }
 
     if (page === 'chords') {
@@ -125,7 +127,7 @@ function MainAppInner({ email, guitar, setGuitar }) {
           knownChords={knownChords}
           marks={marks}
           setMarks={setMarks}
-          onImport={importPlaylist}
+          onImport={demo ? null : importPlaylist}
           onOpenSong={(song) => showSong(song, 'playlist')}
           goBack={goHome}
         />
@@ -200,6 +202,12 @@ function MainAppInner({ email, guitar, setGuitar }) {
 
   return (
     <div className="with-tabs">
+      {demo && (
+        <div className="demo-banner">
+          <span>👀 Demo · sample songs</span>
+          <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+        </div>
+      )}
       {screen}
       <TabBar tab={tab} goTo={setPage} />
     </div>
@@ -211,6 +219,26 @@ function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
   const [ready, setReady] = useState(false) // cloud data copied to this device?
   const [version, setVersion] = useState(0) // +1 = reload the app's data (new data came from the cloud)
+  const [data, setData] = useState(null) // song data – loaded only after login (#45)
+  const [dataError, setDataError] = useState(false)
+  // Demo mode (#46): no login, sample songs, saved under "demo:..." on this device only.
+  const [demo, setDemo] = useState(() => {
+    const on = isDemo()
+    setStoragePrefix(on ? DEMO_PREFIX : '')
+    return on
+  })
+  const sample = useMemo(() => (demo ? demoData() : null), [demo])
+  function tryDemo() {
+    startDemo()
+    setStoragePrefix(DEMO_PREFIX)
+    setDemo(true)
+    window.scrollTo(0, 0)
+  }
+  function leaveDemo() {
+    exitDemo()
+    setStoragePrefix('')
+    setDemo(false)
+  }
   const userId = session?.user?.id
 
   useEffect(() => {
@@ -224,8 +252,9 @@ function App() {
   useEffect(() => {
     if (!userId) return
     setSyncUser(userId)
-    // App opens: copy my cloud data to this device (or upload it the first time).
+    // App opens: copy my cloud data to this device (or upload it the first time) + get the song data.
     pullFromCloud().finally(() => setReady(true))
+    loadData().then(setData, () => setDataError(true))
 
     // Back to the app (e.g. switched from another app on the phone) → get changes from other devices.
     const onVisible = () => {
@@ -241,10 +270,19 @@ function App() {
     }
   }, [userId])
 
+  if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} />
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
-  if (!session) return <Login />
-  if (!ready) return <div className="page"><p className="muted">Loading your data…</p></div>
-  return <MainApp key={version} email={session.user.email} />
+  if (!session) return <Login onDemo={tryDemo} />
+  if (dataError && !data) {
+    return (
+      <div className="page">
+        <p className="muted">Couldn't load the songs – check your internet connection.</p>
+        <button className="link-btn" onClick={() => location.reload()}>Try again</button>
+      </div>
+    )
+  }
+  if (!ready || !data) return <div className="page"><p className="muted">Loading your data…</p></div>
+  return <MainApp key={version} email={session.user.email} data={data} />
 }
 
 export default App

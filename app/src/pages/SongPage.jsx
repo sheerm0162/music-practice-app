@@ -76,8 +76,9 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
         {song.url ? `▶ Play now on ${link.site}` : `🔍 Search chords on ${link.site}`}
       </a>
 
-      {/* Fix link: paste the right Tab4u / Ultimate Guitar page. The dev server reads its chords. */}
-      {fixOpen ? (
+      {/* Fix link: paste the right Tab4u / Ultimate Guitar page. The dev server reads its chords.
+          Only on your computer (npm run dev) – the online app has no server, so the button is hidden there. */}
+      {!import.meta.env.DEV ? null : fixOpen ? (
         <div className="fix-box">
           <input
             className="search"

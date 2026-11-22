@@ -35,8 +35,30 @@
 12. ✅ **v0.3 Chord diagrams DONE (2026-11-22)** – scope `07-chord-diagrams-scope.md`, decisions #25–31. chords-db (MIT) + own SVG (`src/components/ChordDiagram.jsx`, `src/logic/diagrams.js`), power chords + easy versions added by us, shape titles. Shows in Play by Chord (top), My Chords (👀 See how to play), Song page (tap a chord). 93% coverage.
 13. 🚧 **v0.4 Easier with capo** – scope `08-capo-scope.md`, decisions #32–36. `src/logic/capo.js` (best capo 0–7, fewest missing, lowest capo), "Capo N" in lists, Home "+ Y with capo", song page box + chord translation. Capo switch OFF by default (My Chords, synced). Online – waiting for Sheer's test.
 **Roadmap note:** Phase 4 gets a **welcome setup** for new users (which chords you know, capo yes/no).
-**▶ WHERE WE STOPPED (2026-11-22):** v0.4 built + online, Sheer testing → then the 87 songs not found.
+**▶ WHERE WE STOPPED (2026-11-22):** v0.4 + My Profile built + online, Sheer testing → then the 87 songs not found. Full to-do = Roadmap section below.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
+
+## 🗺️ Roadmap / to-do (updated 2026-11-22)
+**Phase 1 – Login (only Sheer)** ✅ done (v0.2)
+
+**Phase 2 – Better app for me**
+- ✅ Chord diagrams (v0.3)
+- 🚧 Easier with capo (v0.4) + 👤 My Profile (capo, level, guitar)
+- ⬜ The 87 songs not found – search again / add by hand
+- ⬜ Songs with no chords – another source
+- ⬜ **Recommended guitar per song** (classical / acoustic / electric) – Sheer's idea; match with "My guitar" in My Profile
+
+**Phase 3 – CV-ready**
+- ⬜ Clean up the look
+- ⬜ Move the chord data behind the login (v0.2 known limit)
+- ⬜ Demo account (small safe sample)
+- ⬜ Case study page · screenshots + short video
+
+**Phase 4 – Other users**
+- ⬜ Open sign-up
+- ⬜ **Smart welcome setup** – Sheer's idea: think through the setup questions (chords I know, capo, level, guitar…), and let the user **start using the app while the playlist scan runs** – show songs as soon as their chords are found
+- ⬜ Import your own playlist · find chords for any song
+- ⬜ Copyright check · proper email sender (not Gmail)
 
 ## Tech notes
 - Git identity for this repo only: sheerm0162 / GitHub noreply email (global Git stays the work email).

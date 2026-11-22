@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import ChordDiagram from '../components/ChordDiagram.jsx'
-import { useCapoSetting } from '../settings.js'
 
 // My Chords screen: tap a chord to mark that you know it (tap again to unmark),
 // or switch to "See how to play" and tap a chord to see its diagram.
@@ -28,7 +27,6 @@ function ChordGrid({ chords, knownChords, shown, onTap }) {
 export default function MyChords({ library, knownChords, setKnownChords, goBack }) {
   const [mode, setMode] = useState('mark') // 'mark' = tap marks I know · 'see' = tap shows the diagram
   const [shown, setShown] = useState(null) // chord whose diagram is open
-  const { useCapo, setUseCapo } = useCapoSetting()
 
   // Every chord that appears in our songs, and how many songs use it.
   const uses = new Map()
@@ -54,12 +52,6 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
       <button className="back" onClick={goBack}>← Back</button>
       <h2>✋ My Chords</h2>
       <p className="muted">You know {knownChords.length} chords.</p>
-
-      {/* Tools: with a capo, more songs become playable with the chords I know (#36, off by default) */}
-      <label className="switch-row">
-        <input type="checkbox" checked={useCapo} onChange={(e) => setUseCapo(e.target.checked)} />
-        <span>I play with a capo <span className="muted small">– shows songs you can play with easier chords + a capo</span></span>
-      </label>
 
       <div className="filters">
         <span className="muted">Tap to:</span>

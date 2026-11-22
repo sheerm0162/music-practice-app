@@ -10,6 +10,7 @@ import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
+import MyProfile from './pages/MyProfile.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
 import { CapoContext } from './settings.js'
@@ -44,6 +45,8 @@ function MainAppInner({ email }) {
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
+  const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
+  const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
 
   function showSong(song, from) {
     setOpenSong(song)
@@ -83,9 +86,12 @@ function MainAppInner({ email }) {
         weekDays={daysThisWeek(practiceDays)}
         weekGoal={weekGoal}
         goTo={setPage}
-        email={email}
       />
     )
+  }
+
+  if (page === 'profile') {
+    return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} goBack={goHome} />
   }
 
   if (page === 'chords') {

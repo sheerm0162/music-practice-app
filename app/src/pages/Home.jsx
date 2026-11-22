@@ -1,10 +1,9 @@
 import { playableSongs } from '../logic/songs.js'
 import { playableWithCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
-import { supabase } from '../supabase.js'
 
-// Home screen: streak + 4 menu buttons with live numbers + who is logged in.
-export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo, email }) {
+// Home screen: streak + 4 menu buttons with live numbers + 👤 My Profile.
+export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo }) {
   const withChords = library.filter((s) => s.chords)
   const canPlay = playableSongs(library, knownChords).length
   const { useCapo } = useCapoSetting()
@@ -16,7 +15,10 @@ export default function Home({ library, knownChords, streakWeeks, weekDays, week
     <div className="page">
       <header className="home-header">
         <h1>🎸 My Practice</h1>
-        <span className="streak">🔥 {streakWeeks} {streakWeeks === 1 ? 'week' : 'weeks'}</span>
+        <div className="row">
+          <span className="streak">🔥 {streakWeeks} {streakWeeks === 1 ? 'week' : 'weeks'}</span>
+          <button className="profile-btn" onClick={() => goTo('profile')} title="My Profile" aria-label="My Profile">👤</button>
+        </div>
       </header>
 
       <button className="menu-card" onClick={() => goTo('playlist')}>
@@ -40,10 +42,6 @@ export default function Home({ library, knownChords, streakWeeks, weekDays, week
         <span className="menu-sub">This week: {weekDays} / {weekGoal} days</span>
       </button>
 
-      {/* Log out: your data stays saved in your account. */}
-      <p className="muted logout">
-        {email} · <button className="link-btn" onClick={() => supabase.auth.signOut()}>Log out</button>
-      </p>
     </div>
   )
 }

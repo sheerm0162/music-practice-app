@@ -200,23 +200,116 @@ button.chip { cursor: pointer; font-family: inherit; }
   background: none; border: none; border-radius: 16px; padding: 6px 2px; cursor: pointer;
   color: var(--muted, #888); font: inherit;
 }
-.tab-icon { font-size: 20px; line-height: 1; filter: grayscale(1); opacity: 0.7; }
+.tab-icon { opacity: 0.75; }
 .tab-label { font-size: 11px; font-weight: 600; }
 .tab.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
-.tab.active .tab-icon { filter: none; opacity: 1; }
-/* Home dashboard (#41) */
-.dash-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.dash-card .row { display: flex; justify-content: space-between; align-items: center; }
+.tab.active .tab-icon { opacity: 1; }
+/* Home dashboard (#41) – new look (#42) */
+h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
+.home-head { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.home-head h1 { font-size: 30px; margin: 0; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card-col { display: flex; flex-direction: column; gap: 2px; }
+
+.hero-card {
+  display: flex; align-items: center; gap: 14px; text-align: start; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff;
+  border: none; border-radius: 22px; padding: 16px 18px; font: inherit; box-shadow: var(--shadow);
+}
+.hero-text { display: flex; flex-direction: column; gap: 2px; }
+.hero-text b { font-size: 22px; font-weight: 800; }
+.hero-link { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+.color-card { border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; color: #fff; box-shadow: var(--shadow); }
+.color-card b { font-size: 17px; font-weight: 800; }
+.color-card.pink { background: linear-gradient(135deg, var(--pink-2), var(--pink)); }
+.color-card.orange { background: linear-gradient(135deg, var(--orange-2), var(--orange)); }
+.color-card.teal { background: linear-gradient(135deg, var(--teal-2), var(--teal)); }
+.color-card.blue { background: linear-gradient(135deg, var(--blue-2), var(--blue)); }
+.card-kicker { font-size: 13px; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.04em; }
+.big-chord { font-size: 34px; font-weight: 800; line-height: 1.1; }
+
 .week-dots { display: flex; justify-content: space-between; gap: 4px; }
-.week-dots .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--border); }
-.week-dots .dot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.week-dots .dot.today { outline: 2px solid var(--accent); outline-offset: 2px; }
-.big-btn { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-.big-btn.done { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.week-dots .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.22); }
+.week-dots .dot.on { background: #fff; color: var(--pink); }
+.week-dots .dot.today { outline: 2px solid #fff; outline-offset: 2px; }
+
+.white-btn { background: #fff; color: var(--text); border: none; border-radius: 14px; padding: 11px 14px; font: inherit; font-weight: 800; cursor: pointer; }
+.white-btn.done { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+.glass-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.2); border: none; border-radius: 14px; padding: 10px 12px; font: inherit; color: #fff; cursor: pointer; text-align: start; }
+.glass-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glass-chip { flex: none; background: #fff; color: var(--teal); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; }
+
 .dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; color: var(--text); cursor: pointer; }
-.stat-num { font-size: 26px; font-weight: 700; color: var(--accent); }
-.stat-label { font-size: 12px; color: var(--muted); text-align: center; }
-.dash-song { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font: inherit; color: var(--text); cursor: pointer; text-align: start; }
-.dash-song-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.link-btn.left { align-self: flex-start; padding: 0; }
+.stat { background: var(--soft); border: none; border-radius: 18px; padding: 14px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; color: var(--text); cursor: pointer; }
+.stat-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+.stat-label { font-size: 12px; color: var(--muted); text-align: center; font-weight: 600; }
+.color-card .row { flex-wrap: nowrap; }
+.mascot { flex: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.12)); }
+
+/* ================= Retro design (#42 option B) =================
+   Cream paper, cobalt blue, black lines, bold condensed titles, a handwritten touch, line-drawing mascots. */
+:root[data-theme='retro'] {
+  --bg: #f3ecdc; --card: #f3ecdc; --soft: #ebe2cc;
+  --text: #121212; --muted: #5f584a;
+  --accent: #1f3fbf; --accent-2: #1f3fbf;
+  --border: #121212;
+  --shadow: none;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='retro'] {
+    --bg: #101a45; --card: #101a45; --soft: #18245a;
+    --text: #f3ecdc; --muted: #b9b3a3;
+    --accent: #f3ecdc; --accent-2: #f3ecdc;
+    --border: #f3ecdc;
+  }
+}
+[data-theme='retro'] h1, [data-theme='retro'] h2 { font-family: 'Anton', 'Impact', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; }
+[data-theme='retro'] .home-head h1 { font-size: 46px; line-height: 1; color: var(--accent); }
+[data-theme='retro'] .home-head .muted { font-family: 'Caveat', cursive; font-size: 22px; color: var(--text); }
+
+/* hero = the blue poster card */
+[data-theme='retro'] .hero-card { background: #1f3fbf; color: #f3ecdc; border-radius: 6px; border: 1.5px solid var(--border); }
+[data-theme='retro'] .hero-text b { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 30px; line-height: 1.05; }
+[data-theme='retro'] .hero-link { font-family: 'Caveat', cursive; font-size: 20px; opacity: 1; }
+
+/* colorful cards -> flat paper cards with a black line */
+[data-theme='retro'] .color-card { background: var(--card) !important; color: var(--text); border: 1.5px solid var(--border); border-radius: 6px; }
+[data-theme='retro'] .color-card b { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 20px; letter-spacing: 0.02em; }
+[data-theme='retro'] .card-kicker { font-family: 'Caveat', cursive; text-transform: none; font-size: 21px; letter-spacing: 0; opacity: 1; }
+[data-theme='retro'] .big-chord { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 48px; color: var(--accent); }
+[data-theme='retro'] .week-dots .dot { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+[data-theme='retro'] .week-dots .dot.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+[data-theme='retro'] .week-dots .dot.today { outline-color: var(--accent); }
+[data-theme='retro'] .white-btn { background: var(--accent); color: var(--bg); border-radius: 999px; font-weight: 700; }
+[data-theme='retro'] .white-btn.done { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+[data-theme='retro'] .glass-row { background: transparent; color: var(--text); border-radius: 0; border-top: 1px solid var(--border); padding: 10px 2px; }
+[data-theme='retro'] .glass-chip { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+[data-theme='retro'] .stat { background: transparent; border: 1.5px solid var(--border); border-radius: 6px; }
+[data-theme='retro'] .stat-num { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 34px; }
+
+/* mascots -> one-color line drawings (like the reference's cat) */
+[data-theme='retro'] .mascot { filter: none; color: var(--text); }
+[data-theme='retro'] .hero-card .mascot { color: #f3ecdc; }
+[data-theme='retro'] .mascot .m-body,
+[data-theme='retro'] .mascot .m-flame,
+[data-theme='retro'] .mascot .m-flame2 { fill: transparent; stroke: currentColor; stroke-width: 3.5; }
+[data-theme='retro'] .mascot .m-flame, [data-theme='retro'] .mascot .m-flame2 { display: none; }
+[data-theme='retro'] .mascot .m-eye { fill: currentColor; }
+[data-theme='retro'] .mascot .m-line { stroke: currentColor; }
+[data-theme='retro'] .mascot .m-shine { fill: var(--bg); }
+[data-theme='retro'] .hero-card .mascot .m-shine { fill: #1f3fbf; }
+[data-theme='retro'] .mascot .m-cheek { display: none; }
+
+/* tab bar: paper + black line, active = blue underline */
+[data-theme='retro'] .tab-bar { background: var(--bg); border-top: 1.5px solid var(--border); box-shadow: none; }
+[data-theme='retro'] .tab { color: var(--muted); border-radius: 0; }
+[data-theme='retro'] .tab.active { background: none; color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* the rest of the app (lists, chips, filters) – flat + lines */
+[data-theme='retro'] .song-row, [data-theme='retro'] .menu-card, [data-theme='retro'] .chord,
+[data-theme='retro'] .search, [data-theme='retro'] .guitar-box, [data-theme='retro'] .capo-box { border-radius: 6px; border-color: var(--border); }
+[data-theme='retro'] .filter { border-color: var(--border); }
+[data-theme='retro'] .filter.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }

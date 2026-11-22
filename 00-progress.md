@@ -55,6 +55,7 @@
 **Phase 3 – CV-ready** (Sheer: do Phase 3 before the Phase 2 leftovers)
 - 🚧 Clean up the look – ✅ bottom tab bar (Home · Playlist · Practice · Chords · Profile) instead of ← Back on main pages (#40); more look work next
 - ✅ Home = **my dashboard** (#41): this week + I practiced today, 3 big numbers, next chord to learn, almost there (1 chord away), wishlist
+- 🚧 **New design – 2 options to compare** (#42): 🎨 Playful (white + purple, colorful cards, cute guitar-pick mascots) and 📼 Retro (cream paper, cobalt blue, bold condensed titles, handwritten touch, line-drawing mascots). Switch: My Profile → Design. Step 1 = base + Home + tab-bar icons ✅; Sheer picks one → step 2 = all other screens in that style
 - ⬜ Move the chord data behind the login (v0.2 known limit)
 - ⬜ Demo account (small safe sample)
 - ⬜ Case study page · screenshots + short video

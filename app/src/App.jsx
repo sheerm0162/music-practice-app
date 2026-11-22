@@ -24,17 +24,21 @@ function MainApp({ email }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
+  const [design, setDesign] = usePersistentState('designTheme', 'playful') // 'playful' | 'retro' (#42 – two options to compare)
+  useEffect(() => {
+    document.documentElement.dataset.theme = design
+  }, [design])
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} guitar={guitar} setGuitar={setGuitar} />
+        <MainAppInner email={email} guitar={guitar} setGuitar={setGuitar} design={design} setDesign={setDesign} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
   )
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, guitar, setGuitar }) {
+function MainAppInner({ email, guitar, setGuitar, design, setDesign }) {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -104,7 +108,7 @@ function MainAppInner({ email, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} goBack={goHome} />
+      return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} design={design} setDesign={setDesign} />
     }
 
     if (page === 'chords') {

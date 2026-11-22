@@ -1,22 +1,33 @@
 :root {
-  --bg: #f6f4ef;
+  /* New look (#42): white + purple, colorful cards, music mascots */
+  --bg: #ffffff;
   --card: #ffffff;
-  --text: #1d1b16;
-  --muted: #6b665c;
-  --accent: #e2572b;
-  --border: #e6e1d6;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --soft: #f4f2f8;          /* light gray-purple fields, like the reference */
+  --text: #1c1830;
+  --muted: #77718a;
+  --accent: #7b4ae2;        /* main purple */
+  --accent-2: #a77bf3;
+  --border: #ece8f3;
+  --pink: #f06a9a;   --pink-2: #ff9bb8;
+  --orange: #ff8a3d; --orange-2: #ffb347;
+  --teal: #22b8b0;   --teal-2: #4fd6c4;
+  --blue: #5b7cf0;   --blue-2: #8aa4ff;
+  --shadow: 0 6px 20px rgba(60, 30, 120, 0.08);
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17161a;
-    --card: #222127;
-    --text: #f3f1ec;
-    --muted: #a39e94;
-    --accent: #ff7a4d;
-    --border: #34323a;
+    --bg: #14121b;
+    --card: #1f1c29;
+    --soft: #29253a;
+    --text: #f3f0fa;
+    --muted: #a59fb8;
+    --accent: #a98bff;
+    --accent-2: #c7b2ff;
+    --border: #2f2a40;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   }
 }
 body { margin: 0; background: var(--bg); }

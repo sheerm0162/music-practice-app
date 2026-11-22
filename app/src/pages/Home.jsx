@@ -2,8 +2,9 @@ import { playableSongs, missingChords, nextChordsToLearn, songKey } from '../log
 import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
+import Mascot from '../components/Mascot.jsx'
 
-// Home = my dashboard (#41). Every block leads to an action: practice, learn a chord, play a song.
+// Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
 export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong }) {
   const { useCapo } = useCapoSetting()
   const canPlayNow = playableSongs(library, knownChords)
@@ -28,12 +29,12 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
   // 3. The one chord that unlocks the most songs
   const next = nextChordsToLearn(library, knownChords)[0]
 
-  // 4. Songs only ONE chord away (as written; with capo if the capo switch is on)
+  // 4. Songs only ONE chord away (as written; skip songs already playable with capo if the switch is on)
   const almost = library
     .filter((s) => {
       const miss = missingChords(s, knownChords)
       if (!miss || miss.length !== 1) return false
-      if (useCapo && bestCapo(s, knownChords)?.missing.length === 0) return false // already playable with capo
+      if (useCapo && bestCapo(s, knownChords)?.missing.length === 0) return false
       return true
     })
     .slice(0, 3)
@@ -45,18 +46,30 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
     (s) => canPlayKeys.has(songKey(s)) || (useCapo && bestCapo(s, knownChords)?.missing.length === 0)
   ).length
 
+  const dateText = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+
   return (
     <div className="page">
-      <header className="home-header">
-        <h1>🎸 My Practice</h1>
-        <span className="streak">🔥 {streakWeeks} {streakWeeks === 1 ? 'week' : 'weeks'}</span>
+      <header className="home-head">
+        <span className="muted">{dateText}</span>
+        <h1>Let's play</h1>
       </header>
 
+      {/* Streak hero */}
+      <button className="hero-card" onClick={() => goTo('progress')}>
+        <Mascot mood={streakWeeks > 0 ? 'fire' : 'happy'} color="orange" size={84} />
+        <span className="hero-text">
+          <b>{streakWeeks > 0 ? `${streakWeeks}-week streak!` : 'Start your streak'}</b>
+          <span>{streakWeeks > 0 ? "You're on fire – keep going" : `Practice ${weekGoal} days this week`}</span>
+          <span className="hero-link">See my progress ›</span>
+        </span>
+      </button>
+
       {/* 1. This week */}
-      <section className="dash-card">
+      <section className="color-card pink">
         <div className="row">
           <b>This week</b>
-          <button className="link-btn" onClick={() => goTo('progress')}>{doneDays} / {weekGoal} days ›</button>
+          <span>{doneDays} / {weekGoal} days</span>
         </div>
         <div className="week-dots">
           {week.map((d, i) => (
@@ -65,8 +78,8 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
             </span>
           ))}
         </div>
-        <button className={practicedToday ? 'big-btn done' : 'big-btn'} onClick={togglePracticed}>
-          {practicedToday ? '✅ Practiced today' : 'I practiced today'}
+        <button className={practicedToday ? 'white-btn done' : 'white-btn'} onClick={togglePracticed}>
+          {practicedToday ? '✓ Practiced today' : 'I practiced today'}
         </button>
       </section>
 
@@ -82,42 +95,52 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         </button>
         <button className="stat" onClick={() => goTo('playlist')}>
           <span className="stat-num">{songsIKnow}</span>
-          <span className="stat-label">songs I know 🎸</span>
+          <span className="stat-label">songs I know</span>
         </button>
       </section>
 
       {/* 3. Next chord */}
       {next && (
-        <section className="dash-card">
-          <b>🔓 Next chord to learn: {next.chord}</b>
-          <span className="muted">Unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</span>
-          <button className="big-btn" onClick={() => goTo('byChord', next.chord)}>See how to play {next.chord}</button>
+        <section className="color-card orange">
+          <div className="row">
+            <span className="card-col">
+              <span className="card-kicker">Next chord to learn</span>
+              <span className="big-chord">{next.chord}</span>
+              <span>Unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</span>
+            </span>
+            <Mascot mood="wow" color="purple" size={64} />
+          </div>
+          <button className="white-btn" onClick={() => goTo('byChord', next.chord)}>See how to play {next.chord}</button>
         </section>
       )}
 
       {/* 4. Almost there */}
       {almost.length > 0 && (
-        <section className="dash-card">
-          <b>🎯 Almost there – 1 chord away</b>
+        <section className="color-card teal">
+          <b>Almost there – 1 chord away</b>
           {almost.map((s) => (
-            <button key={songKey(s)} className="dash-song" onClick={() => onOpenSong(s)}>
-              <span className="dash-song-title">{s.title}</span>
-              <span className="muted small">missing <span className="chip missing">{missingChords(s, knownChords)[0]}</span></span>
+            <button key={songKey(s)} className="glass-row" onClick={() => onOpenSong(s)}>
+              <span className="glass-title">{s.title}</span>
+              <span className="glass-chip">+ {missingChords(s, knownChords)[0]}</span>
             </button>
           ))}
         </section>
       )}
 
       {/* 5. Wishlist */}
-      <section className="dash-card">
-        <b>⭐ Wishlist</b>
-        {wish.length === 0 ? (
-          <span className="muted">No songs yet – tap ⭐ on a song to add it.</span>
-        ) : (
-          <button className="link-btn left" onClick={() => goTo('playlist')}>
-            {wishCanPlay} of {wish.length} you can play now ›
-          </button>
-        )}
+      <section className="color-card blue">
+        <div className="row">
+          <span className="card-col">
+            <b>Wishlist</b>
+            {wish.length === 0 ? (
+              <span>No songs yet – tap ⭐ on a song to add it.</span>
+            ) : (
+              <span>{wishCanPlay} of {wish.length} you can play now</span>
+            )}
+          </span>
+          <Mascot mood="cool" color="pink" size={56} />
+        </div>
+        {wish.length > 0 && <button className="white-btn" onClick={() => goTo('playlist')}>Open my playlist</button>}
       </section>
     </div>
   )

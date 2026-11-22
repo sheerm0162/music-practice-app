@@ -8,8 +8,15 @@
     <!-- Private app: ask search engines (Google etc.) not to list it -->
     <meta name="robots" content="noindex, nofollow" />
     <!-- Installable app: name, icon, colors -->
+    <!-- Apply the saved design before the app loads (no flash of the other design) -->
+    <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('designTheme'))||'playful'}catch(e){}</script>
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14121b" media="(prefers-color-scheme: dark)" />
+    <!-- Font: Nunito (rounded, friendly – new look #42) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Anton&family=Space+Grotesk:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet" />
     <!-- iPhone "Add to Home Screen": icon + open full screen like a real app -->
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

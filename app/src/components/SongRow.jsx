@@ -1,4 +1,5 @@
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
+import { bestCapo } from '../logic/capo.js'
 
 // One song in a list: status, name, chord tags (missing = red), ▶ link, 🎸 / ⭐ marks.
 // Used on My Playlist, Practice and Play by Chord.
@@ -6,7 +7,10 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
   const key = songKey(song)
   const m = marks[key] || {}
   const missing = missingChords(song, knownChords)
-  const status = missing === null ? 'none' : missing.length === 0 ? 'canPlay' : 'notYet'
+  // Not playable as written? Maybe with a capo (v0.4) → show the easy chords + "Capo N".
+  const capo = missing && missing.length > 0 ? bestCapo(song, knownChords) : null
+  const withCapo = capo && capo.missing.length === 0
+  const status = missing === null ? 'none' : missing.length === 0 || withCapo ? 'canPlay' : 'notYet'
 
   function toggleMark(type) {
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
@@ -24,8 +28,9 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
         </span>
         {song.chords && (
           <div className="chip-row">
-            {song.chords.map((c) => (
-              <span key={c} className={missing.includes(c) ? 'chip missing' : 'chip'}>{c}</span>
+            {withCapo && <span className="chip capo">Capo {capo.capo}</span>}
+            {(withCapo ? capo.chords : song.chords).map((c) => (
+              <span key={c} className={!withCapo && missing.includes(c) ? 'chip missing' : 'chip'}>{c}</span>
             ))}
           </div>
         )}

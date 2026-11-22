@@ -169,3 +169,8 @@ a.play-btn { text-decoration: none; }
 button.chip { cursor: pointer; font-family: inherit; }
 .diagram-sticky { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .shape-title { font-weight: 600; min-width: 150px; text-align: center; }
+
+/* Easier with capo (v0.4) */
+.capo-box { background: var(--card); border: 1px dashed var(--accent); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.capo-box p { margin: 0; }
+.chip.capo { background: var(--accent); border-color: var(--accent); color: #fff; }

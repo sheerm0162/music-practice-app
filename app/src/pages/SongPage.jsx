@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
+import { bestCapo } from '../logic/capo.js'
 
 // Song page: chords, link to the chord site, and your own pasted chord sheet.
 export default function SongPage({ song, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
@@ -12,6 +13,7 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
   const missing = missingChords(song, knownChords) || []
   const link = chordSiteLink(song)
   const [shownChord, setShownChord] = useState(null) // chord whose diagram is open
+  const capo = missing.length > 0 ? bestCapo(song, knownChords) : null // easier with a capo? (v0.4)
 
   function toggleMark(type) {
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
@@ -70,6 +72,34 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
             ))}
           </div>
           <p className="muted small">Tap a chord to see how to play it.</p>
+
+          {/* Easier with capo (v0.4): same sound, chords I know better */}
+          {capo && (
+            <div className="capo-box">
+              <b>Easier with capo</b>
+              <p className="muted">
+                {capo.capo === 0 ? 'No capo' : `Capo on fret ${capo.capo}`} → play:
+                {song.capo > 0 && ` (the chord page uses capo ${song.capo} – this replaces it)`}
+              </p>
+              <div className="chip-row">
+                {capo.chords.map((c) => (
+                  <button key={c} className={(capo.missing.includes(c) ? 'chip big missing' : 'chip big') + (shownChord === c ? ' shown' : '')}
+                    onClick={() => setShownChord(shownChord === c ? null : c)}>{c}</button>
+                ))}
+              </div>
+              {capo.missing.length > 0 ? (
+                <p className="muted small">
+                  {capo.missing.length} new {capo.missing.length === 1 ? 'chord' : 'chords'} instead of {missing.length}.
+                </p>
+              ) : (
+                <p className="muted small">✅ You know all these chords!</p>
+              )}
+              <p className="muted small">
+                Reading the chord page: {capo.translate.map((t) => `${t.from} → ${t.to}`).join(' · ')}
+              </p>
+            </div>
+          )}
+
           {shownChord && <ChordDiagram key={shownChord} chord={shownChord} />}
         </>
       ) : (

@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { playableSongs, nextChordsToLearn, songKey } from '../logic/songs.js'
 import SongRow from '../components/SongRow.jsx'
+import { playableWithCapo } from '../logic/capo.js'
 
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
 
 // Practice screen: recommendations + best next chord + "Play by chord".
 export default function Practice({ library, knownChords, marks, setMarks, onOpenSong, goTo, goBack }) {
   // NEW songs I can play: playable, and not marked "I know this song". Easiest first.
-  const recommended = playableSongs(library, knownChords)
+  // Also songs I can play with a capo (v0.4) – after the no-capo ones of the same level.
+  const capoSongs = new Set(playableWithCapo(library, knownChords))
+  const recommended = [...playableSongs(library, knownChords), ...capoSongs]
     .filter((s) => !(marks[songKey(s)] || {}).known)
-    .sort((a, b) => (LEVEL[a.difficulty] || 9) - (LEVEL[b.difficulty] || 9))
+    .sort((a, b) => (LEVEL[a.difficulty] || 9) - (LEVEL[b.difficulty] || 9) || capoSongs.has(a) - capoSongs.has(b))
 
   // Songs I marked "I know this song".
   const knownSongs = library.filter((s) => (marks[songKey(s)] || {}).known)

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { missingChords, songKey } from '../logic/songs.js'
+import { bestCapo } from '../logic/capo.js'
 import SongRow from '../components/SongRow.jsx'
 
 // Filters at the top of the list.
 const FILTERS = [
   { id: 'chords', label: 'With chords' },
   { id: 'canPlay', label: '✅ Can play' },
+  { id: 'capo', label: 'With capo' },
   { id: 'notYet', label: '🔒 Not yet' },
   { id: 'known', label: '🎸 I know' },
   { id: 'wish', label: '⭐ Wishlist' },
@@ -17,11 +19,12 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
   const [filter, setFilter] = useState('chords')
   const [search, setSearch] = useState('')
 
-  // Status of one song: can play / not yet / no chords.
+  // Status of one song: can play / can play with capo / not yet / no chords.
   function status(song) {
     const missing = missingChords(song, knownChords)
     if (missing === null) return 'none'
-    return missing.length === 0 ? 'canPlay' : 'notYet'
+    if (missing.length === 0) return 'canPlay'
+    return bestCapo(song, knownChords)?.missing.length === 0 ? 'capo' : 'notYet'
   }
 
   // Read the file the user picked and send its text up to App.
@@ -37,7 +40,8 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
     const m = marks[songKey(song)] || {}
     const s = status(song)
     if (filter === 'chords' && s === 'none') return false
-    if (filter === 'canPlay' && s !== 'canPlay') return false
+    if (filter === 'canPlay' && s !== 'canPlay' && s !== 'capo') return false // capo songs count as playable (#33)
+    if (filter === 'capo' && s !== 'capo') return false
     if (filter === 'notYet' && s !== 'notYet') return false
     if (filter === 'known' && !m.known) return false
     if (filter === 'wish' && !m.wish) return false

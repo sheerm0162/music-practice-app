@@ -50,7 +50,7 @@
 - ⬜ English → Hebrew song names automatically (needs AI; done by hand today) – Phase 4 for other users
 - ⬜ Songs with no chords – another source
 - ✅ **Recommended guitar per song** (v0.5, `09-guitar-type-scope.md`, #39): ⚡/🪕 mark only, never hides; 37 songs marked; user can change it
-- ✅ **More guitar marks** (#49, #50, 2026-11-22): AI check per song (`data/guitar-ai-check.json`) + MusicBrainz artist styles (`tools/artist_styles.py` → `data/artist-styles.json`, only the 69 artists needed – MusicBrainz is slow/busy) → `tools/guitar_marks.py` → `data/guitar-marks.json` (6th file in `app_data`). 37 → 133 marks; 6 wrong marks removed. Sheer agreed 10/10 ✅. Two levels (#50): strong = "Best on electric" (tag in lists) / soft = "Electric on the original – any guitar works" (song page only). 11 "likely" without support (e.g. David Broza, nylon) – no mark for now
+- ✅ **More guitar marks** (#49, #50, 2026-11-22): AI check per song (`data/guitar-ai-check.json`) + MusicBrainz artist styles (`tools/artist_styles.py` → `data/artist-styles.json`, only the 69 artists needed – MusicBrainz is slow/busy) → `tools/guitar_marks.py` → `data/guitar-marks.json` (6th file in `app_data`). 37 → 133 marks; 6 wrong marks removed. Sheer agreed 10/10 ✅. Online ✅ (data uploaded). Two levels (#50): strong = "Best on electric" (tag in lists) / soft = "Electric on the original – any guitar works" (song page only). 11 "likely" without support (e.g. David Broza, nylon) – no mark for now
 
 **Phase 3 – CV-ready** (Sheer: do Phase 3 before the Phase 2 leftovers)
 - 🚧 Clean up the look – ✅ bottom tab bar (Home · Playlist · Practice · Chords · Profile) instead of ← Back on main pages (#40); more look work next

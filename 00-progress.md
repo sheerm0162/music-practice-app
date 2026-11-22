@@ -35,7 +35,7 @@
 12. ✅ **v0.3 Chord diagrams DONE (2026-11-22)** – scope `07-chord-diagrams-scope.md`, decisions #25–31. chords-db (MIT) + own SVG (`src/components/ChordDiagram.jsx`, `src/logic/diagrams.js`), power chords + easy versions added by us, shape titles. Shows in Play by Chord (top), My Chords (👀 See how to play), Song page (tap a chord). 93% coverage.
 13. ✅ **v0.4 Easier with capo + 👤 My Profile – DONE (2026-11-22)** – scope `08-capo-scope.md`, decisions #32–36. `src/logic/capo.js` (best capo 0–7, fewest missing, lowest capo), "Capo N" in lists, Home "+ Y with capo", song page box + chord translation. Capo switch OFF by default (My Chords, synced). Tested by Sheer.
 **Roadmap note:** Phase 4 gets a **welcome setup** for new users (which chords you know, capo yes/no).
-**▶ WHERE WE STOPPED (2026-11-22):** Phase 3 started (Sheer: Phase 3 before the Phase 2 leftovers). ✅ Bottom tab bar (#40) + Home dashboard (#41) – both tested by Sheer on iPhone. New design: Sheer chose 🎨 **Playful** (#44) – Pixel removed, no design switch. Step 1 (Home + tab bar) online. **Next:** step 2 = restyle all other screens in Playful, then chord data behind login. Full to-do = Roadmap section below.
+**▶ WHERE WE STOPPED (2026-11-22):** Phase 3 started (Sheer: Phase 3 before the Phase 2 leftovers). ✅ Bottom tab bar (#40) + Home dashboard (#41) – both tested by Sheer on iPhone. New design: Sheer chose 🎨 **Playful** (#44) – Pixel removed, no design switch. Step 1 (Home + tab bar) online. Then (Sheer: design at the end) built #45 data behind login, #46 demo, #47 case study – all on the computer, NOT deployed. **Next:** Sheer runs the SQL + Upload data → deploy all three → video. Design step 2 at the end. Full to-do = Roadmap section below.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## 🗺️ Roadmap / to-do (updated 2026-11-22)
@@ -56,9 +56,10 @@
 - 🚧 Clean up the look – ✅ bottom tab bar (Home · Playlist · Practice · Chords · Profile) instead of ← Back on main pages (#40); more look work next
 - ✅ Home = **my dashboard** (#41): this week + I practiced today, 3 big numbers, next chord to learn, almost there (1 chord away), wishlist
 - 🚧 **New design = 🎨 Playful** (#42–#44: compared with Retro, then Pixel; Sheer chose Playful, others removed). Step 1 = base + Home + tab-bar icons ✅ · ⬜ step 2 = all other screens (Playlist, Practice, Chords, Profile, Song, Progress, Login)
-- ⬜ Move the chord data behind the login (v0.2 known limit)
-- ⬜ Demo account (small safe sample)
-- ⬜ Case study page · screenshots + short video
+- 🚧 **Chord data behind the login** (#45) – code done (private table `app_data`, device copy for offline, cleared on log out). ⬜ **Sheer:** run `supabase/02-app-data.sql` → localhost Profile → ⬆️ Upload data → then deploy. **Do NOT deploy before the upload** (the online app would show no songs)
+- ✅ **Demo** (#46) – "Try the demo" on the login page, 31 sample songs (`tools/make_demo.py` → `app/src/demo/demo-data.json`), saved as `demo:…` on the device only, never synced. Built, not online yet
+- 🚧 **Case study page** (#47) – `/case-study`, public, screenshots from the demo (`app/public/case-study/`). ⬜ Sheer records the 60s video (`11-video-script.md`) → `demo.mp4` + `HAS_VIDEO = true`. Built, not online yet
+- ⬜ (end of Phase 3) finish the design: other screens in Playful (Sheer: design at the end)
 
 **Phase 4 – Other users**
 - ⬜ Open sign-up

@@ -12,6 +12,7 @@ import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
 import MyProfile from './pages/MyProfile.jsx'
+import CaseStudy from './pages/CaseStudy.jsx'
 import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
@@ -270,6 +271,10 @@ function App() {
     }
   }, [userId])
 
+  // Public case study page (#47) – no login needed.
+  if (window.location.pathname.replace(/\/$/, '') === '/case-study') {
+    return <CaseStudy onDemo={() => { startDemo(); window.location.href = '/' }} />
+  }
   if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} />
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
   if (!session) return <Login onDemo={tryDemo} />

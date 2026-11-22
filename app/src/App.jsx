@@ -15,7 +15,7 @@ import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
 import { CapoContext, GuitarContext } from './settings.js'
-import { weekStreak, daysThisWeek } from './logic/progress.js'
+import { weekStreak } from './logic/progress.js'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
@@ -92,10 +92,13 @@ function MainAppInner({ email, guitar, setGuitar }) {
         <Home
           library={library}
           knownChords={knownChords}
+          marks={marks}
+          practiceDays={practiceDays}
+          setPracticeDays={setPracticeDays}
           streakWeeks={weekStreak(practiceDays, weekGoal)}
-          weekDays={daysThisWeek(practiceDays)}
           weekGoal={weekGoal}
-          goTo={setPage}
+          goTo={goTo}
+          onOpenSong={(song) => showSong(song, 'home')}
         />
       )
     }

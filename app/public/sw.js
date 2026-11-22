@@ -2,11 +2,30 @@
 // - Pages (index.html): internet first (to get updates), the saved copy when offline.
 // - App files (/assets/… have a unique name per version), icons, fonts: the saved copy first.
 // - Supabase (login, my data) is NEVER saved here – the app handles that itself.
-const CACHE = 'guitar-v1'
+const CACHE = 'guitar-v2' // v2: also saves the app's code files at install (#51)
 const START = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png', '/favicon.svg']
 
+// Install: save the start files AND the app's code (JS/CSS in /assets/, fonts) that the page needs.
+// Without the code files the iPhone opens an empty page offline after the app was fully closed (#51).
+async function saveAppFiles() {
+  const c = await caches.open(CACHE)
+  await c.addAll(START)
+  const html = await (await c.match('/')).text()
+  const files = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) || [])]
+  await c.addAll(files)
+  // Google Fonts stylesheet (another site → saved as-is, "opaque")
+  for (const url of html.match(/https:\/\/fonts\.googleapis\.com\/css2[^"']+/g) || []) {
+    const href = url.replace(/&amp;/g, '&')
+    try {
+      await c.put(href, await fetch(href, { mode: 'no-cors' }))
+    } catch {
+      /* fonts are nice-to-have */
+    }
+  }
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(START)).then(() => self.skipWaiting()))
+  e.waitUntil(saveAppFiles().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (e) => {
@@ -35,7 +54,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => saveCopy('/', res))
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match('/', { ignoreVary: true }))
+        .then((res) => res || Response.error())
     )
     return
   }
@@ -44,7 +64,8 @@ self.addEventListener('fetch', (e) => {
   const ours = url.origin === self.location.origin
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
   if (ours || fonts) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => saveCopy(req, res))))
+    // ignoreVary: the browser asks for code files a bit differently than we saved them – still the same file
+    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => saveCopy(req, res))))
   }
   // everything else (Supabase…) goes straight to the internet
 })

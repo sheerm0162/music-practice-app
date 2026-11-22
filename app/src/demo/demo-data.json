@@ -591,23 +591,28 @@
   },
   "Paint It, Black|The Rolling Stones": {
    "type": "electric",
-   "why": "the original recording + artist style: rock"
+   "why": "the original recording + artist style: rock",
+   "soft": true
   },
   "Chasing Cars|Snow Patrol": {
    "type": "electric",
-   "why": "the original recording + artist style: alternative rock"
+   "why": "the original recording + artist style: alternative rock",
+   "soft": true
   },
   "Otherside|Red Hot Chili Peppers": {
    "type": "electric",
-   "why": "the original recording + artist style: funk rock"
+   "why": "the original recording + artist style: funk rock",
+   "soft": true
   },
   "Twist and Shout|The Beatles": {
    "type": "electric",
-   "why": "the original recording + artist style: rock"
+   "why": "the original recording + artist style: rock",
+   "soft": true
   },
   "Live Forever (Remastered)|Oasis": {
    "type": "electric",
-   "why": "the original recording + artist style: britpop"
+   "why": "the original recording + artist style: britpop",
+   "soft": true
   }
  }
 }

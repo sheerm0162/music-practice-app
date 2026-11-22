@@ -17,7 +17,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
   // Recommended guitar (v0.5): in lists, show the mark only when it's NOT my guitar (less noise).
   const { guitar, overrides } = useGuitarSetting()
   const rec = recommendedGuitar(song, key, overrides)
-  const showGuitar = rec && rec.type !== guitar
+  const showGuitar = rec && !rec.soft && rec.type !== guitar // soft marks only on the song page (#50)
 
   function toggleMark(type) {
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })

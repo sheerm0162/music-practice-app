@@ -12,7 +12,11 @@ const isPowerChord = (label) => /^[A-G][#b]?5$/.test(label.split(' / ')[0])
 // The app's guess: { type: 'electric' | 'classical', why } or null (= any guitar).
 export function guessGuitar(song) {
   // A checked mark (AI check + artist style, tools/guitar_marks.py, #49) wins; type null = checked, no mark.
-  if (song.guitarMark) return song.guitarMark.type ? { type: song.guitarMark.type, why: song.guitarMark.why } : null
+  // soft (#50) = that guitar is on the original, but any guitar works → a light note on the song page, no tag in lists.
+  if (song.guitarMark) {
+    const m = song.guitarMark
+    return m.type ? { type: m.type, why: m.why, soft: !!m.soft } : null
+  }
   const genre = (song.genre || '').toLowerCase()
   const power = (song.chords || []).filter(isPowerChord).length
   if (power >= 2) return { type: 'electric', why: 'power chords' }
@@ -29,4 +33,7 @@ export function recommendedGuitar(song, key, overrides = {}) {
   return guessGuitar(song)
 }
 
-export const guitarMark = (type) => (type === 'electric' ? '⚡ Best on electric' : '🪕 Best on classical')
+export const guitarMark = (type, soft) =>
+  soft
+    ? type === 'electric' ? '⚡ Electric on the original – any guitar works' : '🪕 Classical on the original – any guitar works'
+    : type === 'electric' ? '⚡ Best on electric' : '🪕 Best on classical'

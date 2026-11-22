@@ -6,7 +6,7 @@ Sources:
   data/artist-styles.json    – MusicBrainz artist style tags (tools/artist_styles.py)
 Rules (strong signs only – a mark never hides a song):
   - AI very sure           → mark
-  - AI likely + artist style agrees → mark
+  - AI likely + artist style agrees → SOFT mark ("on the original – any guitar works", #50)
   - AI likely, no support  → no mark (listed, so we can check later)
   - AI disagree            → remove today's automatic mark
 The app's own signs (power chords, Apple genre) still work for songs not in this file.
@@ -59,7 +59,8 @@ def main():
         else:
             tag = style_support(artist, check["type"], styles)
             if tag:
-                marks[key] = {"type": check["type"], "why": f"the original recording + artist style: {tag}"}
+                # soft = that guitar is on the record, but any guitar works (Sheer, 2026-11-22 – two levels, #50)
+                marks[key] = {"type": check["type"], "why": f"the original recording + artist style: {tag}", "soft": True}
             else:
                 unsupported.append(key)
     json.dump(marks, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -11,12 +11,12 @@ function GuitarBox({ song, songKeyText }) {
   const [open, setOpen] = useState(false)
   const rec = recommendedGuitar(song, songKeyText, overrides)
   const guess = guessGuitar(song)
-  const current = overrides[songKeyText] || (guess ? guess.type : 'any')
+  const current = overrides[songKeyText] || (guess && !guess.soft ? guess.type : 'any')
 
   function choose(type) {
     const next = { ...overrides }
-    // Same as the app's guess → no need to save a choice
-    if (type === (guess ? guess.type : 'any')) delete next[songKeyText]
+    // Same as the app's (strong) guess → no need to save a choice
+    if (type === (guess && !guess.soft ? guess.type : 'any')) delete next[songKeyText]
     else next[songKeyText] = type
     setOverrides(next)
     setOpen(false)
@@ -26,8 +26,12 @@ function GuitarBox({ song, songKeyText }) {
     <div className="guitar-box">
       {rec ? (
         <>
-          <b>{guitarMark(rec.type)}</b> <span className="muted small">({rec.why})</span>
-          {guitar && guitar !== rec.type && (
+          {rec.soft ? (
+            <span className="muted">{guitarMark(rec.type, true)}</span>
+          ) : (
+            <><b>{guitarMark(rec.type)}</b> <span className="muted small">({rec.why})</span></>
+          )}
+          {!rec.soft && guitar && guitar !== rec.type && (
             <p className="muted small">Not your guitar ({guitar}) – you can still play it, it'll sound a bit different.</p>
           )}
         </>

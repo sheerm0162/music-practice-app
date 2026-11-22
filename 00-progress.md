@@ -41,7 +41,7 @@
 - `gh` CLI logged in as sheerm0162.
 - Run the app: `cd app && npm run dev`
 - Supabase project `guitar-practice` (free, Frankfurt): URL `https://kqsnwjtmtpkldgxmgzev.supabase.co`, publishable key `sb_publishable_-IU4GDaanF1wk-Zs8WVGKQ_RHYEkpGD` (public by design, safe in the app; NEVER put the secret key in the app). Setup SQL: `supabase/01-setup.sql`.
-- Online app: Vercel project `guitar-kjdlmuuxl4jg` (Sheer's Vercel account, Google login). Publish changes: `cd app && npm run deploy` (builds on this computer, because the data is in `../data`). Not auto-deployed from GitHub.
+- Online app: Vercel project `guitar-kjdlmuuxl4jg` (Sheer's Vercel account, Google login). Publish changes: `cd app && npm run deploy` (builds on this computer, because the data is in `../data`). Not auto-deployed from GitHub. If deploy says "commit author doesn't have access" → GitHub must be connected in Vercel → Account → Authentication (done 2026-11-22).
 - Python tools: `tools/find_links.py` (links; `--retry` = smarter 2nd pass; `--deep` = artist song-list pass; `--variants` = keep bracket words; `--covers` = song name only, marked 🎤), `tools/fetch_chords.py` (chord names only). Both save progress to `tools/*.work.json` and write the app's data file only at the end.
 - 🔧 Fix link: song page → paste a Tab4u/UG link → dev server (`app/fix-link-plugin.js`, `/api/fix-link`) reads chord names → `data/link-fixes.json`. Fixed links win over everything. Works only with `npm run dev`.
 

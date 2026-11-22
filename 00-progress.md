@@ -52,8 +52,8 @@
 - ✅ **Recommended guitar per song** (v0.5, `09-guitar-type-scope.md`, #39): ⚡/🪕 mark only, never hides; 37 songs marked; user can change it
 - ⬜ **More guitar marks** – look for a better source / more info (AI, artist info, music database) to mark more songs (Sheer: next version)
 
-**Phase 3 – CV-ready**
-- ⬜ Clean up the look
+**Phase 3 – CV-ready** (Sheer: do Phase 3 before the Phase 2 leftovers)
+- 🚧 Clean up the look – ✅ bottom tab bar (Home · Playlist · Practice · Chords · Profile) instead of ← Back on main pages (#40); more look work next
 - ⬜ Move the chord data behind the login (v0.2 known limit)
 - ⬜ Demo account (small safe sample)
 - ⬜ Case study page · screenshots + short video

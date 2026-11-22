@@ -183,3 +183,21 @@ button.chip { cursor: pointer; font-family: inherit; }
 .guitar-box p { margin: 4px 0 0; }
 .guitar-box .filters { margin-top: 8px; }
 .guitar-tag { white-space: nowrap; }
+/* Bottom tab bar */
+.with-tabs { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.tab-bar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom));
+  width: calc(100% - 24px); max-width: 520px; z-index: 20;
+  display: flex; justify-content: space-around; gap: 4px; padding: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: none; border-radius: 16px; padding: 6px 2px; cursor: pointer;
+  color: var(--muted, #888); font: inherit;
+}
+.tab-icon { font-size: 20px; line-height: 1; filter: grayscale(1); opacity: 0.7; }
+.tab-label { font-size: 11px; font-weight: 600; }
+.tab.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.tab.active .tab-icon { filter: none; opacity: 1; }

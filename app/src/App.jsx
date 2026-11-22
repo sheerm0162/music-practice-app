@@ -11,6 +11,7 @@ import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
 import MyProfile from './pages/MyProfile.jsx'
+import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
 import { CapoContext, GuitarContext } from './settings.js'
@@ -81,110 +82,123 @@ function MainAppInner({ email, guitar, setGuitar }) {
 
   const goHome = () => setPage('home')
 
-  if (page === 'home') {
+  // Which tab is lit: inside pages (song, play by chord, progress) light their parent tab.
+  const parent = { song: backTo, byChord: 'practice', progress: 'home' }
+  const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
+
+  const screen = (() => {
+    if (page === 'home') {
+      return (
+        <Home
+          library={library}
+          knownChords={knownChords}
+          streakWeeks={weekStreak(practiceDays, weekGoal)}
+          weekDays={daysThisWeek(practiceDays)}
+          weekGoal={weekGoal}
+          goTo={setPage}
+        />
+      )
+    }
+
+    if (page === 'profile') {
+      return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} goBack={goHome} />
+    }
+
+    if (page === 'chords') {
+      return (
+        <MyChords
+          library={library}
+          knownChords={knownChords}
+          setKnownChords={setKnownChords}
+          goBack={goHome}
+        />
+      )
+    }
+
+    if (page === 'playlist') {
+      return (
+        <MyPlaylist
+          library={library}
+          knownChords={knownChords}
+          marks={marks}
+          setMarks={setMarks}
+          onImport={importPlaylist}
+          onOpenSong={(song) => showSong(song, 'playlist')}
+          goBack={goHome}
+        />
+      )
+    }
+
+    if (page === 'progress') {
+      return (
+        <MyProgress
+          practiceDays={practiceDays}
+          setPracticeDays={setPracticeDays}
+          weekGoal={weekGoal}
+          setWeekGoal={setWeekGoal}
+          goBack={goHome}
+        />
+      )
+    }
+
+    if (page === 'practice') {
+      return (
+        <Practice
+          library={library}
+          knownChords={knownChords}
+          marks={marks}
+          setMarks={setMarks}
+          onOpenSong={(song) => showSong(song, 'practice')}
+          goTo={goTo}
+          goBack={goHome}
+        />
+      )
+    }
+
+    if (page === 'byChord') {
+      return (
+        <PlayByChord
+          library={library}
+          knownChords={knownChords}
+          marks={marks}
+          setMarks={setMarks}
+          onOpenSong={(song) => showSong(song, 'byChord')}
+          chord={chosenChord}
+          setChord={setChosenChord}
+          goBack={() => setPage('practice')}
+        />
+      )
+    }
+
+    if (page === 'song' && openSong) {
+      return (
+        <SongPage
+          key={openSong.title + openSong.artist}
+          // the latest version from the library (so a fixed link shows its new chords right away)
+          song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}
+          knownChords={knownChords}
+          marks={marks}
+          setMarks={setMarks}
+          sheets={sheets}
+          setSheets={setSheets}
+          goBack={() => setPage(backTo)}
+        />
+      )
+    }
+
+    // Pages we haven't built yet.
     return (
-      <Home
-        library={library}
-        knownChords={knownChords}
-        streakWeeks={weekStreak(practiceDays, weekGoal)}
-        weekDays={daysThisWeek(practiceDays)}
-        weekGoal={weekGoal}
-        goTo={setPage}
-      />
+      <div className="page">
+        <button className="back" onClick={goHome}>← Back</button>
+        <h2>Coming soon: {page}</h2>
+      </div>
     )
-  }
+  })()
 
-  if (page === 'profile') {
-    return <MyProfile email={email} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} goBack={goHome} />
-  }
-
-  if (page === 'chords') {
-    return (
-      <MyChords
-        library={library}
-        knownChords={knownChords}
-        setKnownChords={setKnownChords}
-        goBack={goHome}
-      />
-    )
-  }
-
-  if (page === 'playlist') {
-    return (
-      <MyPlaylist
-        library={library}
-        knownChords={knownChords}
-        marks={marks}
-        setMarks={setMarks}
-        onImport={importPlaylist}
-        onOpenSong={(song) => showSong(song, 'playlist')}
-        goBack={goHome}
-      />
-    )
-  }
-
-  if (page === 'progress') {
-    return (
-      <MyProgress
-        practiceDays={practiceDays}
-        setPracticeDays={setPracticeDays}
-        weekGoal={weekGoal}
-        setWeekGoal={setWeekGoal}
-        goBack={goHome}
-      />
-    )
-  }
-
-  if (page === 'practice') {
-    return (
-      <Practice
-        library={library}
-        knownChords={knownChords}
-        marks={marks}
-        setMarks={setMarks}
-        onOpenSong={(song) => showSong(song, 'practice')}
-        goTo={goTo}
-        goBack={goHome}
-      />
-    )
-  }
-
-  if (page === 'byChord') {
-    return (
-      <PlayByChord
-        library={library}
-        knownChords={knownChords}
-        marks={marks}
-        setMarks={setMarks}
-        onOpenSong={(song) => showSong(song, 'byChord')}
-        chord={chosenChord}
-        setChord={setChosenChord}
-        goBack={() => setPage('practice')}
-      />
-    )
-  }
-
-  if (page === 'song' && openSong) {
-    return (
-      <SongPage
-        key={openSong.title + openSong.artist}
-        // the latest version from the library (so a fixed link shows its new chords right away)
-        song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}
-        knownChords={knownChords}
-        marks={marks}
-        setMarks={setMarks}
-        sheets={sheets}
-        setSheets={setSheets}
-        goBack={() => setPage(backTo)}
-      />
-    )
-  }
-
-  // Pages we haven't built yet.
   return (
-    <div className="page">
-      <button className="back" onClick={goHome}>← Back</button>
-      <h2>Coming soon: {page}</h2>
+    <div className="with-tabs">
+      {screen}
+      <TabBar tab={tab} goTo={setPage} />
     </div>
   )
 }

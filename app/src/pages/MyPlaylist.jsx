@@ -54,7 +54,6 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
 
   return (
     <div className="page">
-      <button className="back" onClick={goBack}>← Back</button>
       <h2>🎵 My Playlist</h2>
       <p className="muted">{library.length} songs</p>
 

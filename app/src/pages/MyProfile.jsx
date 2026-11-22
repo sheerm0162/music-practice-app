@@ -32,7 +32,6 @@ export default function MyProfile({ email, level, setLevel, guitar, setGuitar, g
 
   return (
     <div className="page">
-      <button className="back" onClick={goBack}>← Back</button>
       <h2>👤 My Profile</h2>
 
       <h3>How I play</h3>

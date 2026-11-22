@@ -2,7 +2,7 @@ import { playableSongs } from '../logic/songs.js'
 import { playableWithCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
 
-// Home screen: streak + 4 menu buttons with live numbers + 👤 My Profile.
+// Home screen: streak + 4 menu buttons with live numbers. (Tabs at the bottom: TabBar.)
 export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo }) {
   const withChords = library.filter((s) => s.chords)
   const canPlay = playableSongs(library, knownChords).length
@@ -15,10 +15,7 @@ export default function Home({ library, knownChords, streakWeeks, weekDays, week
     <div className="page">
       <header className="home-header">
         <h1>🎸 My Practice</h1>
-        <div className="row">
-          <span className="streak">🔥 {streakWeeks} {streakWeeks === 1 ? 'week' : 'weeks'}</span>
-          <button className="profile-btn" onClick={() => goTo('profile')} title="My Profile" aria-label="My Profile">👤</button>
-        </div>
+        <span className="streak">🔥 {streakWeeks} {streakWeeks === 1 ? 'week' : 'weeks'}</span>
       </header>
 
       <button className="menu-card" onClick={() => goTo('playlist')}>

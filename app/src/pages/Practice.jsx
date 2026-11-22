@@ -24,7 +24,6 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
 
   return (
     <div className="page">
-      <button className="back" onClick={goBack}>← Back</button>
       <h2>🎯 Practice</h2>
 
       {best && (

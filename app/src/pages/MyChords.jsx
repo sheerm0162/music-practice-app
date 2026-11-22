@@ -49,7 +49,6 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
 
   return (
     <div className="page">
-      <button className="back" onClick={goBack}>← Back</button>
       <h2>✋ My Chords</h2>
       <p className="muted">You know {knownChords.length} chords.</p>
 

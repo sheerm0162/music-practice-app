@@ -35,7 +35,7 @@
 12. ✅ **v0.3 Chord diagrams DONE (2026-11-22)** – scope `07-chord-diagrams-scope.md`, decisions #25–31. chords-db (MIT) + own SVG (`src/components/ChordDiagram.jsx`, `src/logic/diagrams.js`), power chords + easy versions added by us, shape titles. Shows in Play by Chord (top), My Chords (👀 See how to play), Song page (tap a chord). 93% coverage.
 13. ✅ **v0.4 Easier with capo + 👤 My Profile – DONE (2026-11-22)** – scope `08-capo-scope.md`, decisions #32–36. `src/logic/capo.js` (best capo 0–7, fewest missing, lowest capo), "Capo N" in lists, Home "+ Y with capo", song page box + chord translation. Capo switch OFF by default (My Chords, synced). Tested by Sheer.
 **Roadmap note:** Phase 4 gets a **welcome setup** for new users (which chords you know, capo yes/no).
-**▶ WHERE WE STOPPED (2026-11-22):** deep search done (87 → 69 not found) + `find_links.py` upgraded with a `--smart` search (decision #38), tested on 6 of today's songs: 6/6 found. `--smart` run on the 66 left found 1 (rejected) → search has reached its limit. v0.5 recommended guitar done. **Next:** Phase 3 (clean up the look) or another Phase 2 item – see Roadmap. Full to-do = Roadmap section below.
+**▶ WHERE WE STOPPED (2026-11-22):** deep search done (87 → 69 not found) + `find_links.py` upgraded with a `--smart` search (decision #38), tested on 6 of today's songs: 6/6 found. `--smart` run on the 66 left found 1 (rejected) → search has reached its limit. v0.5 recommended guitar done. "Not a guitar song" scoped but moved to the END of the list (Sheer's call). **Next:** pick from Roadmap. Full to-do = Roadmap section below.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## 🗺️ Roadmap / to-do (updated 2026-11-22)
@@ -48,7 +48,6 @@
 - ✅ Ran `--smart` on the 66 left: only 1 found (Sheer ✘). 30 of them are rap/dance/electronic. Automatic search has reached its limit → add by hand / AI title translation later
 - ⬜ Nagnu: read chord names (now link only – chords load with JavaScript)
 - ⬜ English → Hebrew song names automatically (needs AI; done by hand today) – Phase 4 for other users
-- ⬜ **App tells by itself if a song is probably not a guitar song** – signals: genre (rap / dance / electronic → `maybeNotGuitar` hint already saved by the tool) + no chord page anywhere + user marks (🚫). Suggestion only, user can correct
 - ⬜ Songs with no chords – another source
 - ✅ **Recommended guitar per song** (v0.5, `09-guitar-type-scope.md`, #39): ⚡/🪕 mark only, never hides; 37 songs marked; user can change it
 - ⬜ **More guitar marks** – look for a better source / more info (AI, artist info, music database) to mark more songs (Sheer: next version)
@@ -64,6 +63,9 @@
 - ⬜ **Smart welcome setup** – Sheer's idea: think through the setup questions (chords I know, capo, level, guitar…), and let the user **start using the app while the playlist scan runs** – show songs as soon as their chords are found
 - ⬜ Import your own playlist · find chords for any song
 - ⬜ Copyright check · proper email sender (not Gmail)
+
+**Last – maybe later (Sheer 2026-11-22: not now, keep "no chords found" for now)**
+- ⬜ **"Not a guitar song"** – app suggests (genre + no chord page = 32 songs), user decides. Scope ready: `10-not-guitar-scope.md`
 
 ## Tech notes
 - Git identity for this repo only: sheerm0162 / GitHub noreply email (global Git stays the work email).

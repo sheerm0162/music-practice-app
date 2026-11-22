@@ -27,13 +27,17 @@
 9. ✅ Check list done (2026-11-22): Sheer checked all 12 in `05-to-check.md`. 3 wrong (Run the World, Don't Rush, לא יוצא למסיבות) → link removed + BLOCKED; 9 correct.
 **Now:** links **1,130/1,217** (Tab4u 832, UG 298) · **1,128 songs with chords** · **87 not found**.
 10. ✅ **Online + installable (2026-11-22):** https://guitar-kjdlmuuxl4jg.vercel.app (Vercel, free, hard-to-guess name, `noindex`). Manifest + 🎸 icon → iPhone Safari → Share → Add to Home Screen. Fixed address = chords stay saved (mark them inside the home-screen app – it has its own memory, separate from Safari). 🔧 Fix link hidden online (works only with `npm run dev`). Update the online app: `cd app && npm run deploy`.
-**▶ WHERE WE STOPPED (2026-11-22):** check list done, app online. Next: decide next feature (ideas below) or look at the 87 still not found.
+11. 🚧 **v0.2 – Login & data in the cloud** (scope: `06-v0.2-scope.md`, decisions #21–24). Roadmap phases: 1 Login (A, only Sheer) → 2 better app (diagrams, capo, 87 not found) → 3 CV-ready (demo account, case study) → 4 other users (B).
+    - ✅ Step 1: scope approved · ✅ Step 2: Supabase project set up (table `user_data` + RLS, sign-up closed, visitors blocked – checked from outside)
+    - Next: Step 3 login page (email → 6-digit code). Default email can't be edited without custom SMTP → test if it has a code; if only a link → connect Gmail SMTP.
+**▶ WHERE WE STOPPED (2026-11-22):** v0.2 step 2 done → next step 3 (login page). Next: decide next feature (ideas below) or look at the 87 still not found.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## Tech notes
 - Git identity for this repo only: sheerm0162 / GitHub noreply email (global Git stays the work email).
 - `gh` CLI logged in as sheerm0162.
 - Run the app: `cd app && npm run dev`
+- Supabase project `guitar-practice` (free, Frankfurt): URL `https://kqsnwjtmtpkldgxmgzev.supabase.co`, publishable key `sb_publishable_-IU4GDaanF1wk-Zs8WVGKQ_RHYEkpGD` (public by design, safe in the app; NEVER put the secret key in the app). Setup SQL: `supabase/01-setup.sql`.
 - Online app: Vercel project `guitar-kjdlmuuxl4jg` (Sheer's Vercel account, Google login). Publish changes: `cd app && npm run deploy` (builds on this computer, because the data is in `../data`). Not auto-deployed from GitHub.
 - Python tools: `tools/find_links.py` (links; `--retry` = smarter 2nd pass; `--deep` = artist song-list pass; `--variants` = keep bracket words; `--covers` = song name only, marked 🎤), `tools/fetch_chords.py` (chord names only). Both save progress to `tools/*.work.json` and write the app's data file only at the end.
 - 🔧 Fix link: song page → paste a Tab4u/UG link → dev server (`app/fix-link-plugin.js`, `/api/fix-link`) reads chord names → `data/link-fixes.json`. Fixed links win over everything. Works only with `npm run dev`.

@@ -215,6 +215,15 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   )
 }
 
+// The login saved on this device (used only when offline and it can't be renewed).
+function savedSession() {
+  try {
+    return JSON.parse(localStorage.getItem('sb-kqsnwjtmtpkldgxmgzev-auth-token')) || null
+  } catch {
+    return null
+  }
+}
+
 // The "gate": shows the Login page until you're logged in, then gets my data from the cloud, then the app.
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
@@ -244,9 +253,16 @@ function App() {
 
   useEffect(() => {
     // Already logged in on this device?
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    // Offline (#48): the login can't be renewed without internet – keep using the saved one, don't log out.
+    // (Offline: open right away with the saved login – renewing it would wait ~30 seconds and fail.)
+    if (!navigator.onLine) setSession(savedSession())
+    supabase.auth.getSession().then(({ data }) =>
+      setSession((prev) => data.session || (navigator.onLine ? null : prev ?? savedSession()))
+    )
     // Listen for log in / log out.
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((event, s) =>
+      setSession((prev) => (s || event === 'SIGNED_OUT' || navigator.onLine ? s : prev))
+    )
     return () => data.subscription.unsubscribe()
   }, [])
 

@@ -63,7 +63,7 @@ export function saveToCloud(key) {
 
 // Send everything that is pending. Used after changes, when the internet comes back, and on app open.
 export async function sendPending() {
-  if (!userId) return
+  if (!userId || !navigator.onLine) return // offline: try again when the internet is back (#48)
   for (const key of getPending()) {
     const value = readLocal(key)
     try {
@@ -80,7 +80,7 @@ export async function sendPending() {
 // ---- when the app opens / comes back to the screen ----
 // Returns true if something on this device changed (so the app should reload its data).
 export async function pullFromCloud() {
-  if (!userId) return false
+  if (!userId || !navigator.onLine) return false // offline: keep using the device copy (#48)
   await sendPending() // my offline changes go first
   const { data, error } = await supabase.from('user_data').select('key, value')
   if (error) return false // offline – keep using the device copy

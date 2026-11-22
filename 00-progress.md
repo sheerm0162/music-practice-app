@@ -59,6 +59,7 @@
 - ✅ **Chord data behind the login** (#45, online 2026-11-22) – private table `app_data` (SQL run, only Sheer is admin, 5 files uploaded; visitors get "permission denied"). Device copy for offline, cleared on log out. **After fixing links / running tools: localhost → Profile → ⬆️ Upload data, then deploy**
 - ✅ **Demo** (#46) – "Try the demo" on the login page, 31 sample songs (`tools/make_demo.py` → `app/src/demo/demo-data.json`), saved as `demo:…` on the device only, never synced. Online ✅
 - 🚧 **Case study page** (#47) – `/case-study`, public, screenshots from the demo (`app/public/case-study/`). ⬜ Sheer records the 60s video (`11-video-script.md`) → `demo.mp4` + `HAS_VIDEO = true`. Online ✅ https://guitar-kjdlmuuxl4jg.vercel.app/case-study
+- ✅ **App opens offline** (#48): service worker `public/sw.js` (pages: internet first / saved copy offline; app files + fonts: saved copy first; Supabase never cached). Offline = saved login used at once, no cloud calls (they'd wait ~30s). Found by Sheer's airplane-mode test. Tested offline in headless Chrome (demo + simulated login)
 - ⬜ (end of Phase 3) finish the design: other screens in Playful (Sheer: design at the end)
 
 **Phase 4 – Other users**

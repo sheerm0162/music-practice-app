@@ -66,7 +66,8 @@ export async function loadData() {
   const local = await localFiles()
   if (local) return buildData(local)
 
-  const { data, error } = await supabase.from('app_data').select('name, content')
+  // Offline: don't even try (it would wait ~30 seconds) – use the device copy (#48)
+  const { data, error } = navigator.onLine ? await supabase.from('app_data').select('name, content') : { error: 'offline' }
   if (!error && data.length > 0) {
     const files = Object.fromEntries(data.map((row) => [row.name, row.content]))
     try {

@@ -1,0 +1,50 @@
+// Service worker (#48): saves the app's own files on the phone so the app OPENS with no internet.
+// - Pages (index.html): internet first (to get updates), the saved copy when offline.
+// - App files (/assets/… have a unique name per version), icons, fonts: the saved copy first.
+// - Supabase (login, my data) is NEVER saved here – the app handles that itself.
+const CACHE = 'guitar-v1'
+const START = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png', '/favicon.svg']
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(START)).then(() => self.skipWaiting()))
+})
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  )
+})
+
+async function saveCopy(request, response) {
+  if (response && (response.ok || response.type === 'opaque')) {
+    const c = await caches.open(CACHE)
+    await c.put(request, response.clone())
+  }
+  return response
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request
+  if (req.method !== 'GET') return
+  const url = new URL(req.url)
+
+  // Pages: internet first, saved copy when offline (any page → the app's index.html)
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => saveCopy('/', res))
+        .catch(() => caches.match('/'))
+    )
+    return
+  }
+
+  // Our files + Google Fonts: saved copy first, otherwise download and save
+  const ours = url.origin === self.location.origin
+  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
+  if (ours || fonts) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => saveCopy(req, res))))
+  }
+  // everything else (Supabase…) goes straight to the internet
+})

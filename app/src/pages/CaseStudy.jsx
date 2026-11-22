@@ -141,7 +141,8 @@ export default function CaseStudy({ onDemo }) {
         <ul className="cs-list">
           <li><b>Data:</b> Apple Music playlist export → a Python tool finds each song's chord page (Tab4u / Ultimate Guitar) and reads the chord names only.</li>
           <li><b>App:</b> React + Vite, installable on the iPhone home screen (PWA), hosted on Vercel.</li>
-          <li><b>Accounts:</b> Supabase – email code login, data synced between devices, works offline.</li>
+          <li><b>Accounts:</b> Supabase – email code login, data synced between devices.</li>
+          <li><b>Offline:</b> a service worker saves the app on the phone, so it opens and works with no internet; changes are sent when it's back.</li>
           <li><b>Built with AI:</b> I worked with Claude Code as my engineer – I owned the problem, scope, priorities and every product decision; it wrote and explained the code.</li>
         </ul>
       </section>
@@ -149,7 +150,7 @@ export default function CaseStudy({ onDemo }) {
       <section className="cs-section">
         <h2>What I learned</h2>
         <ul className="cs-list">
-          <li>Testing on myself found the biggest problems early (C9 ≠ C; "nothing may show below the tab bar").</li>
+          <li>Testing on myself found the biggest problems early (C9 ≠ C; "nothing may show below the tab bar"; airplane mode showed the app didn't open offline yet – now it does).</li>
           <li>Writing every decision down with its "why" made changes cheap – I always knew what a change would break.</li>
           <li>Automation has a limit: smart search stopped finding new songs – the rest need a human or a better source.</li>
         </ul>

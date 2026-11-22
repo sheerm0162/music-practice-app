@@ -1,6 +1,6 @@
 # Scope – v0.4: Easy Version with Capo
 
-**Status:** 🚧 Built + online (2026-11-22) – waiting for Sheer's test · **Date:** 2026-11-22 · Roadmap: Phase 2, item 9
+**Status:** ✅ DONE (2026-11-22) – online, tested by Sheer · **Date:** 2026-11-22 · Roadmap: Phase 2, item 9
 
 ## Problem
 Many songs use chords I don't know yet (F, Bb, Eb…), so the app says "can't play".
@@ -37,6 +37,8 @@ The app tries every capo position (1–7) and picks the one where I know the mos
 - Changing the key to fit my voice (singing)
 
 ## Success goal
+✅ **PASSED** (2026-11-22)
+
 v0.4 works when: **"I open a song I couldn't play, see 'Capo on fret N → play these chords', and play it with chords I already know."**
 
 ## Decisions (to approve → then added to `01-decisions.md`)
@@ -56,3 +58,4 @@ v0.4 works when: **"I open a song I couldn't play, see 'Capo on fret N → play 
 ## Added during the build (Sheer's feedback)
 - **"I play with a capo" switch, OFF by default** (My Chords, synced to the account) – #36. Off: lists/Home ignore capo; song page shows a small "Easier with a capo → Turn on capo" hint.
 - First-time setup question ("Do you play with a capo?") → later, in the Phase 4 welcome setup.
+- 👤 **My Profile** page (How I play: capo, level, guitar; Account; About) – #37

@@ -575,5 +575,39 @@
    "url": "https://www.tab4u.com/tabs/songs/67912_Maroon_5_-_Memories.html"
   }
  },
- "linkFixes": {}
+ "linkFixes": {},
+ "guitarMarks": {
+  "Creep|Radiohead": {
+   "type": "electric",
+   "why": "the original recording"
+  },
+  "Sex On Fire|Kings of Leon": {
+   "type": "electric",
+   "why": "the original recording"
+  },
+  "When I Come Around|Green Day": {
+   "type": "electric",
+   "why": "the original recording"
+  },
+  "Paint It, Black|The Rolling Stones": {
+   "type": "electric",
+   "why": "the original recording + artist style: rock"
+  },
+  "Chasing Cars|Snow Patrol": {
+   "type": "electric",
+   "why": "the original recording + artist style: alternative rock"
+  },
+  "Otherside|Red Hot Chili Peppers": {
+   "type": "electric",
+   "why": "the original recording + artist style: funk rock"
+  },
+  "Twist and Shout|The Beatles": {
+   "type": "electric",
+   "why": "the original recording + artist style: rock"
+  },
+  "Live Forever (Remastered)|Oasis": {
+   "type": "electric",
+   "why": "the original recording + artist style: britpop"
+  }
+ }
 }

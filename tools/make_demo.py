@@ -41,6 +41,7 @@ def main():
     manual = {s["title"] + "|" + s["artist"]: s for s in load("song-chords.json")["songs"]}
     fixes = load("link-fixes.json")
     links = load("song-links.json")
+    all_marks = load("guitar-marks.json") if os.path.exists(os.path.join(DATA, "guitar-marks.json")) else {}
 
     # Genre per song from my playlist export (for the guitar mark)
     with open(os.path.join(DATA, "playlist.txt"), encoding="utf-8", newline="") as f:
@@ -73,6 +74,7 @@ def main():
         "autoChords": {"songs": songs},
         "foundLinks": demo_links,
         "linkFixes": {},
+        "guitarMarks": {k: v for k, v in all_marks.items() if k in DEMO},  # #49
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

@@ -11,6 +11,8 @@ const isPowerChord = (label) => /^[A-G][#b]?5$/.test(label.split(' / ')[0])
 
 // The app's guess: { type: 'electric' | 'classical', why } or null (= any guitar).
 export function guessGuitar(song) {
+  // A checked mark (AI check + artist style, tools/guitar_marks.py, #49) wins; type null = checked, no mark.
+  if (song.guitarMark) return song.guitarMark.type ? { type: song.guitarMark.type, why: song.guitarMark.why } : null
   const genre = (song.genre || '').toLowerCase()
   const power = (song.chords || []).filter(isPowerChord).length
   if (power >= 2) return { type: 'electric', why: 'power chords' }

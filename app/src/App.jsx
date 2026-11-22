@@ -37,7 +37,7 @@ function MainApp({ email, data, demo, onExitDemo }) {
 
 // The main app: remembers which page is open and the user's data.
 function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
-  const { defaultPlaylistText, chordData, songLinks } = data
+  const { defaultPlaylistText, chordData, songLinks, guitarMarks } = data
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -70,8 +70,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
 
   // Build the song library again only when the playlist changes.
   const library = useMemo(
-    () => buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks),
-    [playlistText, defaultPlaylistText, chordData, songLinks]
+    () =>
+      buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks).map((s) => {
+        const mark = guitarMarks[s.title + '|' + s.artist] // checked guitar mark (#49)
+        return mark ? { ...s, guitarMark: mark } : s
+      }),
+    [playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks]
   )
 
   function importPlaylist(text) {

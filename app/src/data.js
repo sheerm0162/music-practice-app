@@ -1,4 +1,4 @@
-// The song data (my playlist + chord names + chord-page links) – decision #45.
+// The song data (my playlist + chord names + chord-page links + guitar marks) – decisions #45, #49.
 // It is NOT built into the app any more (anyone could read it from the site's files).
 // Online: it lives in the private Supabase table "app_data" (only logged-in users can read it)
 //   and a copy is kept on the device, so the app still opens offline.
@@ -11,12 +11,13 @@ const CACHE = 'appDataCache' // device copy of the cloud data
 // Read the files from ../data. Only exists under `npm run dev` – the online build has no data inside.
 async function localFiles() {
   if (import.meta.env.DEV) {
-    const [playlist, manualChords, autoChords, foundLinks, linkFixes] = await Promise.all([
+    const [playlist, manualChords, autoChords, foundLinks, linkFixes, guitarMarks] = await Promise.all([
       import('../../data/playlist.txt?raw'),
       import('../../data/song-chords.json'), // 40 songs done by hand
       import('../../data/song-chords-auto.json'), // chord names read from the linked pages (tools/fetch_chords.py)
       import('../../data/song-links.json'), // chord-page links for all songs (tools/find_links.py)
       import('../../data/link-fixes.json'), // links fixed by hand ("Fix link" button)
+      import('../../data/guitar-marks.json'), // recommended guitar per song (tools/guitar_marks.py, #49)
     ])
     return {
       playlist: playlist.default,
@@ -24,6 +25,7 @@ async function localFiles() {
       autoChords: autoChords.default,
       foundLinks: foundLinks.default,
       linkFixes: linkFixes.default,
+      guitarMarks: guitarMarks.default,
     }
   }
   return null
@@ -31,7 +33,7 @@ async function localFiles() {
 
 // Turn the 5 files into what the app uses.
 // Order of trust: links you fixed > hand-made chords > auto chords.
-export function buildData({ playlist, manualChords, autoChords, foundLinks, linkFixes }) {
+export function buildData({ playlist, manualChords, autoChords, foundLinks, linkFixes, guitarMarks = {} }) {
   const fixedSongs = Object.entries(linkFixes).map(([key, fix]) => {
     const [title, artist] = key.split('|')
     return { title, artist, ...fix, fixed: true }
@@ -50,7 +52,7 @@ export function buildData({ playlist, manualChords, autoChords, foundLinks, link
   const songLinks = { ...foundLinks }
   for (const [key, fix] of Object.entries(linkFixes)) songLinks[key] = { site: fix.site, url: fix.url }
 
-  return { defaultPlaylistText: playlist, chordData, songLinks }
+  return { defaultPlaylistText: playlist, chordData, songLinks, guitarMarks }
 }
 
 function readCache() {

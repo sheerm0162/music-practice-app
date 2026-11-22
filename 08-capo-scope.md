@@ -52,3 +52,7 @@ v0.4 works when: **"I open a song I couldn't play, see 'Capo on fret N → play 
 2. Song page box + chord translation
 3. Lists, Home numbers, "Capo N" tag, filter
 4. Test with real songs → publish
+
+## Added during the build (Sheer's feedback)
+- **"I play with a capo" switch, OFF by default** (My Chords, synced to the account) – #36. Off: lists/Home ignore capo; song page shows a small "Easier with a capo → Turn on capo" hint.
+- First-time setup question ("Do you play with a capo?") → later, in the Phase 4 welcome setup.

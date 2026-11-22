@@ -33,7 +33,9 @@
     - ✅ Steps 4–6: `src/sync.js` – every change saved on the device + to the account 1s later; offline → retried when back online; app open / back to the app → pull cloud (cloud wins, except pending). First login per device = MERGE its data into the account. Log out on Home. Published online.
     - ✅ **v0.2 DONE (2026-11-22) – success goal passed** (iPhone ↔ computer). Stays logged in per device.
 12. ✅ **v0.3 Chord diagrams DONE (2026-11-22)** – scope `07-chord-diagrams-scope.md`, decisions #25–31. chords-db (MIT) + own SVG (`src/components/ChordDiagram.jsx`, `src/logic/diagrams.js`), power chords + easy versions added by us, shape titles. Shows in Play by Chord (top), My Chords (👀 See how to play), Song page (tap a chord). 93% coverage.
-**▶ WHERE WE STOPPED (2026-11-22):** Phase 1 + v0.3 done → next Phase 2: "easy version with capo" (transpose), then the 87 songs not found.
+13. 🚧 **v0.4 Easier with capo** – scope `08-capo-scope.md`, decisions #32–36. `src/logic/capo.js` (best capo 0–7, fewest missing, lowest capo), "Capo N" in lists, Home "+ Y with capo", song page box + chord translation. Capo switch OFF by default (My Chords, synced). Online – waiting for Sheer's test.
+**Roadmap note:** Phase 4 gets a **welcome setup** for new users (which chords you know, capo yes/no).
+**▶ WHERE WE STOPPED (2026-11-22):** v0.4 built + online, Sheer testing → then the 87 songs not found.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## Tech notes

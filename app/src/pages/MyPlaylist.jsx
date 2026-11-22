@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { missingChords, songKey } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
+import { useCapoSetting } from '../settings.js'
 import SongRow from '../components/SongRow.jsx'
 
 // Filters at the top of the list.
@@ -18,13 +19,14 @@ const FILTERS = [
 export default function MyPlaylist({ library, knownChords, marks, setMarks, onImport, onOpenSong, goBack }) {
   const [filter, setFilter] = useState('chords')
   const [search, setSearch] = useState('')
+  const { useCapo } = useCapoSetting()
 
   // Status of one song: can play / can play with capo / not yet / no chords.
   function status(song) {
     const missing = missingChords(song, knownChords)
     if (missing === null) return 'none'
     if (missing.length === 0) return 'canPlay'
-    return bestCapo(song, knownChords)?.missing.length === 0 ? 'capo' : 'notYet'
+    return useCapo && bestCapo(song, knownChords)?.missing.length === 0 ? 'capo' : 'notYet'
   }
 
   // Read the file the user picked and send its text up to App.
@@ -62,7 +64,7 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
       </label>
 
       <div className="filters">
-        {FILTERS.map((f) => (
+        {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (
           <button
             key={f.id}
             className={filter === f.id ? 'filter active' : 'filter'}

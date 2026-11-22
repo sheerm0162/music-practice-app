@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
+import { useCapoSetting } from '../settings.js'
 
 // Song page: chords, link to the chord site, and your own pasted chord sheet.
 export default function SongPage({ song, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
@@ -13,6 +14,7 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
   const missing = missingChords(song, knownChords) || []
   const link = chordSiteLink(song)
   const [shownChord, setShownChord] = useState(null) // chord whose diagram is open
+  const { useCapo, setUseCapo } = useCapoSetting()
   const capo = missing.length > 0 ? bestCapo(song, knownChords) : null // easier with a capo? (v0.4)
 
   function toggleMark(type) {
@@ -74,7 +76,13 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
           <p className="muted small">Tap a chord to see how to play it.</p>
 
           {/* Easier with capo (v0.4): same sound, chords I know better */}
-          {capo && (
+          {capo && !useCapo && (
+            <p className="muted small">
+              Easier with a capo.{' '}
+              <button className="link-btn inline" onClick={() => setUseCapo(true)}>Turn on capo</button>
+            </p>
+          )}
+          {capo && useCapo && (
             <div className="capo-box">
               <b>Easier with capo</b>
               <p className="muted">

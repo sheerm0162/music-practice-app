@@ -1,12 +1,14 @@
 import { playableSongs } from '../logic/songs.js'
 import { playableWithCapo } from '../logic/capo.js'
+import { useCapoSetting } from '../settings.js'
 import { supabase } from '../supabase.js'
 
 // Home screen: streak + 4 menu buttons with live numbers + who is logged in.
 export default function Home({ library, knownChords, streakWeeks, weekDays, weekGoal, goTo, email }) {
   const withChords = library.filter((s) => s.chords)
   const canPlay = playableSongs(library, knownChords).length
-  const withCapo = playableWithCapo(library, knownChords).length // playable only with a capo (v0.4)
+  const { useCapo } = useCapoSetting()
+  const withCapo = useCapo ? playableWithCapo(library, knownChords).length : 0 // playable only with a capo (v0.4)
   const notYet = withChords.length - canPlay - withCapo
   const noChords = library.length - withChords.length // songs we couldn't find chords for
 

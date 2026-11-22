@@ -12,11 +12,22 @@ import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
+import { CapoContext } from './settings.js'
 import { weekStreak, daysThisWeek } from './logic/progress.js'
 import './App.css'
 
-// The main app: remembers which page is open and the user's data.
+// Holds the "I play with a capo" setting and shares it with every screen.
 function MainApp({ email }) {
+  const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
+  return (
+    <CapoContext.Provider value={{ useCapo, setUseCapo }}>
+      <MainAppInner email={email} />
+    </CapoContext.Provider>
+  )
+}
+
+// The main app: remembers which page is open and the user's data.
+function MainAppInner({ email }) {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])

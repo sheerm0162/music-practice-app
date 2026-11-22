@@ -178,3 +178,8 @@ button.chip { cursor: pointer; font-family: inherit; }
 .switch-row input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 .link-btn.inline { padding: 2px 8px; border-radius: 8px; display: inline; }
 .profile-btn { background: var(--card); border: 1px solid var(--border); border-radius: 999px; width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
+/* Recommended guitar (v0.5) */
+.guitar-box { background: var(--card); border: 1px solid var(--line, #e3dfd6); border-radius: 12px; padding: 8px 12px; margin: 4px 0 10px; }
+.guitar-box p { margin: 4px 0 0; }
+.guitar-box .filters { margin-top: 8px; }
+.guitar-tag { white-space: nowrap; }

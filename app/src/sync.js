@@ -9,7 +9,7 @@
 import { supabase } from './supabase.js'
 
 // The items we save (same names as in localStorage).
-export const SYNCED_KEYS = ['knownChords', 'songMarks', 'practiceDays', 'weekGoalDays', 'chordSheets', 'playlistText', 'useCapo', 'playerLevel', 'guitarType']
+export const SYNCED_KEYS = ['knownChords', 'songMarks', 'practiceDays', 'weekGoalDays', 'chordSheets', 'playlistText', 'useCapo', 'playerLevel', 'guitarType', 'guitarOverrides']
 
 let userId = null // who is logged in (set by the login gate)
 export function setSyncUser(id) {
@@ -121,6 +121,6 @@ function merge(key, cloudValue, localValue) {
   if (localValue === undefined || localValue === null) return cloudValue
   if (cloudValue === undefined || cloudValue === null) return localValue
   if (key === 'knownChords' || key === 'practiceDays') return [...new Set([...cloudValue, ...localValue])] // both lists together
-  if (key === 'songMarks' || key === 'chordSheets') return { ...localValue, ...cloudValue } // all songs from both
+  if (key === 'songMarks' || key === 'chordSheets' || key === 'guitarOverrides') return { ...localValue, ...cloudValue } // all songs from both
   return cloudValue // weekGoalDays, playlistText: keep the account's
 }

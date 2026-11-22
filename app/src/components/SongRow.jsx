@@ -1,6 +1,7 @@
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
-import { useCapoSetting } from '../settings.js'
+import { useCapoSetting, useGuitarSetting } from '../settings.js'
+import { recommendedGuitar, guitarMark } from '../logic/guitar.js'
 
 // One song in a list: status, name, chord tags (missing = red), ▶ link, 🎸 / ⭐ marks.
 // Used on My Playlist, Practice and Play by Chord.
@@ -13,6 +14,10 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
   const capo = useCapo && missing && missing.length > 0 ? bestCapo(song, knownChords) : null
   const withCapo = capo && capo.missing.length === 0
   const status = missing === null ? 'none' : missing.length === 0 || withCapo ? 'canPlay' : 'notYet'
+  // Recommended guitar (v0.5): in lists, show the mark only when it's NOT my guitar (less noise).
+  const { guitar, overrides } = useGuitarSetting()
+  const rec = recommendedGuitar(song, key, overrides)
+  const showGuitar = rec && rec.type !== guitar
 
   function toggleMark(type) {
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
@@ -27,6 +32,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
           {song.artist}
           {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · 🎤 {song.cover}</span>}
           {status === 'none' && ' · no chords yet'}
+          {showGuitar && <span className="guitar-tag" title={guitarMark(rec.type)}> · {rec.type === 'electric' ? '⚡ electric' : '🪕 classical'}</span>}
         </span>
         {song.chords && (
           <div className="chip-row">

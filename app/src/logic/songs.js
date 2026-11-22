@@ -7,12 +7,13 @@ export function parsePlaylist(text) {
   const header = lines[0].split('\t')
   const nameCol = header.indexOf('Name')
   const artistCol = header.indexOf('Artist')
+  const genreCol = header.indexOf('Genre') // used for the recommended guitar (v0.5)
 
   const seen = new Set()
   const songs = []
   for (const line of lines.slice(1)) {
     const cols = line.split('\t')
-    const song = { title: cols[nameCol], artist: cols[artistCol] }
+    const song = { title: cols[nameCol], artist: cols[artistCol], genre: genreCol >= 0 ? cols[genreCol] || '' : '' }
     const key = song.title + '|' + song.artist
     if (!seen.has(key)) {
       seen.add(key) // skip duplicates

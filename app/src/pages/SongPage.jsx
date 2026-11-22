@@ -2,7 +2,49 @@ import { useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
-import { useCapoSetting } from '../settings.js'
+import { useCapoSetting, useGuitarSetting } from '../settings.js'
+import { recommendedGuitar, guitarMark, guessGuitar } from '../logic/guitar.js'
+
+// Recommended guitar (v0.5, #39): the mark, a short why, and buttons to change it. Never hides the song.
+function GuitarBox({ song, songKeyText }) {
+  const { guitar, overrides, setOverrides } = useGuitarSetting()
+  const [open, setOpen] = useState(false)
+  const rec = recommendedGuitar(song, songKeyText, overrides)
+  const guess = guessGuitar(song)
+  const current = overrides[songKeyText] || (guess ? guess.type : 'any')
+
+  function choose(type) {
+    const next = { ...overrides }
+    // Same as the app's guess → no need to save a choice
+    if (type === (guess ? guess.type : 'any')) delete next[songKeyText]
+    else next[songKeyText] = type
+    setOverrides(next)
+    setOpen(false)
+  }
+
+  return (
+    <div className="guitar-box">
+      {rec ? (
+        <>
+          <b>{guitarMark(rec.type)}</b> <span className="muted small">({rec.why})</span>
+          {guitar && guitar !== rec.type && (
+            <p className="muted small">Not your guitar ({guitar}) – you can still play it, it'll sound a bit different.</p>
+          )}
+        </>
+      ) : (
+        <span className="muted small">🎸 Any guitar</span>
+      )}{' '}
+      <button className="link-btn inline" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Change'}</button>
+      {open && (
+        <div className="filters">
+          {[['electric', '⚡ Electric'], ['classical', '🪕 Classical'], ['any', '🎸 Any guitar']].map(([id, label]) => (
+            <button key={id} className={current === id ? 'filter active' : 'filter'} onClick={() => choose(id)}>{label}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 // Song page: chords, link to the chord site, and your own pasted chord sheet.
 export default function SongPage({ song, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
@@ -57,6 +99,7 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
         {song.difficulty && ` · ${song.difficulty}`}
         {song.capo > 0 && ` · capo ${song.capo}`}
       </p>
+      <GuitarBox song={song} songKeyText={key} />
 
       <div className="song-actions">
         <button className={m.known ? 'mark on' : 'mark'} onClick={() => toggleMark('known')}>🎸 I know this song</button>

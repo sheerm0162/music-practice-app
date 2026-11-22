@@ -13,22 +13,27 @@ import Login from './pages/Login.jsx'
 import MyProfile from './pages/MyProfile.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
-import { CapoContext } from './settings.js'
+import { CapoContext, GuitarContext } from './settings.js'
 import { weekStreak, daysThisWeek } from './logic/progress.js'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
+// Also holds "My guitar" + my guitar marks per song (v0.5).
 function MainApp({ email }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
+  const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
+  const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
-      <MainAppInner email={email} />
+      <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
+        <MainAppInner email={email} guitar={guitar} setGuitar={setGuitar} />
+      </GuitarContext.Provider>
     </CapoContext.Provider>
   )
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email }) {
+function MainAppInner({ email, guitar, setGuitar }) {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -46,7 +51,6 @@ function MainAppInner({ email }) {
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
   const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
-  const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
 
   function showSong(song, from) {
     setOpenSong(song)

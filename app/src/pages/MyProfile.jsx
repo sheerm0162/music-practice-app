@@ -58,7 +58,7 @@ export default function MyProfile({ email, level, setLevel, guitar, setGuitar, g
 
       <h3>About</h3>
       <p className="muted small">
-        Guitar Practice v0.4 · Chord diagrams:{' '}
+        Guitar Practice v0.5 · Chord diagrams:{' '}
         <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
         Chord pages: Tab4u / Ultimate Guitar (links only)
       </p>

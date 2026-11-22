@@ -248,68 +248,79 @@ h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
 .color-card .row { flex-wrap: nowrap; }
 .mascot { flex: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.12)); }
 
-/* ================= Retro design (#42 option B) =================
-   Cream paper, cobalt blue, black lines, bold condensed titles, a handwritten touch, line-drawing mascots. */
-:root[data-theme='retro'] {
-  --bg: #f3ecdc; --card: #f3ecdc; --soft: #ebe2cc;
-  --text: #121212; --muted: #5f584a;
-  --accent: #1f3fbf; --accent-2: #1f3fbf;
-  --border: #121212;
-  --shadow: none;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+/* Pixel mascot is hidden in the Playful design */
+.mascot .m-pixel { display: none; }
+
+/* ================= Pixel design (#43, replaces Retro) =================
+   Arcade / 8-bit: solid bright colors (no gradients), thick dark outlines, hard "block" shadows,
+   square corners, pixel fonts for titles + numbers, pixel-art mascots. */
+:root[data-theme='pixel'] {
+  --bg: #f1eeff; --card: #ffffff; --soft: #e6e1ff;
+  --text: #16132a; --muted: #5a5478;
+  --accent: #6a2cf5; --accent-2: #6a2cf5;
+  --border: #16132a;
+  --pink: #ff5c9a; --orange: #ffb627; --teal: #23d5b4; --blue: #4cb4ff;
+  --block: 4px 4px 0 #16132a;
+  --shadow: var(--block);
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme='retro'] {
-    --bg: #101a45; --card: #101a45; --soft: #18245a;
-    --text: #f3ecdc; --muted: #b9b3a3;
-    --accent: #f3ecdc; --accent-2: #f3ecdc;
-    --border: #f3ecdc;
+  :root[data-theme='pixel'] {
+    --bg: #14112b; --card: #221d45; --soft: #2c2657;
+    --text: #f4f1ff; --muted: #b4acd9;
+    --accent: #9b6bff; --accent-2: #9b6bff;
+    --border: #000000;
+    --block: 4px 4px 0 #000000;
   }
 }
-[data-theme='retro'] h1, [data-theme='retro'] h2 { font-family: 'Anton', 'Impact', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; }
-[data-theme='retro'] .home-head h1 { font-size: 46px; line-height: 1; color: var(--accent); }
-[data-theme='retro'] .home-head .muted { font-family: 'Caveat', cursive; font-size: 22px; color: var(--text); }
+/* light pixel grid on the background */
+[data-theme='pixel'] body {
+  background-image: linear-gradient(rgba(106, 44, 245, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(106, 44, 245, 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+[data-theme='pixel'] h1, [data-theme='pixel'] h2 { font-family: 'Press Start 2P', monospace; font-weight: 400; line-height: 1.35; }
+[data-theme='pixel'] h1 { font-size: 22px; }
+[data-theme='pixel'] h2 { font-size: 16px; }
+[data-theme='pixel'] .home-head h1 { font-size: 24px; color: var(--accent); text-shadow: 3px 3px 0 var(--pink); margin-top: 4px; }
 
-/* hero = the blue poster card */
-[data-theme='retro'] .hero-card { background: #1f3fbf; color: #f3ecdc; border-radius: 6px; border: 1.5px solid var(--border); }
-[data-theme='retro'] .hero-text b { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 30px; line-height: 1.05; }
-[data-theme='retro'] .hero-link { font-family: 'Caveat', cursive; font-size: 20px; opacity: 1; }
+/* Cards: solid color + thick outline + block shadow */
+[data-theme='pixel'] .hero-card { background: var(--accent); color: #fff; border: 3px solid var(--border); border-radius: 0; box-shadow: var(--block); }
+[data-theme='pixel'] .hero-text b { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 15px; line-height: 1.5; }
+[data-theme='pixel'] .hero-link { opacity: 1; color: #ffe066; }
+[data-theme='pixel'] .color-card { color: #16132a; border: 3px solid var(--border); border-radius: 0; box-shadow: var(--block); }
+[data-theme='pixel'] .color-card.pink { background: var(--pink); }
+[data-theme='pixel'] .color-card.orange { background: var(--orange); }
+[data-theme='pixel'] .color-card.teal { background: var(--teal); }
+[data-theme='pixel'] .color-card.blue { background: var(--blue); }
+[data-theme='pixel'] .color-card b { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 12px; line-height: 1.5; }
+[data-theme='pixel'] .card-kicker { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 10px; opacity: 1; }
+[data-theme='pixel'] .big-chord { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 30px; margin: 6px 0; }
+[data-theme='pixel'] .week-dots .dot { border-radius: 0; background: #fff; color: #16132a; border: 2px solid #16132a; }
+[data-theme='pixel'] .week-dots .dot.on { background: #16132a; color: #fff; }
+[data-theme='pixel'] .week-dots .dot.today { outline: 2px dashed #16132a; outline-offset: 2px; }
+[data-theme='pixel'] .white-btn { background: #fff; color: #16132a; border: 3px solid #16132a; border-radius: 0; box-shadow: 3px 3px 0 #16132a; font-weight: 700; }
+[data-theme='pixel'] .white-btn:active, [data-theme='pixel'] .hero-card:active, [data-theme='pixel'] .stat:active { transform: translate(3px, 3px); box-shadow: none; }
+[data-theme='pixel'] .white-btn.done { background: #16132a; color: #fff; }
+[data-theme='pixel'] .glass-row { background: #fff; color: #16132a; border: 2px solid #16132a; border-radius: 0; }
+[data-theme='pixel'] .glass-chip { background: #16132a; color: #fff; border-radius: 0; }
+[data-theme='pixel'] .stat { background: var(--card); border: 3px solid var(--border); border-radius: 0; box-shadow: var(--block); }
+[data-theme='pixel'] .stat-num { font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 20px; margin: 4px 0; }
 
-/* colorful cards -> flat paper cards with a black line */
-[data-theme='retro'] .color-card { background: var(--card) !important; color: var(--text); border: 1.5px solid var(--border); border-radius: 6px; }
-[data-theme='retro'] .color-card b { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 20px; letter-spacing: 0.02em; }
-[data-theme='retro'] .card-kicker { font-family: 'Caveat', cursive; text-transform: none; font-size: 21px; letter-spacing: 0; opacity: 1; }
-[data-theme='retro'] .big-chord { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 48px; color: var(--accent); }
-[data-theme='retro'] .week-dots .dot { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
-[data-theme='retro'] .week-dots .dot.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-[data-theme='retro'] .week-dots .dot.today { outline-color: var(--accent); }
-[data-theme='retro'] .white-btn { background: var(--accent); color: var(--bg); border-radius: 999px; font-weight: 700; }
-[data-theme='retro'] .white-btn.done { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
-[data-theme='retro'] .glass-row { background: transparent; color: var(--text); border-radius: 0; border-top: 1px solid var(--border); padding: 10px 2px; }
-[data-theme='retro'] .glass-chip { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
-[data-theme='retro'] .stat { background: transparent; border: 1.5px solid var(--border); border-radius: 6px; }
-[data-theme='retro'] .stat-num { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 34px; }
+/* Pixel mascot instead of the smooth one */
+[data-theme='pixel'] .mascot { filter: none; }
+[data-theme='pixel'] .mascot .m-smooth { display: none; }
+[data-theme='pixel'] .mascot .m-pixel { display: inline; }
 
-/* mascots -> one-color line drawings (like the reference's cat) */
-[data-theme='retro'] .mascot { filter: none; color: var(--text); }
-[data-theme='retro'] .hero-card .mascot { color: #f3ecdc; }
-[data-theme='retro'] .mascot .m-body,
-[data-theme='retro'] .mascot .m-flame,
-[data-theme='retro'] .mascot .m-flame2 { fill: transparent; stroke: currentColor; stroke-width: 3.5; }
-[data-theme='retro'] .mascot .m-flame, [data-theme='retro'] .mascot .m-flame2 { display: none; }
-[data-theme='retro'] .mascot .m-eye { fill: currentColor; }
-[data-theme='retro'] .mascot .m-line { stroke: currentColor; }
-[data-theme='retro'] .mascot .m-shine { fill: var(--bg); }
-[data-theme='retro'] .hero-card .mascot .m-shine { fill: #1f3fbf; }
-[data-theme='retro'] .mascot .m-cheek { display: none; }
+/* Tab bar: thick top line, active tab = solid block */
+[data-theme='pixel'] .tab-bar { background: var(--card); border-top: 3px solid var(--border); box-shadow: none; }
+[data-theme='pixel'] .tab { border-radius: 0; color: var(--muted); }
+[data-theme='pixel'] .tab.active { background: var(--accent); color: #fff; outline: 2px solid var(--border); }
 
-/* tab bar: paper + black line, active = blue underline */
-[data-theme='retro'] .tab-bar { background: var(--bg); border-top: 1.5px solid var(--border); box-shadow: none; }
-[data-theme='retro'] .tab { color: var(--muted); border-radius: 0; }
-[data-theme='retro'] .tab.active { background: none; color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
-
-/* the rest of the app (lists, chips, filters) – flat + lines */
-[data-theme='retro'] .song-row, [data-theme='retro'] .menu-card, [data-theme='retro'] .chord,
-[data-theme='retro'] .search, [data-theme='retro'] .guitar-box, [data-theme='retro'] .capo-box { border-radius: 6px; border-color: var(--border); }
-[data-theme='retro'] .filter { border-color: var(--border); }
-[data-theme='retro'] .filter.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+/* Other screens: same solid, blocky style */
+[data-theme='pixel'] .song-row, [data-theme='pixel'] .menu-card, [data-theme='pixel'] .chord,
+[data-theme='pixel'] .search, [data-theme='pixel'] .guitar-box, [data-theme='pixel'] .capo-box,
+[data-theme='pixel'] .switch-row, [data-theme='pixel'] .diagram-box { border-radius: 0; border: 2px solid var(--border); }
+[data-theme='pixel'] .song-row, [data-theme='pixel'] .menu-card, [data-theme='pixel'] .diagram-box { box-shadow: 3px 3px 0 var(--border); }
+[data-theme='pixel'] .filter, [data-theme='pixel'] .mark, [data-theme='pixel'] .chip { border-radius: 0; border: 2px solid var(--border); }
+[data-theme='pixel'] .filter.active { background: var(--accent); color: #fff; border-color: var(--border); }
+[data-theme='pixel'] .chord.known { background: var(--teal); color: #16132a; border-color: var(--border); }

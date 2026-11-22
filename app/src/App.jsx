@@ -24,10 +24,11 @@ function MainApp({ email }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
-  const [design, setDesign] = usePersistentState('designTheme', 'playful') // 'playful' | 'retro' (#42 – two options to compare)
+  const [design, setDesign] = usePersistentState('designTheme', 'playful') // 'playful' | 'pixel' (#42/#43 – two options to compare)
   useEffect(() => {
+    if (design === 'retro') return setDesign('pixel') // Retro was replaced by Pixel (#43)
     document.documentElement.dataset.theme = design
-  }, [design])
+  }, [design]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>

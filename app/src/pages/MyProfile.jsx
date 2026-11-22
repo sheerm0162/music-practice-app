@@ -29,7 +29,7 @@ function Choice({ options, value, onChange }) {
 
 const DESIGNS = [
   { id: 'playful', label: '🎨 Playful' },
-  { id: 'retro', label: '📼 Retro' },
+  { id: 'pixel', label: '👾 Pixel' },
 ]
 
 export default function MyProfile({ email, level, setLevel, guitar, setGuitar, design, setDesign }) {

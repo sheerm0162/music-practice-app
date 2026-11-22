@@ -305,6 +305,56 @@ def search_cover(title, artist):
     return None
 
 
+NUMBER_WORDS = {"אחת": "1", "אחד": "1", "שתיים": "2", "שניים": "2", "שלוש": "3", "ארבע": "4", "חמש": "5",
+                "שש": "6", "שבע": "7", "שמונה": "8", "תשע": "9", "עשר": "10", "one": "1", "two": "2",
+                "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10"}
+
+# Wrong matches Sheer found – never use these links again.
+BLOCKED = {
+    "Once Upon a Time|Mariahlynn": "marlango",  # Marlango sounds like Mariahlynn, but it's another artist
+    # Checked by Sheer 2026-11-22: same name, different song (no right page exists)
+    "Run the World (Girls)|Beyoncé": "dayglow",
+    "Don't Rush (feat. Headie One)|Young T & Bugsey": "kelly-clarkson",
+    "לא יוצא למסיבות|Mergui": "73657_",
+}
+
+
+def with_digits(text):
+    """'שיר מספר שמונה' -> 'שיר מספר 8'"""
+    return " ".join(NUMBER_WORDS.get(w.lower(), w) for w in text.split())
+
+
+def search_loose(title, artist):
+    """Artist MUST match; song name only ALMOST the same (≥0.8): 'תסלחי' = 'תסלחי לי', '8' = 'שמונה'.
+    UG is searched by song name ONLY (UG finds nothing for 'song + artist' – that's why September was missed)."""
+    key = title + "|" + artist
+    score = lambda a, b: max(loose_title_score(a, b), loose_title_score(with_digits(a), with_digits(b)))
+    best = None
+    for q in [clean_title(title)] + hebrew_alternatives(title):
+        page = fetch("https://www.tab4u.com/resultsSimple?tab=songs&q=" + urllib.parse.quote(q))
+        time.sleep(PAUSE)
+        for href, song, site_artist in re.findall(
+                r'href="(tabs/songs/[^"]+)".*?<div class="sNameI19">(.*?)<.*?<div class="aNameI19">(.*?)</div>', page, re.S):
+            song, site_artist = html.unescape(song).strip(" /"), html.unescape(site_artist).strip()
+            sc = score(q, song)
+            if artist_score(artist, site_artist) >= ARTIST_MIN and sc >= 0.8 and (best is None or sc > best[0]):
+                best = (sc, {"site": "Tab4u", "url": "https://www.tab4u.com/" + html.unescape(href),
+                             "matchedArtist": site_artist, "matchedTitle": song})
+    if best is None and not re.search(r"[֐-׿]", title):
+        for r in ug_results(clean_title(title)):
+            if r.get("type") != "Chords":
+                continue
+            sc, votes = score(title, r.get("song_name", "")), r.get("votes") or 0
+            if (artist_score(artist, r.get("artist_name", "")) >= ARTIST_MIN and sc >= 0.8
+                    and (best is None or (sc, votes) > (best[0], best[2]))):
+                best = (sc, {"site": "Ultimate Guitar", "url": r["tab_url"], "matchedArtist": r["artist_name"],
+                             "matchedTitle": r["song_name"]}, votes)
+        time.sleep(PAUSE)
+    if best and BLOCKED.get(key, "\0") in best[1]["url"].lower():
+        return None
+    return best[1] if best else None
+
+
 def search_again(title, artist):
     """Second, smarter search for songs that weren't found the first time."""
     # 1. Tab4u with the Hebrew name
@@ -468,7 +518,12 @@ def main():
     deep = "--deep" in sys.argv    # third pass: through the artist's song list on Tab4u
     variants = "--variants" in sys.argv  # 4th pass: names with brackets, bracket words kept
     covers = "--covers" in sys.argv      # 5th pass: song name only, any artist (marked 🎤)
-    if covers:
+    loose = "--loose" in sys.argv        # 6th pass: artist must match, song name almost the same
+    if loose:
+        todo = [(t, a) for t, a in read_playlist()
+                if t + "|" + a in links and not links[t + "|" + a]["url"]
+                and not links[t + "|" + a].get("looseTried")]
+    elif covers:
         todo = [(t, a) for t, a in read_playlist()
                 if t + "|" + a in links and not links[t + "|" + a]["url"]
                 and not links[t + "|" + a].get("coversTried")]
@@ -495,7 +550,9 @@ def main():
         key = title + "|" + artist
         found = None
         try:
-            if covers:
+            if loose:
+                found = search_loose(title, artist)
+            elif covers:
                 found = search_cover(title, artist)
             elif variants:
                 found = search_variants(title, artist)
@@ -522,6 +579,8 @@ def main():
                 found_none["variantsTried"] = True
             if covers:
                 found_none["coversTried"] = True
+            if loose:
+                found_none["looseTried"] = True
         links[key] = found or found_none
         WORK.write_text(json.dumps(links, ensure_ascii=False, indent=1))
         mark = f"{found['site']:<15}" if found else "not found      "

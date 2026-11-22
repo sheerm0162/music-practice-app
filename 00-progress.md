@@ -1,6 +1,6 @@
 # Progress – Where We Stopped
 
-**Last update:** 2026-11-16
+**Last update:** 2026-11-22
 
 ## "Before we start" checklist
 | # | Step | Status |
@@ -23,7 +23,10 @@
 4. ✅ Deep search (artist song list, loose names, Hebrew↔English by sound): +46 links. Sheer to check 5 suspicious: Merov Ahava (→ בועז בנאי, probably wrong), לא יוצא למסיבות (→ ג'יין בורדו), עניין של זמן 2, כשזה עמוק, Hakol Beseder Remix.
 5. ✅ Bracket-words search (`--variants`, "I Want You (She's So Heavy)"): +6 links.
 6. ✅ Covers pass (`--covers`): +62 links, marked 🎤 in the app. 🔧 Fix link button built.
-**▶ WHERE WE STOPPED (2026-11-16):** all search passes done. Sheer checks the list in **`05-to-check.md`** (3 probably wrong, 9 to check) and fixes with 🔧 Fix link. Then: decide next feature (ideas below) or look at the 103 still not found.
+8. ✅ Loose pass (`search_loose`: almost-same song name, number words → digits) + `BLOCKED` list of wrong matches.
+9. ✅ Check list done (2026-11-22): Sheer checked all 12 in `05-to-check.md`. 3 wrong (Run the World, Don't Rush, לא יוצא למסיבות) → link removed + BLOCKED; 9 correct.
+**Now:** links **1,130/1,217** (Tab4u 832, UG 298) · **1,128 songs with chords** · **87 not found**.
+**▶ WHERE WE STOPPED (2026-11-22):** check list done. Next: decide next feature (ideas below) or look at the 87 still not found.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## Tech notes

@@ -85,16 +85,16 @@ function findOne(name) {
 }
 
 // A short title for each shape, in words (decided with Sheer):
-// "Easy version" · "Open chord" · "Full barre · fret 5" · "Small barre · fret 5" · "Up the neck · fret 7"
+// "Easy version" · "Full barre · fret 5" · "Small barre · fret 5" · "Up the neck · fret 7"
+// Easy version = our added easy shapes + any shape at fret 1 with no barre (open C, G, Am…).
 export function shapeTitle(shape) {
-  if (shape.easy) return 'Easy version'
   const barre = (shape.barres || [])[0]
+  if (shape.easy || (shape.baseFret === 1 && !barre)) return 'Easy version'
   if (barre) {
     const firstPlayed = shape.frets.findIndex((f) => f !== -1) // lowest string we play
     const barreStart = shape.frets.findIndex((f) => f === barre) // lowest string under the barre finger
     const fret = barre + shape.baseFret - 1 // real fret number
     return (barreStart === firstPlayed ? 'Full barre' : 'Small barre') + ' · fret ' + fret
   }
-  if (shape.baseFret === 1) return 'Open chord'
   return 'Up the neck · fret ' + shape.baseFret
 }

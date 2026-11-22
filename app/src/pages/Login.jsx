@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { supabase } from '../supabase.js'
+
+// Login page (decision #22): email → we email you a code → type the code here.
+// The code is typed INSIDE the app, so it works in the iPhone home-screen app too.
+export default function Login() {
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [step, setStep] = useState('email') // 'email' → 'code'
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function sendCode(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    // shouldCreateUser: false → only existing users (sign-up is closed anyway).
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: false },
+    })
+    setBusy(false)
+    if (error) setError(friendly(error.message))
+    else setStep('code')
+  }
+
+  async function checkCode(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
+    setBusy(false)
+    if (error) setError(friendly(error.message))
+    // On success the app notices the login by itself and opens.
+  }
+
+  return (
+    <div className="page login">
+      <h1>🎸 Guitar Practice</h1>
+
+      {step === 'email' ? (
+        <form className="login-form" onSubmit={sendCode}>
+          <p className="muted">Log in with your email. We'll send you a code.</p>
+          <input
+            className="search"
+            type="email"
+            autoComplete="email"
+            placeholder="your@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <button className="primary" disabled={busy || !email.trim()}>
+            {busy ? 'Sending…' : 'Send me a code'}
+          </button>
+        </form>
+      ) : (
+        <form className="login-form" onSubmit={checkCode}>
+          <p className="muted">
+            We sent a code to <b>{email}</b>. Check your inbox (and spam).
+          </p>
+          <input
+            className="search code-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="123456"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            required
+          />
+          <button className="primary" disabled={busy || code.length < 6}>
+            {busy ? 'Checking…' : 'Log in'}
+          </button>
+          <button type="button" className="link-btn" onClick={() => { setStep('email'); setCode(''); setError('') }}>
+            ← Use another email
+          </button>
+        </form>
+      )}
+
+      {error && <p className="error">⚠️ {error}</p>}
+    </div>
+  )
+}
+
+// Supabase's error messages → simple words.
+function friendly(message) {
+  const m = message.toLowerCase()
+  if (m.includes('signups not allowed') || m.includes('not found')) return "This email doesn't have an account."
+  if (m.includes('expired') || m.includes('invalid')) return 'Wrong or old code. Try again or send a new one.'
+  if (m.includes('rate') || m.includes('security purposes')) return 'Too many tries. Wait a minute and try again.'
+  return message
+}

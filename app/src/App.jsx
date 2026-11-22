@@ -9,11 +9,13 @@ import SongPage from './pages/SongPage.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
+import Login from './pages/Login.jsx'
+import { supabase } from './supabase.js'
 import { weekStreak, daysThisWeek } from './logic/progress.js'
 import './App.css'
 
-// The main component: remembers which page is open and the user's data.
-function App() {
+// The main app: remembers which page is open and the user's data.
+function MainApp() {
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -162,6 +164,23 @@ function App() {
       <h2>Coming soon: {page}</h2>
     </div>
   )
+}
+
+// The "gate": shows the Login page until you're logged in, then the app.
+function App() {
+  const [session, setSession] = useState(undefined) // undefined = still checking
+
+  useEffect(() => {
+    // Already logged in on this device?
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    // Listen for log in / log out.
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
+  if (!session) return <Login />
+  return <MainApp />
 }
 
 export default App

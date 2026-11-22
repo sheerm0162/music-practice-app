@@ -147,3 +147,8 @@ a.play-btn { text-decoration: none; }
 .fix-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .fix-box .search { flex: 1 1 260px; margin: 0; }
 .error { color: #d9534f; width: 100%; margin: 0; }
+
+/* Login page */
+.login { max-width: 380px; margin: 40px auto; text-align: center; }
+.login-form { display: flex; flex-direction: column; gap: 10px; }
+.code-input { text-align: center; font-size: 24px; letter-spacing: 6px; }

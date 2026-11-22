@@ -12,6 +12,9 @@ Run:  python3 tools/find_links.py            (all songs)
       python3 tools/find_links.py --limit 15 (only the first 15 new songs - for testing)
       python3 tools/find_links.py --retry    (second, smarter pass for songs not found:
                                               Hebrew names, better Ultimate Guitar search, covers)
+      python3 tools/find_links.py --smart    (ALL steps in order for songs not found – new songs get this
+                                              by default: Tab4u, UG, Hebrew names, spelling variants,
+                                              loose names, artist's song list, Composer, Nagnu, covers)
 """
 
 import difflib
@@ -46,15 +49,18 @@ def fetch(url):
 # ---------- Cleaning & comparing names ----------
 
 def clean_title(title):
-    """'Wonderwall (Remastered)' -> 'Wonderwall'. Removes (...) [...] and ' - Live' parts."""
+    """'Wonderwall (Remastered)' -> 'Wonderwall'. Removes (...) [...] and ' - Live' parts.
+    Also Hebrew 'live' words without brackets: '(השיר על הארץ (הופעה חיה' -> 'השיר על הארץ'."""
     t = re.sub(r"\(.*?\)|\[.*?\]", " ", title)
+    t = re.sub(r"הופעה חיה|בהופעה חיה|לייב", " ", t)
     t = re.sub(r"[()\[\]]", " ", t)          # leftover single brackets
     t = re.sub(r"\s-\s.*$", "", t)            # 'Song - Live at ...'
     return re.sub(r"\s+", " ", t).strip()
 
 
 JUNK = re.compile(r"\b(feat\.?|ft\.?|with)\s.*$|\b(remaster(ed)?|\d{4}\s*remaster(ed)?|live|remix|radio edit|"
-                  r"version|acoustic|single|mono|stereo|mix(ed)?|edit|deluxe|bonus track)\b", re.I)
+                  r"version|acoustic|single|mono|stereo|mix(ed)?|edit|deluxe|bonus track|"
+                  r"הופעה חיה|בהופעה|לייב|רמיקס|גרסה אקוסטית|גרסת)\b", re.I)
 
 
 def plain_title(title):
@@ -77,13 +83,28 @@ def norm(text):
     return re.sub(r"[^a-z0-9֐-׿]", "", text)
 
 
-def titles_match(a, b):
-    """Same song name? Tries both versions of each name (with / without the brackets' words)."""
+def hebrew_sound(text):
+    """Hebrew name by sound, so spelling differences don't matter:
+    'שלא יגמר' = 'שלא ייגמר', 'ואלס' = 'ולס', 'מסע ומתן' = 'משא ומתן'.
+    Letters that sound the same become one; extra ו / י / א (vowel letters) are dropped (not the first letter)."""
+    t = norm(text)
+    for a, b in (("ס", "ש"), ("ע", "א"), ("ק", "כ"), ("ט", "ת"), ("ך", "כ"), ("ם", "מ"), ("ן", "נ"), ("ף", "פ"), ("ץ", "צ")):
+        t = t.replace(a, b)
+    return t[:1] + re.sub(r"[ויא]", "", t[1:]) if t else t
+
+
+def titles_match(a, b, spelling=True):
+    """Same song name? Tries both versions of each name (with / without the brackets' words).
+    spelling=False: no Hebrew spelling variants (used when ANY artist is accepted)."""
     for x in title_versions(a):
         for y in title_versions(b):
             x2, y2 = norm(x), norm(y)
             # Allow Hebrew 'ה' (the) at the start: 'גלשן' == 'הגלשן'
             if x2 and (x2 == y2 or x2 == "ה" + y2 or "ה" + x2 == y2):
+                return True
+            # Hebrew spelling variants (only names long enough to be safe)
+            hx, hy = hebrew_sound(x), hebrew_sound(y)
+            if spelling and re.search(r"[֐-׿]", x2) and len(hx) >= 4 and hx == hy:
                 return True
     return False
 
@@ -157,24 +178,45 @@ def artist_score(playlist_artist, site_artist):
 
 # ---------- Site searches ----------
 
+def tab4u_results(query):
+    """Tab4u search results as [(song, artist, url)].
+    Names are read from the LINK itself ('5091_מתי_כספי_-_לא_ידעתי_שתלכי_ממני.html'), so a name can never be
+    paired with the wrong link. (Bug fixed 2026-11-22: each result has 2 links, only one next to its name –
+    reading the names next to the links sometimes gave the NEXT result's link.)"""
+    page = fetch("https://www.tab4u.com/resultsSimple?tab=songs&q=" + urllib.parse.quote(query))
+    out, seen = [], set()
+    for href in re.findall(r'href="(tabs/songs/[^"]+)"', page):
+        url = "https://www.tab4u.com/" + html.unescape(href)
+        if url in seen:
+            continue
+        seen.add(url)
+        names = tab4u_names_from_url(url)
+        if names:
+            out.append((names[1], names[0], url))
+    return out
+
+
+def tab4u_names_from_url(url):
+    """'.../5091_מתי_כספי_-_לא_ידעתי_שתלכי_ממני.html' -> ('מתי כספי', 'לא ידעתי שתלכי ממני')."""
+    slug = html.unescape(urllib.parse.unquote(url.rsplit("/", 1)[-1]))
+    m = re.match(r"\d+_(.+?)_-_(.+)\.html$", slug)
+    if not m:
+        return None
+    return m.group(1).replace("_", " ").strip(), m.group(2).replace("_", " ").strip()
+
+
 def search_tab4u(title, artist):
     """Search Tab4u by song name; keep a result only if the artist matches too."""
-    q = urllib.parse.quote(clean_title(title))
-    page = fetch("https://www.tab4u.com/resultsSimple?tab=songs&q=" + q)
-    results = re.findall(
-        r'href="(tabs/songs/[^"]+)".*?<div class="sNameI19">(.*?)<.*?<div class="aNameI19">(.*?)</div>',
-        page, re.S)
     best = None
-    for href, song, site_artist in results:
-        song, site_artist = html.unescape(song).strip(" /"), html.unescape(site_artist).strip()
+    for song, site_artist, url in tab4u_results(clean_title(title)):
+        href = url
         if not titles_match(title, song):
             continue
         score = artist_score(artist, site_artist)
         if score >= ARTIST_MIN and (best is None or score > best[0]):
             best = (score, href, site_artist)
     if best:
-        return {"site": "Tab4u", "url": "https://www.tab4u.com/" + html.unescape(best[1]),
-                "matchedArtist": best[2]}
+        return {"site": "Tab4u", "url": best[1], "matchedArtist": best[2]}
     return None
 
 
@@ -205,7 +247,7 @@ def search_ug(title, artist, query=None, title_only=False):
         query = clean_title(title) + " " + first
     good = [r for r in ug_results(query)
             if r.get("type") == "Chords"
-            and titles_match(title, r.get("song_name", ""))
+            and titles_match(title, r.get("song_name", ""), spelling=not title_only)
             and (title_only or artist_score(artist, r.get("artist_name", "")) >= ARTIST_MIN)]
     if not good:
         return None
@@ -251,6 +293,10 @@ def hebrew_alternatives(title):
     """Other names to try on Tab4u: Hebrew text in brackets, or a known Hebrew translation."""
     alts = re.findall(r"[\(\[]([^\)\]]*[֐-׿][^\)\]]*)[\)\]]", title)  # 'Hakina (הקנאה)'
     base = clean_title(title)
+    # English + Hebrew in one name (no brackets): keep the Hebrew part
+    heb_part = " ".join(re.findall(r"[֐-׿][֐-׿'\"׳״\- ]*", base)).strip()
+    if heb_part and re.search(r"[a-zA-Z]", base) and heb_part not in alts:
+        alts.append(heb_part)
     if base in HEBREW_TITLES:
         alts.append(HEBREW_TITLES[base])
     return alts
@@ -280,13 +326,11 @@ def search_cover(title, artist):
     Safe rule: accept only if exactly ONE artist on the site has a song with this name.
     Result is marked cover=True -> the app shows 🎤 'other version' so the user can check it."""
     name = clean_title(title)
-    page = fetch("https://www.tab4u.com/resultsSimple?tab=songs&q=" + urllib.parse.quote(name))
-    time.sleep(PAUSE)
     same = {}
-    for href, song, site_artist in re.findall(
-            r'href="(tabs/songs/[^"]+)".*?<div class="sNameI19">(.*?)<.*?<div class="aNameI19">(.*?)</div>', page, re.S):
-        if titles_match(title, html.unescape(song).strip(" /")):
-            same.setdefault(html.unescape(site_artist).strip(), "https://www.tab4u.com/" + html.unescape(href))
+    for song, site_artist, url in tab4u_results(name):
+        if titles_match(title, song):  # spelling variants OK here – the "only ONE artist" rule keeps it safe
+            same.setdefault(site_artist, url)
+    time.sleep(PAUSE)
     hit = one_artist(same)
     if hit:
         return {"site": "Tab4u", "url": hit[1], "matchedArtist": hit[0], "cover": True}
@@ -294,7 +338,7 @@ def search_cover(title, artist):
         return None
     best = {}  # artist -> (url, votes): the most-voted Chords page per artist
     for r in ug_results(name):
-        if r.get("type") == "Chords" and titles_match(title, r.get("song_name", "")):
+        if r.get("type") == "Chords" and titles_match(title, r.get("song_name", ""), spelling=False):
             a, v = r["artist_name"], r.get("votes") or 0
             if a not in best or v > best[a][1]:
                 best[a] = (r["tab_url"], v)
@@ -331,14 +375,12 @@ def search_loose(title, artist):
     score = lambda a, b: max(loose_title_score(a, b), loose_title_score(with_digits(a), with_digits(b)))
     best = None
     for q in [clean_title(title)] + hebrew_alternatives(title):
-        page = fetch("https://www.tab4u.com/resultsSimple?tab=songs&q=" + urllib.parse.quote(q))
+        results = tab4u_results(q)
         time.sleep(PAUSE)
-        for href, song, site_artist in re.findall(
-                r'href="(tabs/songs/[^"]+)".*?<div class="sNameI19">(.*?)<.*?<div class="aNameI19">(.*?)</div>', page, re.S):
-            song, site_artist = html.unescape(song).strip(" /"), html.unescape(site_artist).strip()
+        for song, site_artist, url in results:
             sc = score(q, song)
             if artist_score(artist, site_artist) >= ARTIST_MIN and sc >= 0.8 and (best is None or sc > best[0]):
-                best = (sc, {"site": "Tab4u", "url": "https://www.tab4u.com/" + html.unescape(href),
+                best = (sc, {"site": "Tab4u", "url": url,
                              "matchedArtist": site_artist, "matchedTitle": song})
     if best is None and not re.search(r"[֐-׿]", title):
         for r in ug_results(clean_title(title)):
@@ -483,6 +525,76 @@ def search_deep(title, artist, links):
     return None
 
 
+# ---------- Added 2026-11-22 (from the manual deep search) ----------
+
+def search_composer(title, composer):
+    """Covers: the chord page is often under the ORIGINAL artist or the songwriter.
+    Search the song name and accept a result whose artist matches the playlist's Composer column.
+    Marked cover=True (🎤) so the user can check it."""
+    for name in artist_parts(composer)[:3]:
+        if not name.strip():
+            continue
+        for q in [clean_title(title)] + hebrew_alternatives(title):
+            for song, site_artist, url in tab4u_results(q):
+                if titles_match(q, song) and artist_score(name, site_artist) >= ARTIST_MIN:
+                    return {"site": "Tab4u", "url": url, "matchedArtist": site_artist, "cover": True, "byComposer": True}
+            time.sleep(PAUSE)
+    return None
+
+
+def search_nagnu(title, artist):
+    """Nagnu (3rd site, Israeli). Its search runs in the browser, but its pages have a fixed address:
+    /אומנים/<artist>/<song>/אקורדים. We try that address for Hebrew names. LINK ONLY – the chords
+    on Nagnu load with JavaScript, so the chord names can't be read automatically (yet)."""
+    names = [t for t in [clean_title(title)] + hebrew_alternatives(title) if re.search(r"[֐-׿]", t)]
+    artists = [a for a in artist_parts(artist) + [artist] if re.search(r"[֐-׿]", a)]
+    for a in dict.fromkeys(artists):
+        for t in dict.fromkeys(names):
+            path = "/אומנים/" + a.replace(" ", "_") + "/" + t.replace(" ", "_") + "/אקורדים"
+            url = "https://www.nagnu.co.il" + urllib.parse.quote(path)
+            try:
+                page = fetch(url)
+            except Exception:
+                page = ""
+            time.sleep(PAUSE)
+            if t.split()[0] in page:
+                return {"site": "Nagnu", "url": url, "matchedArtist": a, "linkOnly": True}
+    return None
+
+
+# Genres that are usually not played on guitar. Only a HINT – the app may suggest it, the user decides.
+NOT_GUITAR_GENRES = {"hip-hop/rap", "hip-hop", "rap", "dance", "electronic", "house", "techno", "trance", "edm"}
+
+
+def genre_hint(genre):
+    return (genre or "").strip().lower() in NOT_GUITAR_GENRES
+
+
+def search_smart(title, artist, composer, links):
+    """Every search step in order, from the safest to the loosest. Used for a NEW playlist,
+    so it gets the deepest search from the start (decision #38)."""
+    steps = [
+        lambda: search_tab4u(title, artist),
+        lambda: search_ug(title, artist),
+        lambda: next((f for alt in hebrew_alternatives(title) if (f := search_tab4u(alt, artist))), None),
+        lambda: search_variants(title, artist),
+        lambda: search_loose(title, artist),
+        lambda: search_deep(title, artist, links),
+        lambda: search_composer(title, composer) if composer else None,
+        lambda: search_nagnu(title, artist),
+        lambda: search_cover(title, artist),
+    ]
+    key = title + "|" + artist
+    for step in steps:
+        found = step()
+        time.sleep(PAUSE)
+        if found and BLOCKED.get(key, "\0") in found["url"].lower():
+            found = None
+        if found:
+            return found
+    return None
+
+
 # ---------- Main ----------
 
 def read_playlist():
@@ -490,6 +602,7 @@ def read_playlist():
     lines = [l for l in re.split(r"\r\n|\r|\n", text) if l.strip()]
     header = lines[0].split("\t")
     name_i, artist_i = header.index("Name"), header.index("Artist")
+    col = lambda cols, name: cols[header.index(name)] if name in header and header.index(name) < len(cols) else ""
     songs, seen = [], set()
     for line in lines[1:]:
         cols = line.split("\t")
@@ -497,7 +610,11 @@ def read_playlist():
         if key not in seen:
             seen.add(key)
             songs.append((cols[name_i], cols[artist_i]))
+            EXTRA[key] = {"composer": col(cols, "Composer"), "genre": col(cols, "Genre")}
     return songs
+
+
+EXTRA = {}  # "title|artist" -> {composer, genre} (filled by read_playlist)
 
 
 def main():
@@ -519,7 +636,12 @@ def main():
     variants = "--variants" in sys.argv  # 4th pass: names with brackets, bracket words kept
     covers = "--covers" in sys.argv      # 5th pass: song name only, any artist (marked 🎤)
     loose = "--loose" in sys.argv        # 6th pass: artist must match, song name almost the same
-    if loose:
+    smart = "--smart" in sys.argv        # all steps in order, for songs not found (new songs always get it)
+    if smart:
+        todo = [(t, a) for t, a in read_playlist()
+                if t + "|" + a in links and not links[t + "|" + a]["url"]
+                and not links[t + "|" + a].get("smartTried")]
+    elif loose:
         todo = [(t, a) for t, a in read_playlist()
                 if t + "|" + a in links and not links[t + "|" + a]["url"]
                 and not links[t + "|" + a].get("looseTried")]
@@ -550,7 +672,9 @@ def main():
         key = title + "|" + artist
         found = None
         try:
-            if loose:
+            if smart or not (loose or covers or variants or deep or retry):
+                found = search_smart(title, artist, EXTRA.get(key, {}).get("composer"), links)
+            elif loose:
                 found = search_loose(title, artist)
             elif covers:
                 found = search_cover(title, artist)
@@ -560,12 +684,6 @@ def main():
                 found = search_deep(title, artist, links)
             elif retry:
                 found = search_again(title, artist)
-            else:
-                found = search_tab4u(title, artist)
-                time.sleep(PAUSE)
-                if not found:
-                    found = search_ug(title, artist)
-                    time.sleep(PAUSE)
         except Exception as e:  # network error etc. - skip this song, try again next run
             print(f"  ! error for {title}: {e}")
             continue
@@ -581,6 +699,9 @@ def main():
                 found_none["coversTried"] = True
             if loose:
                 found_none["looseTried"] = True
+            found_none["smartTried"] = True if smart or not (loose or covers or variants or deep or retry) else found_none.get("smartTried")
+            if genre_hint(EXTRA.get(key, {}).get("genre")):
+                found_none["maybeNotGuitar"] = True  # hint only (rap / dance / electronic)
         links[key] = found or found_none
         WORK.write_text(json.dumps(links, ensure_ascii=False, indent=1))
         mark = f"{found['site']:<15}" if found else "not found      "

@@ -25,7 +25,7 @@
 6. ✅ Covers pass (`--covers`): +62 links, marked 🎤 in the app. 🔧 Fix link button built.
 8. ✅ Loose pass (`search_loose`: almost-same song name, number words → digits) + `BLOCKED` list of wrong matches.
 9. ✅ Check list done (2026-11-22): Sheer checked all 12 in `05-to-check.md`. 3 wrong (Run the World, Don't Rush, לא יוצא למסיבות) → link removed + BLOCKED; 9 correct.
-**Now:** links **1,130/1,217** (Tab4u 832, UG 298) · **1,128 songs with chords** · **87 not found**.
+**Now:** links **1,148/1,217** · **1,145 songs with chords** · **69 not found** (2026-11-22 deep search: Sheer marked 34 songs as "pretty sure playable" → 18 found + approved; list in `data/guitar-check.json`).
 10. ✅ **Online + installable (2026-11-22):** https://guitar-kjdlmuuxl4jg.vercel.app (Vercel, free, hard-to-guess name, `noindex`). Manifest + 🎸 icon → iPhone Safari → Share → Add to Home Screen. Fixed address = chords stay saved (mark them inside the home-screen app – it has its own memory, separate from Safari). 🔧 Fix link hidden online (works only with `npm run dev`). Update the online app: `cd app && npm run deploy`.
 11. 🚧 **v0.2 – Login & data in the cloud** (scope: `06-v0.2-scope.md`, decisions #21–24). Roadmap phases: 1 Login (A, only Sheer) → 2 better app (diagrams, capo, 87 not found) → 3 CV-ready (demo account, case study) → 4 other users (B).
     - ✅ Step 1: scope approved · ✅ Step 2: Supabase project set up (table `user_data` + RLS, sign-up closed, visitors blocked – checked from outside)
@@ -35,7 +35,7 @@
 12. ✅ **v0.3 Chord diagrams DONE (2026-11-22)** – scope `07-chord-diagrams-scope.md`, decisions #25–31. chords-db (MIT) + own SVG (`src/components/ChordDiagram.jsx`, `src/logic/diagrams.js`), power chords + easy versions added by us, shape titles. Shows in Play by Chord (top), My Chords (👀 See how to play), Song page (tap a chord). 93% coverage.
 13. ✅ **v0.4 Easier with capo + 👤 My Profile – DONE (2026-11-22)** – scope `08-capo-scope.md`, decisions #32–36. `src/logic/capo.js` (best capo 0–7, fewest missing, lowest capo), "Capo N" in lists, Home "+ Y with capo", song page box + chord translation. Capo switch OFF by default (My Chords, synced). Tested by Sheer.
 **Roadmap note:** Phase 4 gets a **welcome setup** for new users (which chords you know, capo yes/no).
-**▶ WHERE WE STOPPED (2026-11-22):** v0.4 + My Profile done → next: the 87 songs not found. Full to-do = Roadmap section below.
+**▶ WHERE WE STOPPED (2026-11-22):** deep search done (87 → 69 not found) + `find_links.py` upgraded with a `--smart` search (decision #38), tested on 6 of today's songs: 6/6 found. **Next:** run `python3 tools/find_links.py --smart` on the 69 left (results to check with Sheer), or next roadmap item. Full to-do = Roadmap section below.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## 🗺️ Roadmap / to-do (updated 2026-11-22)
@@ -44,7 +44,11 @@
 **Phase 2 – Better app for me**
 - ✅ Chord diagrams (v0.3)
 - ✅ Easier with capo (v0.4) + 👤 My Profile (capo, level, guitar)
-- ⬜ The 87 songs not found – search again / add by hand
+- ✅ Deep search for the songs not found (87 → 69) + smarter search tool (`--smart`, #38)
+- ⬜ Run `--smart` on the 69 left; review results with Sheer
+- ⬜ Nagnu: read chord names (now link only – chords load with JavaScript)
+- ⬜ English → Hebrew song names automatically (needs AI; done by hand today) – Phase 4 for other users
+- ⬜ **App tells by itself if a song is probably not a guitar song** – signals: genre (rap / dance / electronic → `maybeNotGuitar` hint already saved by the tool) + no chord page anywhere + user marks (🚫). Suggestion only, user can correct
 - ⬜ Songs with no chords – another source
 - ⬜ **Recommended guitar per song** (classical / acoustic / electric) – Sheer's idea; match with "My guitar" in My Profile
 

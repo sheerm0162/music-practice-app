@@ -13,6 +13,19 @@ const BASS = { Db: 'C#', 'D#': 'Eb', Gb: 'F#', 'G#': 'G#', Ab: 'G#', 'A#': 'Bb' 
 const SUFFIX = { '': 'major', m: 'minor', min: 'minor', maj: 'major', M: 'major', sus: 'sus4', 4: 'sus4', 2: 'sus2',
   '7sus': '7sus4', '+': 'aug', '°': 'dim', 'm7-5': 'm7b5', add2: 'add9' }
 
+// Easy versions (4 strings, no full barre) for chords whose first shape in chords-db is a full barre.
+// Shown FIRST, titled "Easy version". Frets are real frets (baseFret 1).
+const easy = (frets, fingers, barres = []) => ({ frets, fingers, baseFret: 1, barres, easy: true })
+const EASY = {
+  'F|major': easy([-1, -1, 3, 2, 1, 1], [0, 0, 3, 2, 1, 1], [1]), // x x 3 2 1 1
+  'F|minor': easy([-1, -1, 3, 1, 1, 1], [0, 0, 3, 1, 1, 1], [1]), // x x 3 1 1 1
+  'Fsharp|major': easy([-1, -1, 4, 3, 2, 2], [0, 0, 3, 2, 1, 1], [2]), // x x 4 3 2 2
+  'Fsharp|minor': easy([-1, -1, 4, 2, 2, 2], [0, 0, 3, 1, 1, 1], [2]), // x x 4 2 2 2
+  'Bb|major': easy([-1, -1, 3, 3, 3, 1], [0, 0, 3, 3, 3, 1], [3]), // x x 3 3 3 1
+  'B|major': easy([-1, -1, 4, 4, 4, 2], [0, 0, 3, 3, 3, 1], [4]), // x x 4 4 4 2
+  'B|minor': easy([-1, -1, 4, 4, 3, 2], [0, 0, 3, 4, 2, 1]), // x x 4 4 3 2
+}
+
 // Notes from low E: E=0 … so we can place power chords.
 const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }
 
@@ -66,5 +79,22 @@ function findOne(name) {
   } else {
     chord = list.find((c) => c.suffix === suffix)
   }
-  return chord ? chord.positions : []
+  if (!chord) return []
+  const easyShape = !bass && EASY[KEY[root] + '|' + suffix]
+  return easyShape ? [easyShape, ...chord.positions] : chord.positions
+}
+
+// A short title for each shape, in words (decided with Sheer):
+// "Easy version" · "Open chord" · "Full barre · fret 5" · "Small barre · fret 5" · "Up the neck · fret 7"
+export function shapeTitle(shape) {
+  if (shape.easy) return 'Easy version'
+  const barre = (shape.barres || [])[0]
+  if (barre) {
+    const firstPlayed = shape.frets.findIndex((f) => f !== -1) // lowest string we play
+    const barreStart = shape.frets.findIndex((f) => f === barre) // lowest string under the barre finger
+    const fret = barre + shape.baseFret - 1 // real fret number
+    return (barreStart === firstPlayed ? 'Full barre' : 'Small barre') + ' · fret ' + fret
+  }
+  if (shape.baseFret === 1) return 'Open chord'
+  return 'Up the neck · fret ' + shape.baseFret
 }

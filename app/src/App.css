@@ -168,3 +168,4 @@ a.play-btn { text-decoration: none; }
 .chord.shown, .chip.shown { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.chip { cursor: pointer; font-family: inherit; }
 .diagram-sticky { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.shape-title { font-weight: 600; min-width: 150px; text-align: center; }

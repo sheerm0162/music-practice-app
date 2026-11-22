@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chordShapes } from '../logic/diagrams.js'
+import { chordShapes, shapeTitle } from '../logic/diagrams.js'
 
 // Picture of the guitar neck for one chord (decision #26: we draw it ourselves, as SVG).
 // Strings go left (low E) → right (high e). Frets go top → bottom.
@@ -65,13 +65,13 @@ export default function ChordDiagram({ chord }) {
           ) : null
         )}
       </svg>
-      {shapes.length > 1 && (
-        <div className="row diagram-nav">
-          <button className="link-btn" disabled={i === 0} onClick={() => setI(i - 1)}>◀</button>
-          <span className="muted">Shape {i + 1} of {shapes.length}</span>
-          <button className="link-btn" disabled={i >= shapes.length - 1} onClick={() => setI(i + 1)}>▶</button>
-        </div>
-      )}
+      {/* Title of this way to play it + ◀ ▶ to see the other ways */}
+      <div className="row diagram-nav">
+        {shapes.length > 1 && <button className="link-btn" disabled={i === 0} onClick={() => setI(i - 1)}>◀</button>}
+        <span className="shape-title">{shapeTitle(shape)}</span>
+        {shapes.length > 1 && <button className="link-btn" disabled={i >= shapes.length - 1} onClick={() => setI(i + 1)}>▶</button>}
+      </div>
+      {shapes.length > 1 && <span className="muted small">{i + 1} of {shapes.length}</span>}
       <p className="muted small">1 index · 2 middle · 3 ring · 4 pinky</p>
     </div>
   )

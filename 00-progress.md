@@ -30,8 +30,9 @@
 11. 🚧 **v0.2 – Login & data in the cloud** (scope: `06-v0.2-scope.md`, decisions #21–24). Roadmap phases: 1 Login (A, only Sheer) → 2 better app (diagrams, capo, 87 not found) → 3 CV-ready (demo account, case study) → 4 other users (B).
     - ✅ Step 1: scope approved · ✅ Step 2: Supabase project set up (table `user_data` + RLS, sign-up closed, visitors blocked – checked from outside)
     - ✅ Step 3: login page (`src/pages/Login.jsx`, gate in `App.jsx`, `src/supabase.js`). Email code works. Needed **custom SMTP = Sheer's Gmail + app password** (templates are locked without it); "Magic link or OTP" template = `{{ .Token }}` only. Tested on localhost – NOT online yet (deploy after steps 4–6).
-    - Next: Step 4+5 save data to the account + one-time move of the device's data.
-**▶ WHERE WE STOPPED (2026-11-22):** v0.2 step 3 done → next step 4 (save data to the account). Next: decide next feature (ideas below) or look at the 87 still not found.
+    - ✅ Steps 4–6: `src/sync.js` – every change saved on the device + to the account 1s later; offline → retried when back online; app open / back to the app → pull cloud (cloud wins, except pending). First login per device = MERGE its data into the account. Log out on Home. Published online.
+    - ✅ **v0.2 DONE (2026-11-22) – success goal passed** (iPhone ↔ computer). Stays logged in per device.
+**▶ WHERE WE STOPPED (2026-11-22):** Phase 1 (login) done → next Phase 2: chord diagrams ("how to play" each chord). Next: decide next feature (ideas below) or look at the 87 still not found.
 7. Ideas: "easy version with capo" (transpose), Chordify for songs still without chords, chord diagrams (Tab4u finger positions).
 
 ## Tech notes

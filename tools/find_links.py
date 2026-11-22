@@ -360,6 +360,7 @@ BLOCKED = {
     "Run the World (Girls)|Beyoncé": "dayglow",
     "Don't Rush (feat. Headie One)|Young T & Bugsey": "kelly-clarkson",
     "לא יוצא למסיבות|Mergui": "73657_",
+    "איידשע ראסטה מאן|Ravid Plotnik": "312_",  # Ehud Banai original – Sheer: not the same (2026-11-22)
 }
 
 

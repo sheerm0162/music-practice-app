@@ -1,6 +1,6 @@
 # Scope – v0.3: Chord Diagrams ("how to play this chord")
 
-**Status:** 🚧 Built + online (2026-11-22) – waiting for Sheer's test · **Date:** 2026-11-22 · Roadmap: Phase 2, step 1
+**Status:** ✅ DONE (2026-11-22) – online, tested by Sheer · **Date:** 2026-11-22 · Roadmap: Phase 2, step 1
 
 ## Problem
 The app tells me **which** chord to learn next ("Learn D → unlock 5 songs"), but not **how** to play it.
@@ -39,6 +39,8 @@ We draw the diagrams ourselves (small SVG picture) – no extra library.
 - Easy version with capo (next roadmap item)
 
 ## Success goal
+✅ **PASSED** (2026-11-22)
+
 v0.3 works when: **"I open the chord the app tells me to learn next, see where to put my fingers, and play it without leaving the app."**
 
 ## Decisions (to approve → then added to `01-decisions.md`)
@@ -55,3 +57,9 @@ v0.3 works when: **"I open the chord the app tells me to learn next, see where t
 3. Put it in Play by Chord + Practice card
 4. Tap a chord in My Chords / Song page → diagram
 5. Test on iPhone → publish
+
+## Added during the build (Sheer's feedback)
+- Play by Chord: picked chord shows **at the top** (diagram + songs), chord list hidden (#29)
+- **Titles in words** for each shape: Easy version / Full barre · fret N / Small barre · fret N / Up the neck · fret N (#30). Open chords = "Easy version" (not "open chord" – user's language, the ○ already shows it)
+- **Easy versions** added first for F, Fm, F#, F#m, Bb, B, Bm (#31)
+- Coverage: 93% of chord uses in Sheer's songs have a diagram

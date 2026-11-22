@@ -60,6 +60,7 @@
 - ✅ **Demo** (#46) – "Try the demo" on the login page, 31 sample songs (`tools/make_demo.py` → `app/src/demo/demo-data.json`), saved as `demo:…` on the device only, never synced. Online ✅
 - 🚧 **Case study page** (#47) – `/case-study`, public, screenshots from the demo (`app/public/case-study/`). ⬜ Sheer records the 60s video (`11-video-script.md`) → `demo.mp4` + `HAS_VIDEO = true`. Online ✅ https://guitar-kjdlmuuxl4jg.vercel.app/case-study
 - ✅ **App opens offline** (#48): service worker `public/sw.js` (pages: internet first / saved copy offline; app files + fonts: saved copy first; Supabase never cached). Offline = saved login used at once, no cloud calls (they'd wait ~30s). Found by Sheer's airplane-mode test. Tested offline in headless Chrome (demo + simulated login)
+- 🐞 **Later:** offline works only if the app stays in the open-apps list – after fully closing it, iPhone home-screen app doesn't open offline (Sheer's test 2026-11-22). Check iOS standalone + service worker (start_url/scope in manifest, cached '/' vs '/index.html')
 - ⬜ (end of Phase 3) finish the design: other screens in Playful (Sheer: design at the end)
 
 **Phase 4 – Other users**

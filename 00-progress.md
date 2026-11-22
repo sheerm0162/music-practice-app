@@ -48,7 +48,7 @@
 - ✅ Ran `--smart` on the 66 left: only 1 found (Sheer ✘). 30 of them are rap/dance/electronic. Automatic search has reached its limit → add by hand / AI title translation later
 - ⬜ Nagnu: read chord names (now link only – chords load with JavaScript)
 - ⬜ English → Hebrew song names automatically (needs AI; done by hand today) – Phase 4 for other users
-- ⬜ Songs with no chords – another source
+- ⏸️ Songs with no chords (72: ~40 rap/dance, 17 Sheer marked playable, 2 have a Tab4u link but chords not read – Crazy, מה נעשה). Idea: quick re-read of the 2 + "✍️ Add chords" (type names / paste a sheet → chord names read). **Sheer 2026-11-22: skip for now**
 - ✅ **Recommended guitar per song** (v0.5, `09-guitar-type-scope.md`, #39): ⚡/🪕 mark only, never hides; 37 songs marked; user can change it
 - ✅ **More guitar marks** (#49, #50, 2026-11-22): AI check per song (`data/guitar-ai-check.json`) + MusicBrainz artist styles (`tools/artist_styles.py` → `data/artist-styles.json`, only the 69 artists needed – MusicBrainz is slow/busy) → `tools/guitar_marks.py` → `data/guitar-marks.json` (6th file in `app_data`). 37 → 133 marks; 6 wrong marks removed. Sheer agreed 10/10 ✅. Online ✅ (data uploaded). Two levels (#50): strong = "Best on electric" (tag in lists) / soft = "Electric on the original – any guitar works" (song page only). 11 "likely" without support (e.g. David Broza, nylon) – no mark for now
 

@@ -20,4 +20,4 @@
   }
 }
 body { margin: 0; background: var(--bg); }
-#root { max-width: 480px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
+#root { max-width: 480px; margin: 0 auto; padding: 16px; padding-top: calc(16px + env(safe-area-inset-top)); box-sizing: border-box; }

@@ -32,7 +32,7 @@ h3 { margin: 12px 0 0; font-size: 16px; color: var(--muted); font-weight: 600; }
   background: var(--card); border: 1px dashed var(--accent); color: var(--accent);
   border-radius: 12px; padding: 12px; text-align: center; font-weight: 600; cursor: pointer;
 }
-.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.filters { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
 .filter {
   flex: none; background: var(--card); color: var(--text); border: 1px solid var(--border);
   border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer;
@@ -153,3 +153,18 @@ a.play-btn { text-decoration: none; }
 .login-form { display: flex; flex-direction: column; gap: 10px; }
 .code-input { text-align: center; font-size: 24px; letter-spacing: 6px; }
 .logout { text-align: center; margin-top: 12px; font-size: 14px; }
+
+/* Chord diagram */
+.diagram-box { display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.diagram-box svg { max-width: 100%; height: auto; }
+.d-line { stroke: var(--text); }
+.d-text { fill: var(--text); font-size: 14px; }
+.d-text.small { font-size: 12px; }
+.d-open { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.d-dot { fill: var(--accent); }
+.d-finger { fill: #fff; font-size: 12px; font-weight: 700; }
+.diagram-nav { justify-content: center; }
+.small { font-size: 12px; }
+.chord.shown, .chip.shown { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.chip { cursor: pointer; font-family: inherit; }
+.diagram-sticky { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }

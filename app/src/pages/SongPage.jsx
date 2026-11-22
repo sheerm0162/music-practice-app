@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
+import ChordDiagram from '../components/ChordDiagram.jsx'
 
 // Song page: chords, link to the chord site, and your own pasted chord sheet.
 export default function SongPage({ song, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
@@ -10,6 +11,7 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
   const [draft, setDraft] = useState(sheet)
   const missing = missingChords(song, knownChords) || []
   const link = chordSiteLink(song)
+  const [shownChord, setShownChord] = useState(null) // chord whose diagram is open
 
   function toggleMark(type) {
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
@@ -59,11 +61,17 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
 
       <h3>Chords</h3>
       {song.chords ? (
-        <div className="chip-row">
-          {song.chords.map((c) => (
-            <span key={c} className={missing.includes(c) ? 'chip big missing' : 'chip big'}>{c}</span>
-          ))}
-        </div>
+        <>
+          {/* Tap a chord → see how to play it (tap again to close) */}
+          <div className="chip-row">
+            {song.chords.map((c) => (
+              <button key={c} className={(missing.includes(c) ? 'chip big missing' : 'chip big') + (shownChord === c ? ' shown' : '')}
+                onClick={() => setShownChord(shownChord === c ? null : c)}>{c}</button>
+            ))}
+          </div>
+          <p className="muted small">Tap a chord to see how to play it.</p>
+          {shownChord && <ChordDiagram key={shownChord} chord={shownChord} />}
+        </>
       ) : (
         <p className="muted">No chords yet for this song.</p>
       )}

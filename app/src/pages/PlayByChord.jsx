@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { nextChordsToLearn, songsWithChord, songKey } from '../logic/songs.js'
 import SongRow from '../components/SongRow.jsx'
+import ChordDiagram from '../components/ChordDiagram.jsx'
 
 // Play by Chord: pick a known or new chord and see the songs that use it.
 // The chosen chord is kept in App, so it is still selected after visiting a song page.
@@ -13,6 +14,29 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
   const isNew = chord && !knownChords.includes(chord)
   const songs = chord ? songsWithChord(library, chord, knownChords) : []
 
+  // A chord is picked → show it at the TOP: how to play it + its songs (no long chord list to scroll past).
+  if (chord) {
+    return (
+      <div className="page">
+        <button className="back" onClick={goBack}>← Back</button>
+        <h2>🎼 {chord}</h2>
+        <div className="howto">
+          <b>How to play {chord}</b>
+          <ChordDiagram key={chord} chord={chord} />
+          {isNew && <p className="muted">Learn it first, then try the songs below.</p>}
+        </div>
+        <button className="link-btn" onClick={() => setChord(null)}>← Pick another chord</button>
+        <h3>Songs with {chord} ({songs.length})</h3>
+        <ul className="song-list">
+          {songs.map((song) => (
+            <SongRow key={songKey(song)} song={song} knownChords={knownChords} marks={marks} setMarks={setMarks} onOpenSong={onOpenSong} />
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  // No chord picked yet → choose one.
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
@@ -43,23 +67,6 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
       </div>
       {tab === 'known' && knownChords.length === 0 && (
         <p className="muted">You haven't marked any chords yet – go to ✋ My Chords.</p>
-      )}
-
-      {chord && (
-        <>
-          {isNew && (
-            <div className="howto">
-              <b>How to play {chord}</b>
-              <p className="muted">Chord diagram coming soon. Learn it first, then try the songs below.</p>
-            </div>
-          )}
-          <h3>Songs with {chord} ({songs.length})</h3>
-          <ul className="song-list">
-            {songs.map((song) => (
-              <SongRow key={songKey(song)} song={song} knownChords={knownChords} marks={marks} setMarks={setMarks} onOpenSong={onOpenSong} />
-            ))}
-          </ul>
-        </>
       )}
     </div>
   )

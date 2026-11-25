@@ -4,14 +4,14 @@ import { chordShapes } from '../logic/diagrams.js'
 import { playShape, stopSound } from '../logic/sound.js'
 import Icon from './Icon.jsx'
 
-// The (i) next to a chord name (#108): opens a short theory explanation. No text for a rare chord → no button.
+// The "Theory" button next to Listen (#108): opens a short theory explanation. No text for a rare chord → no button.
 export default function ChordTheory({ chord }) {
   const [open, setOpen] = useState(false)
   const t = chordTheory(chord)
   if (!t) return null
   return (
     <>
-      <button className="info-btn" aria-label={`Why is it called ${t.main}? Short theory`} onClick={() => setOpen(true)}>i</button>
+      <button className="theory-btn" aria-label={`Theory: ${t.main}`} onClick={() => setOpen(true)}><Icon name="note" size={18} /> Theory</button>
       {open && <Sheet t={t} chord={chord} close={() => setOpen(false)} />}
     </>
   )

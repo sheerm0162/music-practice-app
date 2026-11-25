@@ -281,3 +281,17 @@ h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
   .cs-hero h1 { font-size: 32px; }
   .cs-numbers { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Tab4u page inside the app (#67) */
+.chord-play { scroll-margin-top: calc(8px + env(safe-area-inset-top)); }
+.chord-frame { margin-top: 10px; }
+.chord-frame { height: 75vh; border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; }
+.chord-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* Computer: Tab4u sends its wide page (1050px). Like a photo frame: show only the part with the chords –
+   slide the page 400px up (header, video). Hebrew: also 213px left (hides the side menu).
+   English lyrics continue under the side menu, so there the left side stays. Wider than the app's column. */
+@media (min-width: 860px) and (hover: hover) and (pointer: fine) {
+  .chord-frame { width: 825px; position: relative; left: 50%; transform: translateX(-50%); }
+  .chord-frame iframe { width: 1050px; height: calc(100% + 400px); margin: -400px 0 0 -10px; }
+  .chord-frame.hebrew iframe { margin-left: -213px; }
+}

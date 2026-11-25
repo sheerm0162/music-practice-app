@@ -1,6 +1,7 @@
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
+import { canFrame } from '../logic/frame.js'
 import { recommendedGuitar, guitarMark } from '../logic/guitar.js'
 
 // One song in a list: status, name, chord tags (missing = red), ▶ link, 🎸 / ⭐ marks.
@@ -43,8 +44,10 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
           </div>
         )}
       </div>
-      {/* ▶ opens the exact chord page. Songs without a saved page get 🔍 (a search on the site). */}
-      <a
+      {/* ▶ Tab4u song → our song page with the chords open (#67). Other sites → the exact chord page. Songs without a saved page get 🔍 (a search on the site). */}
+      {canFrame(song) ? (
+        <button className="play-btn" title="Play now – chords + lyrics" onClick={() => onOpenSong({ ...song, play: true })}>▶</button>
+      ) : <a
         className="play-btn"
         href={chordSiteLink(song).href}
         target="_blank"
@@ -52,7 +55,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
         title={song.url ? 'Play now – open chords + lyrics' : 'Search chords for this song'}
       >
         {song.url ? '▶' : '🔍'}
-      </a>
+      </a>}
       <button className={m.known ? 'mark on' : 'mark'} title="I know this song" onClick={() => toggleMark('known')}>🎸</button>
       <button className={m.wish ? 'mark on' : 'mark'} title="Wishlist" onClick={() => toggleMark('wish')}>⭐</button>
     </li>

@@ -236,6 +236,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           key={openSong.title + openSong.artist}
           // the latest version from the library (so a fixed link shows its new chords right away)
           song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}
+          startPlaying={!!openSong.play}
           knownChords={knownChords}
           marks={marks}
           setMarks={setMarks}
@@ -354,7 +355,7 @@ function App() {
   }
   if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} />
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
-  if (!session) return <Login onDemo={tryDemo} join={window.location.pathname.replace(/\/$/, '') === '/join'} />
+  if (!session) return <Login onDemo={tryDemo} join={import.meta.env.DEV && window.location.pathname.replace(/\/$/, '') === '/join'} />
   if (dataError && !data) {
     return (
       <div className="page">

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
+import { canFrame, isHebrewPage } from '../logic/frame.js'
 import { recommendedGuitar, guitarMark, guessGuitar } from '../logic/guitar.js'
 
 // Recommended guitar (v0.5, #39): the mark, a short why, and buttons to change it. Never hides the song.
@@ -51,7 +52,7 @@ function GuitarBox({ song, songKeyText }) {
 }
 
 // Song page: chords, link to the chord site, and your own pasted chord sheet.
-export default function SongPage({ song, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
+export default function SongPage({ song, startPlaying = false, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
   const key = songKey(song)
   const m = marks[key] || {}
   const sheet = sheets[key] || ''
@@ -66,6 +67,14 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
   function toggleMark(type) {
     setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
   }
+
+  // Tab4u page inside the app (#67). Opens with ▶ (also straight from a list: startPlaying).
+  const framed = canFrame(song)
+  const [frameOpen, setFrameOpen] = useState(startPlaying)
+  const frameRef = useRef(null)
+  useEffect(() => {
+    if (framed && frameOpen) frameRef.current?.scrollIntoView({ block: 'start' })
+  }, [framed, frameOpen])
 
   // Fix link
   const [fixOpen, setFixOpen] = useState(false)
@@ -165,9 +174,22 @@ export default function SongPage({ song, knownChords, marks, setMarks, sheets, s
         <p className="cover-note">🎤 Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song. Wrong? Use 🔧 Fix link.</p>
       )}
 
-      <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">
-        {song.url ? `▶ Play now on ${link.site}` : `🔍 Search chords on ${link.site}`}
-      </a>
+      {framed ? (
+        <div className="chord-play" ref={frameRef}>
+          <button className="link-btn" onClick={() => setFrameOpen(!frameOpen)}>{frameOpen ? '✕ Hide chords' : '▶ Play now'}</button>{' '}
+          <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">Open on Tab4u ↗</a>
+          {/* Loads only after a tap. sandbox: the page can't move us away from the app. */}
+          {frameOpen && (
+            <div className={'chord-frame' + (isHebrewPage(song) ? ' hebrew' : '')}>
+              <iframe src={song.url} title={`${song.title} on Tab4u`} sandbox="allow-scripts allow-same-origin allow-popups allow-forms" />
+            </div>
+          )}
+        </div>
+      ) : (
+        <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">
+          {song.url ? `▶ Play now on ${link.site}` : `🔍 Search chords on ${link.site}`}
+        </a>
+      )}
 
       {/* Fix link: paste the right Tab4u / Ultimate Guitar page. The dev server reads its chords.
           Only on your computer (npm run dev) – the online app has no server, so the button is hidden there. */}

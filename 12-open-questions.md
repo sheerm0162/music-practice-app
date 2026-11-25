@@ -1,5 +1,7 @@
 # Open questions for Sheer (saved 2026-11-25)
 
+**Newest list: "Open for Sheer" in 00-progress.md, Phase 4.** Update on 2: Tab4u's terms are now checked (#67) – permission needed in writing. Chordonomicon was rejected (#65).
+
 **Answered 2026-11-25 (#59, #60):** 1 free · 2 no emails · 3 no · 5 not needed now · 11 no video / case study. **Order: friends → design → intro page.** Still open: use Chordonomicon for friends?
 
 **Answer first – Phase 4**

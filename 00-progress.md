@@ -64,7 +64,7 @@
 - ⬜ (end of Phase 3) finish the design: other screens in Playful (Sheer: design at the end)
 
 **Phase 4 – Other users**
-- **▶ NEWEST (2026-11-25 night):** live = #68–#72 (chords by letter, import moved, saving fixed). On localhost, branch `design-2`: #73–#75, waiting for Sheer's opinion → then merge to main + deploy. Next idea to build: chord quiz. Then welcome setup.
+- **▶ NEWEST (2026-11-25 late night):** live = #68–#72. On localhost, branch `design-2` (pushed): #73–#93 (Design 3, realistic Today's practice, chord sounds, first name…), waiting for Sheer's "publish" → merge to main + deploy. Next to build: chord quiz. Then welcome setup.
 - **EARLIER (2026-11-25, end of day):** ✅ Tab4u chords inside the app + crop (#67) – LIVE. Waiting for Sheer's check on iPhone (one Hebrew + one English song). Known limits: crop only in computer windows ≥860px (smaller = crowded), iPad not tested, needs internet, fixed crop sizes break if Tab4u changes its design.
 - **Open for Sheer:** (1) ask Tab4u for permission (frame + chord names)? (2) sign-up page text OK? (`localhost:5173/join`; to go live remove `import.meta.env.DEV &&` before `window.location` in App.jsx) (3) ⬆️ Upload data for the 28 new shared songs – I suggested holding it until Tab4u answers (number should be above 3,432) (4) start step 5, welcome setup? (5) check the "Until I Found You" match (Em Beihold version). Don't import Sheer's new CSV yet (no genre → some guitar marks lost).
 - **After step 5 (Sheer, in Supabase):** allow new users to sign up; "Confirm signup" email must include `{{ .Token }}`.

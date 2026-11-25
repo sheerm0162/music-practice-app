@@ -5,7 +5,7 @@ import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame } from '../logic/frame.js'
 import { recommendedGuitar, guitarMark } from '../logic/guitar.js'
 import { stageOf, withStage } from '../logic/songbook.js'
-import { sun, toast } from '../celebrate.js'
+import { learned, toast } from '../celebrate.js'
 import Icon from './Icon.jsx'
 
 const MAX_CHIPS = 6
@@ -42,7 +42,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
     setMarks((m) => withStage(m, key, next))
     if (next === 'known') {
       const r = e.currentTarget.getBoundingClientRect()
-      sun(r.left + r.width / 2, r.top + r.height / 2)
+      learned(r.left + r.width / 2, r.top + r.height / 2)
     }
     toast(next === 'known' ? 'Learned!' : 'Moved to Learning', () => setMarks((m) => ({ ...m, [key]: before || {} })))
   }

@@ -34,8 +34,8 @@ export default function ChordDiagram({ chord }) {
 
   return (
     <div className="diagram-box">
-      <b>{chord}</b>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`How to play ${chord}`}>
+      <b className="diagram-name">{chord}</b>
+      <svg className="diagram-pic" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`How to play ${chord}`}>
         {/* frets (horizontal lines). Thick top line = the nut (only when starting at fret 1) */}
         {Array.from({ length: FRETS + 1 }, (_, f) => (
           <line key={'f' + f} x1={x(0)} x2={x(5)} y1={TOP + f * GAP_Y} y2={TOP + f * GAP_Y}
@@ -68,6 +68,7 @@ export default function ChordDiagram({ chord }) {
           ) : null
         )}
       </svg>
+      <div className="diagram-side">
       {/* How this shape sounds (#77): all strings together, or string by string */}
       <div className="row sound-row">
         <button className="sound-btn" onClick={() => playShape(shape)}><Icon name="sound" size={18} /> Listen</button>
@@ -81,6 +82,7 @@ export default function ChordDiagram({ chord }) {
       </div>
       {shapes.length > 1 && <span className="muted small">{i + 1} of {shapes.length}</span>}
       <p className="muted small">1 index · 2 middle · 3 ring · 4 pinky</p>
+      </div>
     </div>
   )
 }

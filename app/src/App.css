@@ -404,8 +404,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .streak-sub { font-size: 14px; font-weight: 600; }
 .streak-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.25); overflow: hidden; margin-top: 4px; }
 .streak-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffd75e, #ff9a2e); transition: width 0.5s; }
-.fire-guitar { flex: none; overflow: visible; }
-.big-flame { transform-box: fill-box; filter: drop-shadow(0 0 14px rgba(255, 150, 50, 0.65)); }
+.big-flame { flex: none; filter: drop-shadow(0 0 14px rgba(255, 150, 50, 0.65)); }
 .big-flame:not(.lit) { opacity: 0.85; }
 .fl { transform-box: fill-box; }
 @media (prefers-reduced-motion: no-preference) {
@@ -431,13 +430,44 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 
 /* Effects (#73) */
 .fx-canvas { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-.fx-sun { position: fixed; z-index: 60; pointer-events: none; animation: sun 1.5s ease-out forwards; }
-.fx-rays { animation: rays 1.5s linear forwards; }
-@keyframes sun { 0% { transform: translate(-50%, 10%) scale(0); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 45% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { transform: translate(-50%, -90%) scale(1.1); opacity: 0; } }
-@keyframes rays { to { transform: rotate(120deg); } }
+.fx-learned { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); animation: fx-out 1.5s forwards; }
+.fx-badge { animation: fx-pop 0.5s ease-out both; }
+.fx-check { stroke-dasharray: 50; animation: fx-draw 0.35s 0.2s ease-out both; }
+.fx-ring { animation: fx-ring 0.8s 0.15s ease-out both; }
+.fx-note { animation: fx-fly 1.2s 0.15s cubic-bezier(0.15, 0.8, 0.4, 1) both; }
+@keyframes fx-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fx-pop { 0% { transform: scale(0); } 65% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes fx-draw { from { stroke-dashoffset: 50; } to { stroke-dashoffset: 0; } }
+@keyframes fx-ring { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
+@keyframes fx-fly { from { transform: translate(0, 0) scale(0.2); } to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.1); } }
 .fx-toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: #1c1830; color: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 700; display: flex; gap: 14px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
 .fx-toast button { background: none; border: none; color: #ffd75e; font: inherit; font-weight: 800; padding: 0; cursor: pointer; }
 
 /* How a chord sounds (#77) */
 .sound-row { justify-content: center; align-items: center; gap: 14px; }
 .sound-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 18px; border: none; border-radius: 999px; background: var(--teal); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Chord pages on a phone: picture on the left, buttons on the right – so the diagram doesn't fill the screen */
+.diagram-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.diagram-side p, .diagram-side .shape-title { margin: 0; text-align: center; }
+.known-chip { min-height: 36px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 12px; font-size: 14px; }
+.page > .back { min-height: 44px; }
+@media (max-width: 600px) {
+  .diagram-sticky { align-items: stretch; }
+  .diagram-sticky .link-btn { align-self: center; }
+  .diagram-sticky > .link-btn { position: absolute; top: 12px; right: 8px; min-height: 36px; padding: 4px 12px; font-size: 14px; background: none; }
+  .diagram-box:has(.diagram-pic) { display: grid; grid-template-columns: minmax(0, 118px) minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 10px 12px; }
+  .diagram-name { grid-column: 1 / -1; padding-right: 70px; }
+  .howto .diagram-name { display: none; } /* the name is already in "How to play …" */
+  .howto .diagram-box { padding: 0; margin-top: 8px; }
+  .diagram-side .shape-title { min-width: 0; font-size: 14px; }
+  .diagram-side .sound-row { flex-direction: column; gap: 6px; }
+  .diagram-side .diagram-nav { gap: 0; width: 100%; justify-content: center; flex-wrap: nowrap; }
+  .diagram-side .diagram-nav .link-btn { flex: none; width: 36px; min-height: 40px; padding: 4px; }
+  .diagram-side .sound-row .link-btn { min-height: 36px; padding: 4px 12px; }
+}
+@media (max-width: 360px) {
+  .page .filters > .muted { display: none; } /* "Tap to:" doesn't fit next to the two buttons */
+}
+
+.small-guitar { margin-left: 8px; vertical-align: middle; overflow: visible; }

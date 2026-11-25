@@ -1,6 +1,6 @@
 import Icon from '../components/Icon.jsx'
 import { STAGES, stageOf, withStage } from '../logic/songbook.js'
-import { sun } from '../celebrate.js'
+import { learned } from '../celebrate.js'
 import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
@@ -70,7 +70,7 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
     setMarks((all) => withStage(all, key, next))
     if (next === 'known') {
       const r = e.currentTarget.getBoundingClientRect()
-      sun(r.left + r.width / 2, r.top + r.height / 2)
+      learned(r.left + r.width / 2, r.top + r.height / 2)
     }
   }
 

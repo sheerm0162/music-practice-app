@@ -81,4 +81,6 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 75 | 2026-11-25 | **Design 2 test: no emojis** (own icons, `components/Icon.jsx`), softer cards on all pages | Sheer asked for a test. Git branch `design-2`, not live |
 | 76 | 2026-11-25 | **Today's practice is realistic:** one new chord a day; both songs and the review use only chords I know + that chord (songs with the new chord first). Plan is remade if my chords change. Only on the Practice page | Sheer: nobody learns more than 1 chord a day. TEST on localhost |
 | 77 | 2026-11-25 | **Hear a chord:** Listen / One by one on every chord diagram (`logic/sound.js`, made in the browser, no sound files, works offline). Follows the shape shown, without capo | Sheer. TEST on localhost |
-| 78 | 2026-11-25 | Guitar added in front of the streak fire; the week number sits in its sound hole | Sheer likes the streak card. TEST on localhost |
+| 78 | 2026-11-25 | Small guitar next to "Let's play" (tried it on the streak fire first – Sheer chose to remove it there) | Sheer. TEST on localhost |
+| 79 | 2026-11-25 | **Learned effect = check badge + music notes** (replaces the sun) | Sheer asked for something else. TEST on localhost |
+| 80 | 2026-11-25 | Chord pages on phones: picture left, buttons right; the diagram that stays on top is 440 → 230 px high (246 on the smallest) | Sheer: sizes must fit the iPhone. Checked at 320 / 375 / 390 / 430 px. TEST on localhost |

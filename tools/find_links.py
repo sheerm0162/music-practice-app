@@ -38,6 +38,8 @@ HEADERS = {
                   "(KHTML, like Gecko) Chrome/124 Safari/537.36"
 }
 PAUSE = 1.0  # seconds between requests - be polite to the websites
+# Ultimate Guitar's robots.txt disallows /search.php for automatic tools (decision #55) -> off.
+UG_SEARCH_ALLOWED = False
 
 
 def fetch(url):
@@ -222,6 +224,8 @@ def search_tab4u(title, artist):
 
 def ug_results(query):
     """Raw Ultimate Guitar search results for a query ([] if none)."""
+    if not UG_SEARCH_ALLOWED:
+        return []
     try:
         page = fetch("https://www.ultimate-guitar.com/search.php?search_type=title&value="
                      + urllib.parse.quote(query))

@@ -79,12 +79,17 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   )
 
   function importPlaylist(text) {
+    let songs
     try {
-      if (parsePlaylist(text).length === 0) throw new Error('empty')
-      setPlaylistText(text)
+      songs = parsePlaylist(text)
+      if (songs.length === 0) throw new Error('empty')
     } catch {
-      alert('This file does not look like an Apple Music playlist export.')
+      alert('This file does not look like a playlist. Use a TuneMyMusic .csv file or an Apple Music .txt export.')
+      return
     }
+    // Show what's inside before replacing the playlist (marks stay saved).
+    const ready = buildLibrary(songs, chordData, songLinks).filter((s) => s.chords).length
+    if (confirm(`Found ${songs.length} songs, ${ready} with chords.\nReplace your current playlist (${library.length} songs)?`)) setPlaylistText(text)
   }
 
   const goHome = () => setPage('home')

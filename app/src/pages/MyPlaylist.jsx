@@ -36,6 +36,7 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
     const reader = new FileReader()
     reader.onload = () => onImport(reader.result)
     reader.readAsText(file)
+    event.target.value = '' // so the same file can be picked again
   }
 
   const shown = library.filter((song) => {
@@ -59,8 +60,8 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
 
       {onImport && ( // hidden in the demo (#46) – it has chords only for the sample songs
         <label className="import-btn">
-          📥 Import playlist (.txt from Apple Music)
-          <input type="file" accept=".txt" onChange={handleFile} hidden />
+          📥 Import playlist (TuneMyMusic .csv or Apple Music .txt)
+          <input type="file" accept=".csv,.txt" onChange={handleFile} hidden />
         </label>
       )}
 

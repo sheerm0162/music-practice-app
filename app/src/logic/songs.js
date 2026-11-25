@@ -1,26 +1,58 @@
 // The "brain" of the app: reads the playlist and figures out
 // which songs you can play and which chord to learn next.
 
-// 1. Read the exported Apple Music playlist (tab-separated text).
+// 1. Read a playlist file: TuneMyMusic .csv (Apple Music / Spotify, #52) or Apple Music .txt (tab-separated).
 export function parsePlaylist(text) {
-  const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '')
-  const header = lines[0].split('\t')
-  const nameCol = header.indexOf('Name')
-  const artistCol = header.indexOf('Artist')
-  const genreCol = header.indexOf('Genre') // used for the recommended guitar (v0.5)
+  const clean = text.replace(/^﻿/, '')
+  const isCsv = !clean.split(/\r|\n/, 1)[0].includes('\t') // the Apple file has tabs in its first line
+  const rows = isCsv
+    ? parseCsv(clean)
+    : clean.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '').map((line) => line.split('\t'))
+  const header = (rows[0] || []).map((h) => h.trim())
+  const col = (...names) => header.findIndex((h) => names.includes(h))
+  const nameCol = col('Name', 'Track name')
+  const artistCol = col('Artist', 'Artist name')
+  const genreCol = col('Genre') // used for the recommended guitar (v0.5) – not in the CSV
+  const isrcCol = col('ISRC') // code of the recording – kept for matching songs (#53)
+  if (nameCol < 0 || artistCol < 0) throw new Error('not a playlist file')
 
   const seen = new Set()
   const songs = []
-  for (const line of lines.slice(1)) {
-    const cols = line.split('\t')
-    const song = { title: cols[nameCol], artist: cols[artistCol], genre: genreCol >= 0 ? cols[genreCol] || '' : '' }
-    const key = song.title + '|' + song.artist
+  for (const cols of rows.slice(1)) {
+    if (!cols[nameCol]) continue
+    const song = { title: cols[nameCol], artist: cols[artistCol] || '', genre: cols[genreCol] || '' }
+    if (cols[isrcCol]) song.isrc = cols[isrcCol]
+    const key = songKey(song)
     if (!seen.has(key)) {
       seen.add(key) // skip duplicates
       songs.push(song)
     }
   }
   return songs
+}
+
+// CSV -> rows. Handles names in quotes: "Hello, Goodbye" and "Say ""Hi""".
+function parseCsv(text) {
+  const rows = []
+  let row = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c !== '"') cell += c
+      else if (text[i + 1] === '"') { cell += '"'; i++ }
+      else quoted = false
+    } else if (c === '"') quoted = true
+    else if (c === ',') { row.push(cell); cell = '' }
+    else if (c === '\n' || c === '\r') {
+      if (cell !== '' || row.length) rows.push([...row, cell])
+      row = []
+      cell = ''
+    } else cell += c
+  }
+  if (cell !== '' || row.length) rows.push([...row, cell])
+  return rows
 }
 
 // A unique id for a song (used to save "I know it" / "Wishlist").

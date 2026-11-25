@@ -35,7 +35,7 @@ function DevUpload() {
     <>
       <h3>Developer</h3>
       <div className="row">
-        <button className="link-btn" onClick={upload}>⬆️ Upload data to cloud</button>
+        <button className="link-btn" onClick={upload}>Upload data to cloud</button>
         <span className="muted small">{msg}</span>
       </div>
     </>
@@ -60,7 +60,7 @@ export default function MyProfile({ onImport, email, demo, onExitDemo, level, se
 
   return (
     <div className="page">
-      <h2>👤 My Profile</h2>
+      <h2>My Profile</h2>
 
       <h3>How I play</h3>
       <label className="switch-row">
@@ -94,7 +94,7 @@ export default function MyProfile({ onImport, email, demo, onExitDemo, level, se
         <div className="row">
           <span className="muted">{email}</span>
           <button className="link-btn" onClick={() => { clearDataCache(); supabase.auth.signOut() }}>Log out</button>
-          <button className="link-btn" onClick={downloadMyData}>⬇️ Download my data</button>
+          <button className="link-btn" onClick={downloadMyData}>Download my data</button>
         </div>
       )}
 

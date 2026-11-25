@@ -21,7 +21,7 @@ export default function StartImport({ onImport }) {
         <li>Come back here and pick the file</li>
       </ol>
       <label className="import-btn">
-        📥 Import playlist (.csv or Apple Music .txt)
+        Import playlist (.csv or Apple Music .txt)
         <input type="file" accept=".csv,.txt" onChange={handleFile} hidden />
       </label>
       <p className="muted small">Only you can see your playlist.</p>

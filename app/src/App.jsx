@@ -1,3 +1,5 @@
+import { makePlan } from './logic/today.js'
+import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
@@ -19,7 +21,7 @@ import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, cleanForUser, pullFromCloud, sendPending } from './sync.js'
 import { CapoContext, GuitarContext } from './settings.js'
-import { weekStreak } from './logic/progress.js'
+import { weekStreak, dateStr } from './logic/progress.js'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
@@ -60,6 +62,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
+  const [plan, setPlan] = usePersistentState('todayPlan', null) // today's practice (#74)
   const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
 
   function showSong(song, from) {
@@ -101,6 +104,23 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   )
 
   // mode: 'replace' = the file becomes my playlist · 'add' = keep my songs and add the new ones (#71)
+  // A new plan every day (once the songs and their chords are here).
+  const today = dateStr()
+  const hasChords = library.some((s) => s.chords)
+  useEffect(() => {
+    if (hasChords && plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today))
+  }, [hasChords, today, plan?.date]) // eslint-disable-line react-hooks/exhaustive-deps
+  const todayPlan = plan?.date === today ? plan : null
+  function toggleStep(id, steps) {
+    const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
+    setPlan({ ...plan, done })
+    // Everything done → confetti, and today counts as a practice day.
+    if (steps.every((s) => done.includes(s.id))) {
+      confetti(180)
+      setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
+    }
+  }
+
   async function importPlaylist(text, mode = 'replace') {
     let songs
     try {
@@ -177,6 +197,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           streakWeeks={weekStreak(practiceDays, weekGoal)}
           weekGoal={weekGoal}
           goTo={goTo}
+          plan={todayPlan}
+          onToggleStep={toggleStep}
           onImport={demo ? null : importPlaylist} // hidden in the demo (#46) – it has chords only for the sample songs
           onOpenSong={(song) => showSong(song, 'home')}
         />
@@ -234,6 +256,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           setMarks={setMarks}
           onOpenSong={(song) => showSong(song, 'practice')}
           goTo={goTo}
+          plan={todayPlan}
+          onToggleStep={toggleStep}
           goBack={goHome}
         />
       )
@@ -282,7 +306,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     <div className="with-tabs">
       {demo && (
         <div className="demo-banner">
-          <span>👀 Demo · sample songs</span>
+          <span>Demo · sample songs</span>
           <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
         </div>
       )}

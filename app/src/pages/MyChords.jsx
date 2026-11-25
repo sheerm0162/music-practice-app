@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx'
 import { useState } from 'react'
 import { ROOTS, rootLabel, groupChords, searchChords } from '../logic/chordGroups.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
@@ -63,7 +64,7 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
 
   return (
     <div className="page">
-      <h2>✋ My Chords</h2>
+      <h2>My Chords</h2>
       <p className="muted">You know {knownChords.length} chords.</p>
       {/* All my chords, small (tap = see how to play it) */}
       {knownChords.length > 0 && (
@@ -77,8 +78,8 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
 
       <div className="filters">
         <span className="muted">Tap to:</span>
-        <button className={mode === 'mark' ? 'filter active' : 'filter'} onClick={() => setMode('mark')}>✅ Mark I know</button>
-        <button className={mode === 'see' ? 'filter active' : 'filter'} onClick={() => setMode('see')}>👀 See how to play</button>
+        <button className={mode === 'mark' ? 'filter active' : 'filter'} onClick={() => setMode('mark')}>Mark I know</button>
+        <button className={mode === 'see' ? 'filter active' : 'filter'} onClick={() => setMode('see')}>See how to play</button>
       </div>
 
       {/* Stays at the top while scrolling, so you see the diagram of the chord you tapped */}
@@ -89,7 +90,7 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
         </div>
       )}
 
-      <input className="search" placeholder="🔍 Search a chord (e.g. Bm7)" aria-label="Search a chord" autoCapitalize="off" autoCorrect="off"
+      <input className="search" placeholder="Search a chord (e.g. Bm7)" aria-label="Search a chord" autoCapitalize="off" autoCorrect="off"
         value={search} onChange={(e) => setSearch(e.target.value)} />
 
       {found ? (
@@ -102,7 +103,7 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
         <>
           {useful.length > 0 && (
             <>
-              <h3>⭐ Most useful to learn next</h3>
+              <h3>Most useful to learn next</h3>
               <ChordGrid chords={useful} {...grid} />
             </>
           )}
@@ -116,7 +117,7 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
                 <button key={r} className={r === letter ? 'letter active' : 'letter'} disabled={all.length === 0}
                   aria-pressed={r === letter} onClick={() => setLetter(r)}>
                   {rootLabel(r)}
-                  {known > 0 && <span className="letter-known">✓ {known}</span>}
+                  {known > 0 && <span className="letter-known">{known}</span>}
                 </button>
               )
             })}
@@ -144,7 +145,7 @@ function ChordGroup({ title, chords, startOpen = false, grid }) {
   return (
     <>
       <button className="group-title" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
-        {isOpen ? '▾' : '▸'} {title} · {chords.length}
+        <span>{title} · {chords.length}</span> <Icon name="right" size={16} className={isOpen ? 'turned' : ''} />
       </button>
       {isOpen && <ChordGrid chords={chords} {...grid} />}
     </>

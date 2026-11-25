@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx'
+import { confetti } from '../celebrate.js'
 import { useState } from 'react'
 import { dateStr, daysThisWeek, weekStreak, monthGrid } from '../logic/progress.js'
 
@@ -19,6 +21,7 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
   function toggleDay(d) {
     const s = dateStr(d)
     if (s > todayStr) return // can't mark future days
+    if (s === todayStr && !practiceDays.includes(s)) confetti()
     setPracticeDays(practiceDays.includes(s) ? practiceDays.filter((x) => x !== s) : [...practiceDays, s])
   }
 
@@ -30,11 +33,11 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <h2>📈 My Progress</h2>
+      <h2>My Progress</h2>
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-num">🔥 {streak}</span>
+          <span className="stat-num"><Icon name="flame" size={24} fill /> {streak}</span>
           <span className="muted">{streak === 1 ? 'week' : 'weeks'} in a row (goal reached)</span>
         </div>
         <div className="stat">
@@ -54,7 +57,7 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
           value={weekGoal}
           onChange={(e) => setWeekGoal(Math.max(1, Math.min(7, Number(e.target.value))))}
         />
-        days a week {percent >= 100 && '· 🎉 Goal reached!'}
+        days a week {percent >= 100 && '· Goal reached!'}
       </label>
 
       <div className="cal-header">
@@ -79,7 +82,7 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
           )
         })}
       </div>
-      <p className="muted">Tap a day you practiced 🎸 · {practicedThisMonth} days this month</p>
+      <p className="muted">Tap a day you practiced · {practicedThisMonth} days this month</p>
     </div>
   )
 }

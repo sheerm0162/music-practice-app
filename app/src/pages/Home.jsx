@@ -1,3 +1,5 @@
+import TodayCard from '../components/TodayCard.jsx'
+import { confetti } from '../celebrate.js'
 import { playableSongs, missingChords, nextChordsToLearn, songKey } from '../logic/songs.js'
 import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
@@ -6,7 +8,7 @@ import PlaylistImport from '../components/PlaylistImport.jsx'
 import Mascot from '../components/Mascot.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
-export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
+export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport, plan, onToggleStep }) {
   const { useCapo } = useCapoSetting()
   const canPlayNow = playableSongs(library, knownChords)
   const withCapo = useCapo ? playableWithCapo(library, knownChords).length : 0 // playable only with a capo (v0.4)
@@ -24,6 +26,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
   const doneDays = week.filter((d) => practiceDays.includes(d)).length
   const practicedToday = practiceDays.includes(today)
   function togglePracticed() {
+    if (!practicedToday) confetti(doneDays + 1 === weekGoal ? 220 : 110) // the weekly goal gets more
     setPracticeDays(practicedToday ? practiceDays.filter((d) => d !== today) : [...practiceDays, today])
   }
 
@@ -56,16 +59,20 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         <h1>Let's play</h1>
       </header>
 
-      {/* Streak hero */}
-      <button className="hero-card" onClick={() => goTo('progress')}>
-        <Mascot mood="fire" color="purple" size={92} />
-        <span className="hero-text">
-          <b>{streakWeeks > 0 ? `${streakWeeks}-week streak!` : 'Start your streak'}</b>
-          <span>{streakWeeks > 0 ? "You're on fire – keep going" : `Practice ${weekGoal} days this week`}</span>
-          <span className="hero-link">See my progress ›</span>
+      {/* Streak: a big flame with the number of weeks, and the way to this week's goal */}
+      <button className="streak-card" onClick={() => goTo('progress')}>
+        <span className="streak-text">
+          <span className="card-kicker">{streakWeeks > 0 ? 'On fire' : 'Light it up'}</span>
+          <b>{streakWeeks > 0 ? `${streakWeeks}-week streak` : 'Start your streak'}</b>
+          <span className="streak-bar"><span style={{ width: Math.min(100, (doneDays / weekGoal) * 100) + '%' }} /></span>
+          <span className="streak-sub">
+            {doneDays >= weekGoal ? 'Goal reached this week!' : `${weekGoal - doneDays} more ${weekGoal - doneDays === 1 ? 'day' : 'days'} this week`}
+          </span>
         </span>
-        <Flames />
+        <BigFlame number={streakWeeks} />
       </button>
+
+      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} />
 
       {/* 1. This week */}
       <section className="color-card pink">
@@ -81,7 +88,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
           ))}
         </div>
         <button className={practicedToday ? 'white-btn done' : 'white-btn'} onClick={togglePracticed}>
-          {practicedToday ? '✓ Practiced today' : 'I practiced today'}
+          {practicedToday ? 'Practiced today' : 'I practiced today'}
         </button>
       </section>
 
@@ -97,7 +104,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         </button>
         <button className="stat" onClick={() => goTo('playlist', 'known')}>
           <span className="stat-num">{songsIKnow}</span>
-          <span className="stat-label">songs I know</span>
+          <span className="stat-label">songs learned</span>
         </button>
       </section>
 
@@ -135,7 +142,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
           <span className="card-col">
             <b>Wishlist</b>
             {wish.length === 0 ? (
-              <span>No songs yet – tap ⭐ on a song to add it.</span>
+              <span>No songs yet – tap the star on a song to add it.</span>
             ) : (
               <span>{wishCanPlay} of {wish.length} you can play now</span>
             )}
@@ -156,17 +163,15 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
   )
 }
 
-// Fire along the bottom of the streak card (#70) – our own drawing.
-function Flames() {
-  const wave = 'M0 40 C8 34 10 22 7 10 C18 16 22 26 22 30 C26 22 26 12 32 0 C40 12 42 24 42 30 C46 26 50 16 58 12 C56 24 60 34 66 40 Z'
+// Our own flame (#73): three layers that flicker. The number inside = weeks in a row.
+function BigFlame({ number }) {
+  const d = 'M50 2 C53 24 84 38 84 74 C84 98 69 114 50 114 C31 114 16 98 16 74 C16 58 24 48 30 38 C32 48 36 52 41 54 C38 34 42 16 50 2 Z'
   return (
-    <svg className="hero-flames" viewBox="0 0 330 40" preserveAspectRatio="none" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <g key={i} transform={`translate(${i * 66} 0)`}>
-          <path d={wave} fill="#ff5a1f" />
-          <path d={wave} fill="#ffb52e" transform="translate(13 16) scale(0.6)" />
-        </g>
-      ))}
+    <svg className={number > 0 ? 'big-flame lit' : 'big-flame'} viewBox="0 0 100 118" width="96" height="113" aria-hidden="true">
+      <path className="fl fl-1" d={d} fill="#ff5a1f" />
+      <path className="fl fl-2" d={d} fill="#ff9a2e" transform="translate(13 31) scale(0.74)" />
+      <path className="fl fl-3" d={d} fill="#ffd75e" transform="translate(25 58) scale(0.5)" />
+      {number > 0 && <text x="50" y="98" textAnchor="middle" fontSize="30" fontWeight="900" fill="#5a1a00">{number}</text>}
     </svg>
   )
 }

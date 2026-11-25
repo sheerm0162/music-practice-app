@@ -1,3 +1,4 @@
+import Mascot from '../components/Mascot.jsx'
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
 
@@ -37,7 +38,8 @@ export default function Login({ onDemo, join = false }) {
 
   return (
     <div className="page login">
-      <h1>🎸 Guitar Practice</h1>
+      <Mascot mood="happy" color="purple" size={96} />
+      <h1>Guitar Practice</h1>
 
       {step === 'email' ? (
         <form className="login-form" onSubmit={sendCode}>
@@ -87,11 +89,11 @@ export default function Login({ onDemo, join = false }) {
         </form>
       )}
 
-      {error && <p className="error">⚠️ {error}</p>}
+      {error && <p className="error">{error}</p>}
 
       <div className="demo-box">
         <p className="muted">No account? Try the app with 31 sample songs.</p>
-        <button type="button" className="primary demo-btn" onClick={onDemo}>🎸 Try the demo</button>
+        <button type="button" className="primary demo-btn" onClick={onDemo}>Try the demo</button>
       </div>
     </div>
   )

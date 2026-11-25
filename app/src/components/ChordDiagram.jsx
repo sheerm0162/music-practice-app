@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx'
 import { useState } from 'react'
 import { chordShapes, shapeTitle } from '../logic/diagrams.js'
 
@@ -18,7 +19,7 @@ export default function ChordDiagram({ chord }) {
         <b>{chord}</b>
         <p className="muted">No diagram yet for this chord.</p>
         <a href={'https://www.google.com/search?q=' + encodeURIComponent(chord + ' guitar chord')} target="_blank" rel="noreferrer">
-          🔍 Look it up
+          Look it up
         </a>
       </div>
     )
@@ -46,7 +47,7 @@ export default function ChordDiagram({ chord }) {
         {startsHigh && <text x={x(5) + 8} y={y(1) + 5} className="d-text small">{shape.baseFret}fr</text>}
         {/* above the nut: ✕ = don't play, ○ = play open */}
         {shape.frets.map((f, s) =>
-          f === -1 ? <text key={'t' + s} x={x(s)} y={TOP - 12} className="d-text" textAnchor="middle">✕</text>
+          f === -1 ? <text key={'t' + s} x={x(s)} y={TOP - 12} className="d-text" textAnchor="middle">×</text>
           : f === 0 ? <circle key={'t' + s} cx={x(s)} cy={TOP - 17} r={6} className="d-open" /> : null
         )}
         {/* barre: one finger across several strings */}
@@ -67,9 +68,9 @@ export default function ChordDiagram({ chord }) {
       </svg>
       {/* Title of this way to play it + ◀ ▶ to see the other ways */}
       <div className="row diagram-nav">
-        {shapes.length > 1 && <button className="link-btn" disabled={i === 0} onClick={() => setI(i - 1)}>◀</button>}
+        {shapes.length > 1 && <button className="link-btn" aria-label="Previous shape" disabled={i === 0} onClick={() => setI(i - 1)}><Icon name="left" size={16} /></button>}
         <span className="shape-title">{shapeTitle(shape)}</span>
-        {shapes.length > 1 && <button className="link-btn" disabled={i >= shapes.length - 1} onClick={() => setI(i + 1)}>▶</button>}
+        {shapes.length > 1 && <button className="link-btn" aria-label="Next shape" disabled={i >= shapes.length - 1} onClick={() => setI(i + 1)}><Icon name="right" size={16} /></button>}
       </div>
       {shapes.length > 1 && <span className="muted small">{i + 1} of {shapes.length}</span>}
       <p className="muted small">1 index · 2 middle · 3 ring · 4 pinky</p>

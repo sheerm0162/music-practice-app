@@ -19,7 +19,7 @@ const VERSIONS = [
   { v: 'v0.2', what: 'Login with an email code + sync between phone and computer', goal: 'Mark a chord on the iPhone, see it on the computer', ok: true },
   { v: 'v0.3', what: 'Chord diagrams with easier versions, explained in plain words', goal: 'Learn a new chord without leaving the app', ok: true },
   { v: 'v0.4', what: '"Easier with a capo" – same song, chords I already know', goal: 'More playable songs without learning new chords', ok: true },
-  { v: 'v0.5', what: 'Recommended guitar per song (⚡ electric / 🪕 classical)', goal: 'A mark only – never hide a song', ok: true },
+  { v: 'v0.5', what: 'Recommended guitar per song (electric / classical)', goal: 'A mark only – never hide a song', ok: true },
 ]
 
 const DECISIONS = [
@@ -65,7 +65,7 @@ export default function CaseStudy({ onDemo }) {
         <h1>Guitar Practice</h1>
         <p className="cs-lead">An app that turns <b>my own playlist</b> into a practice plan: which songs I can already play, and which chord to learn next to unlock more.</p>
         <div className="cs-actions">
-          <button className="primary demo-btn" onClick={onDemo}>🎸 Try the demo</button>
+          <button className="primary demo-btn" onClick={onDemo}>Try the demo</button>
           <span className="muted small">No sign-up · 31 sample songs</span>
         </div>
       </header>
@@ -117,7 +117,7 @@ export default function CaseStudy({ onDemo }) {
               <span className="cs-v">{x.v}</span>
               <span className="card-col">
                 <b>{x.what}</b>
-                <span className="muted small">Goal: {x.goal} {x.ok && '✅'}</span>
+                <span className="muted small">Goal: {x.goal} {x.ok && '· passed'}</span>
               </span>
             </li>
           ))}
@@ -162,7 +162,7 @@ export default function CaseStudy({ onDemo }) {
       </section>
 
       <footer className="cs-footer">
-        <button className="primary demo-btn" onClick={onDemo}>🎸 Try the demo</button>
+        <button className="primary demo-btn" onClick={onDemo}>Try the demo</button>
       </footer>
     </article>
   )

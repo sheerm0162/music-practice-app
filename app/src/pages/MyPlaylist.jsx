@@ -1,3 +1,4 @@
+import { stageOf } from '../logic/songbook.js'
 import { useState } from 'react'
 import { missingChords, songKey } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
@@ -7,12 +8,13 @@ import SongRow from '../components/SongRow.jsx'
 // Filters at the top of the list.
 const FILTERS = [
   { id: 'chords', label: 'With chords' },
-  { id: 'canPlay', label: '✅ Can play' },
+  { id: 'canPlay', label: 'Can play' },
   { id: 'capo', label: 'With capo' },
-  { id: 'notYet', label: '🔒 Not yet' },
-  { id: 'known', label: '🎸 I know' },
-  { id: 'wish', label: '⭐ Wishlist' },
-  { id: 'none', label: '🚫 No chords' },
+  { id: 'notYet', label: 'Not yet' },
+  { id: 'wish', label: 'Wishlist' },
+  { id: 'learning', label: 'Learning' },
+  { id: 'known', label: 'Learned' },
+  { id: 'none', label: 'No chords' },
   { id: 'all', label: 'All songs' },
 ]
 
@@ -37,6 +39,7 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
     if (filter === 'capo' && s !== 'capo') return false
     if (filter === 'notYet' && s !== 'notYet') return false
     if (filter === 'known' && !m.known) return false
+    if (filter === 'learning' && stageOf(m) !== 'learning') return false
     if (filter === 'wish' && !m.wish) return false
     if (filter === 'none' && s !== 'none') return false
     const q = search.trim().toLowerCase()
@@ -45,7 +48,7 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
 
   return (
     <div className="page">
-      <h2>🎵 My Playlist</h2>
+      <h2>My Playlist</h2>
       <p className="muted">{library.length} songs</p>
 
       <div className="filters">
@@ -67,7 +70,7 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <p className="muted">{shown.length} shown</p>
+      <p className="muted small">{shown.length} shown · swipe a song right = Learned, left = Learning</p>
 
       <ul className="song-list">
         {shown.slice(0, 200).map((song) => (

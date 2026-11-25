@@ -1,3 +1,6 @@
+import Icon from '../components/Icon.jsx'
+import { STAGES, stageOf, withStage } from '../logic/songbook.js'
+import { sun } from '../celebrate.js'
 import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
@@ -37,12 +40,12 @@ function GuitarBox({ song, songKeyText }) {
           )}
         </>
       ) : (
-        <span className="muted small">🎸 Any guitar</span>
+        <span className="muted small">Any guitar</span>
       )}{' '}
       <button className="link-btn inline" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Change'}</button>
       {open && (
         <div className="filters">
-          {[['electric', '⚡ Electric'], ['classical', '🪕 Classical'], ['any', '🎸 Any guitar']].map(([id, label]) => (
+          {[['electric', 'Electric'], ['classical', 'Classical'], ['any', 'Any guitar']].map(([id, label]) => (
             <button key={id} className={current === id ? 'filter active' : 'filter'} onClick={() => choose(id)}>{label}</button>
           ))}
         </div>
@@ -54,15 +57,21 @@ function GuitarBox({ song, songKeyText }) {
 // Song page: chords and the chord page.
 export default function SongPage({ song, startPlaying = false, knownChords, marks, setMarks, goBack }) {
   const key = songKey(song)
-  const m = marks[key] || {}
+  const stage = stageOf(marks[key])
   const missing = missingChords(song, knownChords) || []
   const link = chordSiteLink(song)
   const [shownChord, setShownChord] = useState(null) // chord whose diagram is open
   const { useCapo, setUseCapo } = useCapoSetting()
   const capo = missing.length > 0 ? bestCapo(song, knownChords) : null // easier with a capo? (v0.4)
 
-  function toggleMark(type) {
-    setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
+  // My songbook (#74): tap a stage to pick it, tap again to clear.
+  function pickStage(id, e) {
+    const next = stage === id ? null : id
+    setMarks((all) => withStage(all, key, next))
+    if (next === 'known') {
+      const r = e.currentTarget.getBoundingClientRect()
+      sun(r.left + r.width / 2, r.top + r.height / 2)
+    }
   }
 
   // Tab4u page inside the app (#67). Opens with ▶ (also straight from a list: startPlaying).
@@ -106,9 +115,12 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
       </p>
       <GuitarBox song={song} songKeyText={key} />
 
-      <div className="song-actions">
-        <button className={m.known ? 'mark on' : 'mark'} onClick={() => toggleMark('known')}>🎸 I know this song</button>
-        <button className={m.wish ? 'mark on' : 'mark'} onClick={() => toggleMark('wish')}>⭐ Wishlist</button>
+      <div className="stage-picker" role="group" aria-label="My songbook">
+        {STAGES.map((x) => (
+          <button key={x.id} className={stage === x.id ? 'on ' + x.id : ''} aria-pressed={stage === x.id} onClick={(e) => pickStage(x.id, e)}>
+            <Icon name={x.icon} size={18} fill={x.id === 'wish' && stage === 'wish'} /> {x.label}
+          </button>
+        ))}
       </div>
 
       <h3>Chords</h3>
@@ -148,7 +160,7 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
                   {capo.missing.length} new {capo.missing.length === 1 ? 'chord' : 'chords'} instead of {missing.length}.
                 </p>
               ) : (
-                <p className="muted small">✅ You know all these chords!</p>
+                <p className="muted small">You know all these chords!</p>
               )}
               <p className="muted small">
                 Reading the chord page: {capo.translate.map((t) => `${t.from} → ${t.to}`).join(' · ')}
@@ -163,13 +175,13 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
       )}
 
       {song.cover && (
-        <p className="cover-note">🎤 Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song. Wrong? Use 🔧 Fix link.</p>
+        <p className="cover-note">Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song. Wrong? Use Fix link.</p>
       )}
 
       {framed ? (
         <div>
-          <button className="link-btn" onClick={() => setFrameOpen(!frameOpen)}>{frameOpen ? '✕ Hide chords' : '▶ Play now'}</button>{' '}
-          <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">Open on Tab4u ↗</a>
+          <button className={frameOpen ? 'link-btn' : 'link-btn main'} onClick={() => setFrameOpen(!frameOpen)}><Icon name={frameOpen ? 'close' : 'play'} size={15} /> {frameOpen ? 'Hide chords' : 'Play now'}</button>{' '}
+          <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">Open on Tab4u <Icon name="out" size={14} /></a>
           {/* Loads only after a tap. sandbox: the page can't move us away from the app. */}
           {frameOpen && (
             <div className={'chord-frame' + (isHebrewPage(song) ? ' hebrew' : '')}>
@@ -179,7 +191,7 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
         </div>
       ) : (
         <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">
-          {song.url ? `▶ Play now on ${link.site}` : `🔍 Search chords on ${link.site}`}
+          {song.url ? `Play now on ${link.site}` : `Search chords on ${link.site}`}
         </a>
       )}
 
@@ -197,15 +209,15 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
             {fixBusy ? 'Reading chords…' : 'Save link'}
           </button>
           <button className="link-btn" onClick={() => setFixOpen(false)}>Cancel</button>
-          {fixError && <p className="error">⚠️ {fixError}</p>}
+          {fixError && <p className="error">{fixError}</p>}
         </div>
       ) : (
         <p>
-          <button className="link-btn" onClick={() => setFixOpen(true)}>🔧 Fix link</button>
+          <button className="link-btn" onClick={() => setFixOpen(true)}>Fix link</button>
           {song.fixed && (
             <>
-              {' '}<span className="muted">✔ Link fixed by you</span>{' '}
-              <button className="link-btn" onClick={() => sendFix('')}>↩ Undo fix</button>
+              {' '}<span className="muted">Link fixed by you</span>{' '}
+              <button className="link-btn" onClick={() => sendFix('')}>Undo fix</button>
             </>
           )}
         </p>

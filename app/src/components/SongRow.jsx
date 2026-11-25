@@ -1,14 +1,21 @@
+import { useRef, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame } from '../logic/frame.js'
 import { recommendedGuitar, guitarMark } from '../logic/guitar.js'
+import { stageOf, withStage } from '../logic/songbook.js'
+import { sun, toast } from '../celebrate.js'
+import Icon from './Icon.jsx'
 
-// One song in a list: status, name, chord tags (missing = red), ▶ link, 🎸 / ⭐ marks.
-// Used on My Playlist, Practice and Play by Chord.
+const MAX_CHIPS = 6
+const SWIPE = 84 // how far (px) counts as a swipe
+
+// One song in a list: status, name, chord tags (missing = red), play button, songbook star.
+// Swipe right = Learned, swipe left = Learning (#73). Same choices are on the song page.
 export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong }) {
   const key = songKey(song)
-  const m = marks[key] || {}
+  const stage = stageOf(marks[key])
   const missing = missingChords(song, knownChords)
   // Not playable as written? Maybe with a capo (v0.4) → show the easy chords + "Capo N". Only if the capo switch is on.
   const { useCapo } = useCapoSetting()
@@ -20,44 +27,109 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
   const rec = recommendedGuitar(song, key, overrides)
   const showGuitar = rec && !rec.soft && rec.type !== guitar // soft marks only on the song page (#50)
 
-  function toggleMark(type) {
-    setMarks({ ...marks, [key]: { ...m, [type]: !m[type] } })
+  // Short rows: missing chords first, the rest as "+N" (all of them are on the song page)
+  const list = (withCapo ? capo.chords : song.chords) || []
+  const shownChords = withCapo ? list : [...list].sort((a, b) => missing.includes(b) - missing.includes(a))
+
+  // ---- swipe ----
+  const [dx, setDx] = useState(0)
+  const drag = useRef(null) // { x, y, id, on }
+  const justSwiped = useRef(false)
+
+  function setStage(next, e) {
+    if (next === stage) return toast(next === 'known' ? 'Already learned' : 'Already in Learning')
+    const before = marks[key]
+    setMarks((m) => withStage(m, key, next))
+    if (next === 'known') {
+      const r = e.currentTarget.getBoundingClientRect()
+      sun(r.left + r.width / 2, r.top + r.height / 2)
+    }
+    toast(next === 'known' ? 'Learned!' : 'Moved to Learning', () => setMarks((m) => ({ ...m, [key]: before || {} })))
+  }
+  function down(e) {
+    if (e.button > 0) return
+    justSwiped.current = false
+    drag.current = { x: e.clientX, y: e.clientY, on: false }
+  }
+  function move(e) {
+    const d = drag.current
+    if (!d) return
+    const mx = e.clientX - d.x
+    const my = e.clientY - d.y
+    if (!d.on) {
+      if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) return void (drag.current = null) // scrolling
+      if (Math.abs(mx) < 14 || Math.abs(mx) < Math.abs(my) * 1.5) return
+      d.on = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    setDx(Math.max(-130, Math.min(130, mx)))
+  }
+  function up(e) {
+    const d = drag.current
+    drag.current = null
+    if (!d?.on) return
+    justSwiped.current = true
+    setTimeout(() => (justSwiped.current = false), 350)
+    const mx = e.clientX - d.x
+    setDx(0)
+    if (e.type === 'pointerup' && Math.abs(mx) >= SWIPE) setStage(mx > 0 ? 'known' : 'learning', e)
+  }
+  // A swipe must not also open the song.
+  function stopClick(e) {
+    if (!justSwiped.current) return
+    justSwiped.current = false
+    e.preventDefault()
+    e.stopPropagation()
   }
 
   return (
-    <li className="song-row">
-      <span className="song-status">{status === 'canPlay' ? '✅' : status === 'notYet' ? '🔒' : '·'}</span>
-      <div className="song-info clickable" onClick={() => onOpenSong(song)} title="Open song page">
-        <span className="song-title">{song.title}</span>
-        <span className="song-artist">
-          {song.artist}
-          {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · 🎤 {song.cover}</span>}
-          {status === 'none' && ' · no chords yet'}
-          {showGuitar && <span className="guitar-tag" title={guitarMark(rec.type)}> · {rec.type === 'electric' ? '⚡ electric' : '🪕 classical'}</span>}
+    <li className={'song-swipe' + (dx > 0 ? ' to-known' : dx < 0 ? ' to-learning' : '') + (Math.abs(dx) >= SWIPE ? ' ready' : '')}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={stopClick}>
+      {dx !== 0 && (
+        <span className="swipe-hint">
+          <Icon name={dx > 0 ? 'check' : 'book'} size={20} /> {dx > 0 ? 'Learned' : 'Learning'}
         </span>
-        {song.chords && (
-          <div className="chip-row">
-            {withCapo && <span className="chip capo">Capo {capo.capo}</span>}
-            {(withCapo ? capo.chords : song.chords).map((c) => (
-              <span key={c} className={!withCapo && missing.includes(c) ? 'chip missing' : 'chip'}>{c}</span>
-            ))}
-          </div>
+      )}
+      <div className={'song-row ' + status} style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}>
+        <span className="song-status" title={status === 'canPlay' ? 'You can play it' : status === 'notYet' ? 'Not yet' : 'No chords yet'}>
+          {status === 'canPlay' ? <Icon name="check" size={15} /> : status === 'notYet' ? <Icon name="lock" size={15} /> : <Icon name="note" size={15} />}
+        </span>
+        <div className="song-info clickable" onClick={() => onOpenSong(song)} title="Open song page">
+          <span className="song-title">{song.title}</span>
+          <span className="song-artist">
+            {song.artist}
+            {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · <Icon name="mic" size={12} /> {song.cover}</span>}
+            {status === 'none' && ' · no chords yet'}
+            {showGuitar && <span className="guitar-tag" title={guitarMark(rec.type)}> · <Icon name={rec.type === 'electric' ? 'bolt' : 'guitar'} size={12} /> {rec.type}</span>}
+          </span>
+          {stage && stage !== 'wish' && <span className={'stage-tag ' + stage}>{stage === 'known' ? 'Learned' : 'Learning'}</span>}
+          {song.chords && (
+            <div className="chip-row">
+              {withCapo && <span className="chip capo">Capo {capo.capo}</span>}
+              {shownChords.slice(0, MAX_CHIPS).map((c) => (
+                <span key={c} className={!withCapo && missing.includes(c) ? 'chip missing' : 'chip'}>{c}</span>
+              ))}
+              {shownChords.length > MAX_CHIPS && <span className="chip">+{shownChords.length - MAX_CHIPS}</span>}
+            </div>
+          )}
+        </div>
+        {(!stage || stage === 'wish') && (
+          <button className={stage ? 'star-btn on' : 'star-btn'} aria-pressed={!!stage} aria-label="Want to learn (wishlist)" title="Wishlist"
+            onClick={() => setMarks((m) => withStage(m, key, stage ? null : 'wish'))}>
+            <Icon name="star" size={22} fill={!!stage} />
+          </button>
+        )}
+        {/* Play: Tab4u song → our song page with the chords open (#67). Other sites → the exact chord page.
+            Songs without a saved page get a search on the site. */}
+        {canFrame(song) ? (
+          <button className="play-btn" aria-label="Play now" title="Play now – chords + lyrics" onClick={() => onOpenSong({ ...song, play: true })}><Icon name="play" size={16} /></button>
+        ) : (
+          <a className={song.url ? 'play-btn' : 'play-btn search-link'} draggable={false} href={chordSiteLink(song).href} target="_blank" rel="noreferrer"
+            aria-label={song.url ? 'Play now' : 'Search chords'} title={song.url ? 'Play now – open chords + lyrics' : 'Search chords for this song'}>
+            <Icon name={song.url ? 'play' : 'search'} size={16} />
+          </a>
         )}
       </div>
-      {/* ▶ Tab4u song → our song page with the chords open (#67). Other sites → the exact chord page. Songs without a saved page get 🔍 (a search on the site). */}
-      {canFrame(song) ? (
-        <button className="play-btn" title="Play now – chords + lyrics" onClick={() => onOpenSong({ ...song, play: true })}>▶</button>
-      ) : <a
-        className="play-btn"
-        href={chordSiteLink(song).href}
-        target="_blank"
-        rel="noreferrer"
-        title={song.url ? 'Play now – open chords + lyrics' : 'Search chords for this song'}
-      >
-        {song.url ? '▶' : '🔍'}
-      </a>}
-      <button className={m.known ? 'mark on' : 'mark'} title="I know this song" onClick={() => toggleMark('known')}>🎸</button>
-      <button className={m.wish ? 'mark on' : 'mark'} title="Wishlist" onClick={() => toggleMark('wish')}>⭐</button>
     </li>
   )
 }

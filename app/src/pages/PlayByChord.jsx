@@ -19,7 +19,7 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
     return (
       <div className="page">
         <button className="back" onClick={goBack}>← Back</button>
-        <h2>🎼 {chord}</h2>
+        <h2>{chord}</h2>
         <div className="howto">
           <b>How to play {chord}</b>
           <ChordDiagram key={chord} chord={chord} />
@@ -40,11 +40,11 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <h2>🎼 Play by chord</h2>
+      <h2>Play by chord</h2>
 
       {unlocks.length > 0 && (
         <>
-          <h3>🔓 Best chords to learn</h3>
+          <h3>Best chords to learn</h3>
           <div className="unlock-list">
             {unlocks.map((u) => (
               <button key={u.chord} className="unlock-row" onClick={() => { setTab('new'); setChord(u.chord) }}>
@@ -66,7 +66,7 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
         ))}
       </div>
       {tab === 'known' && knownChords.length === 0 && (
-        <p className="muted">You haven't marked any chords yet – go to ✋ My Chords.</p>
+        <p className="muted">You haven't marked any chords yet – go to My Chords.</p>
       )}
     </div>
   )

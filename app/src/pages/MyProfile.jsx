@@ -1,3 +1,4 @@
+import Choice from '../components/Choice.jsx'
 import BugReport from '../components/BugReport.jsx'
 import { APP_VERSION } from '../buglog.js'
 import { supabase } from '../supabase.js'
@@ -62,20 +63,7 @@ function DevUpload() {
   )
 }
 
-// A row of choices (one can be picked; tap again to clear).
-function Choice({ options, value, onChange }) {
-  return (
-    <div className="filters">
-      {options.map((o) => (
-        <button key={o.id} className={value === o.id ? 'filter active' : 'filter'} onClick={() => onChange(value === o.id ? null : o.id)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-export default function MyProfile({ firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
+export default function MyProfile({ removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -112,6 +100,7 @@ export default function MyProfile({ firstName, onImport, email, demo, onExitDemo
         <section className="panel">
           <h3>My songs</h3>
           <PlaylistImport onImport={onImport} />
+          {removeSamples && <button className="link-btn" onClick={removeSamples}>Remove the sample songs</button>}
         </section>
       )}
 

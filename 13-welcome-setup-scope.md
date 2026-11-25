@@ -1,5 +1,5 @@
 # Welcome setup (scope)
-Status: 📝 plan v2 (Sheer's changes), waiting for Sheer's OK · 2026-11-25
+Status: ✅ built on localhost (#106, #111), waiting for Sheer's test · 2026-11-26
 
 ## Problem
 A new user signs up and sees only "Add your songs". After the import they know 0 chords in the app,

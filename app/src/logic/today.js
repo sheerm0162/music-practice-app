@@ -6,6 +6,7 @@ import { stageOf } from './songbook.js'
 
 const PLAN_VERSION = 5 // a plan made by older rules is made again
 const DAYS_PER_CHORD = 7
+const BEGINNER = 4 // fewer chords than this: no week of songs, keep learning the chord until I know it (#111)
 
 // Another song every day, the same all day.
 function pickByDay(list, date) {
@@ -21,13 +22,15 @@ function inWeek(learn, date) {
   return days >= 0 && days < DAYS_PER_CHORD
 }
 
+const weekNow = (learn, date, knownChords) => inWeek(learn, date) && (knownChords.length >= BEGINNER || learn.date === date)
+
 // Realistic (#76): every song uses only chords I know + this week's chord.
 // last = the plan before this one. Same day: the quiz, my guesses and a chord I already practiced stay.
 export function makePlan(library, knownChords, marks, date, last = null, learning = []) {
   const sameDay = last?.date === date
   // My last new chord (a plan from older rules: its chord, if I practiced it)
   const learn = last?.learn || (last?.chord && last.done.includes('chord') ? { chord: last.chord, date: last.date } : null)
-  const week = inWeek(learn, date)
+  const week = weekNow(learn, date, knownChords)
   // The chord to offer: one I'm still learning comes before a new one (#104)
   const unlocks = nextChordsToLearn(library, knownChords, marks)
   const offer = (unlocks.find((u) => learning.includes(u.chord)) || unlocks[0])?.chord || null
@@ -52,6 +55,7 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
     date,
     chord,
     learn,
+    first: !!chord && knownChords.length === 0,
     again: !!chord && learning.includes(chord) && !(sameDay && learn), // still learning it
     songs: songs.map(songKey),
     used,
@@ -64,7 +68,7 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
 // Is a saved plan still right? (My chords can change after it was made, or arrive later from another device.)
 export function planFits(plan, library, knownChords) {
   if (plan.v !== PLAN_VERSION) return false
-  const week = inWeek(plan.learn, plan.date)
+  const week = weekNow(plan.learn, plan.date, knownChords)
   if (week && plan.chord !== (plan.learn.date === plan.date ? plan.learn.chord : null)) return false
   const extra = week ? plan.learn.chord : plan.chord
   const songs = library.filter((s) => plan.songs.includes(songKey(s)))
@@ -78,7 +82,7 @@ export function planSteps(plan, library) {
   const steps = []
   if (plan.quiz?.see) steps.push({ id: 'quiz-see', kind: 'quiz', mode: 'see', label: 'See quiz', title: 'Which chord is this?' })
   if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
-  if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : 'New chord this week' })
+  if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord this week' })
   for (const key of plan.songs) {
     const s = song(key)
     if (s) steps.push({ id: 'song:' + key, kind: 'song', song: s, title: s.title, label: s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })

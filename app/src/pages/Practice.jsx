@@ -1,7 +1,7 @@
 import { stageOf } from '../logic/songbook.js'
 import TodayCard from '../components/TodayCard.jsx'
 import { useState } from 'react'
-import { playableSongs, nextChordsToLearn, songKey } from '../logic/songs.js'
+import { playableSongs, nextChordsToLearn, unlockText, songKey } from '../logic/songs.js'
 import { ChordPick } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
 import QuizPair from '../components/QuizPair.jsx'
@@ -43,8 +43,8 @@ export default function Practice({ library, knownChords, learningChords, marks, 
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
           <div className="row pick-row">
             <span className="card-col pick-text">
-              <b>Next chord to learn</b>
-              <span>Unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}{best.wish > 0 && ` · ${best.wish} wishlist`}</span>
+              <b>{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</b>
+              <span>{unlockText(best)}</span>
             </span>
             <ChordPick chord={best.chord} size={42} /><span className="sr-only">{best.chord}</span>
             <span className="grow" />

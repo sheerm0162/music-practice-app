@@ -170,7 +170,36 @@ export function nextChordsToLearn(library, knownChords, marks = {}, learning = [
     } else if (wish) for (const c of missing) wishUses.set(c, (wishUses.get(c) || 0) + 1)
   }
   const score = (u) => u.songs.length + 10 * u.wish + 2 * (wishUses.get(u.chord) || 0)
-  return [...unlocks.values()].filter((u) => !learning.includes(u.chord)).sort((a, b) => score(b) - score(a))
+  const list = [...unlocks.values()].filter((u) => !learning.includes(u.chord)).sort((a, b) => score(b) - score(a))
+  // Too few chords to unlock a song with one more → the most useful easy chord (#111)
+  return list.length > 0 && knownChords.length >= 2 ? list : firstChords(library, knownChords, marks, learning, unlocks)
+}
+
+// For beginners (#111): the easy chords that bring me closest to the most songs.
+// A song with few missing chords counts more. No easy chord left → any chord.
+const EASY_CHORDS = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm']
+function firstChords(library, knownChords, marks, learning, unlocks) {
+  const uses = new Map()
+  for (const song of library) {
+    if (isStarted(marks, song)) continue
+    const missing = missingChords(song, knownChords) || []
+    for (const c of missing) {
+      const u = uses.get(c) || { chord: c, songs: unlocks.get(c)?.songs || [], wish: unlocks.get(c)?.wish || 0, uses: 0, score: 0 }
+      u.uses++
+      u.score += 1 / missing.length ** 2
+      uses.set(c, u)
+    }
+  }
+  const all = [...uses.values()].filter((u) => !learning.includes(u.chord)).sort((a, b) => b.score - a.score || (a.chord < b.chord ? -1 : 1))
+  const easy = all.filter((u) => EASY_CHORDS.includes(u.chord))
+  return easy.length > 0 ? easy : all
+}
+
+// "Unlocks 3 new songs" / "In 12 of your songs"
+export function unlockText(u) {
+  const n = u.songs.length
+  if (n === 0) return `In ${u.uses} of your songs`
+  return `Unlocks ${n} new ${n === 1 ? 'song' : 'songs'}${u.wish > 0 ? ` · ${u.wish} wishlist` : ''}`
 }
 
 // 5. Songs that use a specific chord. Songs with fewer missing chords come first.

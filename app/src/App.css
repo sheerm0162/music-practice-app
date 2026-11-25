@@ -672,3 +672,20 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .bug-form textarea { resize: vertical; min-height: 100px; background: var(--card); }
 .bug-shot { display: flex; align-items: center; gap: 12px; }
 .bug-shot img { max-width: 120px; max-height: 180px; border-radius: 12px; border: 1px solid var(--border); }
+
+/* Welcome setup, screens 3–7 (#111) */
+.welcome-options { display: flex; flex-direction: column; gap: 10px; }
+.welcome-option { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 14px 18px; border: 2px solid transparent; border-radius: 18px; background: var(--soft); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.welcome-option span { font-size: 14px; color: var(--muted); }
+.welcome-option.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--soft)); }
+.welcome-sync { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 12vh; text-align: center; }
+.welcome-sync h2, .welcome-sync p { margin: 0; }
+.welcome-count { font-size: 18px; }
+.welcome-count b { font-size: 34px; font-weight: 900; color: var(--accent); }
+.spin { animation: spin 3s linear infinite; }
+.spin svg { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.welcome .white-btn.welcome-add { background: var(--accent); color: #fff; }
+.sample-tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 12px; font-weight: 800; }
+.welcome .filters { flex-wrap: wrap; overflow: visible; }

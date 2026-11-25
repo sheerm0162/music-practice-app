@@ -1,6 +1,7 @@
 import Icon from '../components/Icon.jsx'
 import { useState } from 'react'
 import { ROOTS, rootLabel, groupChords, searchChords } from '../logic/chordGroups.js'
+import { nextChordsToLearn } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import { Neck } from '../components/Art.jsx'
 import QuizPair from '../components/QuizPair.jsx'
@@ -30,7 +31,7 @@ function ChordGrid({ chords, knownChords, learningChords, shown, onTap }) {
   )
 }
 
-export default function MyChords({ library, knownChords, learningChords, setChordStage, goTo, goBack }) {
+export default function MyChords({ library, marks, knownChords, learningChords, setChordStage, goTo, goBack }) {
   const [mode, setMode] = useState('see') // 'see' = tap shows the diagram (default) · 'learning' / 'known' = tap marks the chord
   const [shown, setShown] = useState(null) // chord whose diagram is open
 
@@ -65,13 +66,13 @@ export default function MyChords({ library, knownChords, learningChords, setChor
     if (opening) setTimeout(() => document.querySelector('.diagram-sticky')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
   }
 
-  const nextOne = allChords.find((c) => !stageOf(c))
+  const nextOne = nextChordsToLearn(library, knownChords, marks, learningChords)[0]?.chord || allChords.find((c) => !stageOf(c))
   const grid = { knownChords, learningChords, shown: mode === 'see' ? shown : null, onTap }
 
   return (
     <div className="page">
       <Hero tone="chords" kicker="My Chords" title={`${knownChords.length} ${knownChords.length === 1 ? 'chord' : 'chords'} I know`}
-        sub={nextOne ? `Next one: ${nextOne}` : undefined} art={<Neck />}>
+        sub={nextOne ? `${knownChords.length ? 'Next one' : 'Your first chord'}: ${nextOne}` : undefined} art={<Neck />}>
         {/* All my chords, small (tap = see how to play it) */}
         {knownChords.length > 0 && <span className="known-hint">Tap a chord to see how to play it</span>}
         {knownChords.length > 0 && (

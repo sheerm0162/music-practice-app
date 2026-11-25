@@ -75,17 +75,12 @@ export function Neck({ size = 100 }) {
   )
 }
 
-// Night sky with a shooting star (wishlist)
-export function WishStars() {
-  const star = 'M0 -10 2.700 -3.500 9.500 -3 4.300 1.500 6 8.200 0 4.600 -6 8.200 -4.300 1.500 -9.500 -3 -2.700 -3.500Z'
+// Wishlist: thin record lines that run off the card, with one small gold star
+export function WishLines() {
   return (
-    <svg className="art wish-stars" viewBox="0 0 110 80" width="110" height="80" aria-hidden="true">
-      <path d="M76 24 10 62" stroke="#ffd75e" strokeWidth="5" strokeLinecap="round" opacity="0.35" />
-      <path d="M72 16 30 38M84 34 40 62" stroke="#ffd75e" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-      <path d={star} transform="translate(82 22) scale(2.100)" fill="#ffd75e" />
-      <path className="tw" d={star} transform="translate(28 14) scale(0.600)" fill="#fff" />
-      <path className="tw tw2" d={star} transform="translate(98 62) scale(0.700)" fill="#fff" />
-      <circle className="tw" cx="52" cy="10" r="1.800" fill="#fff" /><circle className="tw tw2" cx="66" cy="70" r="1.800" fill="#fff" />
+    <svg className="wish-lines" viewBox="0 0 240 240" width="240" height="240" aria-hidden="true">
+      {[34, 50, 66, 82, 98, 114].map((r, n) => <circle key={r} cx="120" cy="120" r={r} fill="none" stroke="#e9cf95" strokeWidth="1" opacity={0.5 - n * 0.075} />)}
+      <path d="M120 106 124.100 115.200 134.200 116.200 126.600 122.800 128.800 132.600 120 127.500 111.200 132.600 113.400 122.800 105.800 116.200 115.900 115.200Z" fill="#e9cf95" />
     </svg>
   )
 }

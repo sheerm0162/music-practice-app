@@ -4,7 +4,7 @@ import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
 import PlaylistImport from '../components/PlaylistImport.jsx'
-import { BigFlame, SmallGuitar, ChordPick, WishStars } from '../components/Art.jsx'
+import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
@@ -135,15 +135,15 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         </section>
       )}
 
-      {/* 5. Wishlist – night sky; the first 3 songs, then the whole list */}
+      {/* 5. Wishlist – dark and calm; the first 3 songs, then the whole list */}
       <section className="color-card wish-card">
+        <WishLines />
         <button className="wish-top" onClick={() => goTo('playlist', 'wish')}>
           <span className="card-col grow">
             <span className="card-kicker">Wishlist</span>
-            <b>{wish.length === 0 ? 'Make a wish' : `${wish.length} ${wish.length === 1 ? 'song' : 'songs'} to learn`}</b>
+            <b>{wish.length === 0 ? 'Songs to learn next' : `${wish.length} ${wish.length === 1 ? 'song' : 'songs'} to learn`}</b>
             <span className="streak-sub">{wish.length === 0 ? 'Tap the star on a song you want to learn.' : `You can play ${wishCanPlay} of them now`}</span>
           </span>
-          <WishStars />
         </button>
         {wish.slice(0, 3).map((s) => (
           <button key={songKey(s)} className="glass-row" onClick={() => onOpenSong(s)}>

@@ -497,11 +497,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .hero-song { background: radial-gradient(130% 150% at 95% 100%, #d9732e 0%, #943a5e 38%, #4a2a86 72%, #241a5c 100%); }
 @media (prefers-reduced-motion: no-preference) {
   .record { animation: spin 9s linear infinite; }
-  .tw { animation: glow2 1.8s ease-in-out infinite alternate; }
-  .tw2 { animation-delay: 0.9s; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes glow2 { from { opacity: 1; } to { opacity: 0.25; } }
 .grow { flex: 1; min-width: 0; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 14px; }
 
@@ -528,12 +525,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .cal-nav { display: grid; place-items: center; padding: 0; color: var(--text); }
 .unlock-row { display: flex; align-items: center; gap: 12px; padding: 8px 14px; }
 
-/* Wishlist = night sky */
-.color-card.wish-card { background: radial-gradient(130% 160% at 90% 0%, #5a4be0 0%, #2d2a8a 45%, #15143f 100%); }
+/* Wishlist */
+.color-card.wish-card { background: linear-gradient(120deg, #1d1a33 0%, #2b2547 60%, #3d2f55 100%); position: relative; overflow: hidden; }
+.wish-card > button { position: relative; }
+.wish-lines { position: absolute; right: -70px; top: -62px; pointer-events: none; }
+.wish-card .wish-top { padding-right: 90px; }
 .wish-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; padding: 0; color: #fff; font: inherit; text-align: start; cursor: pointer; }
 .wish-card b { font-size: 21px; font-weight: 900; }
 .wish-card .glass-row { background: rgba(255, 255, 255, 0.12); }
-.wish-more { background: none; border: none; color: #ffd75e; font: inherit; font-weight: 800; min-height: 36px; padding: 0; cursor: pointer; }
+.wish-more { background: none; border: none; color: #e9cf95; font: inherit; font-weight: 800; min-height: 36px; padding: 0; cursor: pointer; }
 
 /* Today's practice */
 .today-card { background: radial-gradient(130% 150% at 95% 0%, #35d0a8 0%, #13848a 42%, #1c4a86 78%, #1b2163 100%); gap: 10px; }

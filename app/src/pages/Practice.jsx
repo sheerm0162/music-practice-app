@@ -2,6 +2,8 @@ import { stageOf } from '../logic/songbook.js'
 import TodayCard from '../components/TodayCard.jsx'
 import { useState } from 'react'
 import { playableSongs, nextChordsToLearn, songKey } from '../logic/songs.js'
+import { ChordPick } from '../components/Art.jsx'
+import Icon from '../components/Icon.jsx'
 import SongRow from '../components/SongRow.jsx'
 import { playableWithCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
@@ -33,17 +35,30 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
       <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} />
 
       {best && (
-        <button className="unlock-card" onClick={() => goTo('byChord', best.chord)}>
-          <span className="unlock-title">Learn {best.chord}, unlock {best.songs.length} songs</span>
-          <span className="menu-sub">{best.songs.map((s) => s.title).slice(0, 3).join(' · ')}{best.songs.length > 3 ? ' …' : ''}</span>
+        <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
+          <div className="row">
+            <ChordPick chord={best.chord} />
+            <span className="card-col grow">
+              <b>Learn {best.chord}, unlock {best.songs.length} {best.songs.length === 1 ? 'song' : 'songs'}</b>
+              <span className="one-line" dir="auto">{best.songs.map((x) => x.title).slice(0, 3).join(' · ')}</span>
+            </span>
+            <Icon name="right" size={20} />
+          </div>
         </button>
       )}
 
-      <button className="menu-card" onClick={() => goTo('byChord')}>
-        <span className="menu-title">Play by chord</span>
-        <span className="menu-sub">Pick a chord you know or a new one</span>
+      <button className="color-card violet card-btn small-card" onClick={() => goTo('byChord')}>
+        <div className="row">
+          <span className="round-icon"><Icon name="guitar" size={24} /></span>
+          <span className="card-col grow">
+            <b>Play by chord</b>
+            <span>Pick a chord you know or a new one</span>
+          </span>
+          <Icon name="right" size={20} />
+        </div>
       </button>
 
+      <h3>My songbook</h3>
       <div className="filters">
         <button className={tab === 'new' ? 'filter active' : 'filter'} onClick={() => setTab('new')}>
           New ({recommended.length})

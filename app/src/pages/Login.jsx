@@ -38,8 +38,11 @@ export default function Login({ onDemo, join = false }) {
 
   return (
     <div className="page login">
-      <Mascot mood="happy" color="purple" size={96} />
-      <h1>Guitar Practice</h1>
+      <header className="hero hero-violet login-hero">
+        <Mascot mood="happy" color="pink" size={96} />
+        <h1>Guitar Practice</h1>
+        <span className="streak-sub">Play the songs you love, one chord at a time</span>
+      </header>
 
       {step === 'email' ? (
         <form className="login-form" onSubmit={sendCode}>

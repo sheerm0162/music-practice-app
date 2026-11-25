@@ -4,7 +4,8 @@ import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
 import PlaylistImport from '../components/PlaylistImport.jsx'
-import Mascot from '../components/Mascot.jsx'
+import { BigFlame, SmallGuitar, ChordPick, WishStars } from '../components/Art.jsx'
+import Icon from '../components/Icon.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
 export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
@@ -109,13 +110,14 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
       {next && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', next.chord)}>
           <div className="row">
-            <span className="card-col">
+            <ChordPick chord={next.chord} />
+            <span className="card-col grow">
               <span className="card-kicker">Next chord to learn</span>
               <span>
                 <span className="next-chord">{next.chord}</span> unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}
               </span>
             </span>
-            <span className="next-go" aria-hidden="true">›</span>
+            <Icon name="right" size={20} />
           </div>
         </button>
       )}
@@ -133,20 +135,23 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         </section>
       )}
 
-      {/* 5. Wishlist */}
-      <section className="color-card blue">
-        <div className="row">
-          <span className="card-col">
-            <b>Wishlist</b>
-            {wish.length === 0 ? (
-              <span>No songs yet – tap the star on a song to add it.</span>
-            ) : (
-              <span>{wishCanPlay} of {wish.length} you can play now</span>
-            )}
+      {/* 5. Wishlist – night sky; the first 3 songs, then the whole list */}
+      <section className="color-card wish-card">
+        <button className="wish-top" onClick={() => goTo('playlist', 'wish')}>
+          <span className="card-col grow">
+            <span className="card-kicker">Wishlist</span>
+            <b>{wish.length === 0 ? 'Make a wish' : `${wish.length} ${wish.length === 1 ? 'song' : 'songs'} to learn`}</b>
+            <span className="streak-sub">{wish.length === 0 ? 'Tap the star on a song you want to learn.' : `You can play ${wishCanPlay} of them now`}</span>
           </span>
-          <Mascot mood="cool" color="pink" size={56} />
-        </div>
-        {wish.length > 0 && <button className="white-btn" onClick={() => goTo('playlist', 'wish')}>Open my wishlist</button>}
+          <WishStars />
+        </button>
+        {wish.slice(0, 3).map((s) => (
+          <button key={songKey(s)} className="glass-row" onClick={() => onOpenSong(s)}>
+            <span className="glass-title" dir="auto">{s.title}</span>
+            <Icon name="right" size={16} />
+          </button>
+        ))}
+        {wish.length > 3 && <button className="wish-more" onClick={() => goTo('playlist', 'wish')}>See all {wish.length}</button>}
       </section>
 
       {/* 6. Playlist */}
@@ -157,37 +162,5 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         </>
       )}
     </div>
-  )
-}
-
-// Our own flame (#73): three layers that flicker. The number inside = weeks in a row.
-function BigFlame({ number }) {
-  const d = 'M50 2 C53 24 84 38 84 74 C84 98 69 114 50 114 C31 114 16 98 16 74 C16 58 24 48 30 38 C32 48 36 52 41 54 C38 34 42 16 50 2 Z'
-  return (
-    <svg className={number > 0 ? 'big-flame lit' : 'big-flame'} viewBox="0 0 100 118" width="96" height="113" aria-hidden="true">
-      <path className="fl fl-1" d={d} fill="#ff5a1f" />
-      <path className="fl fl-2" d={d} fill="#ff9a2e" transform="translate(13 31) scale(0.74)" />
-      <path className="fl fl-3" d={d} fill="#ffd75e" transform="translate(25 58) scale(0.5)" />
-      {number > 0 && <text x="50" y="98" textAnchor="middle" fontSize="30" fontWeight="900" fill="#5a1a00">{number}</text>}
-    </svg>
-  )
-}
-
-// A small guitar next to "Let's play"
-function SmallGuitar() {
-  return (
-    <svg className="small-guitar" viewBox="8 2 78 116" width="28" height="42" aria-hidden="true">
-      <g transform="rotate(24 50 66)" strokeLinejoin="round">
-        <rect x="43" y="4" width="14" height="19" rx="4" fill="#3a1660" />
-        {[8, 13, 18].map((y) => <g key={y} fill="#ffe9c7"><circle cx="41" cy={y} r="2" /><circle cx="59" cy={y} r="2" /></g>)}
-        <rect x="45.500" y="20" width="9" height="46" fill="#5b2a16" />
-        {[27, 34, 41, 48].map((y) => <path key={y} d={`M45.500 ${y}h9`} stroke="#ffe9c7" strokeWidth="1" />)}
-        <path d="M50 55 C62 53 71 59 69 69 C68 75 70 78 74 83 C83 96 75 119 50 119 C25 119 17 96 26 83 C30 78 32 75 31 69 C29 59 38 53 50 55 Z" fill="#c9702b" stroke="#5b2a16" strokeWidth="2.500" />
-        <path d="M45.500 54h9v14h-9z" fill="#5b2a16" />
-        <circle cx="50" cy="80" r="13" fill="#3a1660" stroke="#ffe9c7" strokeWidth="1.500" />
-        <rect x="38" y="103" width="24" height="5" rx="2" fill="#5b2a16" />
-        {[48, 50, 52].map((x) => <path key={x} d={`M${x} 20V104`} stroke="#ffe9c7" strokeWidth="0.600" opacity="0.8" />)}
-      </g>
-    </svg>
   )
 }

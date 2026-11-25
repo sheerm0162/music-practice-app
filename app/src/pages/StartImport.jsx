@@ -1,3 +1,6 @@
+import Hero from '../components/Hero.jsx'
+import { Record } from '../components/Art.jsx'
+
 // First screen for a new user (#61): no songs yet → import your own playlist.
 export default function StartImport({ onImport }) {
   function handleFile(event) {
@@ -10,8 +13,7 @@ export default function StartImport({ onImport }) {
   }
   return (
     <div className="page">
-      <h1>Add your songs</h1>
-      <p className="muted">Bring your playlist from Apple Music or Spotify:</p>
+      <Hero tone="music" kicker="Welcome" title="Add your songs" sub="Bring your playlist from Apple Music or Spotify" art={<Record />} />
       <ol>
         <li>In your music app: share your playlist and copy its link</li>
         <li>

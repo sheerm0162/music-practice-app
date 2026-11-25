@@ -3,19 +3,17 @@ import { useState } from 'react'
 import { missingChords, songKey } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
+import Hero from '../components/Hero.jsx'
+import { Record } from '../components/Art.jsx'
 import SongRow from '../components/SongRow.jsx'
 
-// Filters at the top of the list.
+// More filters (all songs / can play / not yet / no chords = the colored numbers on top, #84).
 const FILTERS = [
   { id: 'chords', label: 'With chords' },
-  { id: 'canPlay', label: 'Can play' },
   { id: 'capo', label: 'With capo' },
-  { id: 'notYet', label: 'Not yet' },
   { id: 'wish', label: 'Wishlist' },
   { id: 'learning', label: 'Learning' },
   { id: 'known', label: 'Learned' },
-  { id: 'none', label: 'No chords' },
-  { id: 'all', label: 'All songs' },
 ]
 
 export default function MyPlaylist({ startFilter = 'chords', library, knownChords, marks, setMarks, onOpenSong, goBack }) {
@@ -30,6 +28,18 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
     if (missing.length === 0) return 'canPlay'
     return useCapo && bestCapo(song, knownChords)?.missing.length === 0 ? 'capo' : 'notYet'
   }
+
+  // Numbers on top (tap one = filter the list)
+  const count = { canPlay: 0, capo: 0, notYet: 0, none: 0 }
+  for (const song of library) count[status(song)]++
+  const can = count.canPlay + count.capo
+  const withChords = can + count.notYet
+  const tiles = [
+    { id: 'all', n: library.length, label: 'songs', tone: 'total' },
+    { id: 'canPlay', n: can, label: 'can play', tone: 'can' },
+    { id: 'notYet', n: count.notYet, label: 'not yet', tone: 'cant' },
+    { id: 'none', n: count.none, label: 'no chords', tone: 'none' },
+  ]
 
   const shown = library.filter((song) => {
     const m = marks[songKey(song)] || {}
@@ -48,8 +58,15 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
 
   return (
     <div className="page">
-      <h2>My Playlist</h2>
-      <p className="muted">{library.length} songs</p>
+      <Hero tone="music" kicker="My Playlist" title={`${library.length.toLocaleString('en')} songs`} percent={withChords ? (can / withChords) * 100 : 0} sub={`You can play ${can} now`} art={<Record />}>
+        <div className="hero-tiles">
+          {tiles.map((t) => (
+            <button key={t.id} className={`tile tile-${t.tone}` + (filter === t.id ? ' active' : '')} aria-pressed={filter === t.id} onClick={() => setFilter(t.id)}>
+              <b>{t.n.toLocaleString('en')}</b> {t.label}
+            </button>
+          ))}
+        </div>
+      </Hero>
 
       <div className="filters">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (

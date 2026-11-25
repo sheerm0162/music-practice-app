@@ -87,3 +87,5 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 81 | 2026-11-25 | **Song page:** the Tab4u frame opens by itself; level + guitar (+ capo) as small symbols under the artist; guitar only when sure ("any" / "maybe" = nothing); the "Change" guitar option removed (saved choices still count) | Sheer. TEST on localhost |
 | 82 | 2026-11-25 | Home: tapping the pink "This week" card opens the calendar | Sheer. TEST on localhost |
 | 83 | 2026-11-25 | **Weekly goal (1–7 days) can be changed in Profile too** – same saved setting as on My Progress | Sheer. TEST on localhost |
+| 84 | 2026-11-25 | **Design 3: every page starts with a colorful top card** like the streak card (`components/Hero.jsx`, own drawings in `components/Art.jsx`). Playlist: total / can play / not yet / no chords as colored numbers that also filter. Orange card: guitar pick with the chord name. Wishlist: night sky + first 3 songs. Calendar, Profile in panels | Sheer loved the streak card. TEST on localhost |
+| 85 | 2026-11-25 | Chords page opens on **See how to play** (was Mark I know) | Sheer. TEST on localhost |

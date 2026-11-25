@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { nextChordsToLearn, songsWithChord, songKey } from '../logic/songs.js'
+import Hero from '../components/Hero.jsx'
+import Icon from '../components/Icon.jsx'
+import { ChordPick } from '../components/Art.jsx'
 import SongRow from '../components/SongRow.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 
@@ -19,7 +22,8 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
     return (
       <div className="page">
         <button className="back" onClick={goBack}>← Back</button>
-        <h2>{chord}</h2>
+        <Hero tone="orange" kicker={isNew ? 'New chord' : 'You know this chord'} title={chord}
+          sub={`${songs.length} ${songs.length === 1 ? 'song uses' : 'songs use'} it`} art={<ChordPick chord={chord} size={84} />} />
         <div className="howto">
           <b>How to play {chord}</b>
           <ChordDiagram key={chord} chord={chord} />
@@ -40,7 +44,7 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <h2>Play by chord</h2>
+      <Hero tone="orange" kicker="Play by chord" title="Pick a chord" sub="See how to play it and which songs use it" art={<ChordPick chord={unlocks[0]?.chord || 'G'} size={84} />} />
 
       {unlocks.length > 0 && (
         <>
@@ -48,7 +52,9 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
           <div className="unlock-list">
             {unlocks.map((u) => (
               <button key={u.chord} className="unlock-row" onClick={() => { setTab('new'); setChord(u.chord) }}>
-                Learn <b>{u.chord}</b> → unlock {u.songs.length} {u.songs.length === 1 ? 'song' : 'songs'}
+                <ChordPick chord={u.chord} size={44} />
+                <span className="grow"><b>{u.chord}</b><br /><span className="muted small">unlocks {u.songs.length} {u.songs.length === 1 ? 'song' : 'songs'}</span></span>
+                <Icon name="right" size={18} />
               </button>
             ))}
           </div>

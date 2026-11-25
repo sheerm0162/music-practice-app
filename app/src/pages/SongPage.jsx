@@ -3,6 +3,8 @@ import { STAGES, stageOf, withStage } from '../logic/songbook.js'
 import { learned } from '../celebrate.js'
 import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
+import Hero from '../components/Hero.jsx'
+import { SmallGuitar } from '../components/Art.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
@@ -88,9 +90,9 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack })
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <h2>{song.title}</h2>
-      <p className="muted song-by">{song.artist}</p>
-      <SongFacts song={song} songKeyText={key} />
+      <Hero tone="song" title={song.title} dir="auto" sub={song.artist} art={<SmallGuitar height={92} />}>
+        <SongFacts song={song} songKeyText={key} />
+      </Hero>
 
       <div className="stage-picker" role="group" aria-label="My songbook">
         {STAGES.map((x) => (

@@ -1,5 +1,8 @@
 import { supabase } from '../supabase.js'
 import { useState } from 'react'
+import Hero from '../components/Hero.jsx'
+import GoalDays from '../components/GoalDays.jsx'
+import Mascot from '../components/Mascot.jsx'
 import PlaylistImport from '../components/PlaylistImport.jsx'
 import { useCapoSetting } from '../settings.js'
 import { downloadMyData } from '../sync.js'
@@ -60,8 +63,11 @@ export default function MyProfile({ onImport, email, demo, onExitDemo, level, se
 
   return (
     <div className="page">
-      <h2>My Profile</h2>
+      <Hero tone="violet" kicker="My Profile" title={LEVELS.find((l) => l.id === level)?.label || 'Hi there!'}
+        sub={[GUITARS.find((g) => g.id === guitar)?.label && GUITARS.find((g) => g.id === guitar).label + ' guitar', `${weekGoal} days a week`].filter(Boolean).join(' · ')}
+        art={<Mascot mood="happy" color="pink" size={88} />} />
 
+      <section className="panel">
       <h3>How I play</h3>
       <label className="switch-row">
         <input type="checkbox" checked={useCapo} onChange={(e) => setUseCapo(e.target.checked)} />
@@ -77,21 +83,22 @@ export default function MyProfile({ onImport, email, demo, onExitDemo, level, se
       <p className="muted">My guitar</p>
       <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
 
+      </section>
+
+      <section className="panel">
       <h3>My goal</h3>
       <p className="muted">Practice days a week</p>
-      <div className="goal-days" role="group" aria-label="Practice days a week">
-        {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-          <button key={n} className={weekGoal === n ? 'filter active' : 'filter'} aria-pressed={weekGoal === n} onClick={() => setWeekGoal(n)}>{n}</button>
-        ))}
-      </div>
+      <GoalDays value={weekGoal} onChange={setWeekGoal} />
+      </section>
 
       {onImport && (
-        <>
+        <section className="panel">
           <h3>My songs</h3>
           <PlaylistImport onImport={onImport} />
-        </>
+        </section>
       )}
 
+      <section className="panel">
       <h3>Account</h3>
       {demo ? (
         <div className="row">
@@ -106,7 +113,9 @@ export default function MyProfile({ onImport, email, demo, onExitDemo, level, se
         </div>
       )}
 
-      {import.meta.env.DEV && <DevUpload />}
+      </section>
+
+      {import.meta.env.DEV && <section className="panel"><DevUpload /></section>}
 
       <h3>About</h3>
       <p className="muted small">

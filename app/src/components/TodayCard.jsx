@@ -8,11 +8,13 @@ export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenC
   const done = steps.filter((s) => plan.done.includes(s.id)).length
   return (
     <section className="today-card">
-      <div className="row today-head">
-        <b>Today's practice</b>
-        <span>{done === steps.length ? 'All done!' : `${done} / ${steps.length}`}</span>
+      <div className="hero-top">
+        <div className="streak-text">
+          <span className="card-kicker">Today's practice</span>
+          <b className="today-big">{done === steps.length ? 'All done!' : done === 0 ? 'Ready to play?' : 'Keep going!'}</b>
+        </div>
+        <Ring done={done} total={steps.length} />
       </div>
-      <div className="today-bar"><span style={{ width: (done / steps.length) * 100 + '%' }} /></div>
       {steps.map((s) => {
         const isDone = plan.done.includes(s.id)
         return (
@@ -29,5 +31,17 @@ export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenC
         )
       })}
     </section>
+  )
+}
+
+// A circle that fills up as the steps are done
+function Ring({ done, total }) {
+  const round = 2 * Math.PI * 30
+  return (
+    <svg className="art" viewBox="0 0 76 76" width="76" height="76" role="img" aria-label={`${done} of ${total} done`}>
+      <circle cx="38" cy="38" r="30" fill="none" stroke="#fff" strokeWidth="9" opacity="0.2" />
+      <circle className="ring-fill" cx="38" cy="38" r="30" fill="none" stroke="#ffd75e" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(done / total) * round} ${round}`} transform="rotate(-90 38 38)" opacity={done ? 1 : 0} />
+      <text x="38" y="45" textAnchor="middle" fontSize="20" fontWeight="900" fill="#fff">{done}/{total}</text>
+    </svg>
   )
 }

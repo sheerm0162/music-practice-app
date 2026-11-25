@@ -482,3 +482,80 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 /* Profile: weekly goal (#83) */
 .goal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .goal-days .filter { padding: 0; min-height: 44px; text-align: center; }
+
+/* ---- Top cards (#84): every page starts with a colorful card, like the streak ---- */
+.hero, .today-card { border-radius: 24px; padding: 18px; color: #fff; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 26px rgba(50, 30, 110, 0.2); overflow: hidden; }
+.hero h1, .hero h2 { margin: 0; font-size: 25px; font-weight: 900; line-height: 1.15; color: #fff; overflow-wrap: anywhere; }
+.hero h2[dir] { text-align: left; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.art { flex: none; overflow: visible; }
+.hero .art, .hero .small-guitar { margin: 0; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3)); }
+.hero-music { background: radial-gradient(130% 150% at 95% 0%, #ff5f8f 0%, #a52f9f 38%, #4b2aa8 72%, #241a66 100%); }
+.hero-chords { background: radial-gradient(130% 150% at 95% 100%, #2ec7b4 0%, #1479a0 42%, #243f93 75%, #1b2163 100%); }
+.hero-fire { background: radial-gradient(120% 140% at 92% 100%, #ff8a3d 0%, #d2374f 38%, #6a1f6e 72%, #3a1660 100%); }
+.hero-orange { background: radial-gradient(130% 150% at 95% 100%, #ffb52e 0%, #ee6a1f 45%, #b4304a 80%, #7b1f55 100%); }
+.hero-violet { background: radial-gradient(130% 150% at 95% 0%, #c06bff 0%, #7b4ae2 42%, #3f2a9c 78%, #221a63 100%); }
+.hero-song { background: radial-gradient(130% 150% at 95% 100%, #d9732e 0%, #943a5e 38%, #4a2a86 72%, #241a5c 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .record { animation: spin 9s linear infinite; }
+  .tw { animation: glow2 1.8s ease-in-out infinite alternate; }
+  .tw2 { animation-delay: 0.9s; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glow2 { from { opacity: 1; } to { opacity: 0.25; } }
+.grow { flex: 1; min-width: 0; }
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 14px; }
+
+/* Playlist numbers */
+.hero-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tile { border: 2px solid transparent; border-radius: 16px; padding: 10px 2px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: #1c1830; }
+.tile b { font-size: 21px; font-weight: 900; line-height: 1.15; }
+.tile-total { background: #fff; color: #4b2aa8; }
+.tile-can { background: #5be3c4; color: #053f38; }
+.tile-cant { background: #ffc75f; color: #5b3200; }
+.tile-none { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.tile.active { border-color: #1c1830; box-shadow: 0 0 0 2px #fff; }
+
+/* Cards and panels */
+.color-card.violet { background: linear-gradient(135deg, #a77bf3, #6a3fd6); }
+.round-icon { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.2); }
+.color-card.small-card .row { gap: 12px; }
+.panel { background: var(--soft); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel h3 { margin: 0; }
+.panel .filter:not(.active), .panel .import-btn, .panel .cal-nav, .panel .cal-day:not(.done), .panel .link-btn { background: var(--card); }
+.panel .switch-row { padding: 0; }
+.panel .cal-day.done { border-color: transparent; }
+.cal-header { margin: 0; }
+.cal-nav { display: grid; place-items: center; padding: 0; color: var(--text); }
+.unlock-row { display: flex; align-items: center; gap: 12px; padding: 8px 14px; }
+
+/* Wishlist = night sky */
+.color-card.wish-card { background: radial-gradient(130% 160% at 90% 0%, #5a4be0 0%, #2d2a8a 45%, #15143f 100%); }
+.wish-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; padding: 0; color: #fff; font: inherit; text-align: start; cursor: pointer; }
+.wish-card b { font-size: 21px; font-weight: 900; }
+.wish-card .glass-row { background: rgba(255, 255, 255, 0.12); }
+.wish-more { background: none; border: none; color: #ffd75e; font: inherit; font-weight: 800; min-height: 36px; padding: 0; cursor: pointer; }
+
+/* Today's practice */
+.today-card { background: radial-gradient(130% 150% at 95% 0%, #35d0a8 0%, #13848a 42%, #1c4a86 78%, #1b2163 100%); gap: 10px; }
+.today-big { font-size: 25px; font-weight: 900; line-height: 1.15; }
+.ring-fill { transition: stroke-dasharray 0.5s; }
+
+/* My chords on the top card */
+.hero .known-row { margin: 0; gap: 6px; max-height: 88px; overflow-y: auto; padding: 3px; }
+.hero .known-chip { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.hero .known-chip.shown { background: #fff; color: #243f93; }
+.hero .fact { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.hero .song-facts { margin: 0; }
+.hero .level-easy svg { color: #5be3c4; }
+.hero .level-medium svg { color: #ffc75f; }
+.hero .level-hard svg { color: #ff8fa3; }
+.login { margin-top: 16px; }
+.login-hero { align-items: center; padding: 28px 18px; }
+@media (max-width: 360px) {
+  .hero-tiles { gap: 4px; }
+  .tile { font-size: 11px; }
+  .tile b { font-size: 18px; }
+  .hero h1, .hero h2, .today-big { font-size: 22px; }
+}
+.hero .known-chip.shown { box-shadow: none; outline: none; }

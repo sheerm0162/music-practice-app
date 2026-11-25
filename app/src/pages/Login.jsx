@@ -63,7 +63,7 @@ export default function Login({ onDemo, join = false }) {
           </button>
           {join && (
             <p className="muted small">
-              We save your name or nickname, your email, your playlist and your progress, so you can use the app on every device. Only you see them in the app.
+              We save your name or nickname, your email, your playlist and your progress, so you can use the app on every device. Only you see them in the app. If you report a bug, we also get your text, screenshot, device type and errors.
               The person who runs the app can access the database.
             </p>
           )}

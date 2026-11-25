@@ -1,4 +1,5 @@
 import { makePlan, planFits, planSteps } from './logic/today.js'
+import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
@@ -83,6 +84,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }, [firstName, email]) // eslint-disable-line react-hooks/exhaustive-deps
   const [setupStep, setSetupStep] = usePersistentState('setupStep', null) // welcome setup: 0, 1… or 'done' (#106)
   const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
+
+  useEffect(() => logPage(page), [page])
 
   function showSong(song, from) {
     setOpenSong(song)

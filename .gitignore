@@ -5,3 +5,6 @@ __pycache__/
 
 # Open dataset copy (CC BY-NC 4.0) - local only
 external/
+
+# Friends' bug reports (screenshots) - local only
+bug-reports/

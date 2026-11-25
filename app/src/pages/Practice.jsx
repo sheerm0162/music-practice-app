@@ -37,12 +37,11 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
       {best && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
           <div className="row">
-            <Mascot mood="happy" color="purple" size={58} />
             <span className="card-col grow">
               <b>Learn {best.chord}, unlock {best.songs.length} {best.songs.length === 1 ? 'song' : 'songs'}</b>
               <span className="one-line" dir="auto">{best.songs.map((x) => x.title).slice(0, 3).join(' · ')}</span>
             </span>
-            <Icon name="right" size={20} />
+            <Mascot mood="happy" color="purple" size={58} />
           </div>
         </button>
       )}

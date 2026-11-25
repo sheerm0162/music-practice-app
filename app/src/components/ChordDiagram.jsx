@@ -1,3 +1,4 @@
+import ChordTheory from './ChordTheory.jsx'
 import Icon from './Icon.jsx'
 import { useEffect, useState } from 'react'
 import { chordShapes, shapeTitle } from '../logic/diagrams.js'
@@ -31,7 +32,7 @@ export default function ChordDiagram({ chord }) {
 
   return (
     <div className="diagram-box">
-      <b className="diagram-name">{chord}</b>
+      <span className="diagram-name"><b>{chord}</b> <ChordTheory chord={chord} /></span>
       <DiagramPic shape={shape} label={`How to play ${chord}`} />
       <div className="diagram-side">
       {/* How this shape sounds (#77): all strings together, or string by string */}

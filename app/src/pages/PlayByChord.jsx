@@ -4,6 +4,7 @@ import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import { ChordPick } from '../components/Art.jsx'
 import SongRow from '../components/SongRow.jsx'
+import ChordTheory from '../components/ChordTheory.jsx'
 import ChordStage from '../components/ChordStage.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 
@@ -27,7 +28,7 @@ export default function PlayByChord({ library, knownChords, learningChords, setC
         <Hero tone="orange" kicker={learning ? 'Learning this chord' : isNew ? 'New chord' : 'You know this chord'} title={chord}
           sub={`${songs.length} ${songs.length === 1 ? 'song uses' : 'songs use'} it`} art={<ChordPick chord={chord} size={84} />} />
         <div className="howto">
-          <b>How to play {chord}</b>
+          <span className="howto-title"><b>How to play {chord}</b> <ChordTheory chord={chord} /></span>
           <ChordDiagram key={chord} chord={chord} />
           <ChordStage chord={chord} stage={isNew ? (learning ? 'learning' : null) : 'known'} setChordStage={setChordStage} />
           {isNew && <p className="muted">Learn it first, then try the songs below.</p>}

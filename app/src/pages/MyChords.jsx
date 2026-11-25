@@ -58,8 +58,11 @@ export default function MyChords({ library, knownChords, learningChords, setChor
 
   // My chords on top: a tap always shows the diagram (so a chord isn't un-marked by mistake).
   function showKnown(chord) {
-    setShown(mode === 'see' && shown === chord ? null : chord)
+    const opening = !(mode === 'see' && shown === chord)
+    setShown(opening ? chord : null)
     setMode('see')
+    // The diagram opens lower on the page → bring it into view
+    if (opening) setTimeout(() => document.querySelector('.diagram-sticky')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
   }
 
   const nextOne = allChords.find((c) => !stageOf(c))
@@ -70,6 +73,7 @@ export default function MyChords({ library, knownChords, learningChords, setChor
       <Hero tone="chords" kicker="My Chords" title={`${knownChords.length} ${knownChords.length === 1 ? 'chord' : 'chords'} I know`}
         sub={nextOne ? `Next one: ${nextOne}` : undefined} art={<Neck />}>
         {/* All my chords, small (tap = see how to play it) */}
+        {knownChords.length > 0 && <span className="known-hint">Tap a chord to see how to play it</span>}
         {knownChords.length > 0 && (
           <div className="chip-row known-row">
             {[...knownChords].sort((a, b) => a.localeCompare(b)).map((c) => (

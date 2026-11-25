@@ -63,9 +63,14 @@ export function ChordPick({ chord, size = 54 }) {
         {name ? (
           <text x="50" y="53" textAnchor="middle" fontSize={name.length > 4 ? 19 : name.length > 2 ? 27 : 36} fontWeight="900" fill="#d9541e">{name}</text>
         ) : (
-          <g fill="none" stroke="#d9541e" strokeWidth="5" strokeLinecap="round">
-            <path d="M38 34v5M62 34v5" strokeWidth="7" />
-            <path d="M37 50Q50 63 63 50" />
+          <g fill="#1c1830"> {/* the same face as our mascot */}
+            <ellipse cx="36" cy="40" rx="7" ry="8.5" />
+            <ellipse cx="64" cy="40" rx="7" ry="8.5" />
+            <circle cx="38.5" cy="37" r="2.6" fill="#fff" />
+            <circle cx="66.5" cy="37" r="2.6" fill="#fff" />
+            <path d="M42 54 q8 8 16 0" stroke="#1c1830" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <circle cx="26" cy="52" r="4.5" fill="#ff8fb4" opacity="0.6" />
+            <circle cx="74" cy="52" r="4.5" fill="#ff8fb4" opacity="0.6" />
           </g>
         )}
       </g>

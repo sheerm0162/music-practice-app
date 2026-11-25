@@ -649,3 +649,20 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .quiz-dots .no { background: #e0455e; }
 .welcome > .primary, .welcome-form .primary { width: 100%; }
 .quiz-more { margin: 4px 0 -4px; }
+
+/* Chord theory (#108) */
+.info-btn { position: relative; width: 26px; height: 26px; border: 2px solid var(--accent); border-radius: 50%; background: none; color: var(--accent); font: italic 900 15px/1 Georgia, serif; padding: 0; margin-inline-start: 4px; cursor: pointer; vertical-align: middle; }
+.info-btn::after { content: ''; position: absolute; inset: -11px; } /* a bigger place to tap */
+dialog.theory { width: min(520px, 100vw); max-width: 100vw; max-height: 86dvh; margin: auto auto 0; padding: 0; border: none; border-radius: 24px 24px 0 0; background: var(--bg); color: var(--text); overflow: auto; }
+dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
+.theory-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); text-align: start; }
+.theory-body h3, .theory-body p { margin: 0; }
+.theory-body h3 { margin-top: 8px; font-size: 16px; }
+.theory-body p { line-height: 1.45; }
+.theory-name { font-size: 26px; font-weight: 900; }
+.theory-notes { display: flex; flex-wrap: wrap; gap: 8px; }
+.theory-notes span { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px; border-radius: 14px; background: var(--soft); font-size: 13px; }
+.theory-notes b { font-size: 20px; font-weight: 900; }
+.theory-listen { gap: 8px; }
+@media (min-width: 620px) { dialog.theory { margin: auto; border-radius: 24px; } }
+.known-hint { font-size: 14px; color: rgba(255, 255, 255, 0.85); margin: 2px 0 -4px; }

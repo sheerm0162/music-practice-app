@@ -79,15 +79,14 @@ export default function MyChords({ library, knownChords, setKnownChords, goTo, g
         )}
       </Hero>
 
-      <button className="color-card violet card-btn small-card" onClick={() => goTo('quiz')}>
-        <div className="row">
-          <span className="card-col grow">
-            <b>Chord quiz</b>
-            <span>Test yourself for fun – see it or hear it</span>
-          </span>
-          <span className="round-icon"><Icon name="sound" size={24} /></span>
-        </div>
-      </button>
+      <div className="quiz-pair">
+        <button className="color-card violet card-btn" onClick={() => goTo('quiz', 'fun-see')}>
+          <Icon name="eye" size={22} /> <b>See quiz</b>
+        </button>
+        <button className="color-card teal card-btn" onClick={() => goTo('quiz', 'fun-hear')}>
+          <Icon name="sound" size={22} /> <b>Listen quiz</b>
+        </button>
+      </div>
 
       <div className="filters">
         <span className="muted">Tap to:</span>

@@ -61,6 +61,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
+  const [funQuiz, setFunQuiz] = useState('see') // which quiz opens first on My Chords
   const [dailyQuiz, setDailyQuiz] = useState(null) // 'see' / 'hear' = quiz from Today's practice, null = for fun
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
@@ -84,7 +85,11 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   // For My Playlist: a filter to open with (e.g. 'wish' from the Home wishlist card).
   function goTo(target, extra) {
     if (target === 'byChord') setChosenChord(extra || null)
-    if (target === 'quiz') setDailyQuiz(extra || null)
+    if (target === 'quiz') {
+      const fun = !extra || extra.startsWith('fun-')
+      setDailyQuiz(fun ? null : extra)
+      setFunQuiz(extra === 'fun-hear' ? 'hear' : 'see')
+    }
     if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
     window.scrollTo(0, 0)
@@ -298,6 +303,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
         <Quiz
           key={dailyQuiz || 'fun'}
           daily={dailyQuiz}
+          funMode={funQuiz}
           plan={todayPlan}
           onPick={pickDaily}
           knownChords={knownChords}

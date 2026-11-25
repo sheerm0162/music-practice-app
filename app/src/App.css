@@ -604,3 +604,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .quiz-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .quiz-pair .color-card { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; padding: 14px 8px; min-height: 56px; }
 .quiz-pair .color-card b { font-size: 16px; }
+.pick-row svg.art { margin: -12px 0 0 -7px; } /* the letter on the line of the title, close to the words */

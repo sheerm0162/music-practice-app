@@ -7,6 +7,7 @@
 import { supabase } from './supabase.js'
 
 const CACHE = 'appDataCache' // device copy of the cloud data
+const LOOKUP = 'songLookupCache' // device copy of the chords found for my own playlist (#61)
 
 // Read the files from ../data. Only exists under `npm run dev` – the online build has no data inside.
 async function localFiles() {
@@ -79,17 +80,86 @@ export async function loadData() {
     }
     return buildData(files)
   }
+  // Logged in but not the admin: no files – this user has only their own imported playlist (#61).
+  if (!error) return personalData()
   const cached = readCache()
   if (cached) return buildData(cached)
+  if (readLookup()) return personalData() // offline
   throw new Error('no data')
 }
 
 export function clearDataCache() {
   try {
     localStorage.removeItem(CACHE)
+    localStorage.removeItem(LOOKUP)
   } catch {
     /* ignore */
   }
+}
+
+// ---- A user's own playlist (#61): ask the shared chord list only about MY songs ----
+function readLookup() {
+  try {
+    return JSON.parse(localStorage.getItem(LOOKUP))
+  } catch {
+    return null
+  }
+}
+
+function personalData() {
+  try {
+    if (!readLookup()) localStorage.setItem(LOOKUP, '{}')
+  } catch {
+    /* storage blocked */
+  }
+  return { personal: true, defaultPlaylistText: null, ...fromRows(readLookup() || {}) }
+}
+
+// { "title|artist": content } → the same shape as buildData
+function fromRows(rows) {
+  const songs = []
+  const songLinks = {}
+  const guitarMarks = {}
+  for (const [key, c] of Object.entries(rows)) {
+    const cut = key.lastIndexOf('|')
+    if (c.chords) songs.push({ title: key.slice(0, cut), artist: key.slice(cut + 1), ...c })
+    if (c.link) songLinks[key] = c.link
+    if (c.guitarMark) guitarMarks[key] = c.guitarMark
+  }
+  return { chordData: { songs }, songLinks, guitarMarks }
+}
+
+export async function lookupSongs(songs) {
+  const keys = songs.map((s) => s.title + '|' + s.artist)
+  const rows = {}
+  for (let i = 0; i < keys.length; i += 500) {
+    const { data, error } = await supabase.rpc('lookup_songs', { keys: keys.slice(i, i + 500) })
+    if (error) throw error
+    for (const row of data) rows[row.key] = row.content
+  }
+  return { rows, ...fromRows(rows) }
+}
+
+export function saveLookup(rows) {
+  try {
+    localStorage.setItem(LOOKUP, JSON.stringify(rows))
+  } catch {
+    /* storage full / blocked – fine, just no offline copy */
+  }
+}
+
+// My files → one row per song for the shared chord list.
+export function sharedRows(files) {
+  const { chordData, songLinks, guitarMarks } = buildData(files)
+  const rows = {}
+  for (const { title, artist, chords, capo, difficulty, url, site } of chordData.songs) {
+    rows[title + '|' + artist] = { chords, capo, difficulty, url, site }
+  }
+  for (const [key, l] of Object.entries(songLinks)) {
+    if (l.url) (rows[key] ||= {}).link = { site: l.site, url: l.url, cover: l.cover, matchedArtist: l.matchedArtist }
+  }
+  for (const [key, m] of Object.entries(guitarMarks)) (rows[key] ||= {}).guitarMark = m
+  return rows
 }
 
 // "Upload data" button (only on my computer): send the ../data files to the cloud.
@@ -100,5 +170,11 @@ export async function uploadData() {
   const rows = Object.entries(files).map(([name, content]) => ({ name, content, updated_at: now }))
   const { error } = await supabase.from('app_data').upsert(rows)
   if (error) throw error
-  return rows.length
+  // The shared chord list for other users (#61)
+  const shared = Object.entries(sharedRows(files)).map(([key, content]) => ({ key, content, updated_at: now }))
+  for (let i = 0; i < shared.length; i += 300) {
+    const { error } = await supabase.from('song_chords').upsert(shared.slice(i, i + 300))
+    if (error) throw error
+  }
+  return { files: rows.length, songs: shared.length }
 }

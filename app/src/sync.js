@@ -16,6 +16,17 @@ export function setSyncUser(id) {
   userId = id
 }
 
+// Another account on this device? Remove the last user's copy first, so two people's data never mix (#61).
+// (Their data stays safe in their own account.) Returns true if the device was cleaned.
+const FIRST = 'syncedUser'
+export function cleanForUser(id) {
+  const last = localStorage.getItem(FIRST)
+  if (!last || last === id) return false
+  for (const t of Object.values(timers)) clearTimeout(t)
+  for (const key of [...SYNCED_KEYS, PENDING, FIRST]) localStorage.removeItem(key)
+  return true
+}
+
 // ---- "pending" list: items that didn't reach the cloud yet ----
 const PENDING = 'unsyncedKeys'
 function getPending() {
@@ -81,15 +92,15 @@ export async function sendPending() {
 // Returns true if something on this device changed (so the app should reload its data).
 export async function pullFromCloud() {
   if (!userId || !navigator.onLine) return false // offline: keep using the device copy (#48)
+  const me = userId
   await sendPending() // my offline changes go first
   const { data, error } = await supabase.from('user_data').select('key, value')
-  if (error) return false // offline – keep using the device copy
+  if (error || me !== userId) return false // offline (or another user logged in meanwhile)
 
   const cloud = Object.fromEntries(data.map((row) => [row.key, row.value]))
 
   // One-time move: the FIRST time this device syncs with this account, MERGE its data into the account
   // (so it doesn't matter which device logs in first – nothing is lost).
-  const FIRST = 'syncedUser'
   if (localStorage.getItem(FIRST) !== userId) {
     for (const key of SYNCED_KEYS) {
       const merged = merge(key, cloud[key], readLocal(key))

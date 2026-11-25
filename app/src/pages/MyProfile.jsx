@@ -24,7 +24,7 @@ function DevUpload() {
     setMsg('Uploading…')
     try {
       const n = await uploadData()
-      setMsg(`✓ Uploaded ${n} files`)
+      setMsg(`✓ Uploaded ${n.files} files + ${n.songs} shared songs`)
     } catch (e) {
       setMsg('✗ ' + (e.message || 'Upload failed'))
     }

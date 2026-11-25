@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { loadData } from './data.js'
+import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
 import { parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
 import { usePersistentState, setStoragePrefix } from './storage.js'
 import { isDemo, startDemo, exitDemo, demoData, DEMO_PREFIX } from './demo.js'
@@ -11,11 +11,12 @@ import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
+import StartImport from './pages/StartImport.jsx'
 import MyProfile from './pages/MyProfile.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
 import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
-import { setSyncUser, pullFromCloud, sendPending } from './sync.js'
+import { setSyncUser, cleanForUser, pullFromCloud, sendPending } from './sync.js'
 import { CapoContext, GuitarContext } from './settings.js'
 import { weekStreak } from './logic/progress.js'
 import './App.css'
@@ -37,7 +38,9 @@ function MainApp({ email, data, demo, onExitDemo }) {
 
 // The main app: remembers which page is open and the user's data.
 function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
-  const { defaultPlaylistText, chordData, songLinks, guitarMarks } = data
+  const { defaultPlaylistText } = data
+  const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
+  const { chordData, songLinks, guitarMarks } = data.personal ? found : data
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -68,17 +71,30 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     setPage(target)
   }
 
+  // My own playlist (#61): ask the shared list which of my songs have chords.
+  useEffect(() => {
+    if (!data.personal || !playlistText || !navigator.onLine) return
+    let on = true
+    lookupSongs(parsePlaylist(playlistText)).then((d) => {
+      if (!on) return
+      saveLookup(d.rows)
+      setFound(d)
+    }, () => {}) // failed → keep the device copy
+    return () => { on = false }
+  }, [data.personal, playlistText])
+
   // Build the song library again only when the playlist changes.
+  const noPlaylist = !playlistText && !defaultPlaylistText
   const library = useMemo(
     () =>
-      buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks).map((s) => {
+      (noPlaylist ? [] : buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks)).map((s) => {
         const mark = guitarMarks[s.title + '|' + s.artist] // checked guitar mark (#49)
         return mark ? { ...s, guitarMark: mark } : s
       }),
-    [playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks]
+    [noPlaylist, playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks]
   )
 
-  function importPlaylist(text) {
+  async function importPlaylist(text) {
     let songs
     try {
       songs = parsePlaylist(text)
@@ -88,8 +104,18 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return
     }
     // Show what's inside before replacing the playlist (marks stay saved).
-    const ready = buildLibrary(songs, chordData, songLinks).filter((s) => s.chords).length
-    if (confirm(`Found ${songs.length} songs, ${ready} with chords.\nReplace your current playlist (${library.length} songs)?`)) setPlaylistText(text)
+    let info = { chordData, songLinks }
+    if (data.personal) {
+      try {
+        info = await lookupSongs(songs)
+      } catch {
+        alert("Couldn't check the chords – check your internet connection and try again.")
+        return
+      }
+    }
+    const ready = buildLibrary(songs, info.chordData, info.songLinks).filter((s) => s.chords).length
+    const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${library.length} songs)?`
+    if (confirm(`Found ${songs.length} songs, ${ready} with chords.\n${question}`)) setPlaylistText(text)
   }
 
   const goHome = () => setPage('home')
@@ -99,6 +125,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
 
   const screen = (() => {
+    // New user: no songs yet (#61)
+    if (noPlaylist && page !== 'profile') return <StartImport onImport={importPlaylist} />
+
     if (page === 'home') {
       return (
         <Home
@@ -276,11 +305,17 @@ function App() {
   }, [])
 
   useEffect(() => {
+    // Log out / another user: forget the last user's data on screen (#61)
+    setReady(false)
+    setData(null)
+    setDataError(false)
+    setSyncUser(userId || null)
     if (!userId) return
-    setSyncUser(userId)
+    if (cleanForUser(userId)) clearDataCache()
+    let on = true
     // App opens: copy my cloud data to this device (or upload it the first time) + get the song data.
-    pullFromCloud().finally(() => setReady(true))
-    loadData().then(setData, () => setDataError(true))
+    pullFromCloud().finally(() => on && setReady(true))
+    loadData().then((d) => on && setData(d), () => on && setDataError(true))
 
     // Back to the app (e.g. switched from another app on the phone) → get changes from other devices.
     const onVisible = () => {
@@ -291,6 +326,7 @@ function App() {
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('online', onOnline)
     return () => {
+      on = false
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('online', onOnline)
     }

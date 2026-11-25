@@ -28,7 +28,7 @@ function ChordGrid({ chords, knownChords, shown, onTap }) {
   )
 }
 
-export default function MyChords({ library, knownChords, setKnownChords, goBack }) {
+export default function MyChords({ library, knownChords, setKnownChords, goTo, goBack }) {
   const [mode, setMode] = useState('see') // 'see' = tap shows the diagram (default) · 'mark' = tap marks I know
   const [shown, setShown] = useState(null) // chord whose diagram is open
 
@@ -78,6 +78,16 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
           </div>
         )}
       </Hero>
+
+      <button className="color-card violet card-btn small-card" onClick={() => goTo('quiz')}>
+        <div className="row">
+          <span className="card-col grow">
+            <b>Chord quiz</b>
+            <span>Test yourself for fun – see it or hear it</span>
+          </span>
+          <span className="round-icon"><Icon name="sound" size={24} /></span>
+        </div>
+      </button>
 
       <div className="filters">
         <span className="muted">Tap to:</span>

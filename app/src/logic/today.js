@@ -1,8 +1,9 @@
-// Today's practice (#74): 1 new chord + 2 new songs. Picked once a day, so it doesn't change while you practice.
+// Today's practice (#74): 1 new chord + 2 new songs + the daily quiz (#96). Picked once a day, so it doesn't change while you practice.
 import { nextChordsToLearn, playableSongs, songKey, isStarted } from './songs.js'
+import { quizChords } from './quiz.js'
 import { stageOf } from './songbook.js'
 
-const PLAN_VERSION = 2 // a plan made by older rules is made again
+const PLAN_VERSION = 3 // a plan made by older rules is made again
 
 // Another song every day, the same all day.
 function pickByDay(list, date, skip = 0) {
@@ -38,6 +39,7 @@ export function makePlan(library, knownChords, marks, date, keepChord = null) {
     date,
     chord,
     songs: songs.map(songKey),
+    quiz: quizChords(knownChords).length > 0,
     done: [],
   }
 }
@@ -55,5 +57,6 @@ export function planSteps(plan, library) {
   const steps = []
   if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: 'New chord' })
   for (const key of plan.songs) if (song(key)) steps.push({ id: 'song:' + key, kind: 'song', song: song(key), title: song(key).title, label: song(key).chords?.includes(plan.chord) ? `Play – with ${plan.chord}` : 'Play' })
+  if (plan.quiz) steps.push({ id: 'quiz', kind: 'quiz', title: 'Name 1 chord', label: 'Daily quiz' })
   return steps
 }

@@ -10,6 +10,7 @@ import Home from './pages/Home.jsx'
 import MyChords from './pages/MyChords.jsx'
 import MyPlaylist from './pages/MyPlaylist.jsx'
 import SongPage from './pages/SongPage.jsx'
+import Quiz from './pages/Quiz.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
@@ -59,6 +60,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
+  const [dailyQuiz, setDailyQuiz] = useState(false) // quiz from Today's practice, or for fun (#96)
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
@@ -76,6 +78,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   // For My Playlist: a filter to open with (e.g. 'wish' from the Home wishlist card).
   function goTo(target, extra) {
     if (target === 'byChord') setChosenChord(extra || null)
+    if (target === 'quiz') setDailyQuiz(extra === 'daily')
     if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
     window.scrollTo(0, 0)
@@ -187,7 +190,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const goHome = () => setPage('home')
 
   // Which tab is lit: inside pages (song, play by chord, progress) light their parent tab.
-  const parent = { song: backTo, byChord: 'practice', progress: 'home' }
+  const parent = { song: backTo, byChord: 'practice', progress: 'home', quiz: dailyQuiz ? 'practice' : 'chords' }
   const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
 
   const screen = (() => {
@@ -221,6 +224,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           library={library}
           knownChords={knownChords}
           setKnownChords={setKnownChords}
+          goTo={goTo}
           goBack={goHome}
         />
       )
@@ -265,6 +269,20 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           plan={todayPlan}
           onToggleStep={toggleStep}
           goBack={goHome}
+        />
+      )
+    }
+
+    if (page === 'quiz') {
+      return (
+        <Quiz
+          key={dailyQuiz ? 'daily' : 'fun'}
+          daily={dailyQuiz}
+          dailyDone={!!todayPlan?.done.includes('quiz')}
+          onDailyDone={() => todayPlan && toggleStep('quiz', planSteps(todayPlan, library))}
+          knownChords={knownChords}
+          goTo={goTo}
+          goBack={() => goTo(dailyQuiz ? 'practice' : 'chords')}
         />
       )
     }

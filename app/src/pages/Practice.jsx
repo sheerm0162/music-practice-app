@@ -33,15 +33,18 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
     <div className="page">
       <h2>Practice</h2>
 
-      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} />
+      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={() => goTo('quiz', 'daily')} />
 
       {best && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
           <div className="row">
-            <ChordPick chord={best.chord} size={60} />
             <span className="card-col grow">
-              <b><span className="sr-only">{best.chord}</span> unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}</b>
-              {best.wish > 0 && <span className="one-line">{best.wish} from your wishlist</span>}
+              <span className="card-kicker">Next chord to learn</span>
+              <span className="pick-line">
+                <ChordPick chord={best.chord} size={46} /><span className="sr-only">{best.chord}</span>
+                <b>unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}</b>
+              </span>
+              {best.wish > 0 && <span className="streak-sub">{best.wish} from your wishlist</span>}
               <span className="one-line" dir="auto">{best.songs.map((x) => x.title).slice(0, 3).join(' · ')}</span>
             </span>
             <Icon name="right" size={20} />

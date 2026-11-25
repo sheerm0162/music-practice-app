@@ -116,10 +116,12 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
       {next && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', next.chord)}>
           <div className="row">
-            <ChordPick chord={next.chord} size={60} />
             <span className="card-col grow">
               <span className="card-kicker">Next chord to learn</span>
-              <b><span className="sr-only">{next.chord}</span> unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</b>
+              <span className="pick-line">
+                <ChordPick chord={next.chord} size={46} /><span className="sr-only">{next.chord}</span>
+                <b>unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</b>
+              </span>
               {next.wish > 0 && <span className="streak-sub">{next.wish} from your wishlist</span>}
             </span>
             <Icon name="right" size={20} />

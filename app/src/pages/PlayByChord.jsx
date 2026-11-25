@@ -47,7 +47,7 @@ export default function PlayByChord({ library, knownChords, learningChords, setC
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <Hero tone="orange" kicker="Play by chord" title="Pick a chord" sub="See how to play it and which songs use it" art={<ChordPick chord={unlocks[0]?.chord || 'G'} size={84} />} />
+      <Hero tone="orange" kicker="Play by chord" title="Pick a chord" sub="See how to play it and which songs use it" art={<ChordPick size={84} />} />
 
       {unlocks.length > 0 && (
         <>

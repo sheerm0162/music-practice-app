@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { playableSongs, nextChordsToLearn, songKey } from '../logic/songs.js'
 import { ChordPick } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
+import QuizPair from '../components/QuizPair.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 import { playableWithCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
@@ -34,6 +35,9 @@ export default function Practice({ library, knownChords, learningChords, marks, 
       <h2>Practice</h2>
 
       <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} />
+
+      <h3 className="quiz-more">More quizzes – 10 questions</h3>
+      <QuizPair goTo={goTo} from="practice" />
 
       {best && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>

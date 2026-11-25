@@ -133,22 +133,27 @@ function fromRows(rows) {
   return { chordData: { songs }, songLinks, guitarMarks }
 }
 
-export async function lookupSongs(songs) {
+// onPart(percent, result so far) is called after every part, so songs can appear while the rest is checked (#106).
+export async function lookupSongs(songs, onPart) {
   const keys = [...new Set(songs.flatMap(matchKeys))] // exact name, ISRC, cleaned name
   const found = {}
+  // Keep the answer under MY song's name. Best match that has chords wins (else a link only).
+  const result = () => {
+    const rows = {}
+    for (const song of songs) {
+      const hits = matchKeys(song).map((k) => found[k]).filter(Boolean)
+      const best = hits.find((c) => c.chords) || hits[0]
+      if (best) rows[song.title + '|' + song.artist] = best
+    }
+    return { rows, ...fromRows(rows) }
+  }
   for (let i = 0; i < keys.length; i += 500) {
     const { data, error } = await supabase.rpc('lookup_songs', { keys: keys.slice(i, i + 500) })
     if (error) throw error
     for (const row of data) found[row.key] = row.content
+    onPart?.(Math.round((Math.min(i + 500, keys.length) / keys.length) * 100), result())
   }
-  // Keep the answer under MY song's name. Best match that has chords wins (else a link only).
-  const rows = {}
-  for (const song of songs) {
-    const hits = matchKeys(song).map((k) => found[k]).filter(Boolean)
-    const best = hits.find((c) => c.chords) || hits[0]
-    if (best) rows[song.title + '|' + song.artist] = best
-  }
-  return { rows, ...fromRows(rows) }
+  return result()
 }
 
 export function saveLookup(rows) {

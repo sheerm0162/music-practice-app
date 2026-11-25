@@ -6,7 +6,6 @@ import { supabase } from '../supabase.js'
 // The code is typed INSIDE the app, so it works in the iPhone home-screen app too.
 // join = the sign-up page (/join, #62): the same form, but a new email creates an account.
 export default function Login({ onDemo, join = false }) {
-  const [name, setName] = useState('') // first name, only when signing up (#98)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState('email') // 'email' → 'code'
@@ -20,7 +19,7 @@ export default function Login({ onDemo, join = false }) {
     // Login page: only existing users. /join: a new email gets an account.
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: join ? { shouldCreateUser: true, data: { first_name: name.trim() } } : { shouldCreateUser: false },
+      options: { shouldCreateUser: join }, // the name is asked in the welcome setup (#106)
     })
     setBusy(false)
     if (error) setError(friendly(error.message, join))
@@ -48,12 +47,8 @@ export default function Login({ onDemo, join = false }) {
       {step === 'email' ? (
         <form className="login-form" onSubmit={sendCode}>
           <p className="muted">
-            {join ? "Create your account: enter your first name and email, and we'll send you a code. No password needed." : "Log in with your email. We'll send you a code."}
+            {join ? "Create your account: enter your email and we'll send you a code. No password needed." : "Log in with your email. We'll send you a code."}
           </p>
-          {join && (
-            <input className="search" autoComplete="given-name" maxLength={30} placeholder="First name" aria-label="First name"
-              value={name} onChange={(e) => setName(e.target.value)} required />
-          )}
           <input
             className="search"
             type="email"
@@ -63,12 +58,12 @@ export default function Login({ onDemo, join = false }) {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <button className="primary" disabled={busy || !email.trim() || (join && !name.trim())}>
+          <button className="primary" disabled={busy || !email.trim()}>
             {busy ? 'Sending…' : 'Send me a code'}
           </button>
           {join && (
             <p className="muted small">
-              We save your first name, your email, your playlist and your progress, so you can use the app on every device. Only you see them in the app.
+              We save your name or nickname, your email, your playlist and your progress, so you can use the app on every device. Only you see them in the app.
               The person who runs the app can access the database.
             </p>
           )}

@@ -54,13 +54,20 @@ export function ElectricGuitar({ height = 42 }) {
 
 // A guitar pick with a chord name on it
 export function ChordPick({ chord, size = 54 }) {
-  const name = chord.split(' / ')[0] // "F#m / Gbm" → F#m
+  const name = chord?.split(' / ')[0] // "F#m / Gbm" → F#m · no chord = a smile
   return (
     <svg className="art" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
       <g>
         <path d="M50 96 C36 86 8 58 6 33 C5 12 26 4 50 4 C74 4 95 12 94 33 C92 58 64 86 50 96 Z" fill="#fff6e3" />
         <path d="M50 87 C38 78 16 56 14 35 C13 18 30 12 50 12 C70 12 87 18 86 35 C84 56 62 78 50 87 Z" fill="none" stroke="#ff9a3d" strokeWidth="2" opacity="0.5" />
-        <text x="50" y="53" textAnchor="middle" fontSize={name.length > 4 ? 19 : name.length > 2 ? 27 : 36} fontWeight="900" fill="#d9541e">{name}</text>
+        {name ? (
+          <text x="50" y="53" textAnchor="middle" fontSize={name.length > 4 ? 19 : name.length > 2 ? 27 : 36} fontWeight="900" fill="#d9541e">{name}</text>
+        ) : (
+          <g fill="none" stroke="#d9541e" strokeWidth="5" strokeLinecap="round">
+            <path d="M38 34v5M62 34v5" strokeWidth="7" />
+            <path d="M37 50Q50 63 63 50" />
+          </g>
+        )}
       </g>
     </svg>
   )

@@ -35,5 +35,5 @@ export function recommendedGuitar(song, key, overrides = {}) {
 
 export const guitarMark = (type, soft) =>
   soft
-    ? type === 'electric' ? '⚡ Electric on the original – any guitar works' : '🪕 Classical on the original – any guitar works'
-    : type === 'electric' ? '⚡ Best on electric' : '🪕 Best on classical'
+    ? type === 'electric' ? 'Electric on the original – any guitar works' : 'Classical on the original – any guitar works'
+    : type === 'electric' ? 'Best on electric' : 'Best on classical'

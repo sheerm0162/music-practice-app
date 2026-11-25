@@ -1,3 +1,8 @@
+import Icon from '../components/Icon.jsx'
+import Hero from '../components/Hero.jsx'
+import GoalDays from '../components/GoalDays.jsx'
+import { BigFlame } from '../components/Art.jsx'
+import { confetti } from '../celebrate.js'
 import { useState } from 'react'
 import { dateStr, daysThisWeek, weekStreak, monthGrid } from '../logic/progress.js'
 
@@ -19,6 +24,7 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
   function toggleDay(d) {
     const s = dateStr(d)
     if (s > todayStr) return // can't mark future days
+    if (s === todayStr && !practiceDays.includes(s)) confetti()
     setPracticeDays(practiceDays.includes(s) ? practiceDays.filter((x) => x !== s) : [...practiceDays, s])
   }
 
@@ -30,37 +36,19 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <h2>📈 My Progress</h2>
+      <Hero tone="fire" kicker="My Progress" title={streak > 0 ? `${streak}-week streak` : 'Start your streak'} percent={percent}
+        sub={percent >= 100 ? 'Goal reached this week!' : `${week} of ${weekGoal} days this week`} art={<BigFlame number={streak} />} />
 
-      <div className="stats">
-        <div className="stat">
-          <span className="stat-num">🔥 {streak}</span>
-          <span className="muted">{streak === 1 ? 'week' : 'weeks'} in a row (goal reached)</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">{week} / {weekGoal}</span>
-          <span className="muted">days this week</span>
-        </div>
-      </div>
+      <section className="panel">
+        <b>Weekly goal <span className="muted small">days a week</span></b>
+        <GoalDays value={weekGoal} onChange={setWeekGoal} />
+      </section>
 
-      <div className="progress-bar"><div className="progress-fill" style={{ width: percent + '%' }} /></div>
-      <label className="row muted">
-        Weekly goal:
-        <input
-          className="num-input"
-          type="number"
-          min="1"
-          max="7"
-          value={weekGoal}
-          onChange={(e) => setWeekGoal(Math.max(1, Math.min(7, Number(e.target.value))))}
-        />
-        days a week {percent >= 100 && '· 🎉 Goal reached!'}
-      </label>
-
+      <section className="panel">
       <div className="cal-header">
-        <button className="cal-nav" onClick={() => moveMonth(-1)}>‹</button>
+        <button className="cal-nav" onClick={() => moveMonth(-1)} aria-label="Previous month"><Icon name="left" size={18} /></button>
         <b>{monthName}</b>
-        <button className="cal-nav" onClick={() => moveMonth(1)}>›</button>
+        <button className="cal-nav" onClick={() => moveMonth(1)} aria-label="Next month"><Icon name="right" size={18} /></button>
       </div>
 
       <div className="calendar">
@@ -79,7 +67,8 @@ export default function MyProgress({ practiceDays, setPracticeDays, weekGoal, se
           )
         })}
       </div>
-      <p className="muted">Tap a day you practiced 🎸 · {practicedThisMonth} days this month</p>
+      <p className="muted">Tap a day you practiced · {practicedThisMonth} days this month</p>
+      </section>
     </div>
   )
 }

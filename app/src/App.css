@@ -173,9 +173,6 @@ button.chip { cursor: pointer; font-family: inherit; }
 .link-btn.inline { padding: 2px 8px; border-radius: 8px; display: inline; }
 .profile-btn { background: var(--card); border: 1px solid var(--border); border-radius: 999px; width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
 /* Recommended guitar (v0.5) */
-.guitar-box { background: var(--card); border: 1px solid var(--line, #e3dfd6); border-radius: 12px; padding: 8px 12px; margin: 4px 0 10px; }
-.guitar-box p { margin: 4px 0 0; }
-.guitar-box .filters { margin-top: 8px; }
 .guitar-tag { white-space: nowrap; }
 /* Bottom tab bar */
 .with-tabs { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
@@ -360,7 +357,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .stage-picker button { border: none; background: none; color: var(--muted); border-radius: 14px; padding: 10px 4px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .stage-picker button.on { background: var(--card); box-shadow: var(--shadow); color: var(--accent); }
 .stage-picker button.on.known { background: linear-gradient(135deg, #ffd75e, #ff9a2e); color: #5a2a00; }
-.guitar-box, .capo-box, .howto, .diagram-box, .switch-row, .cover-note { background: var(--soft); border: none; border-radius: 18px; padding: 14px; }
+.capo-box, .howto, .diagram-box, .switch-row, .cover-note { background: var(--soft); border: none; border-radius: 18px; padding: 14px; }
 .chip.big { padding: 8px 16px; background: var(--soft); border-color: transparent; font-weight: 800; }
 .chip.big.missing { background: #fde2e1; }
 @media (prefers-color-scheme: dark) { .chip.big.missing { background: #4a1d1b; } }
@@ -470,4 +467,18 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .page .filters > .muted { display: none; } /* "Tap to:" doesn't fit next to the two buttons */
 }
 
-.small-guitar { margin-left: 8px; vertical-align: middle; overflow: visible; }
+.home-head h1 { display: flex; align-items: center; gap: 8px; }
+.small-guitar { flex: none; margin: -8px 0 0; overflow: visible; }
+
+/* Song page: level + guitar under the artist (#81) */
+.song-by { margin-bottom: 8px; }
+.song-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+.fact { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--soft); color: var(--text); font-size: 14px; font-weight: 700; }
+.fact::first-letter { text-transform: uppercase; }
+.level-easy svg { color: #22b8b0; }
+.level-medium svg { color: #f0932b; }
+.level-hard svg { color: #e0455e; }
+
+/* Profile: weekly goal (#83) */
+.goal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.goal-days .filter { padding: 0; min-height: 44px; text-align: center; }

@@ -211,7 +211,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} />
+      return <MyProfile onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
     }
 
     if (page === 'chords') {
@@ -289,7 +289,6 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           key={openSong.title + openSong.artist}
           // the latest version from the library (so a fixed link shows its new chords right away)
           song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}
-          startPlaying={!!openSong.play}
           knownChords={knownChords}
           marks={marks}
           setMarks={setMarks}

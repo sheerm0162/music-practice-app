@@ -84,3 +84,6 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 78 | 2026-11-25 | Small guitar next to "Let's play" (tried it on the streak fire first – Sheer chose to remove it there) | Sheer. TEST on localhost |
 | 79 | 2026-11-25 | **Learned effect = check badge + music notes** (replaces the sun) | Sheer asked for something else. TEST on localhost |
 | 80 | 2026-11-25 | Chord pages on phones: picture left, buttons right; the diagram that stays on top is 440 → 230 px high (246 on the smallest) | Sheer: sizes must fit the iPhone. Checked at 320 / 375 / 390 / 430 px. TEST on localhost |
+| 81 | 2026-11-25 | **Song page:** the Tab4u frame opens by itself; level + guitar (+ capo) as small symbols under the artist; guitar only when sure ("any" / "maybe" = nothing); the "Change" guitar option removed (saved choices still count) | Sheer. TEST on localhost |
+| 82 | 2026-11-25 | Home: tapping the pink "This week" card opens the calendar | Sheer. TEST on localhost |
+| 83 | 2026-11-25 | **Weekly goal (1–7 days) can be changed in Profile too** – same saved setting as on My Progress | Sheer. TEST on localhost |

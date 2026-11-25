@@ -71,8 +71,8 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         <BigFlame number={streakWeeks} />
       </button>
 
-      {/* 1. This week */}
-      <section className="color-card pink">
+      {/* 1. This week – a tap anywhere opens the calendar, except on the "I practiced" button */}
+      <section className="color-card pink clickable" onClick={() => goTo('progress')}>
         <div className="row">
           <b>This week</b>
           <span>{doneDays} / {weekGoal} days</span>
@@ -84,7 +84,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
             </span>
           ))}
         </div>
-        <button className={practicedToday ? 'white-btn done' : 'white-btn'} onClick={togglePracticed}>
+        <button className={practicedToday ? 'white-btn done' : 'white-btn'} onClick={(e) => { e.stopPropagation(); togglePracticed(e) }}>
           {practicedToday ? 'Practiced today' : 'I practiced today'}
         </button>
       </section>
@@ -176,7 +176,7 @@ function BigFlame({ number }) {
 // A small guitar next to "Let's play"
 function SmallGuitar() {
   return (
-    <svg className="small-guitar" viewBox="0 0 100 124" width="40" height="50" aria-hidden="true">
+    <svg className="small-guitar" viewBox="8 2 78 116" width="28" height="42" aria-hidden="true">
       <g transform="rotate(24 50 66)" strokeLinejoin="round">
         <rect x="43" y="4" width="14" height="19" rx="4" fill="#3a1660" />
         {[8, 13, 18].map((y) => <g key={y} fill="#ffe9c7"><circle cx="41" cy={y} r="2" /><circle cx="59" cy={y} r="2" /></g>)}

@@ -7,55 +7,36 @@ import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame, isHebrewPage } from '../logic/frame.js'
-import { recommendedGuitar, guitarMark, guessGuitar } from '../logic/guitar.js'
+import { recommendedGuitar } from '../logic/guitar.js'
 
-// Recommended guitar (v0.5, #39): the mark, a short why, and buttons to change it. Never hides the song.
-function GuitarBox({ song, songKeyText }) {
-  const { guitar, overrides, setOverrides } = useGuitarSetting()
-  const [open, setOpen] = useState(false)
+// The line under the artist (#81): level, guitar (only when we're sure) and capo, each with a small symbol.
+const LEVELS = { easy: 1, medium: 2, hard: 3 }
+function SongFacts({ song, songKeyText }) {
+  const { overrides } = useGuitarSetting()
   const rec = recommendedGuitar(song, songKeyText, overrides)
-  const guess = guessGuitar(song)
-  const current = overrides[songKeyText] || (guess && !guess.soft ? guess.type : 'any')
-
-  function choose(type) {
-    const next = { ...overrides }
-    // Same as the app's (strong) guess → no need to save a choice
-    if (type === (guess && !guess.soft ? guess.type : 'any')) delete next[songKeyText]
-    else next[songKeyText] = type
-    setOverrides(next)
-    setOpen(false)
-  }
-
+  const guitar = rec && !rec.soft ? rec.type : null // soft = not sure → write nothing
+  const level = LEVELS[song.difficulty]
+  if (!level && !guitar && !(song.capo > 0)) return null
   return (
-    <div className="guitar-box">
-      {rec ? (
-        <>
-          {rec.soft ? (
-            <span className="muted">{guitarMark(rec.type, true)}</span>
-          ) : (
-            <><b>{guitarMark(rec.type)}</b> <span className="muted small">({rec.why})</span></>
-          )}
-          {!rec.soft && guitar && guitar !== rec.type && (
-            <p className="muted small">Not your guitar ({guitar}) – you can still play it, it'll sound a bit different.</p>
-          )}
-        </>
-      ) : (
-        <span className="muted small">Any guitar</span>
-      )}{' '}
-      <button className="link-btn inline" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Change'}</button>
-      {open && (
-        <div className="filters">
-          {[['electric', 'Electric'], ['classical', 'Classical'], ['any', 'Any guitar']].map(([id, label]) => (
-            <button key={id} className={current === id ? 'filter active' : 'filter'} onClick={() => choose(id)}>{label}</button>
-          ))}
-        </div>
-      )}
+    <div className="song-facts">
+      {level && <span className={'fact level-' + song.difficulty}><LevelBars level={level} /> {song.difficulty}</span>}
+      {guitar && <span className="fact"><Icon name={guitar === 'electric' ? 'bolt' : 'guitar'} size={16} /> {guitar}</span>}
+      {song.capo > 0 && <span className="fact">capo {song.capo}</span>}
     </div>
   )
 }
 
+// 1–3 filled bars = easy / medium / hard
+function LevelBars({ level }) {
+  return (
+    <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
+      {[1, 2, 3].map((n) => <rect key={n} x={(n - 1) * 5.5} y={14 - n * 4.5} width="4" height={n * 4.5} rx="1.2" fill="currentColor" opacity={n <= level ? 1 : 0.25} />)}
+    </svg>
+  )
+}
+
 // Song page: chords and the chord page.
-export default function SongPage({ song, startPlaying = false, knownChords, marks, setMarks, goBack }) {
+export default function SongPage({ song, knownChords, marks, setMarks, goBack }) {
   const key = songKey(song)
   const stage = stageOf(marks[key])
   const missing = missingChords(song, knownChords) || []
@@ -74,9 +55,9 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
     }
   }
 
-  // Tab4u page inside the app (#67). Opens with ▶ (also straight from a list: startPlaying).
+  // Tab4u page inside the app (#67). Open as soon as the song page opens (#81).
   const framed = canFrame(song)
-  const [frameOpen, setFrameOpen] = useState(startPlaying)
+  const [frameOpen, setFrameOpen] = useState(true)
   // Always start at the top of the song page (title + chords), also when ▶ was pressed far down a list.
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -108,12 +89,8 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
       <h2>{song.title}</h2>
-      <p className="muted">
-        {song.artist}
-        {song.difficulty && ` · ${song.difficulty}`}
-        {song.capo > 0 && ` · capo ${song.capo}`}
-      </p>
-      <GuitarBox song={song} songKeyText={key} />
+      <p className="muted song-by">{song.artist}</p>
+      <SongFacts song={song} songKeyText={key} />
 
       <div className="stage-picker" role="group" aria-label="My songbook">
         {STAGES.map((x) => (
@@ -180,9 +157,9 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
 
       {framed ? (
         <div>
-          <button className={frameOpen ? 'link-btn' : 'link-btn main'} onClick={() => setFrameOpen(!frameOpen)}><Icon name={frameOpen ? 'close' : 'play'} size={15} /> {frameOpen ? 'Hide chords' : 'Play now'}</button>{' '}
+          <button className={frameOpen ? 'link-btn' : 'link-btn main'} onClick={() => setFrameOpen(!frameOpen)}><Icon name={frameOpen ? 'close' : 'play'} size={15} /> {frameOpen ? 'Hide chords' : 'Show chords'}</button>{' '}
           <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">Open on Tab4u <Icon name="out" size={14} /></a>
-          {/* Loads only after a tap. sandbox: the page can't move us away from the app. */}
+          {/* sandbox: the page can't move us away from the app. */}
           {frameOpen && (
             <div className={'chord-frame' + (isHebrewPage(song) ? ' hebrew' : '')}>
               <iframe src={song.url} title={`${song.title} on Tab4u`} sandbox="allow-scripts allow-same-origin allow-popups allow-forms" />

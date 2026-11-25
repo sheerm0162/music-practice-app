@@ -55,7 +55,7 @@ function Choice({ options, value, onChange }) {
   )
 }
 
-export default function MyProfile({ onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar }) {
+export default function MyProfile({ onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -76,6 +76,14 @@ export default function MyProfile({ onImport, email, demo, onExitDemo, level, se
 
       <p className="muted">My guitar</p>
       <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
+
+      <h3>My goal</h3>
+      <p className="muted">Practice days a week</p>
+      <div className="goal-days" role="group" aria-label="Practice days a week">
+        {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+          <button key={n} className={weekGoal === n ? 'filter active' : 'filter'} aria-pressed={weekGoal === n} onClick={() => setWeekGoal(n)}>{n}</button>
+        ))}
+      </div>
 
       {onImport && (
         <>

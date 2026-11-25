@@ -49,6 +49,7 @@ const TYPES = {
 const SAME = { maj: '', M: '', min: 'm', M7: 'maj7', M9: 'maj9', 4: 'sus4', sus: 'sus4', 2: 'sus2', '7sus': '7sus4', '°': 'dim', '+': 'aug', '5+': 'aug', '7+5': '7#5', '+7': '7#5', mb5: 'dim', 'm7-5': 'm7b5', 'm#7': 'mmaj7', add2: 'add9', '7sus2': null }
 
 const mod = (n) => ((n % 12) + 12) % 12
+export const notePitch = (note) => mod(PITCH[note[0]] + (note[1] === '#' ? 1 : note[1] === 'b' ? -1 : 0))
 const pitchOf = (note) => mod(PITCH[note[0]] + (note[1] === '#' ? 1 : note[1] === 'b' ? -1 : 0))
 
 // The note of one step with its right letter: D + minor 3rd = F (not E#)

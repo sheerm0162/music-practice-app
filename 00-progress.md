@@ -67,18 +67,14 @@
 - **▶ NEWEST (2026-11-25, end of night):** **LIVE = everything up to #105**, app name **Play Your List** (Sheer ran the deploy). `main` = `design-2`; keep working on `design-2`.
 - **On localhost, not live (2026-11-26, `design-2`):** #106 welcome setup screens 1–2 (DON'T publish before the other screens), #107 quiz rounds, #108 chord theory, #109. #110 bug report built (Sheer must run supabase/04-bug-reports.sql, then send one test). Waiting for Sheer: check GuitarTabs.cc (Claude: later; Ultimate Guitar / Songsterr / Chordify / E-Chords / Chordie block frames), fix 3 wrong diagrams (#108).
 - **#111 welcome setup screens 3–7 + first chord: built on localhost, not live.** Next: Sheer tests, bug report SQL, intro page, then publish (#106–#111 together).
-- **❓ Open questions for Sheer (saved 2026-11-26):**
-  1. Test the whole setup (localhost:5173/welcome?new, logged in) – OK?
-  2. Bug report: run `supabase/04-bug-reports.sql` (2 rows), send one test, "Get bug reports", write "check bugs"
-  3. Fix the 3 wrong first diagrams (C#aug, Emadd9, Am/G#)? (Claude: yes)
-  4. After 3 chords the app may offer F (hard for beginners). Easy chords first until 5 known? (Claude: yes)
-  5. Upload the 28 new shared songs? (the friend's 432 songs: 45 with chords in the test, 73 with the 28) (Claude: after the Tab4u answer)
-  6. Tab4u permission message: write the Hebrew draft? (Claude: yes, it blocks real friends)
-  7. Sign-up page text (localhost:5173/join) OK?
-  8. Supabase: open sign-ups + code in the "Confirm signup" email – when ready for the friend?
-  9. Check Heartwood Guitar as a second English site? (Claude: later; GuitarTabs.cc = no, personal use only)
-  10. Intro page next, after the setup test? (Claude: yes)
-  11. Own checks: Profile says "Hi Sheer!", iPhone swipes + sound, "Until I Found You" version, lost wishlist song
+- **❓ Open for Sheer (updated 2026-11-26):**
+  1. Test the whole setup (localhost:5173/welcome?new, logged in)
+  2. Bug report: run `supabase/04-bug-reports.sql` (2 rows), send a test, "Get bug reports", write "check bugs"
+  3. Sign-up page: localhost:5173/join shows the app while logged in → open it in a private window
+  4. Own checks: "Hi Sheer!", iPhone swipes + sound, "Until I Found You" version, lost wishlist song
+  - **REMEMBER (Sheer said):** when all is done and Sheer wants to send the link → open sign-ups in Supabase + code in the "Confirm signup" email. Intro page: NOT YET – remind later.
+  - Answered: fix diagrams ✅ (#112), easy chords until 5 ✅ (#112), Tab4u message – no need, upload 28 songs – no need, Heartwood – checked, not worth it (#112)
+
 - **Next:** (1) Sheer checks: localhost:5173 logged in → Profile says "Hi Sheer!"; reload the app on all devices; iPhone: re-add the icon (new name), swipes, Listen quiz sound (2) welcome setup – plan written in `13-welcome-setup-scope.md`, approved (answers: name once, real percent, A); screens 1–2 built (#106), next: screens 3–5, then 6–7; 0 chords needs a "first chord" suggestion. Asked 2026-11-26: bug report option (Supabase table + download on localhost – proposed) (3) intro page, last, replaces `/case-study`. Checked live in the demo only; not checked: logged-in account, real iPhone, learning chords syncing between devices.
 - **EARLIER (2026-11-25, end of day):** ✅ Tab4u chords inside the app + crop (#67) – LIVE. Waiting for Sheer's check on iPhone (one Hebrew + one English song). Known limits: crop only in computer windows ≥860px (smaller = crowded), iPad not tested, needs internet, fixed crop sizes break if Tab4u changes its design.
 - **Open for Sheer:** (1) ask Tab4u for permission (frame + chord names)? (2) sign-up page text OK? (`localhost:5173/join`; to go live remove `import.meta.env.DEV &&` before `window.location` in App.jsx) (3) ⬆️ Upload data for the 28 new shared songs – I suggested holding it until Tab4u answers (number should be above 3,432) (4) start step 5, welcome setup? (5) check the "Until I Found You" match (Em Beihold version). Don't import Sheer's new CSV yet (no genre → some guitar marks lost).

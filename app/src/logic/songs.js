@@ -172,11 +172,15 @@ export function nextChordsToLearn(library, knownChords, marks = {}, learning = [
   const score = (u) => u.songs.length + 10 * u.wish + 2 * (wishUses.get(u.chord) || 0)
   const list = [...unlocks.values()].filter((u) => !learning.includes(u.chord)).sort((a, b) => score(b) - score(a))
   // Too few chords to unlock a song with one more → the most useful easy chord (#111)
-  return list.length > 0 && knownChords.length >= 2 ? list : firstChords(library, knownChords, marks, learning, unlocks)
+  if (knownChords.length >= EASY_UNTIL) return list.length ? list : firstChords(library, knownChords, marks, learning, unlocks)
+  // Beginners (under 5 chords): easy chords first (#112) – a song it unlocks still comes first
+  const easy = list.filter((u) => EASY_CHORDS.includes(u.chord))
+  return easy.length && knownChords.length >= 2 ? easy : firstChords(library, knownChords, marks, learning, unlocks)
 }
 
 // For beginners (#111): the easy chords that bring me closest to the most songs.
 // A song with few missing chords counts more. No easy chord left → any chord.
+const EASY_UNTIL = 5
 const EASY_CHORDS = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm']
 function firstChords(library, knownChords, marks, learning, unlocks) {
   const uses = new Map()

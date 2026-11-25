@@ -2,7 +2,7 @@ import Icon from './Icon.jsx'
 import { planSteps } from '../logic/today.js'
 
 // Today's practice: tap a step to open it, tap the circle when it's done.
-export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenChord, onOpenQuiz, onOpenChanges }) {
+export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenChord, onOpenQuiz, onOpenChanges, onPickSongs }) {
   const steps = plan ? planSteps(plan, library) : []
   if (steps.length === 0) return null
   const done = steps.filter((s) => plan.done.includes(s.id)).length
@@ -17,18 +17,18 @@ export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenC
       </div>
       {steps.map((s) => {
         const isDone = plan.done.includes(s.id)
-        const open = () => (s.kind === 'changes' ? onOpenChanges(s.pair) : s.kind === 'chord' ? onOpenChord(s.title) : s.kind === 'quiz' ? onOpenQuiz(s.mode) : onOpenSong({ ...s.song, play: true }))
+        const open = () => (s.kind === 'pick' ? onPickSongs() : s.kind === 'changes' ? onOpenChanges(s.pair) : s.kind === 'chord' ? onOpenChord(s.title) : s.kind === 'quiz' ? onOpenQuiz(s.mode) : onOpenSong({ ...s.song, play: true }))
         return (
           <div key={s.id} className={isDone ? 'today-step done' : 'today-step'}>
             <button className="today-check" aria-pressed={isDone} aria-label={`${s.label} ${s.title} – done`} // the quiz mark comes only from a right answer
-              onClick={() => (s.kind === 'quiz' ? open() : onToggle(s.id, steps))}>
+              onClick={() => (s.kind === 'quiz' || s.kind === 'pick' ? open() : onToggle(s.id, steps))}>
               {isDone && <Icon name="check" size={16} />}
             </button>
             <button className="today-open" onClick={open}>
               <span className="today-label">{s.label}</span>
               <span className="today-title" dir="auto">{s.title}</span>
             </button>
-            <Icon name="right" size={16} />
+            {s.change ? <button className="link-btn today-change" onClick={onPickSongs}>Change</button> : <Icon name="right" size={16} />}
           </div>
         )
       })}

@@ -1,11 +1,9 @@
 import { stageOf } from '../logic/songbook.js'
 import TodayCard from '../components/TodayCard.jsx'
-import WeekSongs from '../components/WeekSongs.jsx'
 import { useState } from 'react'
-import { playableSongs, nextChordsToLearn, unlockText, songKey } from '../logic/songs.js'
+import { playableSongs, nextChordsToLearn, songKey } from '../logic/songs.js'
 import { ChordPick } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
-import QuizPair from '../components/QuizPair.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 import { playableWithCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
@@ -13,7 +11,7 @@ import { useCapoSetting } from '../settings.js'
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
 
 // Practice screen: recommendations + best next chord + "Play by chord".
-export default function Practice({ library, knownChords, learningChords, marks, setMarks, onOpenSong, goTo, goBack, plan, onToggleStep, onPickWeekSongs }) {
+export default function Practice({ library, knownChords, learningChords, marks, setMarks, onOpenSong, goTo, goBack, plan, onToggleStep }) {
   // NEW songs I can play: playable, and not marked "I know this song". Easiest first.
   // Also songs I can play with a capo (v0.4) – after the no-capo ones of the same level.
   const { useCapo } = useCapoSetting()
@@ -34,42 +32,29 @@ export default function Practice({ library, knownChords, learningChords, marks, 
   return (
     <div className="page">
 
-      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} />
+      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onPickSongs={() => goTo('weekSongs')} />
 
-      {plan?.weekChord && <WeekSongs plan={plan} library={library} knownChords={knownChords} marks={marks} onPick={onPickWeekSongs} onOpenSong={onOpenSong} />}
-
-      <h3 className="quiz-more">More quizzes – 10 questions</h3>
-      <QuizPair goTo={goTo} from="practice" />
-
-      {best && (
-        <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
-          <div className="row pick-row">
-            <span className="card-col pick-text">
-              <b>{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</b>
-              <span>{unlockText(best)}</span>
-            </span>
-            <ChordPick chord={best.chord} size={42} /><span className="sr-only">{best.chord}</span>
-            <span className="grow" />
-            <Icon name="right" size={20} />
-          </div>
-        </button>
-      )}
-
-      <div className="quiz-pair rhythm-pair">
-        <button className="color-card pink card-btn" onClick={() => goTo('rhythm', 'metronome')}><b>Metronome</b><span>Play on the beat</span></button>
-        <button className="color-card orange card-btn" onClick={() => goTo('rhythm', 'changes')}><b>Chord changes</b><span>Switch on the beat</span></button>
+      {/* Practice more (#119): three groups, the same tiles */}
+      <h3 className="practice-head">Learn</h3>
+      <div className="tile-grid">
+        {best && (
+          <Tile tone="orange" art={<ChordPick chord={best.chord} size={40} />} title={`${knownChords.length === 0 && learningChords.length === 0 ? 'First chord' : 'Next chord'}: ${best.chord}`}
+            sub={best.songs.length ? `Unlocks ${best.songs.length} ${best.songs.length === 1 ? 'song' : 'songs'}` : `In ${best.uses} of your songs`} onClick={() => goTo('byChord', best.chord)} />
+        )}
+        <Tile tone="violet" icon="guitar" title="Play by chord" sub="Any chord + its songs" onClick={() => goTo('byChord')} />
       </div>
 
-      <button className="color-card violet card-btn small-card" onClick={() => goTo('byChord')}>
-        <div className="row">
-          <span className="round-icon"><Icon name="guitar" size={24} /></span>
-          <span className="card-col grow">
-            <b>Play by chord</b>
-            <span>Pick a chord you know or a new one</span>
-          </span>
-          <Icon name="right" size={20} />
-        </div>
-      </button>
+      <h3 className="practice-head">Quizzes <span>10 questions</span></h3>
+      <div className="tile-grid">
+        <Tile tone="blue" icon="eye" title="See quiz" sub="Name the chord you see" onClick={() => goTo('quiz', 'fun-see', 'practice')} />
+        <Tile tone="teal" icon="sound" title="Listen quiz" sub="Name the chord you hear" onClick={() => goTo('quiz', 'fun-hear', 'practice')} />
+      </div>
+
+      <h3 className="practice-head">Rhythm</h3>
+      <div className="tile-grid">
+        <Tile tone="pink" icon="note" title="Metronome" sub="Play on the beat" onClick={() => goTo('rhythm', 'metronome')} />
+        <Tile tone="night" icon="refresh" title="Chord changes" sub="Switch on the beat" onClick={() => goTo('rhythm', 'changes')} />
+      </div>
 
       <h3>My songbook</h3>
       <div className="filters">
@@ -128,5 +113,16 @@ export default function Practice({ library, knownChords, learningChords, marks, 
         )
       )}
     </div>
+  )
+}
+
+// One practice tile: icon (or a drawing), title, one short line
+function Tile({ tone, icon, art, title, sub, onClick }) {
+  return (
+    <button className={'tile-card ' + tone} onClick={onClick}>
+      <span className="tile-icon">{art || <Icon name={icon} size={22} />}</span>
+      <b>{title}</b>
+      <span>{sub}</span>
+    </button>
   )
 }

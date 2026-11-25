@@ -1,4 +1,4 @@
-import { makePlan, planFits, planSteps } from './logic/today.js'
+import { makePlan, planFits, planSteps, weekQueue, weekSongToday } from './logic/today.js'
 import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
@@ -13,6 +13,7 @@ import MyChords from './pages/MyChords.jsx'
 import MyPlaylist from './pages/MyPlaylist.jsx'
 import SongPage from './pages/SongPage.jsx'
 import Quiz from './pages/Quiz.jsx'
+import WeekPick from './pages/WeekPick.jsx'
 import Rhythm from './pages/Rhythm.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
@@ -201,9 +202,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     else setPlan({ ...plan, picks })
   }
   // I chose this week's songs (#117): today's song steps follow, what's done stays done
-  function pickWeekSongs(keys) {
-    const songs = keys.slice(0, plan.chord ? 1 : 2)
-    setPlan({ ...plan, weekSongs: keys, songs, done: plan.done.filter((id) => !id.startsWith('song:') || songs.includes(id.slice(5))) })
+  function pickWeekSongs(picked) {
+    const weekSongs = weekQueue(picked, library, knownChords, marks, plan.weekChord)
+    const today = weekSongToday(weekSongs, plan.learn, plan.date)
+    const songs = today ? [today] : []
+    setPlan({ ...plan, weekSongs, weekPicked: true, songs, done: plan.done.filter((id) => id !== 'pick-song' && (!id.startsWith('song:') || songs.includes(id.slice(5)))) })
+    goTo('practice')
   }
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
@@ -307,7 +311,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }
 
   // Which tab is lit: inside pages (song, play by chord, progress) light their parent tab.
-  const parent = { song: backTo, byChord: 'practice', rhythm: 'practice', progress: 'home', quiz: quizFrom }
+  const parent = { song: backTo, byChord: 'practice', rhythm: 'practice', weekSongs: 'practice', progress: 'home', quiz: quizFrom }
   const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
 
   const screen = (() => {
@@ -387,7 +391,6 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           goTo={goTo}
           plan={todayPlan}
           onToggleStep={toggleStep}
-          onPickWeekSongs={pickWeekSongs}
           goBack={goHome}
         />
       )
@@ -406,6 +409,10 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           goBack={() => goTo(quizFrom)}
         />
       )
+    }
+
+    if (page === 'weekSongs') {
+      return <WeekPick plan={todayPlan} library={library} knownChords={knownChords} marks={marks} onSave={pickWeekSongs} goBack={() => setPage('practice')} />
     }
 
     if (page === 'rhythm') {

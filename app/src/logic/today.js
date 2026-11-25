@@ -10,7 +10,7 @@ export const CHANGE_GOAL = 20 // chord changes for the daily challenge
 const BEGINNER = 4 // fewer chords than this: no week of songs, keep learning the chord until I know it (#111)
 
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
-const WEEK_SONGS = 2
+export const MAX_WEEK_SONGS = 3
 
 // Songs for this week's chord (#117): playable with my chords + it, new to me.
 // Best first: my wishlist, easy, then few chords (so the new chord is a bigger part of the song).
@@ -22,6 +22,21 @@ export function weekChoices(library, knownChords, marks, chord) {
       (stageOf(marks[songKey(b)]) === 'wish') - (stageOf(marks[songKey(a)]) === 'wish') ||
       (LEVEL[a.difficulty] || 2) - (LEVEL[b.difficulty] || 2) ||
       a.chords.length - b.chords.length)
+}
+
+// The queue easiest first (#118): my picks, then the app's picks up to 3.
+export function weekQueue(picked, library, knownChords, marks, chord) {
+  const ease = (k) => { const s = library.find((x) => songKey(x) === k); return [LEVEL[s?.difficulty] || 2, s?.chords?.length || 9] }
+  const byEase = (a, b) => ease(a)[0] - ease(b)[0] || ease(a)[1] - ease(b)[1]
+  const more = weekChoices(library, knownChords, marks, chord).map(songKey).filter((k) => !picked.includes(k))
+  return [...[...picked].sort(byEase), ...more.slice(0, Math.max(0, MAX_WEEK_SONGS - picked.length)).sort(byEase)]
+}
+
+// Which song of the queue today: the week moves from the first (easiest) to the last.
+export function weekSongToday(queue, learn, date) {
+  if (queue.length === 0) return null
+  const day = learn ? Math.max(0, Math.round((Date.parse(date) - Date.parse(learn.date)) / 86400000)) % DAYS_PER_CHORD : 0
+  return queue[Math.min(queue.length - 1, Math.floor((day * queue.length) / DAYS_PER_CHORD))]
 }
 
 // Chord changes (#117): this week's chord with the chord I know that it meets most in my songs.
@@ -67,13 +82,16 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
   // New songs only: this week's chord first, then not used lately, then my wishlist (#95).
   const used = sameDay ? last.used || [] : [...(last?.used || []), ...(last?.songs || [])].slice(-14)
   const score = (s) => (s.chords.includes(weekChord) ? 4 : 0) + (used.includes(songKey(s)) ? 0 : 2) + (stageOf(marks[songKey(s)]) === 'wish' ? 1 : 0)
-  // The same songs all week (#117): kept while they still fit, else the best choices
+  // This week's songs (#117, #118): I choose 1–3, the app fills up to 3 and plays them easiest first, one at a time.
   const choices = weekChoices(library, knownChords, marks, weekChord).filter((s) => !isStarted(marks, s)).map(songKey)
   const fits = (k) => { const s = library.find((x) => songKey(x) === k); return !!s?.chords && playableSongs([s], [...knownChords, weekChord]).length > 0 }
-  const keep = last?.weekChord === weekChord ? (last.weekSongs || []).filter(fits) : []
-  const weekSongs = weekChord ? (keep.length ? keep : choices.slice(0, WEEK_SONGS)) : []
-  const songs = weekSongs.length ? [] : null
-  if (songs) songs.push(...weekSongs.slice(0, chord ? 1 : WEEK_SONGS).map((k) => library.find((s) => songKey(s) === k)))
+  const same = last?.weekChord === weekChord
+  const kept = same ? (last.weekSongs || []).filter(fits) : []
+  const weekPicked = same && !!last.weekPicked && kept.length > 0
+  const weekSongs = weekPicked ? kept : []
+  const songs = weekChord && choices.length ? [] : null // null = no week songs → new songs every day (as before)
+  const today = weekSongToday(weekSongs, learn, date)
+  if (songs && today) songs.push(library.find((s) => songKey(s) === today))
   const daily = songs || []
   while (!songs && daily.length < (chord ? 1 : 2)) {
     const left = ready.filter((s) => !daily.includes(s))
@@ -93,6 +111,8 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
     songs: daily.map(songKey),
     weekChord,
     weekSongs,
+    weekPicked,
+    canPick: !!songs, // there are songs to choose for this week
     change: changePair(library, knownChords, weekChord),
     used,
     quiz: keepQuiz || makeDaily(knownChords, date, last?.v === PLAN_VERSION ? last.quiz : null),
@@ -119,10 +139,11 @@ export function planSteps(plan, library) {
   if (plan.quiz?.see) steps.push({ id: 'quiz-see', kind: 'quiz', mode: 'see', label: 'See quiz', title: 'Which chord is this?' })
   if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
   if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord this week' })
+  if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: `Goal · a song with ${plan.weekChord}`, title: 'Choose your songs' })
   if (plan.change) steps.push({ id: 'changes', kind: 'changes', pair: plan.change, title: plan.change.join(' ↔ '), label: `Chord changes · ${CHANGE_GOAL} changes` })
   for (const key of plan.songs) {
     const s = song(key)
-    if (s) steps.push({ id: 'song:' + key, kind: 'song', song: s, title: s.title, label: plan.weekSongs?.includes(key) ? `This week's song · ${plan.weekChord}` : s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })
+    if (s) steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: plan.weekSongs?.includes(key) ? `This week's song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length} · ${plan.weekChord}` : s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })
   }
   return steps
 }

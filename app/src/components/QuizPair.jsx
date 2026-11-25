@@ -4,7 +4,7 @@ import Icon from './Icon.jsx'
 export default function QuizPair({ goTo, from }) {
   return (
     <div className="quiz-pair">
-      <button className="color-card violet card-btn" onClick={() => goTo('quiz', 'fun-see', from)}>
+      <button className="color-card blue card-btn" onClick={() => goTo('quiz', 'fun-see', from)}>
         <span className="quiz-name"><Icon name="eye" size={20} /> <b>See quiz</b></span>
         <span>Name the chord you see</span>
       </button>

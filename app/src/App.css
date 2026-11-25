@@ -689,3 +689,16 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .welcome .white-btn.welcome-add { background: var(--accent); color: #fff; }
 .sample-tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 12px; font-weight: 800; }
 .welcome .filters { flex-wrap: wrap; overflow: visible; }
+
+/* Quiz score fills the screen + chords to practice (#113) */
+.score-page { min-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
+.score-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 52dvh; padding: 26px 18px; border-radius: 28px; color: #fff; text-align: center; box-shadow: var(--shadow); }
+.score-card h2 { margin: 0; font-size: 34px; font-weight: 900; }
+.score-card .quiz-dots { margin-top: 8px; }
+.score-card .quiz-dots .ok { background: rgba(255, 255, 255, 0.25); }
+.score-page > .primary { width: 100%; }
+.missed { display: flex; flex-direction: column; gap: 6px; }
+.missed h3 { margin: 0 0 2px; }
+.missed-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border); }
+.missed-row .grow { display: flex; flex-direction: column; }
+.missed-row b { font-size: 20px; }

@@ -11,6 +11,9 @@ const COLORS = {
 // Guitar pick: wide rounded top, soft point at the bottom
 const PICK = 'M50 92 C38 84 12 58 10 34 C8 14 28 6 50 6 C72 6 92 14 90 34 C88 58 62 84 50 92 Z'
 
+// Fire with three tongues (#70)
+const FLAME = 'M50 0 C54 16 66 20 70 32 C75 27 77 20 75 12 C89 24 97 42 95 62 C93 84 74 98 50 98 C26 98 7 84 5 62 C3 42 11 24 25 12 C23 20 25 27 30 32 C34 20 46 16 50 0 Z'
+
 export default function Mascot({ color = 'purple', mood = 'happy', size = 72, className = '' }) {
   const [light, dark] = COLORS[color] || COLORS.purple
   const id = `pick-${color}`
@@ -24,12 +27,13 @@ export default function Mascot({ color = 'purple', mood = 'happy', size = 72, cl
       </defs>
       {mood === 'fire' && (
         <g>
-          <path d="M50 2 C62 18 80 22 82 44 C84 60 70 72 50 72 C30 72 16 60 18 44 C20 26 36 22 50 2 Z" className="m-flame" fill="#ff7a2e" />
-          <path className="m-flame2" d="M50 14 C58 26 70 30 70 46 C70 58 60 64 50 64 C40 64 30 58 30 46 C30 32 42 28 50 14 Z" fill="#ffc23d" />
+          <path className="m-flame" d={FLAME} fill="#ff5a1f" />
+          <path className="m-flame2" d={FLAME} fill="#ffb52e" transform="translate(12 22) scale(0.76)" />
+          <path className="m-flame2" d={FLAME} fill="#ffe27a" transform="translate(24 42) scale(0.52)" />
         </g>
       )}
-      <path className="m-body" d={PICK} fill={`url(#${id})`} transform={mood === 'fire' ? 'translate(10 18) scale(0.8)' : undefined} />
-      <g transform={mood === 'fire' ? 'translate(10 18) scale(0.8)' : undefined}>
+      <path className="m-body" d={PICK} fill={`url(#${id})`} transform={mood === 'fire' ? 'translate(23 41) scale(0.54)' : undefined} />
+      <g transform={mood === 'fire' ? 'translate(23 41) scale(0.54)' : undefined}>
         {mood === 'cool' ? (
           <>
             <path d="M30 40 q6 -6 12 0" className="m-line" stroke="#1c1830" strokeWidth="4" fill="none" strokeLinecap="round" />

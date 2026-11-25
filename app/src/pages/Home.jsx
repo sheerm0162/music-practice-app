@@ -2,10 +2,11 @@ import { playableSongs, missingChords, nextChordsToLearn, songKey } from '../log
 import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
+import PlaylistImport from '../components/PlaylistImport.jsx'
 import Mascot from '../components/Mascot.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
-export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong }) {
+export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
   const { useCapo } = useCapoSetting()
   const canPlayNow = playableSongs(library, knownChords)
   const withCapo = useCapo ? playableWithCapo(library, knownChords).length : 0 // playable only with a capo (v0.4)
@@ -57,12 +58,13 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
 
       {/* Streak hero */}
       <button className="hero-card" onClick={() => goTo('progress')}>
-        <Mascot mood={streakWeeks > 0 ? 'fire' : 'happy'} color="orange" size={84} />
+        <Mascot mood="fire" color="purple" size={92} />
         <span className="hero-text">
           <b>{streakWeeks > 0 ? `${streakWeeks}-week streak!` : 'Start your streak'}</b>
           <span>{streakWeeks > 0 ? "You're on fire – keep going" : `Practice ${weekGoal} days this week`}</span>
           <span className="hero-link">See my progress ›</span>
         </span>
+        <Flames />
       </button>
 
       {/* 1. This week */}
@@ -93,7 +95,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
           <span className="stat-num">{knownChords.length}</span>
           <span className="stat-label">chords I know</span>
         </button>
-        <button className="stat" onClick={() => goTo('playlist')}>
+        <button className="stat" onClick={() => goTo('playlist', 'known')}>
           <span className="stat-num">{songsIKnow}</span>
           <span className="stat-label">songs I know</span>
         </button>
@@ -101,17 +103,17 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
 
       {/* 3. Next chord */}
       {next && (
-        <section className="color-card orange">
+        <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', next.chord)}>
           <div className="row">
             <span className="card-col">
               <span className="card-kicker">Next chord to learn</span>
-              <span className="big-chord">{next.chord}</span>
-              <span>Unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</span>
+              <span>
+                <span className="next-chord">{next.chord}</span> unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}
+              </span>
             </span>
-            <Mascot mood="wow" color="purple" size={64} />
+            <span className="next-go" aria-hidden="true">›</span>
           </div>
-          <button className="white-btn" onClick={() => goTo('byChord', next.chord)}>See how to play {next.chord}</button>
-        </section>
+        </button>
       )}
 
       {/* 4. Almost there */}
@@ -140,8 +142,31 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
           </span>
           <Mascot mood="cool" color="pink" size={56} />
         </div>
-        {wish.length > 0 && <button className="white-btn" onClick={() => goTo('playlist')}>Open my playlist</button>}
+        {wish.length > 0 && <button className="white-btn" onClick={() => goTo('playlist', 'wish')}>Open my wishlist</button>}
       </section>
+
+      {/* 6. Playlist */}
+      {onImport && (
+        <>
+          <h3>My songs</h3>
+          <PlaylistImport onImport={onImport} />
+        </>
+      )}
     </div>
+  )
+}
+
+// Fire along the bottom of the streak card (#70) – our own drawing.
+function Flames() {
+  const wave = 'M0 40 C8 34 10 22 7 10 C18 16 22 26 22 30 C26 22 26 12 32 0 C40 12 42 24 42 30 C46 26 50 16 58 12 C56 24 60 34 66 40 Z'
+  return (
+    <svg className="hero-flames" viewBox="0 0 330 40" preserveAspectRatio="none" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i} transform={`translate(${i * 66} 0)`}>
+          <path d={wave} fill="#ff5a1f" />
+          <path d={wave} fill="#ffb52e" transform="translate(13 16) scale(0.6)" />
+        </g>
+      ))}
+    </svg>
   )
 }

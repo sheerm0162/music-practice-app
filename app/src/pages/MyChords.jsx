@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { ROOTS, rootLabel, groupChords, searchChords } from '../logic/chordGroups.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 
 // My Chords screen: tap a chord to mark that you know it (tap again to unmark),
 // or switch to "See how to play" and tap a chord to see its diagram.
+// Chords are grouped by letter – one letter open at a time (#69).
 
-// Beginner chords shown first, in this order.
-const BASIC = ['C', 'G', 'D', 'A', 'E', 'Am', 'Em', 'Dm', 'F']
+const SEARCH_MAX = 24
 
 // A grid of chord buttons (outside MyChords so it isn't re-created on every render).
 function ChordGrid({ chords, knownChords, shown, onTap }) {
@@ -28,13 +29,20 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
   const [mode, setMode] = useState('mark') // 'mark' = tap marks I know · 'see' = tap shows the diagram
   const [shown, setShown] = useState(null) // chord whose diagram is open
 
-  // Every chord that appears in our songs, and how many songs use it.
-  const uses = new Map()
+  const [letter, setLetter] = useState('C')
+  const [search, setSearch] = useState('')
+
+  // Every chord in our songs (+ the ones I marked), the most used first.
+  const uses = new Map(knownChords.map((c) => [c, 0]))
   for (const song of library) for (const c of song.chords || []) uses.set(c, (uses.get(c) || 0) + 1)
-  const allChords = [...uses.keys()]
-  const basic = BASIC.filter((c) => allChords.includes(c))
-  // Most-used chords first – the most useful ones to learn.
-  const more = allChords.filter((c) => !BASIC.includes(c)).sort((a, b) => uses.get(b) - uses.get(a))
+  const allChords = [...uses.keys()].sort((a, b) => uses.get(b) - uses.get(a))
+  const groups = groupChords(allChords)
+  const letters = groups.get('Other').more.length > 0 ? [...ROOTS, 'Other'] : ROOTS
+  const chordsOf = (root) => Object.values(groups.get(root)).flat()
+  const open = groups.get(letter)
+  const found = search.trim() ? searchChords(allChords, search) : null
+  // Picked once when the page opens, so a chord doesn't jump away when you mark it.
+  const [useful] = useState(() => allChords.filter((c) => !knownChords.includes(c)).slice(0, 8))
 
   function onTap(chord) {
     if (mode === 'see') return setShown(shown === chord ? null : chord)
@@ -45,12 +53,27 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
     }
   }
 
+  // My chords on top: a tap always shows the diagram (so a chord isn't un-marked by mistake).
+  function showKnown(chord) {
+    setShown(mode === 'see' && shown === chord ? null : chord)
+    setMode('see')
+  }
+
   const grid = { knownChords, shown: mode === 'see' ? shown : null, onTap }
 
   return (
     <div className="page">
       <h2>✋ My Chords</h2>
       <p className="muted">You know {knownChords.length} chords.</p>
+      {/* All my chords, small (tap = see how to play it) */}
+      {knownChords.length > 0 && (
+        <div className="chip-row known-row">
+          {[...knownChords].sort((a, b) => a.localeCompare(b)).map((c) => (
+            <button key={c} className={'chip known-chip' + (mode === 'see' && shown === c ? ' shown' : '')}
+              onClick={() => showKnown(c)}>{c}</button>
+          ))}
+        </div>
+      )}
 
       <div className="filters">
         <span className="muted">Tap to:</span>
@@ -66,11 +89,64 @@ export default function MyChords({ library, knownChords, setKnownChords, goBack 
         </div>
       )}
 
-      <h3>Basic chords</h3>
-      <ChordGrid chords={basic} {...grid} />
+      <input className="search" placeholder="🔍 Search a chord (e.g. Bm7)" aria-label="Search a chord" autoCapitalize="off" autoCorrect="off"
+        value={search} onChange={(e) => setSearch(e.target.value)} />
 
-      <h3>More chords · most used in your songs first</h3>
-      <ChordGrid chords={more} {...grid} />
+      {found ? (
+        <>
+          <ChordGrid chords={found.slice(0, SEARCH_MAX)} {...grid} />
+          {found.length === 0 && <p className="muted">No chord like this in your songs.</p>}
+          {found.length > SEARCH_MAX && <p className="muted small">+{found.length - SEARCH_MAX} more – type more letters.</p>}
+        </>
+      ) : (
+        <>
+          {useful.length > 0 && (
+            <>
+              <h3>⭐ Most useful to learn next</h3>
+              <ChordGrid chords={useful} {...grid} />
+            </>
+          )}
+
+          <h3>All chords</h3>
+          <div className="letter-grid">
+            {letters.map((r) => {
+              const all = chordsOf(r)
+              const known = all.filter((c) => knownChords.includes(c)).length
+              return (
+                <button key={r} className={r === letter ? 'letter active' : 'letter'} disabled={all.length === 0}
+                  aria-pressed={r === letter} onClick={() => setLetter(r)}>
+                  {rootLabel(r)}
+                  {known > 0 && <span className="letter-known">✓ {known}</span>}
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="muted small">
+            {rootLabel(letter)}: you know {chordsOf(letter).filter((c) => knownChords.includes(c)).length} of {chordsOf(letter).length}
+          </p>
+          {/* key = a new letter starts with its groups closed */}
+          <div className="letter-groups" key={letter}>
+            {open.basic.length > 0 && <ChordGrid chords={open.basic} {...grid} />}
+            <ChordGroup title="More" chords={open.more} startOpen={open.basic.length === 0} grid={grid} />
+            <ChordGroup title="Other bass note (like C/G)" chords={open.bass} grid={grid} />
+          </div>
+        </>
+      )}
     </div>
+  )
+}
+
+// A closed group: tap the title to open it.
+function ChordGroup({ title, chords, startOpen = false, grid }) {
+  const [isOpen, setIsOpen] = useState(startOpen)
+  if (chords.length === 0) return null
+  return (
+    <>
+      <button className="group-title" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        {isOpen ? '▾' : '▸'} {title} · {chords.length}
+      </button>
+      {isOpen && <ChordGrid chords={chords} {...grid} />}
+    </>
   )
 }

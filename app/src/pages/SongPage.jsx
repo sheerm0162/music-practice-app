@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
@@ -51,13 +51,10 @@ function GuitarBox({ song, songKeyText }) {
   )
 }
 
-// Song page: chords, link to the chord site, and your own pasted chord sheet.
-export default function SongPage({ song, startPlaying = false, knownChords, marks, setMarks, sheets, setSheets, goBack }) {
+// Song page: chords and the chord page.
+export default function SongPage({ song, startPlaying = false, knownChords, marks, setMarks, goBack }) {
   const key = songKey(song)
   const m = marks[key] || {}
-  const sheet = sheets[key] || ''
-  const [editing, setEditing] = useState(!sheet)
-  const [draft, setDraft] = useState(sheet)
   const missing = missingChords(song, knownChords) || []
   const link = chordSiteLink(song)
   const [shownChord, setShownChord] = useState(null) // chord whose diagram is open
@@ -71,10 +68,10 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
   // Tab4u page inside the app (#67). Opens with ▶ (also straight from a list: startPlaying).
   const framed = canFrame(song)
   const [frameOpen, setFrameOpen] = useState(startPlaying)
-  const frameRef = useRef(null)
+  // Always start at the top of the song page (title + chords), also when ▶ was pressed far down a list.
   useEffect(() => {
-    if (framed && frameOpen) frameRef.current?.scrollIntoView({ block: 'start' })
-  }, [framed, frameOpen])
+    window.scrollTo(0, 0)
+  }, []) // { } matter: an effect may only return a cleanup function
 
   // Fix link
   const [fixOpen, setFixOpen] = useState(false)
@@ -96,11 +93,6 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
     } finally {
       setFixBusy(false)
     }
-  }
-
-  function saveSheet() {
-    setSheets({ ...sheets, [key]: draft })
-    setEditing(false)
   }
 
   return (
@@ -175,7 +167,7 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
       )}
 
       {framed ? (
-        <div className="chord-play" ref={frameRef}>
+        <div>
           <button className="link-btn" onClick={() => setFrameOpen(!frameOpen)}>{frameOpen ? '✕ Hide chords' : '▶ Play now'}</button>{' '}
           <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">Open on Tab4u ↗</a>
           {/* Loads only after a tap. sandbox: the page can't move us away from the app. */}
@@ -217,26 +209,6 @@ export default function SongPage({ song, startPlaying = false, knownChords, mark
             </>
           )}
         </p>
-      )}
-
-      <h3>My chord sheet</h3>
-      {editing ? (
-        <>
-          <p className="muted">Copy the chord sheet from {link.site} and paste it here. It is saved only in your browser.</p>
-          <textarea
-            className="sheet-input"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Paste chords + lyrics here…"
-            rows={12}
-          />
-          <button className="primary" onClick={saveSheet}>Save</button>
-        </>
-      ) : (
-        <>
-          <pre className="sheet">{sheet}</pre>
-          <button className="link-btn" onClick={() => setEditing(true)}>✏️ Edit sheet</button>
-        </>
       )}
     </div>
   )

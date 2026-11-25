@@ -5,6 +5,8 @@
 // - Every change is saved on the device right away (fast, works offline) and sent to the cloud a moment later.
 // - If sending fails (no internet), the item is marked "pending" and sent again when the internet is back.
 // - When the app opens: cloud data is copied to the device (cloud wins), except pending items (device wins).
+// - Marks, chords and practice days are MERGED, change by change (#72): only what I changed here is applied
+//   on top of the cloud, so two devices never overwrite each other. "syncBase:…" = what we had after the last sync.
 // - First login with an empty account: this device's data is uploaded (the one-time move).
 import { supabase } from './supabase.js'
 
@@ -23,8 +25,50 @@ export function cleanForUser(id) {
   const last = localStorage.getItem(FIRST)
   if (!last || last === id) return false
   for (const t of Object.values(timers)) clearTimeout(t)
-  for (const key of [...SYNCED_KEYS, PENDING, FIRST]) localStorage.removeItem(key)
+  for (const key of [...SYNCED_KEYS, ...SYNCED_KEYS.map((k) => BASE + k), PENDING, FIRST]) localStorage.removeItem(key)
   return true
+}
+
+// ---- tell the screens that a saved value changed (from the cloud) ----
+const listeners = new Set()
+export function onSynced(fn) {
+  listeners.add(fn)
+  return () => { listeners.delete(fn) }
+}
+function writeLocal(key, value) {
+  if (same(readLocal(key), value)) return false
+  localStorage.setItem(key, JSON.stringify(value))
+  listeners.forEach((fn) => fn(key, value))
+  return true
+}
+
+// Same content? (the cloud may return the fields in another order)
+const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v)
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))
+
+// ---- merge change by change (#72) ----
+const BASE = 'syncBase:'
+const LISTS = ['knownChords', 'practiceDays']
+const MAPS = ['songMarks', 'chordSheets', 'guitarOverrides']
+const canMerge = (key) => LISTS.includes(key) || MAPS.includes(key)
+function setBase(key, value) {
+  if (canMerge(key)) localStorage.setItem(BASE + key, JSON.stringify(value))
+}
+// What changed from "base" to "mine", applied on top of "theirs".
+function applyChanges(key, base, mine, theirs) {
+  if (!canMerge(key) || theirs === undefined || theirs === null) return mine
+  if (LISTS.includes(key)) {
+    const removed = new Set((base || []).filter((x) => !mine.includes(x)))
+    const added = mine.filter((x) => !(base || []).includes(x))
+    return [...new Set([...theirs.filter((x) => !removed.has(x)), ...added])]
+  }
+  const out = { ...theirs }
+  for (const k of new Set([...Object.keys(base || {}), ...Object.keys(mine)])) {
+    if (same(base?.[k], mine[k])) continue // not changed here
+    if (k in mine) out[k] = mine[k]
+    else delete out[k]
+  }
+  return out
 }
 
 // ---- "pending" list: items that didn't reach the cloud yet ----
@@ -72,10 +116,12 @@ async function upload(key, value) {
   if (error) throw error
 }
 
-// Called after every change. Waits 1 second (so typing a sheet = one save, not 100).
+// Called after every change. Waits 1 second (a few quick changes = one save).
 const timers = {}
+const edits = {} // how many times each item changed on this device
 export function saveToCloud(key) {
   if (!SYNCED_KEYS.includes(key) || !userId) return
+  edits[key] = (edits[key] || 0) + 1
   const pending = getPending()
   pending.add(key) // pending until the cloud says OK
   setPending(pending)
@@ -84,12 +130,38 @@ export function saveToCloud(key) {
 }
 
 // Send everything that is pending. Used after changes, when the internet comes back, and on app open.
-export async function sendPending() {
+// One at a time: a second call waits for the first.
+let queue = Promise.resolve()
+export function sendPending() {
+  queue = queue.then(sendAll, sendAll)
+  return queue
+}
+async function sendAll() {
   if (!userId || !navigator.onLine) return // offline: try again when the internet is back (#48)
+  const me = userId
   for (const key of getPending()) {
-    const value = readLocal(key)
     try {
-      if (value !== undefined && value !== null) await upload(key, value)
+      const edit = edits[key]
+      const mine = readLocal(key)
+      if (mine !== undefined && mine !== null) {
+        let value = mine
+        if (canMerge(key)) {
+          const { data, error } = await supabase.from('user_data').select('key, value').eq('key', key)
+          if (error) throw error
+          if (me !== userId) return
+          value = applyChanges(key, readLocal(BASE + key), mine, data[0]?.value)
+        }
+        await upload(key, value)
+        if (me !== userId) return
+        setBase(key, value)
+        // Changed again while sending? Keep that change too.
+        if (canMerge(key)) writeLocal(key, applyChanges(key, mine, readLocal(key) ?? mine, value))
+      }
+      if (edits[key] !== edit) {
+        clearTimeout(timers[key])
+        timers[key] = setTimeout(sendPending, 1000) // the newer change is still pending
+        continue
+      }
       const p = getPending()
       p.delete(key)
       setPending(p)
@@ -105,6 +177,7 @@ export async function pullFromCloud() {
   if (!userId || !navigator.onLine) return false // offline: keep using the device copy (#48)
   const me = userId
   await sendPending() // my offline changes go first
+  const before = { ...edits }
   const { data, error } = await supabase.from('user_data').select('key, value')
   if (error || me !== userId) return false // offline (or another user logged in meanwhile)
 
@@ -118,7 +191,11 @@ export async function pullFromCloud() {
       if (merged === undefined || merged === null) continue
       if (JSON.stringify(merged) !== JSON.stringify(cloud[key])) {
         cloud[key] = merged
-        await upload(key, merged).catch(() => {})
+        await upload(key, merged).catch(() => {
+          const p = getPending() // not sent → try again later
+          p.add(key)
+          setPending(p)
+        })
       }
     }
     localStorage.setItem(FIRST, userId)
@@ -128,12 +205,9 @@ export async function pullFromCloud() {
   const pending = getPending()
   let changed = false
   for (const [key, value] of Object.entries(cloud)) {
-    if (!SYNCED_KEYS.includes(key) || pending.has(key)) continue
-    const text = JSON.stringify(value)
-    if (localStorage.getItem(key) !== text) {
-      localStorage.setItem(key, text)
-      changed = true
-    }
+    if (!SYNCED_KEYS.includes(key) || pending.has(key) || edits[key] !== before[key]) continue // changed here meanwhile
+    setBase(key, value)
+    if (writeLocal(key, value)) changed = true
   }
   return changed
 }

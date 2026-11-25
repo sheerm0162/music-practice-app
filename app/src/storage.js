@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { saveToCloud } from './sync.js'
+import { saveToCloud, onSynced } from './sync.js'
 
 // Demo mode (#46) saves under "demo:..." so it never touches a real user's data on this device.
 let prefix = ''
@@ -21,15 +21,21 @@ export function usePersistentState(key, initialValue) {
 
   const firstRun = useRef(true)
   useEffect(() => {
+    const text = JSON.stringify(value)
+    let changed = true
     try {
-      localStorage.setItem(prefix + key, JSON.stringify(value))
+      changed = localStorage.getItem(prefix + key) !== text
+      if (changed) localStorage.setItem(prefix + key, text)
     } catch {
       // Storage blocked (e.g. private window) – the app still works, just won't remember.
     }
-    // Send to the cloud only real changes (not the first load).
+    // Send to the cloud only real changes (not the first load, not a value that came from the cloud).
     if (firstRun.current) firstRun.current = false
-    else if (!prefix) saveToCloud(key) // the demo is never sent to the cloud
+    else if (changed && !prefix) saveToCloud(key) // the demo is never sent to the cloud
   }, [key, value])
+
+  // New value from the cloud (changed on another device) → show it (#72)
+  useEffect(() => onSynced((k, v) => { if (k === key && !prefix) setValue(v) }), [key])
 
   return [value, setValue]
 }

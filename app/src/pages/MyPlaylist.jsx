@@ -16,8 +16,8 @@ const FILTERS = [
   { id: 'all', label: 'All songs' },
 ]
 
-export default function MyPlaylist({ library, knownChords, marks, setMarks, onImport, onOpenSong, goBack }) {
-  const [filter, setFilter] = useState('chords')
+export default function MyPlaylist({ startFilter = 'chords', library, knownChords, marks, setMarks, onOpenSong, goBack }) {
+  const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
   const { useCapo } = useCapoSetting()
 
@@ -27,16 +27,6 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
     if (missing === null) return 'none'
     if (missing.length === 0) return 'canPlay'
     return useCapo && bestCapo(song, knownChords)?.missing.length === 0 ? 'capo' : 'notYet'
-  }
-
-  // Read the file the user picked and send its text up to App.
-  function handleFile(event) {
-    const file = event.target.files[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => onImport(reader.result)
-    reader.readAsText(file)
-    event.target.value = '' // so the same file can be picked again
   }
 
   const shown = library.filter((song) => {
@@ -57,13 +47,6 @@ export default function MyPlaylist({ library, knownChords, marks, setMarks, onIm
     <div className="page">
       <h2>🎵 My Playlist</h2>
       <p className="muted">{library.length} songs</p>
-
-      {onImport && ( // hidden in the demo (#46) – it has chords only for the sample songs
-        <label className="import-btn">
-          📥 Import playlist (TuneMyMusic .csv or Apple Music .txt)
-          <input type="file" accept=".csv,.txt" onChange={handleFile} hidden />
-        </label>
-      )}
 
       <div className="filters">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (

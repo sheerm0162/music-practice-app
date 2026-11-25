@@ -79,3 +79,14 @@ export function applyRenames(saved, renames) {
   }
   return out
 }
+
+// Add a second playlist (#71): my songs stay first, then only the songs I don't have yet (by any of their names).
+export function mergePlaylists(mine, added) {
+  const have = new Set(mine.flatMap(matchKeys))
+  const fresh = added.filter((s) => {
+    if (matchKeys(s).some((k) => have.has(k))) return false
+    matchKeys(s).forEach((k) => have.add(k))
+    return true
+  })
+  return { songs: [...mine, ...fresh], fresh }
+}

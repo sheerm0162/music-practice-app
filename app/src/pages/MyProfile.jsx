@@ -1,5 +1,6 @@
 import { supabase } from '../supabase.js'
 import { useState } from 'react'
+import PlaylistImport from '../components/PlaylistImport.jsx'
 import { useCapoSetting } from '../settings.js'
 import { downloadMyData } from '../sync.js'
 import { uploadData, clearDataCache } from '../data.js'
@@ -54,7 +55,7 @@ function Choice({ options, value, onChange }) {
   )
 }
 
-export default function MyProfile({ email, demo, onExitDemo, level, setLevel, guitar, setGuitar }) {
+export default function MyProfile({ onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -76,6 +77,13 @@ export default function MyProfile({ email, demo, onExitDemo, level, setLevel, gu
       <p className="muted">My guitar</p>
       <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
 
+      {onImport && (
+        <>
+          <h3>My songs</h3>
+          <PlaylistImport onImport={onImport} />
+        </>
+      )}
+
       <h3>Account</h3>
       {demo ? (
         <div className="row">
@@ -96,7 +104,7 @@ export default function MyProfile({ email, demo, onExitDemo, level, setLevel, gu
       <p className="muted small">
         Guitar Practice v0.5 · Chord diagrams:{' '}
         <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
-        Chord pages: Tab4u / Ultimate Guitar (links only)
+        Chord pages: Tab4u (shown in the app) / Ultimate Guitar (links)
       </p>
     </div>
   )

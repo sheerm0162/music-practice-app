@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useContext } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
-import { parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
-import { planRenames, applyRenames, resolveKey } from './logic/match.js'
+import { toCsv, parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
+import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState, setStoragePrefix } from './storage.js'
 import { isDemo, startDemo, exitDemo, demoData, DEMO_PREFIX } from './demo.js'
 import Home from './pages/Home.jsx'
@@ -53,9 +53,10 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [marks, setMarks] = usePersistentState('songMarks', {}) // { "title|artist": { known, wish } }
   const [playlistText, setPlaylistText] = usePersistentState('playlistText', null)
-  const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets per song
+  const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets (not shown any more, #68 – saved ones are kept)
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
+  const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
@@ -68,9 +69,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }
 
   // Go to a page; for Play by Chord we can also pass a chord to open with.
-  function goTo(target, chord) {
-    if (target === 'byChord') setChosenChord(chord || null)
+  // For My Playlist: a filter to open with (e.g. 'wish' from the Home wishlist card).
+  function goTo(target, extra) {
+    if (target === 'byChord') setChosenChord(extra || null)
+    if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
+    window.scrollTo(0, 0)
   }
 
   // My own playlist (#61): ask the shared list which of my songs have chords.
@@ -96,7 +100,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     [noPlaylist, playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks, aliases]
   )
 
-  async function importPlaylist(text) {
+  // mode: 'replace' = the file becomes my playlist · 'add' = keep my songs and add the new ones (#71)
+  async function importPlaylist(text, mode = 'replace') {
     let songs
     try {
       songs = parsePlaylist(text)
@@ -105,7 +110,18 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       alert('This file does not look like a playlist. Use a TuneMyMusic .csv file or an Apple Music .txt export.')
       return
     }
-    // Show what's inside before replacing the playlist (marks stay saved).
+    const adding = mode === 'add' && !noPlaylist
+    const inFile = songs.length
+    if (adding) {
+      const mine = parsePlaylist(playlistText || defaultPlaylistText).map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
+      const merged = mergePlaylists(mine, songs)
+      if (merged.fresh.length === 0) {
+        alert(`You already have all ${inFile} songs in this file.`)
+        return
+      }
+      songs = merged.songs
+    }
+    // Show what's inside before changing the playlist (marks stay saved).
     let info = { chordData, songLinks, aliases }
     if (data.personal) {
       try {
@@ -116,6 +132,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       }
     }
     const ready = buildLibrary(songs, info.chordData, info.songLinks, info.aliases).filter((s) => s.chords).length
+    if (adding) {
+      const now = library.length
+      if (!confirm(`Found ${inFile} songs, ${songs.length - now} are new.\nAdd them? You'll have ${songs.length} songs, ${ready} with chords.`)) return
+      setPlaylistText(toCsv(songs))
+      return
+    }
     const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${library.length} songs)?`
     // Songs that only changed their name: move my marks / sheets / guitar choices to the new name (#53)
     const saved = new Set([marks, sheets, overrides].flatMap((x) => Object.keys(x)))
@@ -155,13 +177,14 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           streakWeeks={weekStreak(practiceDays, weekGoal)}
           weekGoal={weekGoal}
           goTo={goTo}
+          onImport={demo ? null : importPlaylist} // hidden in the demo (#46) – it has chords only for the sample songs
           onOpenSong={(song) => showSong(song, 'home')}
         />
       )
     }
 
     if (page === 'profile') {
-      return <MyProfile email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} />
+      return <MyProfile onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} />
     }
 
     if (page === 'chords') {
@@ -178,11 +201,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (page === 'playlist') {
       return (
         <MyPlaylist
+          key={playlistFilter}
+          startFilter={playlistFilter}
           library={library}
           knownChords={knownChords}
           marks={marks}
           setMarks={setMarks}
-          onImport={demo ? null : importPlaylist}
           onOpenSong={(song) => showSong(song, 'playlist')}
           goBack={goHome}
         />
@@ -240,8 +264,6 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           knownChords={knownChords}
           marks={marks}
           setMarks={setMarks}
-          sheets={sheets}
-          setSheets={setSheets}
           goBack={() => setPage(backTo)}
         />
       )
@@ -265,7 +287,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         </div>
       )}
       {screen}
-      <TabBar tab={tab} goTo={setPage} />
+      <TabBar tab={tab} goTo={goTo} />
     </div>
   )
 }
@@ -283,7 +305,6 @@ function savedSession() {
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
   const [ready, setReady] = useState(false) // cloud data copied to this device?
-  const [version, setVersion] = useState(0) // +1 = reload the app's data (new data came from the cloud)
   const [data, setData] = useState(null) // song data – loaded only after login (#45)
   const [dataError, setDataError] = useState(false)
   // Demo mode (#46): no login, sample songs, saved under "demo:..." on this device only.
@@ -336,7 +357,7 @@ function App() {
 
     // Back to the app (e.g. switched from another app on the phone) → get changes from other devices.
     const onVisible = () => {
-      if (document.visibilityState === 'visible') pullFromCloud().then((changed) => changed && setVersion((v) => v + 1))
+      if (document.visibilityState === 'visible') pullFromCloud() // the screens update by themselves (onSynced)
     }
     // Internet is back → send what was saved offline.
     const onOnline = () => sendPending()
@@ -365,7 +386,7 @@ function App() {
     )
   }
   if (!ready || !data) return <div className="page"><p className="muted">Loading your data…</p></div>
-  return <MainApp key={version} email={session.user.email} data={data} />
+  return <MainApp key={userId} email={session.user.email} data={data} />
 }
 
 export default App

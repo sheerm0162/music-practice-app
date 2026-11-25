@@ -33,6 +33,12 @@ export function parsePlaylist(text) {
   return songs
 }
 
+// Songs -> CSV text that parsePlaylist can read again (used after adding a second playlist, #71).
+export function toCsv(songs) {
+  const cell = (v) => '"' + (v || '').replace(/"/g, '""') + '"'
+  return ['Track name,Artist name,Genre,ISRC', ...songs.map((s) => [s.title, s.artist, s.genre, s.isrc].map(cell).join(','))].join('\n')
+}
+
 // CSV -> rows. Handles names in quotes: "Hello, Goodbye" and "Say ""Hi""".
 function parseCsv(text) {
   const rows = []

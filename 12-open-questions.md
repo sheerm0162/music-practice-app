@@ -1,5 +1,7 @@
 # Open questions for Sheer (saved 2026-11-25)
 
+**Answered 2026-11-25 (#59, #60):** 1 free · 2 no emails · 3 no · 5 not needed now · 11 no video / case study. **Order: friends → design → intro page.** Still open: use Chordonomicon for friends?
+
 **Answer first – Phase 4**
 1. **Personal/free or a business?** The open dataset Chordonomicon is licensed CC BY-NC 4.0 (non-commercial, credit needed). It also seems to be built mainly from Ultimate Guitar pages (secondary source). OK only for a free, non-commercial app – or skip it? My pick: ask for permission / check before using it with other users.
 2. **Ask Ultimate Guitar + Tab4u for permission?** Tab4u's terms aren't checked; UG's search is disallowed for automatic tools. My pick: yes, I draft the emails, Sheer sends.

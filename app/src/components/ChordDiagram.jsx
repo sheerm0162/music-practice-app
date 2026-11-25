@@ -1,6 +1,7 @@
 import Icon from './Icon.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { chordShapes, shapeTitle } from '../logic/diagrams.js'
+import { playShape, stopSound } from '../logic/sound.js'
 
 // Picture of the guitar neck for one chord (decision #26: we draw it ourselves, as SVG).
 // Strings go left (low E) → right (high e). Frets go top → bottom.
@@ -12,6 +13,7 @@ const LEFT = 25, TOP = 40, GAP_X = 20, GAP_Y = 28 // space between strings / fre
 export default function ChordDiagram({ chord }) {
   const shapes = chordShapes(chord)
   const [i, setI] = useState(0) // which shape (easiest = first)
+  useEffect(() => () => stopSound(), []) // leaving the chord stops the sound
 
   if (!shapes.length) {
     return (
@@ -66,6 +68,11 @@ export default function ChordDiagram({ chord }) {
           ) : null
         )}
       </svg>
+      {/* How this shape sounds (#77): all strings together, or string by string */}
+      <div className="row sound-row">
+        <button className="sound-btn" onClick={() => playShape(shape)}><Icon name="sound" size={18} /> Listen</button>
+        <button className="link-btn" onClick={() => playShape(shape, 0.5)}>One by one</button>
+      </div>
       {/* Title of this way to play it + ◀ ▶ to see the other ways */}
       <div className="row diagram-nav">
         {shapes.length > 1 && <button className="link-btn" aria-label="Previous shape" disabled={i === 0} onClick={() => setI(i - 1)}><Icon name="left" size={16} /></button>}

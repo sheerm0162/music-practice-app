@@ -1,4 +1,4 @@
-import { makePlan } from './logic/today.js'
+import { makePlan, planFits, planSteps } from './logic/today.js'
 import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
@@ -108,8 +108,15 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const today = dateStr()
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
-    if (hasChords && plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today))
-  }, [hasChords, today, plan?.date]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!hasChords) return
+    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today))
+    else if (!planFits(plan, library, knownChords)) {
+      // Too hard now → new songs, but what I already did today stays done
+      const fresh = makePlan(library, knownChords, marks, today, plan.done.includes('chord') ? plan.chord : null)
+      const ids = planSteps(fresh, library).map((s) => s.id)
+      setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id) && (id !== 'review' || fresh.review === plan.review)) })
+    }
+  }, [hasChords, library, knownChords, today, plan]) // eslint-disable-line react-hooks/exhaustive-deps
   const todayPlan = plan?.date === today ? plan : null
   function toggleStep(id, steps) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]

@@ -1,3 +1,5 @@
+import { resolveKey } from './match.js'
+
 // The "brain" of the app: reads the playlist and figures out
 // which songs you can play and which chord to learn next.
 
@@ -85,12 +87,13 @@ export function simplifyChord(chord) {
 // 2. Join the playlist with the chord data and the chord-page links we have.
 //    Songs without chord data get chords = null ("no chords yet").
 //    links = { "title|artist": { site, url } } from tools/find_links.py
-export function buildLibrary(playlist, chordData, links = {}) {
+//    aliases = other names of the same song (ISRC / cleaned name, match.js)
+export function buildLibrary(playlist, chordData, links = {}, aliases = {}) {
   const chordsByKey = new Map(
     chordData.songs.map((s) => [s.title + '|' + s.artist, s])
   )
   return playlist.map((song) => {
-    const key = song.title + '|' + song.artist
+    const key = resolveKey(song, (k) => chordsByKey.has(k) || k in links, aliases)
     const info = chordsByKey.get(key)
     const link = links[key] || {}
     const url = info?.url || link.url || null

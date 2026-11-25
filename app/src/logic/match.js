@@ -1,0 +1,81 @@
+// "Is this the same song?" (#53): 1. exact title + artist  2. same ISRC  3. same cleaned title + first artist.
+// Never by title alone. Live / remix / acoustic… stay different songs (their chords may differ).
+
+// Extra words that don't change the chords: "(Remastered 2009)", "[Explicit]", "- Mono", "(feat. X)"
+const SAFE = /^(?:(?:the )?(?:original|official)\s+)?(?:(?:single|album|stereo|mono)\s+(?:version|mix)|explicit|clean|mono|stereo|radio edit|deluxe(?: edition)?|bonus track|(?:\d{4}\s*)?(?:digital(?:ly)?\s*)?remaster(?:ed)?(?:\s*version)?(?:\s*\d{4})?|(?:feat\.?|ft\.?|featuring|with)\s.+)$/i
+
+const letters = (s) =>
+  s.normalize('NFKD').replace(/[̀-֑ͯ-ׇ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '')
+
+function cleanTitle(title) {
+  let t = title.trim()
+  // "(Original Single Version (2007 Remaster))" → two separate brackets
+  t = t.replace(/\(([^()]*)\(([^()]*)\)\s*\)/g, '($1) ($2)')
+  t = t.replace(/[([]([^()[\]]*)[)\]]/g, (all, inside) => (SAFE.test(inside.trim()) ? ' ' : all))
+  const dash = t.match(/^(.*\S)\s[-–]\s([^-–]+)$/)
+  if (dash && SAFE.test(dash[2].trim())) t = dash[1]
+  return t.trim()
+}
+
+const firstArtist = (artist) => artist.split(/\s*(?:,|;|&|\bfeat\.?\s|\bft\.?\s|\sx\s)\s*/i)[0].replace(/^the\s+/i, '')
+
+// "Gold Digger (feat. Jamie Foxx) [Explicit]" + "Kanye West" → "n:golddigger|kanyewest"
+export function cleanKey({ title, artist }) {
+  const t = letters(cleanTitle(title))
+  const a = letters(firstArtist(artist || ''))
+  return t && a ? `n:${t}|${a}` : null
+}
+
+// All the names we can ask about a song, best first.
+export function matchKeys(song) {
+  return [song.title + '|' + song.artist, song.isrc && 'isrc:' + song.isrc, cleanKey(song)].filter(Boolean)
+}
+
+// Other names of my songs: { "isrc:…" or "n:…": "title|artist" }
+export function buildAliases(keys, isrcs = {}) {
+  const aliases = {}
+  for (const key of keys) {
+    const cut = key.lastIndexOf('|')
+    const song = { title: key.slice(0, cut), artist: key.slice(cut + 1), isrc: isrcs[key] }
+    for (const alias of matchKeys(song).slice(1)) aliases[alias] ||= key // first one wins
+  }
+  return aliases
+}
+
+// The key of this song in our data (or its own key if we don't have it).
+export function resolveKey(song, has, aliases = {}) {
+  const [key, ...others] = matchKeys(song)
+  if (has(key)) return key
+  for (const a of others) if (aliases[a] && has(aliases[a])) return aliases[a]
+  return key
+}
+
+// New playlist: my saved songs (marks, sheets…) that now have another name → { oldKey: newKey }
+export function planRenames(savedKeys, oldSongs, newSongs) {
+  const newKeys = new Set(newSongs.map((s) => s.title + '|' + s.artist))
+  const old = new Map(oldSongs.map((s) => [s.title + '|' + s.artist, s]))
+  const byOther = {}
+  for (const s of newSongs) for (const k of matchKeys(s).slice(1)) byOther[k] ||= s.title + '|' + s.artist
+  const renames = {}
+  const gone = []
+  for (const key of savedKeys) {
+    if (newKeys.has(key)) continue
+    const cut = key.lastIndexOf('|')
+    const song = old.get(key) || { title: key.slice(0, cut), artist: key.slice(cut + 1) }
+    const to = matchKeys(song).slice(1).map((k) => byOther[k]).find(Boolean)
+    if (to) renames[key] = to
+    else gone.push(key)
+  }
+  return { renames, gone }
+}
+
+// Move saved items to the new names. Never overwrites something already saved under the new name.
+export function applyRenames(saved, renames) {
+  const out = { ...saved }
+  for (const [from, to] of Object.entries(renames)) {
+    if (!(from in out) || to in out) continue
+    out[to] = out[from]
+    delete out[from]
+  }
+  return out
+}

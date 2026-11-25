@@ -1,6 +1,7 @@
 import { supabase } from '../supabase.js'
 import { useState } from 'react'
 import { useCapoSetting } from '../settings.js'
+import { downloadMyData } from '../sync.js'
 import { uploadData, clearDataCache } from '../data.js'
 
 // My Profile: how I play (capo, level, guitar) + account + about.
@@ -85,6 +86,7 @@ export default function MyProfile({ email, demo, onExitDemo, level, setLevel, gu
         <div className="row">
           <span className="muted">{email}</span>
           <button className="link-btn" onClick={() => { clearDataCache(); supabase.auth.signOut() }}>Log out</button>
+          <button className="link-btn" onClick={downloadMyData}>⬇️ Download my data</button>
         </div>
       )}
 

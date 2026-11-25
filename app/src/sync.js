@@ -53,6 +53,17 @@ function readLocal(key) {
   }
 }
 
+// Backup: everything of mine that is saved on this device, as a file (Profile → Download my data).
+export function downloadMyData() {
+  const data = Object.fromEntries(SYNCED_KEYS.map((k) => [k, readLocal(k)]).filter(([, v]) => v !== undefined))
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `guitar-practice-backup-${new Date().toISOString().slice(0, 10)}.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 // ---- send one item to the cloud ----
 async function upload(key, value) {
   const { error } = await supabase

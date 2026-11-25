@@ -1,6 +1,7 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useContext } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
 import { parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
+import { planRenames, applyRenames, resolveKey } from './logic/match.js'
 import { usePersistentState, setStoragePrefix } from './storage.js'
 import { isDemo, startDemo, exitDemo, demoData, DEMO_PREFIX } from './demo.js'
 import Home from './pages/Home.jsx'
@@ -40,7 +41,8 @@ function MainApp({ email, data, demo, onExitDemo }) {
 function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const { defaultPlaylistText } = data
   const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
-  const { chordData, songLinks, guitarMarks } = data.personal ? found : data
+  const { chordData, songLinks, guitarMarks, aliases } = data.personal ? found : data
+  const { overrides, setOverrides } = useContext(GuitarContext)
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -87,11 +89,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const noPlaylist = !playlistText && !defaultPlaylistText
   const library = useMemo(
     () =>
-      (noPlaylist ? [] : buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks)).map((s) => {
-        const mark = guitarMarks[s.title + '|' + s.artist] // checked guitar mark (#49)
+      (noPlaylist ? [] : buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks, aliases)).map((s) => {
+        const mark = guitarMarks[resolveKey(s, (k) => k in guitarMarks, aliases)] // checked guitar mark (#49)
         return mark ? { ...s, guitarMark: mark } : s
       }),
-    [noPlaylist, playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks]
+    [noPlaylist, playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks, aliases]
   )
 
   async function importPlaylist(text) {
@@ -104,7 +106,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return
     }
     // Show what's inside before replacing the playlist (marks stay saved).
-    let info = { chordData, songLinks }
+    let info = { chordData, songLinks, aliases }
     if (data.personal) {
       try {
         info = await lookupSongs(songs)
@@ -113,9 +115,23 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         return
       }
     }
-    const ready = buildLibrary(songs, info.chordData, info.songLinks).filter((s) => s.chords).length
+    const ready = buildLibrary(songs, info.chordData, info.songLinks, info.aliases).filter((s) => s.chords).length
     const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${library.length} songs)?`
-    if (confirm(`Found ${songs.length} songs, ${ready} with chords.\n${question}`)) setPlaylistText(text)
+    // Songs that only changed their name: move my marks / sheets / guitar choices to the new name (#53)
+    const saved = new Set([marks, sheets, overrides].flatMap((x) => Object.keys(x)))
+    const old = library.map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
+    const { renames, gone } = planRenames(saved, old, songs)
+    const list = Object.entries(renames)
+    let more = ''
+    if (list.length) more += `\n\n${list.length} of your marked songs have a new name – their marks will move:\n` + list.slice(0, 8).map(([f, t]) => `• ${f.replace('|', ' – ')} → ${t.replace('|', ' – ')}`).join('\n') + (list.length > 8 ? '\n…' : '')
+    if (gone.length) more += `\n\n${gone.length} marked songs aren't in this file (their marks are kept).`
+    if (!confirm(`Found ${songs.length} songs, ${ready} with chords.\n${question}${more}`)) return
+    if (list.length) {
+      setMarks(applyRenames(marks, renames))
+      setSheets(applyRenames(sheets, renames))
+      setOverrides(applyRenames(overrides, renames))
+    }
+    setPlaylistText(text)
   }
 
   const goHome = () => setPage('home')

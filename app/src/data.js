@@ -5,6 +5,7 @@
 // On my computer (npm run dev): read straight from the ../data folder (so 🔧 Fix link changes show at once),
 //   and the "Upload data" button in My Profile sends the files to the cloud.
 import { supabase } from './supabase.js'
+import { buildAliases, matchKeys } from './logic/match.js'
 
 const CACHE = 'appDataCache' // device copy of the cloud data
 const LOOKUP = 'songLookupCache' // device copy of the chords found for my own playlist (#61)
@@ -12,13 +13,14 @@ const LOOKUP = 'songLookupCache' // device copy of the chords found for my own p
 // Read the files from ../data. Only exists under `npm run dev` – the online build has no data inside.
 async function localFiles() {
   if (import.meta.env.DEV) {
-    const [playlist, manualChords, autoChords, foundLinks, linkFixes, guitarMarks] = await Promise.all([
+    const [playlist, manualChords, autoChords, foundLinks, linkFixes, guitarMarks, isrcs] = await Promise.all([
       import('../../data/playlist.txt?raw'),
       import('../../data/song-chords.json'), // 40 songs done by hand
       import('../../data/song-chords-auto.json'), // chord names read from the linked pages (tools/fetch_chords.py)
       import('../../data/song-links.json'), // chord-page links for all songs (tools/find_links.py)
       import('../../data/link-fixes.json'), // links fixed by hand ("Fix link" button)
       import('../../data/guitar-marks.json'), // recommended guitar per song (tools/guitar_marks.py, #49)
+      import('../../data/isrc.json'), // recording code per song (tools/add_isrc.mjs, #53)
     ])
     return {
       playlist: playlist.default,
@@ -27,6 +29,7 @@ async function localFiles() {
       foundLinks: foundLinks.default,
       linkFixes: linkFixes.default,
       guitarMarks: guitarMarks.default,
+      isrcs: isrcs.default,
     }
   }
   return null
@@ -34,7 +37,7 @@ async function localFiles() {
 
 // Turn the 5 files into what the app uses.
 // Order of trust: links you fixed > hand-made chords > auto chords.
-export function buildData({ playlist, manualChords, autoChords, foundLinks, linkFixes, guitarMarks = {} }) {
+export function buildData({ playlist, manualChords, autoChords, foundLinks, linkFixes, guitarMarks = {}, isrcs = {} }) {
   const fixedSongs = Object.entries(linkFixes).map(([key, fix]) => {
     const [title, artist] = key.split('|')
     return { title, artist, ...fix, fixed: true }
@@ -53,7 +56,8 @@ export function buildData({ playlist, manualChords, autoChords, foundLinks, link
   const songLinks = { ...foundLinks }
   for (const [key, fix] of Object.entries(linkFixes)) songLinks[key] = { site: fix.site, url: fix.url }
 
-  return { defaultPlaylistText: playlist, chordData, songLinks, guitarMarks }
+  const aliases = buildAliases(new Set([...chordData.songs.map((s) => s.title + '|' + s.artist), ...Object.keys(songLinks)]), isrcs)
+  return { defaultPlaylistText: playlist, chordData, songLinks, guitarMarks, aliases, isrcs }
 }
 
 function readCache() {
@@ -130,12 +134,19 @@ function fromRows(rows) {
 }
 
 export async function lookupSongs(songs) {
-  const keys = songs.map((s) => s.title + '|' + s.artist)
-  const rows = {}
+  const keys = [...new Set(songs.flatMap(matchKeys))] // exact name, ISRC, cleaned name
+  const found = {}
   for (let i = 0; i < keys.length; i += 500) {
     const { data, error } = await supabase.rpc('lookup_songs', { keys: keys.slice(i, i + 500) })
     if (error) throw error
-    for (const row of data) rows[row.key] = row.content
+    for (const row of data) found[row.key] = row.content
+  }
+  // Keep the answer under MY song's name. Best match that has chords wins (else a link only).
+  const rows = {}
+  for (const song of songs) {
+    const hits = matchKeys(song).map((k) => found[k]).filter(Boolean)
+    const best = hits.find((c) => c.chords) || hits[0]
+    if (best) rows[song.title + '|' + song.artist] = best
   }
   return { rows, ...fromRows(rows) }
 }
@@ -150,7 +161,7 @@ export function saveLookup(rows) {
 
 // My files → one row per song for the shared chord list.
 export function sharedRows(files) {
-  const { chordData, songLinks, guitarMarks } = buildData(files)
+  const { chordData, songLinks, guitarMarks, aliases } = buildData(files)
   const rows = {}
   for (const { title, artist, chords, capo, difficulty, url, site } of chordData.songs) {
     rows[title + '|' + artist] = { chords, capo, difficulty, url, site }
@@ -159,6 +170,8 @@ export function sharedRows(files) {
     if (l.url) (rows[key] ||= {}).link = { site: l.site, url: l.url, cover: l.cover, matchedArtist: l.matchedArtist }
   }
   for (const [key, m] of Object.entries(guitarMarks)) (rows[key] ||= {}).guitarMark = m
+  // The same song under its other names (ISRC / cleaned name)
+  for (const [alias, key] of Object.entries(aliases)) if (rows[key]) rows[alias] = rows[key]
   return rows
 }
 

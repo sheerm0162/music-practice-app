@@ -41,7 +41,7 @@ export default function Login({ onDemo, join = false }) {
     <div className="page login">
       <header className="hero hero-violet login-hero">
         <Mascot mood="happy" color="pink" size={96} />
-        <h1>Guitar Practice</h1>
+        <h1>Play Your List</h1>
         <span className="streak-sub">Play the songs you love, one chord at a time</span>
       </header>
 

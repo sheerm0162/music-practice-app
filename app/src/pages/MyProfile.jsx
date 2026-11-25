@@ -119,7 +119,7 @@ export default function MyProfile({ firstName, onImport, email, demo, onExitDemo
 
       <h3>About</h3>
       <p className="muted small">
-        Guitar Practice v0.5 · Chord diagrams:{' '}
+        Play Your List v0.5 · Chord diagrams:{' '}
         <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
         Chord pages: Tab4u (shown in the app) / Ultimate Guitar (links)
       </p>

@@ -1,6 +1,6 @@
 {
-  "name": "Guitar Practice",
-  "short_name": "Guitar",
+  "name": "Play Your List",
+  "short_name": "Play Your List",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

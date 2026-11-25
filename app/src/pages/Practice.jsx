@@ -37,16 +37,13 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
 
       {best && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
-          <div className="row">
-            <span className="card-col grow">
-              <span className="pick-line">
-                <span className="card-kicker">Next chord to learn</span>
-                <ChordPick chord={best.chord} size={46} /><span className="sr-only">{best.chord}</span>
-              </span>
-              <b className="pick-big">Unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}</b>
-              {best.wish > 0 && <span className="streak-sub">{best.wish} from your wishlist</span>}
-              <span className="one-line" dir="auto">{best.songs.map((x) => x.title).slice(0, 3).join(' · ')}</span>
+          <div className="row pick-row">
+            <span className="card-col pick-text">
+              <b>Next chord to learn</b>
+              <span>Unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}{best.wish > 0 && ` · ${best.wish} wishlist`}</span>
             </span>
+            <ChordPick chord={best.chord} size={42} /><span className="sr-only">{best.chord}</span>
+            <span className="grow" />
             <Icon name="right" size={20} />
           </div>
         </button>

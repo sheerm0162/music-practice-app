@@ -27,21 +27,21 @@ import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
-function MainApp({ email, data, demo, onExitDemo }) {
+function MainApp({ email, signUpName, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
+        <MainAppInner email={email} signUpName={signUpName} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
   )
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
+function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGuitar }) {
   const { defaultPlaylistText } = data
   const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
   const { chordData, songLinks, guitarMarks, aliases } = data.personal ? found : data
@@ -65,7 +65,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
   const [plan, setPlan] = usePersistentState('todayPlan', null) // today's practice (#74)
-  const [firstName, setFirstName] = usePersistentState('firstName', '') // only for "Hi …!" in My Profile (#92)
+  const [firstName, setFirstName] = usePersistentState('firstName', '') // for "Hi …!" in My Profile (#92)
+  // The name comes from the sign-up page (#98). Accounts from before it: Sheer's is set once from their computer.
+  useEffect(() => {
+    const name = signUpName || (import.meta.env.DEV && email?.startsWith('sheer') ? 'Sheer' : '')
+    if (!firstName && name) setFirstName(name)
+  }, [firstName, signUpName, email]) // eslint-disable-line react-hooks/exhaustive-deps
   const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
 
   function showSong(song, from) {
@@ -215,7 +220,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile firstName={firstName} setFirstName={setFirstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
+      return <MyProfile firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
     }
 
     if (page === 'chords') {
@@ -433,7 +438,7 @@ function App() {
     )
   }
   if (!ready || !data) return <div className="page"><p className="muted">Loading your data…</p></div>
-  return <MainApp key={userId} email={session.user.email} data={data} />
+  return <MainApp key={userId} email={session.user.email} signUpName={session.user.user_metadata?.first_name} data={data} />
 }
 
 export default App

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { playableSongs, nextChordsToLearn, songKey } from '../logic/songs.js'
 import { ChordPick } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
-import SongRow from '../components/SongRow.jsx'
+import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 import { playableWithCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
 
@@ -16,9 +16,10 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
   // Also songs I can play with a capo (v0.4) – after the no-capo ones of the same level.
   const { useCapo } = useCapoSetting()
   const capoSongs = new Set(useCapo ? playableWithCapo(library, knownChords) : [])
+  const isWish = (s) => stageOf(marks[songKey(s)]) === 'wish' // my wishlist comes first (#95)
   const recommended = [...playableSongs(library, knownChords), ...capoSongs]
     .filter((s) => !['known', 'learning'].includes(stageOf(marks[songKey(s)])))
-    .sort((a, b) => (LEVEL[a.difficulty] || 9) - (LEVEL[b.difficulty] || 9) || capoSongs.has(a) - capoSongs.has(b))
+    .sort((a, b) => isWish(b) - isWish(a) || (LEVEL[a.difficulty] || 9) - (LEVEL[b.difficulty] || 9) || capoSongs.has(a) - capoSongs.has(b))
 
   // Songs I marked "I know this song".
   const knownSongs = library.filter((s) => (marks[songKey(s)] || {}).known)
@@ -26,7 +27,7 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
   const learningSongs = library.filter((s) => stageOf(marks[songKey(s)]) === 'learning')
 
   const [tab, setTab] = useState('new') // 'new' or 'known'
-  const best = nextChordsToLearn(library, knownChords)[0]
+  const best = nextChordsToLearn(library, knownChords, marks)[0]
 
   return (
     <div className="page">
@@ -39,7 +40,8 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
           <div className="row">
             <ChordPick chord={best.chord} size={60} />
             <span className="card-col grow">
-              <b><span className="sr-only">{best.chord}</span> unlocks {best.songs.length} {best.songs.length === 1 ? 'song' : 'songs'}</b>
+              <b><span className="sr-only">{best.chord}</span> unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}</b>
+              {best.wish > 0 && <span className="one-line">{best.wish} from your wishlist</span>}
               <span className="one-line" dir="auto">{best.songs.map((x) => x.title).slice(0, 3).join(' · ')}</span>
             </span>
             <Icon name="right" size={20} />
@@ -78,7 +80,7 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
           <p className="muted">No new songs yet – learn the chord above to unlock more!</p>
         ) : (
           <>
-            <p className="muted">New songs you can play now (easiest first).</p>
+            <p className="muted">New songs you can play now – your wishlist first, then the easiest.</p>
             <ul className="song-list">
               {recommended.map((song) => (
                 <SongRow key={songKey(song)} song={song} knownChords={knownChords} marks={marks} setMarks={setMarks} onOpenSong={onOpenSong} />
@@ -90,7 +92,7 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
 
       {tab === 'learning' && (
         learningSongs.length === 0 ? (
-          <p className="muted">Nothing here yet. Swipe a song left to start learning it.</p>
+          <p className="muted">Nothing here yet. To start learning a song: {SWIPE_HELP}.</p>
         ) : (
           <ul className="song-list">
             {learningSongs.map((song) => (

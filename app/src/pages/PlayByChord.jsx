@@ -13,7 +13,7 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
 
   const allChords = [...new Set(library.flatMap((s) => s.chords || []))].sort()
   const newChords = allChords.filter((c) => !knownChords.includes(c))
-  const unlocks = nextChordsToLearn(library, knownChords).slice(0, 5)
+  const unlocks = nextChordsToLearn(library, knownChords, marks).slice(0, 5)
   const isNew = chord && !knownChords.includes(chord)
   const songs = chord ? songsWithChord(library, chord, knownChords) : []
 

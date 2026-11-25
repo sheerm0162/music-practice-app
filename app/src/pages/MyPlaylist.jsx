@@ -5,7 +5,7 @@ import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
 import { Record } from '../components/Art.jsx'
-import SongRow from '../components/SongRow.jsx'
+import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 
 // More filters (all songs / can play / not yet / no chords = the colored numbers on top, #84).
 const FILTERS = [
@@ -87,7 +87,7 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <p className="muted small">{shown.length} shown · swipe a song right = Learned, left = Learning</p>
+      <p className="muted small">{shown.length} shown · {SWIPE_HELP}</p>
 
       <ul className="song-list">
         {shown.slice(0, 200).map((song) => (

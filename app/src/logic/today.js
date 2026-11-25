@@ -1,6 +1,8 @@
-// Today's practice (#74): 1 new chord + 2 songs + 1 review. Picked once a day, so it doesn't change while you practice.
-import { nextChordsToLearn, playableSongs, songKey } from './songs.js'
+// Today's practice (#74): 1 new chord + 2 new songs. Picked once a day, so it doesn't change while you practice.
+import { nextChordsToLearn, playableSongs, songKey, isStarted } from './songs.js'
 import { stageOf } from './songbook.js'
+
+const PLAN_VERSION = 2 // a plan made by older rules is made again
 
 // Another song every day, the same all day.
 function pickByDay(list, date, skip = 0) {
@@ -13,14 +15,13 @@ function pickByDay(list, date, skip = 0) {
 // keepChord = today's chord was already practiced, don't swap it.
 export function makePlan(library, knownChords, marks, date, keepChord = null) {
   const stage = (s) => stageOf(marks[songKey(s)])
-  const open = library.filter((s) => stage(s) !== 'known')
-  const next = nextChordsToLearn(open, knownChords)[0] || nextChordsToLearn(library, knownChords)[0]
+  const next = nextChordsToLearn(library, knownChords, marks)[0]
   const chord = keepChord || next?.chord || null
-  const ready = playableSongs(library, chord ? [...knownChords, chord] : knownChords)
-  // Songs with the new chord first; inside each group: Learning → Want to learn → the rest.
+  const ready = playableSongs(library, chord ? [...knownChords, chord] : knownChords).filter((s) => !isStarted(marks, s))
+  // New songs only (#95): wishlist + the new chord → wishlist → the new chord → the rest.
   const groups = []
-  for (const hasNew of [true, false]) {
-    for (const st of ['learning', 'wish', null]) {
+  for (const st of ['wish', null]) {
+    for (const hasNew of [true, false]) {
       groups.push(ready.filter((s) => s.chords.includes(chord) === hasNew && stage(s) === st))
     }
   }
@@ -32,20 +33,19 @@ export function makePlan(library, knownChords, marks, date, keepChord = null) {
       songs.push(s)
     }
   }
-  const review = pickByDay(ready.filter((s) => stage(s) === 'known'), date)
   return {
+    v: PLAN_VERSION,
     date,
     chord,
     songs: songs.map(songKey),
-    review: review ? songKey(review) : null,
     done: [],
   }
 }
 
 // Is a saved plan still realistic? (My chords can change after it was made, or arrive later from another device.)
 export function planFits(plan, library, knownChords) {
-  const keys = [...plan.songs, plan.review].filter(Boolean)
-  const songs = library.filter((s) => keys.includes(songKey(s)))
+  if (plan.v !== PLAN_VERSION) return false
+  const songs = library.filter((s) => plan.songs.includes(songKey(s)))
   return playableSongs(songs, plan.chord ? [...knownChords, plan.chord] : knownChords).length === songs.length
 }
 
@@ -55,6 +55,5 @@ export function planSteps(plan, library) {
   const steps = []
   if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: 'New chord' })
   for (const key of plan.songs) if (song(key)) steps.push({ id: 'song:' + key, kind: 'song', song: song(key), title: song(key).title, label: song(key).chords?.includes(plan.chord) ? `Play – with ${plan.chord}` : 'Play' })
-  if (plan.review && song(plan.review)) steps.push({ id: 'review', kind: 'song', song: song(plan.review), title: song(plan.review).title, label: 'Review' })
   return steps
 }

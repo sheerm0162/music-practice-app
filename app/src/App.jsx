@@ -115,7 +115,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       // Too hard now → new songs, but what I already did today stays done
       const fresh = makePlan(library, knownChords, marks, today, plan.done.includes('chord') ? plan.chord : null)
       const ids = planSteps(fresh, library).map((s) => s.id)
-      setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id) && (id !== 'review' || fresh.review === plan.review)) })
+      setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id)) })
     }
   }, [hasChords, library, knownChords, today, plan]) // eslint-disable-line react-hooks/exhaustive-deps
   const todayPlan = plan?.date === today ? plan : null

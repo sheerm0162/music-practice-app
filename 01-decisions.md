@@ -97,3 +97,5 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 91 | 2026-11-25 | Learned effect calmer: thin gold circle + check, two quiet rings (replaces check + music notes) | Sheer: less childish. TEST on localhost |
 | 92 | 2026-11-25 | **First name** field in Profile (synced `firstName`, optional) → "Hi <name>!" on the Profile card; not guessed from the email | Sheer. TEST on localhost |
 | 93 | 2026-11-25 | Next-chord card: the pick is bigger, on the left and centered against both text lines (replaces the layout of #89) | Sheer: locate better. TEST on localhost |
+| 94 | 2026-11-25 | **Touch screens: no star; swipe left = Wishlist (again = remove), long swipe left = Learning, right = Learned.** Wishlist songs get a tag. Computer stays as it was (star) | Sheer asked for the iPhone; iPad / Android get it too. TEST on localhost |
+| 95 | 2026-11-25 | **Suggestions: never songs that are Learning / Learned; wishlist first.** Next chord score = new songs it unlocks + 10 per wishlist song unlocked + 2 per wishlist song that also needs other chords. Today's practice = 1 chord + 2 new songs (Review removed) | Sheer. TEST on localhost |

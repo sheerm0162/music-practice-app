@@ -1,8 +1,10 @@
+import { stageOf } from '../logic/songbook.js'
 import { confetti } from '../celebrate.js'
-import { playableSongs, missingChords, nextChordsToLearn, songKey } from '../logic/songs.js'
+import { playableSongs, missingChords, nextChordsToLearn, songKey, isStarted } from '../logic/songs.js'
 import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
+import { TOUCH } from '../components/SongRow.jsx'
 import PlaylistImport from '../components/PlaylistImport.jsx'
 import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
@@ -31,16 +33,20 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
   }
 
   // 3. The one chord that unlocks the most songs
-  const next = nextChordsToLearn(library, knownChords)[0]
+  const next = nextChordsToLearn(library, knownChords, marks)[0]
 
   // 4. Songs only ONE chord away (as written; skip songs already playable with capo if the switch is on)
+  //    New songs only, my wishlist first (#95)
+  const stage = (s) => stageOf(marks[songKey(s)])
   const almost = library
     .filter((s) => {
+      if (isStarted(marks, s)) return false
       const miss = missingChords(s, knownChords)
       if (!miss || miss.length !== 1) return false
       if (useCapo && bestCapo(s, knownChords)?.missing.length === 0) return false
       return true
     })
+    .sort((a, b) => (stage(b) === 'wish') - (stage(a) === 'wish'))
     .slice(0, 3)
 
   // 5. Wishlist
@@ -114,6 +120,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
             <span className="card-col grow">
               <span className="card-kicker">Next chord to learn</span>
               <b><span className="sr-only">{next.chord}</span> unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</b>
+              {next.wish > 0 && <span className="streak-sub">{next.wish} from your wishlist</span>}
             </span>
             <Icon name="right" size={20} />
           </div>
@@ -140,7 +147,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
           <span className="card-col grow">
             <span className="card-kicker">Wishlist</span>
             <b>{wish.length === 0 ? 'Songs to learn next' : `${wish.length} ${wish.length === 1 ? 'song' : 'songs'} to learn`}</b>
-            <span className="streak-sub">{wish.length === 0 ? 'Tap the star on a song you want to learn.' : `You can play ${wishCanPlay} of them now`}</span>
+            <span className="streak-sub">{wish.length === 0 ? TOUCH ? 'Swipe a song left to add it.' : 'Tap the star on a song you want to learn.' : `You can play ${wishCanPlay} of them now`}</span>
           </span>
         </button>
         {wish.slice(0, 3).map((s) => (

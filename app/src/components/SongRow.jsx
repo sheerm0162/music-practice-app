@@ -10,9 +10,26 @@ import Icon from './Icon.jsx'
 
 const MAX_CHIPS = 6
 const SWIPE = 84 // how far (px) counts as a swipe
+const LONG = 170 // a long swipe (phones, to the left)
+
+// Phones + tablets (touch): no star – swipe left = Wishlist, a longer swipe left = Learning (#94).
+export const TOUCH = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+const ACTIONS = {
+  known: { icon: 'check', label: 'Learned', toast: 'Learned!' },
+  learning: { icon: 'book', label: 'Learning', toast: 'Moved to Learning' },
+  wish: { icon: 'star', label: 'Wishlist', toast: 'Added to your wishlist' },
+  unwish: { icon: 'star', label: 'Remove', toast: 'Removed from your wishlist' },
+}
+function swipeAction(mx, stage) {
+  if (mx > 0) return 'known'
+  if (!TOUCH || mx <= -LONG) return 'learning'
+  return stage === 'wish' ? 'unwish' : 'wish'
+}
 
 // One song in a list: status, name, chord tags (missing = red), play button, songbook star.
-// Swipe right = Learned, swipe left = Learning (#73). Same choices are on the song page.
+// Swipe right = Learned. Swipe left = Learning (computer) / Wishlist (touch). Same choices are on the song page.
+export const SWIPE_HELP = TOUCH ? 'swipe right = Learned, left = Wishlist, long left = Learning' : 'swipe right = Learned, left = Learning'
+
 export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong }) {
   const key = songKey(song)
   const stage = stageOf(marks[key])
@@ -37,14 +54,14 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
   const justSwiped = useRef(false)
 
   function setStage(next, e) {
-    if (next === stage) return toast(next === 'known' ? 'Already learned' : 'Already in Learning')
+    if (next === stage) return toast('Already in ' + ACTIONS[next].label)
     const before = marks[key]
-    setMarks((m) => withStage(m, key, next))
+    setMarks((m) => withStage(m, key, next === 'unwish' ? null : next))
     if (next === 'known') {
       const r = e.currentTarget.getBoundingClientRect()
       learned(r.left + r.width / 2, r.top + r.height / 2)
     }
-    toast(next === 'known' ? 'Learned!' : 'Moved to Learning', () => setMarks((m) => ({ ...m, [key]: before || {} })))
+    toast(ACTIONS[next].toast, () => setMarks((m) => ({ ...m, [key]: before || {} })))
   }
   function down(e) {
     if (e.button > 0) return
@@ -62,7 +79,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
       d.on = true
       e.currentTarget.setPointerCapture(e.pointerId)
     }
-    setDx(Math.max(-130, Math.min(130, mx)))
+    setDx(Math.max(TOUCH ? -220 : -130, Math.min(130, mx)))
   }
   function up(e) {
     const d = drag.current
@@ -72,7 +89,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
     setTimeout(() => (justSwiped.current = false), 350)
     const mx = e.clientX - d.x
     setDx(0)
-    if (e.type === 'pointerup' && Math.abs(mx) >= SWIPE) setStage(mx > 0 ? 'known' : 'learning', e)
+    if (e.type === 'pointerup' && Math.abs(mx) >= SWIPE) setStage(swipeAction(mx, stage), e)
   }
   // A swipe must not also open the song.
   function stopClick(e) {
@@ -82,12 +99,14 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
     e.stopPropagation()
   }
 
+  const action = dx === 0 ? null : swipeAction(dx, stage)
+
   return (
-    <li className={'song-swipe' + (dx > 0 ? ' to-known' : dx < 0 ? ' to-learning' : '') + (Math.abs(dx) >= SWIPE ? ' ready' : '')}
+    <li className={'song-swipe' + (action ? ' to-' + action + (dx < 0 ? ' to-left' : '') : '') + (Math.abs(dx) >= SWIPE ? ' ready' : '')}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={stopClick}>
       {dx !== 0 && (
         <span className="swipe-hint">
-          <Icon name={dx > 0 ? 'check' : 'book'} size={20} /> {dx > 0 ? 'Learned' : 'Learning'}
+          <Icon name={ACTIONS[action].icon} size={20} /> {ACTIONS[action].label}
         </span>
       )}
       <div className={'song-row ' + status} style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}>
@@ -102,7 +121,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
             {status === 'none' && ' · no chords yet'}
             {showGuitar && <span className="guitar-tag" title={guitarMark(rec.type)}> · <Icon name={rec.type === 'electric' ? 'bolt' : 'guitar'} size={12} /> {rec.type}</span>}
           </span>
-          {stage && stage !== 'wish' && <span className={'stage-tag ' + stage}>{stage === 'known' ? 'Learned' : 'Learning'}</span>}
+          {stage && (TOUCH || stage !== 'wish') && <span className={'stage-tag ' + stage}>{ACTIONS[stage].label}</span>}
           {song.chords && (
             <div className="chip-row">
               {withCapo && <span className="chip capo">Capo {capo.capo}</span>}
@@ -113,7 +132,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
             </div>
           )}
         </div>
-        {(!stage || stage === 'wish') && (
+        {!TOUCH && (!stage || stage === 'wish') && (
           <button className={stage ? 'star-btn on' : 'star-btn'} aria-pressed={!!stage} aria-label="Want to learn (wishlist)" title="Wishlist"
             onClick={() => setMarks((m) => withStage(m, key, stage ? null : 'wish'))}>
             <Icon name="star" size={22} fill={!!stage} />

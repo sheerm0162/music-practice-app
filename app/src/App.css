@@ -334,7 +334,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .song-swipe.to-known { background: linear-gradient(135deg, #ffd75e, #ff9a2e); }
 .song-swipe.to-learning { background: linear-gradient(135deg, var(--blue-2), var(--blue)); }
 .swipe-hint { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 800; color: #5a2a00; opacity: 0.6; }
-.to-learning .swipe-hint { justify-content: flex-end; color: #fff; }
+.song-swipe.to-wish, .song-swipe.to-unwish { background: linear-gradient(120deg, #2b2547, #4a3a6b); }
+.to-left .swipe-hint { justify-content: flex-end; color: #fff; }
+.to-wish .swipe-hint { color: #e9cf95; }
 .ready .swipe-hint { opacity: 1; }
 .song-row { position: relative; background: var(--soft); border: none; border-radius: 20px; padding: 14px; transition: transform 0.25s; }
 .song-title { font-weight: 800; }
@@ -345,6 +347,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .song-row .chip.capo { background: var(--accent); }
 .stage-tag { align-self: flex-start; margin-top: 4px; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 800; }
 .stage-tag.known { background: #ffe3a6; color: #7a4a00; }
+.stage-tag.wish { background: #2b2547; color: #e9cf95; }
 .stage-tag.learning { background: #dfe6ff; color: #2f4fc4; }
 .star-btn { background: none; border: none; padding: 8px 4px; color: var(--muted); cursor: pointer; line-height: 0; }
 .star-btn.on { color: #ffb52e; }

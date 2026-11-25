@@ -1,3 +1,4 @@
+import { stageOf } from './songbook.js'
 import { resolveKey } from './match.js'
 
 // The "brain" of the app: reads the playlist and figures out
@@ -144,21 +145,31 @@ export function playableSongs(library, knownChords) {
   return library.filter((s) => s.chords && missingChords(s, knownChords).length === 0)
 }
 
+// Already learning or learned → never suggested as a new song (#95).
+export function isStarted(marks, song) {
+  return ['known', 'learning'].includes(stageOf(marks[songKey(song)]))
+}
+
 // 4. Next chord to learn: for each chord I don't know, count how many
-//    songs I could play if I learned ONLY that chord.
-export function nextChordsToLearn(library, knownChords) {
+//    NEW songs I could play if I learned ONLY that chord.
+//    My wishlist counts more: +10 for a wishlist song it unlocks, +2 for one that also needs other chords.
+export function nextChordsToLearn(library, knownChords, marks = {}) {
   const unlocks = new Map()
+  const wishUses = new Map() // chord → wishlist songs that need it and more chords
   for (const song of library) {
+    if (isStarted(marks, song)) continue
     const missing = missingChords(song, knownChords)
-    if (missing && missing.length === 1) {
-      const chord = missing[0]
-      if (!unlocks.has(chord)) unlocks.set(chord, [])
-      unlocks.get(chord).push(song)
-    }
+    if (!missing || missing.length === 0) continue
+    const wish = stageOf(marks[songKey(song)]) === 'wish'
+    if (missing.length === 1) {
+      const u = unlocks.get(missing[0]) || { chord: missing[0], songs: [], wish: 0 }
+      u.songs.push(song)
+      if (wish) u.wish++
+      unlocks.set(missing[0], u)
+    } else if (wish) for (const c of missing) wishUses.set(c, (wishUses.get(c) || 0) + 1)
   }
-  return [...unlocks.entries()]
-    .map(([chord, songs]) => ({ chord, songs }))
-    .sort((a, b) => b.songs.length - a.songs.length)
+  const score = (u) => u.songs.length + 10 * u.wish + 2 * (wishUses.get(u.chord) || 0)
+  return [...unlocks.values()].sort((a, b) => score(b) - score(a))
 }
 
 // 5. Songs that use a specific chord. Songs with fewer missing chords come first.

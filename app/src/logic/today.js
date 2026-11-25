@@ -124,6 +124,7 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
 // Is a saved plan still right? (My chords can change after it was made, or arrive later from another device.)
 export function planFits(plan, library, knownChords) {
   if (plan.v !== PLAN_VERSION) return false
+  if (plan.weekSongs?.length && !plan.weekPicked) return false // made by the older rule (songs picked for me) → choose first (#120)
   const week = weekNow(plan.learn, plan.date, knownChords)
   if (week && plan.chord !== (plan.learn.date === plan.date ? plan.learn.chord : null)) return false
   const extra = week ? plan.learn.chord : plan.chord
@@ -139,11 +140,11 @@ export function planSteps(plan, library) {
   if (plan.quiz?.see) steps.push({ id: 'quiz-see', kind: 'quiz', mode: 'see', label: 'See quiz', title: 'Which chord is this?' })
   if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
   if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord this week' })
-  if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: `Goal · a song with ${plan.weekChord}`, title: 'Choose your songs' })
+  if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: "This week's goal", title: `Play a song with ${plan.weekChord}` })
   if (plan.change) steps.push({ id: 'changes', kind: 'changes', pair: plan.change, title: plan.change.join(' ↔ '), label: `Chord changes · ${CHANGE_GOAL} changes` })
   for (const key of plan.songs) {
     const s = song(key)
-    if (s) steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: plan.weekSongs?.includes(key) ? `This week's song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length} · ${plan.weekChord}` : s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })
+    if (s) steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: plan.weekSongs?.includes(key) ? `This week's goal · song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length}` : s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })
   }
   return steps
 }

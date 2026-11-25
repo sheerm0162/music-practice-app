@@ -1,4 +1,3 @@
-import TodayCard from '../components/TodayCard.jsx'
 import { confetti } from '../celebrate.js'
 import { playableSongs, missingChords, nextChordsToLearn, songKey } from '../logic/songs.js'
 import { playableWithCapo, bestCapo } from '../logic/capo.js'
@@ -8,7 +7,7 @@ import PlaylistImport from '../components/PlaylistImport.jsx'
 import Mascot from '../components/Mascot.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
-export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport, plan, onToggleStep }) {
+export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
   const { useCapo } = useCapoSetting()
   const canPlayNow = playableSongs(library, knownChords)
   const withCapo = useCapo ? playableWithCapo(library, knownChords).length : 0 // playable only with a capo (v0.4)
@@ -71,8 +70,6 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
         </span>
         <BigFlame number={streakWeeks} />
       </button>
-
-      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} />
 
       {/* 1. This week */}
       <section className="color-card pink">

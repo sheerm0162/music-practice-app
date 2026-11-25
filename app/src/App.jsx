@@ -197,8 +197,6 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           streakWeeks={weekStreak(practiceDays, weekGoal)}
           weekGoal={weekGoal}
           goTo={goTo}
-          plan={todayPlan}
-          onToggleStep={toggleStep}
           onImport={demo ? null : importPlaylist} // hidden in the demo (#46) – it has chords only for the sample songs
           onOpenSong={(song) => showSong(song, 'home')}
         />

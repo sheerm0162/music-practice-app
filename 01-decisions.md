@@ -90,3 +90,4 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 84 | 2026-11-25 | **Design 3: every page starts with a colorful top card** like the streak card (`components/Hero.jsx`, own drawings in `components/Art.jsx`). Playlist: total / can play / not yet / no chords as colored numbers that also filter. Orange card: guitar pick with the chord name. Wishlist: night sky + first 3 songs. Calendar, Profile in panels | Sheer loved the streak card. TEST on localhost |
 | 85 | 2026-11-25 | Chords page opens on **See how to play** (was Mark I know) | Sheer. TEST on localhost |
 | 86 | 2026-11-25 | Wishlist card calmer: dark, thin gold record lines, one small star, "Songs to learn next" (replaces the shooting star + "Make a wish") | Sheer: less childish. TEST on localhost |
+| 87 | 2026-11-25 | Next-chord card (Home + Practice): smiling purple pick instead of the pick with the chord name | Sheer. TEST on localhost |

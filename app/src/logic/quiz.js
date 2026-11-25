@@ -23,12 +23,16 @@ function shuffle(list, rand) {
   return out
 }
 
-// { chord, shape, options } – 2 to 4 options. last = the previous chord (not asked twice in a row).
+// { chord, options } – 2 to 4 options. last = the previous chord (not asked twice in a row).
 export function makeQuestion(knownChords, mode, last = null, rand = Math.random) {
   const mine = quizChords(knownChords)
   if (mine.length === 0 || (mode === 'hear' && !canHear(knownChords))) return null
   const pool = mine.length > 1 ? mine.filter((c) => c !== last) : mine
-  const chord = pool[Math.floor(rand() * pool.length)]
+  return withOptions(pool[Math.floor(rand() * pool.length)], mine, mode, rand)
+}
+
+// Wrong answers for one chord
+function withOptions(chord, mine, mode, rand) {
   const options = [chord]
   const used = new Set([notesOf(chord)])
   // Wrong answers: my chords first; common chords only for "see" (I can't know the sound of a chord I haven't learned).
@@ -38,5 +42,31 @@ export function makeQuestion(knownChords, mode, last = null, rand = Math.random)
     used.add(notesOf(c))
     options.push(c)
   }
-  return { chord, shape: chordShapes(chord)[0], options: shuffle(options, rand) }
+  return { chord, options: shuffle(options, rand) }
+}
+
+// The picture / sound of a question
+export const quizShape = (q) => chordShapes(q.chord)[0]
+
+// Daily quiz (#99): 1 by look + 1 by ear. Made from the date, so every device gets the same questions all day.
+// yesterday = the last daily quiz, so a chord isn't asked two days in a row.
+export function makeDaily(knownChords, date, yesterday = null) {
+  const mine = quizChords(knownChords).sort()
+  if (mine.length === 0) return null
+  const day = Math.round(Date.parse(date + 'T00:00:00Z') / 86400000)
+  const question = (mode, shift, avoid) => {
+    let seed = day * 2 + (mode === 'hear' ? 1 : 0)
+    const rand = () => { // repeatable "random" numbers
+      seed = (seed + 0x6d2b79f5) | 0
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+    const turn = mine.map((_, i) => mine[(day + shift + i) % mine.length]) // another chord every day
+    const chord = turn.find((c) => !avoid.includes(c)) || turn.find((c) => c !== avoid[0]) || turn[0]
+    return withOptions(chord, mine, mode, rand)
+  }
+  const see = question('see', 0, [yesterday?.see?.chord])
+  const hear = canHear(knownChords) ? question('hear', Math.floor(mine.length / 2), [yesterday?.hear?.chord, see.chord]) : null
+  return { see, hear }
 }

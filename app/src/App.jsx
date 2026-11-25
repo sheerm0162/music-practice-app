@@ -118,18 +118,25 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords) return
-    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today))
+    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, null, plan))
     else if (!planFits(plan, library, knownChords)) {
       // Too hard now → new songs, but what I already did today stays done
-      const fresh = makePlan(library, knownChords, marks, today, plan.done.includes('chord') ? plan.chord : null)
+      const fresh = makePlan(library, knownChords, marks, today, plan.done.includes('chord') ? plan.chord : null, plan)
       const ids = planSteps(fresh, library).map((s) => s.id)
       setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id)) })
     }
   }, [hasChords, library, knownChords, today, plan]) // eslint-disable-line react-hooks/exhaustive-deps
   const todayPlan = plan?.date === today ? plan : null
-  function toggleStep(id, steps) {
+  // A guess in the daily quiz. Both questions right → the quiz step is done (#99).
+  function pickDaily(mode, option) {
+    const picks = { ...plan.picks, [mode]: [...(plan.picks?.[mode] || []), option] }
+    const right = (m) => !plan.quiz[m] || picks[m]?.includes(plan.quiz[m].chord)
+    if (right('see') && right('hear') && !plan.done.includes('quiz')) toggleStep('quiz', planSteps(plan, library), { picks })
+    else setPlan({ ...plan, picks })
+  }
+  function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
-    setPlan({ ...plan, done })
+    setPlan({ ...plan, ...changes, done })
     // Everything done → confetti, and today counts as a practice day.
     if (steps.every((s) => done.includes(s.id))) {
       confetti(180)
@@ -283,8 +290,8 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
         <Quiz
           key={dailyQuiz ? 'daily' : 'fun'}
           daily={dailyQuiz}
-          dailyDone={!!todayPlan?.done.includes('quiz')}
-          onDailyDone={() => todayPlan && toggleStep('quiz', planSteps(todayPlan, library))}
+          plan={todayPlan}
+          onPick={pickDaily}
           knownChords={knownChords}
           goTo={goTo}
           goBack={() => goTo(dailyQuiz ? 'practice' : 'chords')}

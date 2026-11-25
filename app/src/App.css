@@ -591,8 +591,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .quiz-option.wrong { border-color: #e0455e; background: color-mix(in srgb, #e0455e 14%, var(--card)); }
 .quiz-result { margin: 0; min-height: 24px; font-weight: 800; }
 .quiz-next { justify-content: space-between; }
-.quiz-done { flex-direction: row; align-items: center; }
-.quiz-mark { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: #fff; }
-/* Next chord: title at the edge, then the pick + sentence. The pick's letter sits on the line of the text. */
-.pick-line { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-.color-card .pick-line b { font-size: clamp(16px, 5vw, 20px); font-weight: 900; margin-top: -8px; }
+/* Next chord: title + the pick after it (its letter on the line of the text), the sentence below. */
+.pick-line { display: flex; align-items: center; gap: 10px; }
+.pick-line .card-kicker { margin: -8px 0 0; }
+.color-card .pick-big { font-size: clamp(17px, 5.2vw, 21px); font-weight: 900; }

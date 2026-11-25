@@ -39,11 +39,11 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>
           <div className="row">
             <span className="card-col grow">
-              <span className="card-kicker">Next chord to learn</span>
               <span className="pick-line">
+                <span className="card-kicker">Next chord to learn</span>
                 <ChordPick chord={best.chord} size={46} /><span className="sr-only">{best.chord}</span>
-                <b>unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}</b>
               </span>
+              <b className="pick-big">Unlocks {best.songs.length} new {best.songs.length === 1 ? 'song' : 'songs'}</b>
               {best.wish > 0 && <span className="streak-sub">{best.wish} from your wishlist</span>}
               <span className="one-line" dir="auto">{best.songs.map((x) => x.title).slice(0, 3).join(' · ')}</span>
             </span>

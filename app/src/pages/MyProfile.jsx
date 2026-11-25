@@ -58,14 +58,20 @@ function Choice({ options, value, onChange }) {
   )
 }
 
-export default function MyProfile({ onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
+export default function MyProfile({ firstName, setFirstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
     <div className="page">
-      <Hero tone="violet" kicker="My Profile" title={LEVELS.find((l) => l.id === level)?.label || 'Hi there!'}
-        sub={[GUITARS.find((g) => g.id === guitar)?.label && GUITARS.find((g) => g.id === guitar).label + ' guitar', `${weekGoal} days a week`].filter(Boolean).join(' · ')}
+      <Hero tone="violet" kicker="My Profile" dir="auto" title={firstName.trim() ? `Hi ${firstName.trim()}!` : 'Hi there!'}
+        sub={[LEVELS.find((l) => l.id === level)?.label, GUITARS.find((g) => g.id === guitar)?.label && GUITARS.find((g) => g.id === guitar).label + ' guitar', `${weekGoal} days a week`].filter(Boolean).join(' · ')}
         art={<Mascot mood="happy" color="pink" size={88} />} />
+
+      <section className="panel">
+      <h3>My first name</h3>
+      <input className="search" value={firstName} maxLength={30} autoComplete="given-name" placeholder="Your first name" aria-label="My first name"
+        onChange={(e) => setFirstName(e.target.value)} />
+      </section>
 
       <section className="panel">
       <h3>How I play</h3>

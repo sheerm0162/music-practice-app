@@ -11,7 +11,7 @@
 import { supabase } from './supabase.js'
 
 // The items we save (same names as in localStorage).
-export const SYNCED_KEYS = ['knownChords', 'songMarks', 'practiceDays', 'weekGoalDays', 'chordSheets', 'playlistText', 'useCapo', 'playerLevel', 'guitarType', 'guitarOverrides', 'todayPlan']
+export const SYNCED_KEYS = ['knownChords', 'songMarks', 'practiceDays', 'weekGoalDays', 'chordSheets', 'playlistText', 'useCapo', 'playerLevel', 'guitarType', 'guitarOverrides', 'todayPlan', 'firstName']
 
 let userId = null // who is logged in (set by the login gate)
 export function setSyncUser(id) {

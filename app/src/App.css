@@ -572,3 +572,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 /* Song card: the guitar fills the height on the right, the text is on the left */
 .hero-song { padding: 14px 18px; }
 .hero-song .song-facts { margin-top: 8px; }
+.panel .search { background: var(--card); min-width: 0; }

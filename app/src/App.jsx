@@ -63,6 +63,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
   const [plan, setPlan] = usePersistentState('todayPlan', null) // today's practice (#74)
+  const [firstName, setFirstName] = usePersistentState('firstName', '') // only for "Hi …!" in My Profile (#92)
   const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
 
   function showSong(song, from) {
@@ -211,7 +212,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
+      return <MyProfile firstName={firstName} setFirstName={setFirstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
     }
 
     if (page === 'chords') {

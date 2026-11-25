@@ -5,6 +5,7 @@ import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
 import { Record } from '../components/Art.jsx'
+import MusicMap from '../components/MusicMap.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 
 // More filters (all songs / can play / not yet / no chords = the colored numbers on top, #84).
@@ -16,9 +17,10 @@ const FILTERS = [
   { id: 'known', label: 'Learned' },
 ]
 
-export default function MyPlaylist({ startFilter = 'chords', library, knownChords, marks, setMarks, onOpenSong, goBack }) {
+export default function MyPlaylist({ startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
   const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
+  const [view, setView] = useState('list') // 'list' or 'map' (#116)
   const { useCapo } = useCapoSetting()
 
   // Status of one song: can play / can play with capo / not yet / no chords.
@@ -68,6 +70,12 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
         </div>
       </Hero>
 
+      <div className="view-switch" role="group" aria-label="View">
+        <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
+        <button className={view === 'map' ? 'on' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
+      </div>
+
+      {view === 'map' ? <MusicMap library={library} knownChords={knownChords} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} /> : <>
       <div className="filters">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (
           <button
@@ -102,6 +110,7 @@ export default function MyPlaylist({ startFilter = 'chords', library, knownChord
         ))}
       </ul>
       {shown.length > 200 && <p className="muted">Showing first 200 – use search to find more.</p>}
+      </>}
     </div>
   )
 }

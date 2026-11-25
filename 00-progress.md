@@ -67,6 +67,7 @@
 - **▶ NEWEST (2026-11-25, end of night):** **LIVE = everything up to #105**, app name **Play Your List** (Sheer ran the deploy). `main` = `design-2`; keep working on `design-2`.
 - **On localhost, not live (2026-11-26, `design-2`):** #106 welcome setup screens 1–2 (DON'T publish before the other screens), #107 quiz rounds, #108 chord theory, #109. #110 bug report built (Sheer must run supabase/04-bug-reports.sql, then send one test). Waiting for Sheer: check GuitarTabs.cc (Claude: later; Ultimate Guitar / Songsterr / Chordify / E-Chords / Chordie block frames), fix 3 wrong diagrams (#108).
 - **#111 welcome setup screens 3–7 + first chord: built on localhost, not live.** Next: Sheer tests, bug report SQL, intro page, then publish (#106–#111 together).
+- **Also on localhost (2026-11-26):** #112 diagrams + easy chords, #113 quiz score screen, #114 metronome + chord changes, #115 levels/points + song progress, #116 music map. Still not built from the first ideas: microphone feedback (Claude's next pick), strum patterns, tap-the-rhythm, song learning paths, friends/challenges, piano.
 - **❓ Open for Sheer (updated 2026-11-26):**
   1. Test the whole setup (localhost:5173/welcome?new, logged in)
   2. Bug report: run `supabase/04-bug-reports.sql` (2 rows), send a test, "Get bug reports", write "check bugs"

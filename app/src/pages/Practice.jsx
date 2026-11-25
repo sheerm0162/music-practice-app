@@ -53,6 +53,11 @@ export default function Practice({ library, knownChords, learningChords, marks, 
         </button>
       )}
 
+      <div className="quiz-pair rhythm-pair">
+        <button className="color-card pink card-btn" onClick={() => goTo('rhythm', 'metronome')}><b>Metronome</b><span>Play on the beat</span></button>
+        <button className="color-card orange card-btn" onClick={() => goTo('rhythm', 'changes')}><b>Chord changes</b><span>Switch on the beat</span></button>
+      </div>
+
       <button className="color-card violet card-btn small-card" onClick={() => goTo('byChord')}>
         <div className="row">
           <span className="round-icon"><Icon name="guitar" size={24} /></span>

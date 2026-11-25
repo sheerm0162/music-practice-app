@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import { SmallGuitar, ElectricGuitar } from '../components/Art.jsx'
+import { MetronomeToggle } from '../components/Metronome.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
@@ -156,6 +157,8 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack })
       {song.cover && (
         <p className="cover-note">Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song. Wrong? Use Fix link.</p>
       )}
+
+      <MetronomeToggle />
 
       {framed ? (
         <div>

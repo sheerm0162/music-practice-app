@@ -116,3 +116,16 @@ export function WishLines() {
     </svg>
   )
 }
+
+// A metronome (#114)
+export function MetronomeArt({ size = 92 }) {
+  return (
+    <svg className="art" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
+      <path d="M36 10h28l18 80H18z" fill="#fff4e8" />
+      <path d="M40 18h20l13 58H27z" fill="#ffd2c2" />
+      <rect x="14" y="84" width="72" height="10" rx="5" fill="#fff4e8" />
+      <g className="metro-arm"><path d="M50 76 L66 26" stroke="#7b1f55" strokeWidth="5" strokeLinecap="round" /><rect x="58" y="38" width="12" height="9" rx="2" fill="#7b1f55" transform="rotate(18 64 42)" /></g>
+      <circle cx="50" cy="76" r="5" fill="#7b1f55" />
+    </svg>
+  )
+}

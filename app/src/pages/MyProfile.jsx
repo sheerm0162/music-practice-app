@@ -1,4 +1,5 @@
 import Choice from '../components/Choice.jsx'
+import { LevelCard, SongProgress } from '../components/MyLevel.jsx'
 import BugReport from '../components/BugReport.jsx'
 import { APP_VERSION } from '../buglog.js'
 import { supabase } from '../supabase.js'
@@ -63,7 +64,7 @@ function DevUpload() {
   )
 }
 
-export default function MyProfile({ removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
+export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -71,6 +72,9 @@ export default function MyProfile({ removeSamples, firstName, onImport, email, d
       <Hero tone="violet" kicker="My Profile" dir="auto" title={firstName.trim() ? `Hi ${firstName.trim()}!` : 'Hi there!'}
         sub={[LEVELS.find((l) => l.id === level)?.label, GUITARS.find((g) => g.id === guitar)?.label && GUITARS.find((g) => g.id === guitar).label + ' guitar', `${weekGoal} days a week`].filter(Boolean).join(' · ')}
         art={<Mascot mood="happy" color="pink" size={88} />} />
+
+      <LevelCard knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
+      <SongProgress library={library} marks={marks} knownChords={knownChords} onOpenSong={onOpenSong} />
 
       <section className="panel">
       <h3>How I play</h3>

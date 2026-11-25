@@ -13,6 +13,7 @@ import MyChords from './pages/MyChords.jsx'
 import MyPlaylist from './pages/MyPlaylist.jsx'
 import SongPage from './pages/SongPage.jsx'
 import Quiz from './pages/Quiz.jsx'
+import Rhythm from './pages/Rhythm.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
@@ -70,6 +71,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
+  const [rhythmTab, setRhythmTab] = useState('metronome') // which part Rhythm opens with (#114)
   const [funQuiz, setFunQuiz] = useState('see') // which quiz opens first on My Chords
   const [quizFrom, setQuizFrom] = useState('chords') // the page Back returns to
   const [dailyQuiz, setDailyQuiz] = useState(null) // 'see' / 'hear' = quiz from Today's practice, null = for fun
@@ -104,6 +106,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       setQuizFrom(!fun ? 'practice' : from || 'chords')
       setFunQuiz(extra === 'fun-hear' ? 'hear' : 'see')
     }
+    if (target === 'rhythm') setRhythmTab(extra || 'metronome')
     if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
     window.scrollTo(0, 0)
@@ -299,7 +302,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }
 
   // Which tab is lit: inside pages (song, play by chord, progress) light their parent tab.
-  const parent = { song: backTo, byChord: 'practice', progress: 'home', quiz: quizFrom }
+  const parent = { song: backTo, byChord: 'practice', rhythm: 'practice', progress: 'home', quiz: quizFrom }
   const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
 
   const screen = (() => {
@@ -322,7 +325,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
+      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
     }
 
     if (page === 'chords') {
@@ -344,6 +347,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         <MyPlaylist
           key={playlistFilter}
           startFilter={playlistFilter}
+          goTo={goTo}
           library={library}
           knownChords={knownChords}
           marks={marks}
@@ -396,6 +400,10 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           goBack={() => goTo(quizFrom)}
         />
       )
+    }
+
+    if (page === 'rhythm') {
+      return <Rhythm key={rhythmTab} start={rhythmTab} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
     }
 
     if (page === 'byChord') {

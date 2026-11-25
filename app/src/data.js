@@ -160,11 +160,14 @@ export function saveLookup(rows) {
 }
 
 // My files → one row per song for the shared chord list.
-export function sharedRows(files) {
-  const { chordData, songLinks, guitarMarks, aliases } = buildData(files)
+// extra = songs found for other users (data/shared-chords.json, tools/find_missing.py)
+export function sharedRows(files, extra = []) {
+  const isrcs = { ...Object.fromEntries(extra.filter((s) => s.isrc).map((s) => [s.title + '|' + s.artist, s.isrc])), ...files.isrcs }
+  const autoChords = { songs: [...files.autoChords.songs, ...extra] } // my own songs come first
+  const { chordData, songLinks, guitarMarks, aliases } = buildData({ ...files, autoChords, isrcs })
   const rows = {}
   for (const { title, artist, chords, capo, difficulty, url, site } of chordData.songs) {
-    rows[title + '|' + artist] = { chords, capo, difficulty, url, site }
+    rows[title + '|' + artist] ||= { chords, capo, difficulty, url, site }
   }
   for (const [key, l] of Object.entries(songLinks)) {
     if (l.url) (rows[key] ||= {}).link = { site: l.site, url: l.url, cover: l.cover, matchedArtist: l.matchedArtist }
@@ -184,7 +187,8 @@ export async function uploadData() {
   const { error } = await supabase.from('app_data').upsert(rows)
   if (error) throw error
   // The shared chord list for other users (#61)
-  const shared = Object.entries(sharedRows(files)).map(([key, content]) => ({ key, content, updated_at: now }))
+  const extra = import.meta.env.DEV ? (await import('../../data/shared-chords.json')).default.songs : []
+  const shared = Object.entries(sharedRows(files, extra)).map(([key, content]) => ({ key, content, updated_at: now }))
   for (let i = 0; i < shared.length; i += 300) {
     const { error } = await supabase.from('song_chords').upsert(shared.slice(i, i + 300))
     if (error) throw error

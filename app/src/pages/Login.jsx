@@ -3,7 +3,8 @@ import { supabase } from '../supabase.js'
 
 // Login page (decision #22): email → we email you a code → type the code here.
 // The code is typed INSIDE the app, so it works in the iPhone home-screen app too.
-export default function Login({ onDemo }) {
+// join = the sign-up page (/join, #62): the same form, but a new email creates an account.
+export default function Login({ onDemo, join = false }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState('email') // 'email' → 'code'
@@ -14,13 +15,13 @@ export default function Login({ onDemo }) {
     e.preventDefault()
     setBusy(true)
     setError('')
-    // shouldCreateUser: false → only existing users (sign-up is closed anyway).
+    // Login page: only existing users. /join: a new email gets an account.
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: false },
+      options: { shouldCreateUser: join },
     })
     setBusy(false)
-    if (error) setError(friendly(error.message))
+    if (error) setError(friendly(error.message, join))
     else setStep('code')
   }
 
@@ -30,7 +31,7 @@ export default function Login({ onDemo }) {
     setError('')
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
     setBusy(false)
-    if (error) setError(friendly(error.message))
+    if (error) setError(friendly(error.message, join))
     // On success the app notices the login by itself and opens.
   }
 
@@ -40,7 +41,9 @@ export default function Login({ onDemo }) {
 
       {step === 'email' ? (
         <form className="login-form" onSubmit={sendCode}>
-          <p className="muted">Log in with your email. We'll send you a code.</p>
+          <p className="muted">
+            {join ? "Create your account: enter your email and we'll send you a code. No password needed." : "Log in with your email. We'll send you a code."}
+          </p>
           <input
             className="search"
             type="email"
@@ -53,6 +56,13 @@ export default function Login({ onDemo }) {
           <button className="primary" disabled={busy || !email.trim()}>
             {busy ? 'Sending…' : 'Send me a code'}
           </button>
+          {join && (
+            <p className="muted small">
+              We save your email, your playlist and your progress, so you can use the app on every device. Only you see them in the app.
+              The person who runs the app can access the database.
+            </p>
+          )}
+          {join && <a href="/">Already have an account? Log in</a>}
         </form>
       ) : (
         <form className="login-form" onSubmit={checkCode}>
@@ -69,7 +79,7 @@ export default function Login({ onDemo }) {
             required
           />
           <button className="primary" disabled={busy || code.length < 6}>
-            {busy ? 'Checking…' : 'Log in'}
+            {busy ? 'Checking…' : join ? 'Create my account' : 'Log in'}
           </button>
           <button type="button" className="link-btn" onClick={() => { setStep('email'); setCode(''); setError('') }}>
             ← Use another email
@@ -88,9 +98,10 @@ export default function Login({ onDemo }) {
 }
 
 // Supabase's error messages → simple words.
-function friendly(message) {
+function friendly(message, join) {
   const m = message.toLowerCase()
-  if (m.includes('signups not allowed') || m.includes('not found')) return "This email doesn't have an account."
+  if (m.includes('signups not allowed')) return join ? 'Sign-up is closed right now.' : "This email doesn't have an account."
+  if (m.includes('not found')) return "This email doesn't have an account."
   if (m.includes('expired') || m.includes('invalid')) return 'Wrong or old code. Try again or send a new one.'
   if (m.includes('rate') || m.includes('security purposes')) return 'Too many tries. Wait a minute and try again.'
   return message

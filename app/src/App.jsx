@@ -354,7 +354,7 @@ function App() {
   }
   if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} />
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
-  if (!session) return <Login onDemo={tryDemo} />
+  if (!session) return <Login onDemo={tryDemo} join={window.location.pathname.replace(/\/$/, '') === '/join'} />
   if (dataError && !data) {
     return (
       <div className="page">

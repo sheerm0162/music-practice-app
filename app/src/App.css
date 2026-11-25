@@ -824,3 +824,11 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .level-card .streak-bar { height: 10px; background: rgba(255, 255, 255, 0.14); }
 .level-card .level-how { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 6px 0; border: none; background: none; color: #ffd75e; font: inherit; font-weight: 800; cursor: pointer; }
 .level-parts { background: rgba(255, 255, 255, 0.07); }
+
+/* Syncing: two steps (#122) */
+.sync-steps { display: flex; flex-direction: column; gap: 8px; }
+.sync-steps p { margin: 0; font-size: 17px; transition: opacity 0.3s; }
+.sync-steps b { font-size: 30px; font-weight: 900; color: var(--accent); margin-inline-end: 4px; }
+.sync-steps .wait { opacity: 0.35; }
+.sync-steps .done b { color: var(--teal); }
+.welcome-next { margin: 0; text-align: center; }

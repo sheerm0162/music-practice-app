@@ -11,7 +11,7 @@ import { nextChordsToLearn, parsePlaylist, playableSongs } from '../logic/songs.
 // step = which screen (saved in the account).
 const SCREENS = 7
 const FEW = 10 // fewer songs with chords than this → offer the sample songs
-const SYNC_MS = 5000
+const SYNC_MS = 8000
 
 const LEVELS = [
   { id: 'beginner', label: 'I\'m new to guitar', chords: [] },
@@ -121,7 +121,7 @@ function GuitarScreen({ guitar, setGuitar, weekGoal, setWeekGoal, next }) {
 }
 
 // About 5 seconds. The check itself goes on in the app if it needs longer.
-function SyncScreen({ songs, check, next }) {
+function SyncScreen({ songs, library, knownChords, check, next }) {
   const [part, setPart] = useState(0)
   useEffect(() => {
     const start = Date.now()
@@ -135,12 +135,22 @@ function SyncScreen({ songs, check, next }) {
     }, 100)
     return () => clearInterval(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const ready = songs.filter((s) => s.chords).length
+  // Two steps, so the numbers match the next screen (#122): songs with chords, then the ones I can play with my chords
+  const withChords = songs.filter((s) => s.chords).length
+  const can = playableSongs(library, knownChords).length
+  const first = Math.min(1, part / 0.55)
+  const second = Math.max(0, (part - 0.55) / 0.45)
   return (
     <div className="welcome-sync" role="status">
       <span className="spin"><Record size={150} /></span>
       <h2>Syncing your playlist…</h2>
-      {check?.failed ? <p className="muted">We couldn't check the chords now. We'll try again when you're online.</p> : <p className="welcome-count"><b>{Math.round(ready * part)}</b> songs with chords</p>}
+      {check?.failed ? <p className="muted">We couldn't check the chords now. We'll try again when you're online.</p> : (
+        <div className="sync-steps">
+          <p className={first < 1 ? 'on' : 'done'}><b>{Math.round(withChords * first)}</b> of your {songs.length} songs have chords</p>
+          <p className={second === 0 ? 'wait' : second < 1 ? 'on' : 'done'}><b>{Math.round(can * second)}</b> you can play with your chords</p>
+        </div>
+      )}
+      <p className="muted small">This can take a minute. Please keep the app open.</p>
     </div>
   )
 }
@@ -155,6 +165,7 @@ function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, 
       <Hero tone="orange" kicker="Ready!" art={chord && can === 0 ? <ChordPick chord={chord} size={84} /> : <Mascot mood="cool" color="pink" size={84} />}
         title={can > 0 ? `You can play ${can} ${can === 1 ? 'song' : 'songs'} now` : chord ? `${knownChords.length ? 'Your next chord' : 'Your first chord'}: ${chord}` : "You're all set"}
         sub={check?.failed ? "We'll check your songs when you're online" : checking ? `Checking songs ${check.percent}%` : `${withChords} of your ${songs.length} songs have chords`} />
+      {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
       {!checking && !check?.failed && withChords < FEW && (
         <section className="panel">
           <h3>Sample songs</h3>

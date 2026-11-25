@@ -73,6 +73,7 @@
   2. Bug report: run `supabase/04-bug-reports.sql` (2 rows), send a test, "Get bug reports", write "check bugs"
   3. Sign-up page: localhost:5173/join shows the app while logged in → open it in a private window
   4. Own checks: "Hi Sheer!", iPhone swipes + sound, "Until I Found You" version, lost wishlist song
+  - **REMEMBER – playlist link (Sheer, 2026-11-26, "solve later"):** Sheer wants: paste a playlist link → the app gets the songs. NOT allowed: a script that drives TuneMyMusic or reads Spotify / Apple pages (their rules; our earlier rule). Allowed: Spotify official Web API (Feb 2026: new dev apps need the owner's Premium, max 5 users, fewer features – check if reading playlist items still works, with / without user login, and if users need Premium) · Apple Music API ($99/year). Small step meanwhile: setup screen with 2 choices – "Apple Music on a Mac: Export Playlist" (has Genre) / "Spotify or phone: TuneMyMusic" (has ISRC).
   - **REMEMBER (Sheer said):** when all is done and Sheer wants to send the link → open sign-ups in Supabase + code in the "Confirm signup" email. Intro page: NOT YET – remind later.
   - Answered: fix diagrams ✅ (#112), easy chords until 5 ✅ (#112), Tab4u message – no need, upload 28 songs – no need, Heartwood – checked, not worth it (#112)
 

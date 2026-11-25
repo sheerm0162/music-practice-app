@@ -92,3 +92,4 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 86 | 2026-11-25 | Wishlist card calmer: dark, thin gold record lines, one small star, "Songs to learn next" (replaces the shooting star + "Make a wish") | Sheer: less childish. TEST on localhost |
 | 87 | 2026-11-25 | Next-chord card (Home + Practice): smiling purple pick instead of the pick with the chord name | Sheer. TEST on localhost |
 | 88 | 2026-11-25 | The pick on the next-chord card moved to the right, no arrow – drawings are always on the right, like the other top cards | Sheer. TEST on localhost |
+| 89 | 2026-11-25 | Next-chord card: the pick with the chord name is a word in the sentence, "(F) unlocks 43 new songs"; arrow back on the right, no smiling pick there (replaces #87, #88) | Sheer. TEST on localhost |

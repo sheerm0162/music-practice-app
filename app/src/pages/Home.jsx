@@ -4,8 +4,7 @@ import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
 import PlaylistImport from '../components/PlaylistImport.jsx'
-import { BigFlame, SmallGuitar, WishLines } from '../components/Art.jsx'
-import Mascot from '../components/Mascot.jsx'
+import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
@@ -113,11 +112,11 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
           <div className="row">
             <span className="card-col grow">
               <span className="card-kicker">Next chord to learn</span>
-              <span>
-                <span className="next-chord">{next.chord}</span> unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}
+              <span className="pick-line">
+                <ChordPick chord={next.chord} size={44} /><span className="sr-only">{next.chord}</span> <span>unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}</span>
               </span>
             </span>
-            <Mascot mood="happy" color="purple" size={58} />
+            <Icon name="right" size={20} />
           </div>
         </button>
       )}

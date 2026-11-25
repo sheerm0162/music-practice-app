@@ -562,3 +562,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .diagram-sticky { margin: 0 -12px; padding: 6px 12px 10px; border-radius: 0 0 22px 22px; }
 .diagram-sticky > .link-btn { right: 20px; }
 .diagram-sticky .diagram-box { box-shadow: 0 8px 20px rgba(50, 30, 110, 0.16); }
+
+/* The chord's pick is a word in the sentence: (F) unlocks 43 new songs */
+.pick-line { display: flex; align-items: center; gap: 8px; font-size: clamp(15px, 4.6vw, 18px); font-weight: 700; }
+.color-card .pick-line { font-size: clamp(15px, 4.6vw, 18px); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

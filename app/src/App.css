@@ -444,25 +444,24 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .sound-row { justify-content: center; align-items: center; gap: 14px; }
 .sound-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 18px; border: none; border-radius: 999px; background: var(--teal); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
 
-/* Chord pages on a phone: picture on the left, buttons on the right – so the diagram doesn't fill the screen */
+/* Chord pages: picture on the left, buttons on the right – so the diagram doesn't fill the screen */
 .diagram-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .diagram-side p, .diagram-side .shape-title { margin: 0; text-align: center; }
 .known-chip { min-height: 36px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 12px; font-size: 14px; }
 .page > .back { min-height: 44px; }
-@media (max-width: 600px) {
-  .diagram-sticky { align-items: stretch; }
-  .diagram-sticky .link-btn { align-self: center; }
-  .diagram-sticky > .link-btn { position: absolute; top: 12px; right: 8px; min-height: 36px; padding: 4px 12px; font-size: 14px; background: none; }
-  .diagram-box:has(.diagram-pic) { display: grid; grid-template-columns: minmax(0, 118px) minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 10px 12px; }
-  .diagram-name { grid-column: 1 / -1; padding-right: 70px; }
-  .howto .diagram-name { display: none; } /* the name is already in "How to play …" */
-  .howto .diagram-box { padding: 0; margin-top: 8px; }
-  .diagram-side .shape-title { min-width: 0; font-size: 14px; }
-  .diagram-side .sound-row { flex-direction: column; gap: 6px; }
-  .diagram-side .diagram-nav { gap: 0; width: 100%; justify-content: center; flex-wrap: nowrap; }
-  .diagram-side .diagram-nav .link-btn { flex: none; width: 36px; min-height: 40px; padding: 4px; }
-  .diagram-side .sound-row .link-btn { min-height: 36px; padding: 4px 12px; }
-}
+.diagram-sticky { align-items: stretch; }
+.diagram-sticky .link-btn { align-self: center; }
+.diagram-sticky > .link-btn { position: absolute; top: 12px; right: 8px; min-height: 36px; padding: 4px 12px; font-size: 14px; background: none; }
+.diagram-box:has(.diagram-pic) { display: grid; grid-template-columns: minmax(0, 118px) minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 10px 12px; }
+.diagram-name { grid-column: 1 / -1; padding-right: 70px; }
+.howto .diagram-name { display: none; } /* the name is already in "How to play …" */
+.howto .diagram-box { padding: 0; margin-top: 8px; }
+.diagram-side .shape-title { min-width: 0; font-size: 14px; }
+.diagram-side .sound-row { flex-direction: column; gap: 6px; }
+.diagram-side .diagram-nav { gap: 0; width: 100%; justify-content: center; flex-wrap: nowrap; }
+.diagram-side .diagram-nav .link-btn { flex: none; width: 36px; min-height: 40px; padding: 4px; }
+.diagram-side .sound-row .link-btn { min-height: 36px; padding: 4px 12px; }
+
 @media (max-width: 360px) {
   .page .filters > .muted { display: none; } /* "Tap to:" doesn't fit next to the two buttons */
 }
@@ -559,3 +558,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .hero h1, .hero h2, .today-big { font-size: 22px; }
 }
 .hero .known-chip.shown { box-shadow: none; outline: none; }
+/* The open chord stays on top while scrolling: wider than the list, so nothing shows at its sides */
+.diagram-sticky { margin: 0 -12px; padding: 6px 12px 10px; border-radius: 0 0 22px 22px; }
+.diagram-sticky > .link-btn { right: 20px; }
+.diagram-sticky .diagram-box { box-shadow: 0 8px 20px rgba(50, 30, 110, 0.16); }

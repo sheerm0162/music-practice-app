@@ -3,22 +3,23 @@ import { useState } from 'react'
 import { ROOTS, rootLabel, groupChords, searchChords } from '../logic/chordGroups.js'
 import Hero from '../components/Hero.jsx'
 import { Neck } from '../components/Art.jsx'
+import ChordStage from '../components/ChordStage.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 
 // My Chords screen: tap a chord to see how to play it,
-// or switch to "Mark I know" and tap a chord to mark that you know it (tap again to unmark).
+// or switch to "Learning" / "I know" and tap a chord to mark it (tap again to unmark).
 // Chords are grouped by letter – one letter open at a time (#69).
 
 const SEARCH_MAX = 24
 
 // A grid of chord buttons (outside MyChords so it isn't re-created on every render).
-function ChordGrid({ chords, knownChords, shown, onTap }) {
+function ChordGrid({ chords, knownChords, learningChords, shown, onTap }) {
   return (
     <div className="chord-grid">
       {chords.map((c) => (
         <button
           key={c}
-          className={(knownChords.includes(c) ? 'chord known' : 'chord') + (shown === c ? ' shown' : '')}
+          className={(knownChords.includes(c) ? 'chord known' : learningChords.includes(c) ? 'chord learning' : 'chord') + (shown === c ? ' shown' : '')}
           onClick={() => onTap(c)}
         >
           {c}
@@ -28,15 +29,15 @@ function ChordGrid({ chords, knownChords, shown, onTap }) {
   )
 }
 
-export default function MyChords({ library, knownChords, setKnownChords, goTo, goBack }) {
-  const [mode, setMode] = useState('see') // 'see' = tap shows the diagram (default) · 'mark' = tap marks I know
+export default function MyChords({ library, knownChords, learningChords, setChordStage, goTo, goBack }) {
+  const [mode, setMode] = useState('see') // 'see' = tap shows the diagram (default) · 'learning' / 'known' = tap marks the chord
   const [shown, setShown] = useState(null) // chord whose diagram is open
 
   const [letter, setLetter] = useState('C')
   const [search, setSearch] = useState('')
 
   // Every chord in our songs (+ the ones I marked), the most used first.
-  const uses = new Map(knownChords.map((c) => [c, 0]))
+  const uses = new Map([...knownChords, ...learningChords].map((c) => [c, 0]))
   for (const song of library) for (const c of song.chords || []) uses.set(c, (uses.get(c) || 0) + 1)
   const allChords = [...uses.keys()].sort((a, b) => uses.get(b) - uses.get(a))
   const groups = groupChords(allChords)
@@ -45,15 +46,13 @@ export default function MyChords({ library, knownChords, setKnownChords, goTo, g
   const open = groups.get(letter)
   const found = search.trim() ? searchChords(allChords, search) : null
   // Picked once when the page opens, so a chord doesn't jump away when you mark it.
-  const [useful] = useState(() => allChords.filter((c) => !knownChords.includes(c)).slice(0, 8))
+  const [useful] = useState(() => allChords.filter((c) => !knownChords.includes(c) && !learningChords.includes(c)).slice(0, 8))
+
+  const stageOf = (c) => (knownChords.includes(c) ? 'known' : learningChords.includes(c) ? 'learning' : null)
 
   function onTap(chord) {
     if (mode === 'see') return setShown(shown === chord ? null : chord)
-    if (knownChords.includes(chord)) {
-      setKnownChords(knownChords.filter((c) => c !== chord))
-    } else {
-      setKnownChords([...knownChords, chord])
-    }
+    setChordStage(chord, stageOf(chord) === mode ? null : mode)
   }
 
   // My chords on top: a tap always shows the diagram (so a chord isn't un-marked by mistake).
@@ -62,12 +61,13 @@ export default function MyChords({ library, knownChords, setKnownChords, goTo, g
     setMode('see')
   }
 
-  const grid = { knownChords, shown: mode === 'see' ? shown : null, onTap }
+  const nextOne = allChords.find((c) => !stageOf(c))
+  const grid = { knownChords, learningChords, shown: mode === 'see' ? shown : null, onTap }
 
   return (
     <div className="page">
       <Hero tone="chords" kicker="My Chords" title={`${knownChords.length} ${knownChords.length === 1 ? 'chord' : 'chords'} I know`}
-        sub={useful[0] ? `Next one: ${useful[0]}` : undefined} art={<Neck />}>
+        sub={nextOne ? `Next one: ${nextOne}` : undefined} art={<Neck />}>
         {/* All my chords, small (tap = see how to play it) */}
         {knownChords.length > 0 && (
           <div className="chip-row known-row">
@@ -77,27 +77,42 @@ export default function MyChords({ library, knownChords, setKnownChords, goTo, g
             ))}
           </div>
         )}
+        {learningChords.length > 0 && (
+          <>
+            <span className="card-kicker learning-title">Learning</span>
+            <div className="chip-row known-row">
+              {learningChords.map((c) => (
+                <button key={c} className={'chip known-chip learning-chip' + (mode === 'see' && shown === c ? ' shown' : '')}
+                  onClick={() => showKnown(c)}>{c}</button>
+              ))}
+            </div>
+          </>
+        )}
       </Hero>
 
       <div className="quiz-pair">
         <button className="color-card violet card-btn" onClick={() => goTo('quiz', 'fun-see')}>
-          <Icon name="eye" size={22} /> <b>See quiz</b>
+          <span className="quiz-name"><Icon name="eye" size={20} /> <b>See quiz</b></span>
+          <span>Name the chord you see</span>
         </button>
         <button className="color-card teal card-btn" onClick={() => goTo('quiz', 'fun-hear')}>
-          <Icon name="sound" size={22} /> <b>Listen quiz</b>
+          <span className="quiz-name"><Icon name="sound" size={20} /> <b>Listen quiz</b></span>
+          <span>Name the chord you hear</span>
         </button>
       </div>
 
-      <div className="filters">
-        <span className="muted">Tap to:</span>
-        <button className={mode === 'see' ? 'filter active' : 'filter'} onClick={() => setMode('see')}>See how to play</button>
-        <button className={mode === 'mark' ? 'filter active' : 'filter'} onClick={() => setMode('mark')}>Mark I know</button>
+      <div className="filters tap-mode">
+        <span className="muted">Tap:</span>
+        <button className={mode === 'see' ? 'filter active' : 'filter'} onClick={() => setMode('see')}>How to play</button>
+        <button className={mode === 'learning' ? 'filter active' : 'filter'} onClick={() => setMode('learning')}>Learning</button>
+        <button className={mode === 'known' ? 'filter active' : 'filter'} onClick={() => setMode('known')}>I know</button>
       </div>
 
       {/* Stays at the top while scrolling, so you see the diagram of the chord you tapped */}
       {mode === 'see' && shown && (
         <div className="diagram-sticky">
           <ChordDiagram key={shown} chord={shown} />
+          <ChordStage chord={shown} stage={stageOf(shown)} setChordStage={setChordStage} />
           <button className="link-btn" onClick={() => setShown(null)}>Close</button>
         </div>
       )}

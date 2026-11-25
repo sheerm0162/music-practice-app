@@ -10,7 +10,7 @@ import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.j
 import Icon from '../components/Icon.jsx'
 
 // Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
-export default function Home({ library, knownChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
+export default function Home({ library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
   const { useCapo } = useCapoSetting()
   const canPlayNow = playableSongs(library, knownChords)
   const withCapo = useCapo ? playableWithCapo(library, knownChords).length : 0 // playable only with a capo (v0.4)
@@ -33,7 +33,7 @@ export default function Home({ library, knownChords, marks, practiceDays, setPra
   }
 
   // 3. The one chord that unlocks the most songs
-  const next = nextChordsToLearn(library, knownChords, marks)[0]
+  const next = nextChordsToLearn(library, knownChords, marks, learningChords)[0]
 
   // 4. Songs only ONE chord away (as written; skip songs already playable with capo if the switch is on)
   //    New songs only, my wishlist first (#95)

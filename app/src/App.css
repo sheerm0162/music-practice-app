@@ -602,6 +602,29 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 
 /* My Chords: two small quiz buttons */
 .quiz-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.quiz-pair .color-card { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; padding: 14px 8px; min-height: 56px; }
+.quiz-pair .color-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 13px 8px; text-align: center; }
+.quiz-name { display: flex; align-items: center; gap: 8px; }
 .quiz-pair .color-card b { font-size: 16px; }
+.quiz-pair .color-card > span:last-child { font-size: 13px; line-height: 1.3; }
 .pick-row svg.art { margin: -12px 0 0 -7px; } /* the letter on the line of the title, close to the words */
+
+/* Chords I'm learning (#104) */
+.chord.learning { background: linear-gradient(135deg, #8aa5ff, #5b7cf0); color: #fff; }
+.learning-title { margin-top: 4px; }
+.known-chip.learning-chip { background: #7f9bff; }
+.chord-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.stage-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: none; border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.stage-btn.learning.on { background: linear-gradient(135deg, #8aa5ff, #5b7cf0); color: #fff; }
+.stage-btn.known.on { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff; }
+.chord-stage { margin: 8px 0 4px; }
+.tap-mode { flex-wrap: nowrap; }
+.tap-mode .muted { flex: none; white-space: nowrap; }
+.tap-mode .filter { flex: none; }
+@media (max-width: 350px) { .tap-mode .muted { display: none; } }
+/* Next chord: everything written is centered, the arrow stays at the edge */
+.pick-row { position: relative; justify-content: center; }
+.pick-row .grow { display: none; }
+.pick-row > svg:last-child { position: absolute; right: 0; }
+.pick-row .pick-text { text-align: center; }
+@media (max-width: 350px) { .pick-row { padding-right: 24px; } }
+.diagram-sticky .stage-btn:not(.on) { background: var(--soft); box-shadow: 0 2px 8px rgba(50, 30, 110, 0.12); }

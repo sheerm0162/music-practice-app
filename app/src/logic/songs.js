@@ -152,8 +152,9 @@ export function isStarted(marks, song) {
 
 // 4. Next chord to learn: for each chord I don't know, count how many
 //    NEW songs I could play if I learned ONLY that chord.
+//    learning = chords I'm already learning, not suggested again (#104).
 //    My wishlist counts more: +10 for a wishlist song it unlocks, +2 for one that also needs other chords.
-export function nextChordsToLearn(library, knownChords, marks = {}) {
+export function nextChordsToLearn(library, knownChords, marks = {}, learning = []) {
   const unlocks = new Map()
   const wishUses = new Map() // chord → wishlist songs that need it and more chords
   for (const song of library) {
@@ -169,7 +170,7 @@ export function nextChordsToLearn(library, knownChords, marks = {}) {
     } else if (wish) for (const c of missing) wishUses.set(c, (wishUses.get(c) || 0) + 1)
   }
   const score = (u) => u.songs.length + 10 * u.wish + 2 * (wishUses.get(u.chord) || 0)
-  return [...unlocks.values()].sort((a, b) => score(b) - score(a))
+  return [...unlocks.values()].filter((u) => !learning.includes(u.chord)).sort((a, b) => score(b) - score(a))
 }
 
 // 5. Songs that use a specific chord. Songs with fewer missing chords come first.

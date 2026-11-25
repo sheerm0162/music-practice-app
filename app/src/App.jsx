@@ -50,6 +50,14 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
+  const [learningList, setLearningList] = usePersistentState('learningChords', [])
+  const learningChords = useMemo(() => learningList.filter((c) => !knownChords.includes(c)), [learningList, knownChords])
+  // A chord is 'learning', 'known' or null (#104)
+  function setChordStage(chord, stage) {
+    const without = (list) => list.filter((c) => c !== chord)
+    setKnownChords(stage === 'known' ? [...without(knownChords), chord] : without(knownChords))
+    setLearningList(stage === 'learning' ? [...without(learningList), chord] : without(learningList))
+  }
   // Chords saved before the "A# / Bb" labels (e.g. "Bb") -> convert to the new label once.
   useEffect(() => {
     const fixed = [...new Set(knownChords.map(simplifyChord))]
@@ -124,10 +132,10 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords) return
-    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, plan))
+    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, plan, learningChords))
     else if (!planFits(plan, library, knownChords)) {
       // Too hard now → new songs, but what I already did today stays done
-      const fresh = makePlan(library, knownChords, marks, today, plan)
+      const fresh = makePlan(library, knownChords, marks, today, plan, learningChords)
       const ids = planSteps(fresh, library).map((s) => s.id)
       setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id)) })
     }
@@ -148,6 +156,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
     // The new chord is practiced → its week starts (unchecked → no week)
+    if (id === 'chord' && done.includes('chord') && !knownChords.includes(plan.chord)) setChordStage(plan.chord, 'learning')
     if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today } : null }
     setPlan({ ...plan, ...changes, done })
     // Everything done → confetti, and today counts as a practice day.
@@ -225,6 +234,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     if (page === 'home') {
       return (
         <Home
+          learningChords={learningChords}
           library={library}
           knownChords={knownChords}
           marks={marks}
@@ -248,7 +258,8 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
         <MyChords
           library={library}
           knownChords={knownChords}
-          setKnownChords={setKnownChords}
+          learningChords={learningChords}
+          setChordStage={setChordStage}
           goTo={goTo}
           goBack={goHome}
         />
@@ -285,6 +296,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     if (page === 'practice') {
       return (
         <Practice
+          learningChords={learningChords}
           library={library}
           knownChords={knownChords}
           marks={marks}
@@ -316,6 +328,8 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     if (page === 'byChord') {
       return (
         <PlayByChord
+          learningChords={learningChords}
+          setChordStage={setChordStage}
           library={library}
           knownChords={knownChords}
           marks={marks}

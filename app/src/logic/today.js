@@ -23,12 +23,15 @@ function inWeek(learn, date) {
 
 // Realistic (#76): every song uses only chords I know + this week's chord.
 // last = the plan before this one. Same day: the quiz, my guesses and a chord I already practiced stay.
-export function makePlan(library, knownChords, marks, date, last = null) {
+export function makePlan(library, knownChords, marks, date, last = null, learning = []) {
   const sameDay = last?.date === date
   // My last new chord (a plan from older rules: its chord, if I practiced it)
   const learn = last?.learn || (last?.chord && last.done.includes('chord') ? { chord: last.chord, date: last.date } : null)
   const week = inWeek(learn, date)
-  const chord = week ? (learn.date === date ? learn.chord : null) : nextChordsToLearn(library, knownChords, marks)[0]?.chord || null
+  // The chord to offer: one I'm still learning comes before a new one (#104)
+  const unlocks = nextChordsToLearn(library, knownChords, marks)
+  const offer = (unlocks.find((u) => learning.includes(u.chord)) || unlocks[0])?.chord || null
+  const chord = week ? (learn.date === date ? learn.chord : null) : sameDay && last.v === PLAN_VERSION && unlocks.some((u) => u.chord === last.chord) ? last.chord : offer
   const weekChord = week ? learn.chord : chord
   const ready = playableSongs(library, weekChord ? [...knownChords, weekChord] : knownChords).filter((s) => !isStarted(marks, s))
 
@@ -49,6 +52,7 @@ export function makePlan(library, knownChords, marks, date, last = null) {
     date,
     chord,
     learn,
+    again: !!chord && learning.includes(chord) && !(sameDay && learn), // still learning it
     songs: songs.map(songKey),
     used,
     quiz: keepQuiz || makeDaily(knownChords, date, last?.v === PLAN_VERSION ? last.quiz : null),
@@ -74,7 +78,7 @@ export function planSteps(plan, library) {
   const steps = []
   if (plan.quiz?.see) steps.push({ id: 'quiz-see', kind: 'quiz', mode: 'see', label: 'See quiz', title: 'Which chord is this?' })
   if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
-  if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: 'New chord this week' })
+  if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : 'New chord this week' })
   for (const key of plan.songs) {
     const s = song(key)
     if (s) steps.push({ id: 'song:' + key, kind: 'song', song: s, title: s.title, label: s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })

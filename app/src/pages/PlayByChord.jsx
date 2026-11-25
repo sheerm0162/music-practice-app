@@ -4,17 +4,19 @@ import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import { ChordPick } from '../components/Art.jsx'
 import SongRow from '../components/SongRow.jsx'
+import ChordStage from '../components/ChordStage.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 
 // Play by Chord: pick a known or new chord and see the songs that use it.
 // The chosen chord is kept in App, so it is still selected after visiting a song page.
-export default function PlayByChord({ library, knownChords, marks, setMarks, onOpenSong, chord, setChord, goBack }) {
+export default function PlayByChord({ library, knownChords, learningChords, setChordStage, marks, setMarks, onOpenSong, chord, setChord, goBack }) {
   const [tab, setTab] = useState(chord && !knownChords.includes(chord) ? 'new' : 'known')
 
   const allChords = [...new Set(library.flatMap((s) => s.chords || []))].sort()
-  const newChords = allChords.filter((c) => !knownChords.includes(c))
-  const unlocks = nextChordsToLearn(library, knownChords, marks).slice(0, 5)
+  const newChords = allChords.filter((c) => !knownChords.includes(c) && !learningChords.includes(c))
+  const unlocks = nextChordsToLearn(library, knownChords, marks, learningChords).slice(0, 5)
   const isNew = chord && !knownChords.includes(chord)
+  const learning = learningChords.includes(chord)
   const songs = chord ? songsWithChord(library, chord, knownChords) : []
 
   // A chord is picked → show it at the TOP: how to play it + its songs (no long chord list to scroll past).
@@ -22,11 +24,12 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
     return (
       <div className="page">
         <button className="back" onClick={goBack}>← Back</button>
-        <Hero tone="orange" kicker={isNew ? 'New chord' : 'You know this chord'} title={chord}
+        <Hero tone="orange" kicker={learning ? 'Learning this chord' : isNew ? 'New chord' : 'You know this chord'} title={chord}
           sub={`${songs.length} ${songs.length === 1 ? 'song uses' : 'songs use'} it`} art={<ChordPick chord={chord} size={84} />} />
         <div className="howto">
           <b>How to play {chord}</b>
           <ChordDiagram key={chord} chord={chord} />
+          <ChordStage chord={chord} stage={isNew ? (learning ? 'learning' : null) : 'known'} setChordStage={setChordStage} />
           {isNew && <p className="muted">Learn it first, then try the songs below.</p>}
         </div>
         <button className="link-btn" onClick={() => setChord(null)}>← Pick another chord</button>
@@ -63,11 +66,12 @@ export default function PlayByChord({ library, knownChords, marks, setMarks, onO
 
       <div className="filters">
         <button className={tab === 'known' ? 'filter active' : 'filter'} onClick={() => setTab('known')}>Chords I know</button>
+        {learningChords.length > 0 && <button className={tab === 'learning' ? 'filter active' : 'filter'} onClick={() => setTab('learning')}>Learning</button>}
         <button className={tab === 'new' ? 'filter active' : 'filter'} onClick={() => setTab('new')}>New chords</button>
       </div>
 
       <div className="chord-grid">
-        {(tab === 'known' ? knownChords : newChords).map((c) => (
+        {(tab === 'known' ? knownChords : tab === 'learning' ? learningChords : newChords).map((c) => (
           <button key={c} className={chord === c ? 'chord known' : 'chord'} onClick={() => setChord(c)}>{c}</button>
         ))}
       </div>

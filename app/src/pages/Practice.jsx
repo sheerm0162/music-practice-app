@@ -11,7 +11,7 @@ import { useCapoSetting } from '../settings.js'
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
 
 // Practice screen: recommendations + best next chord + "Play by chord".
-export default function Practice({ library, knownChords, marks, setMarks, onOpenSong, goTo, goBack, plan, onToggleStep }) {
+export default function Practice({ library, knownChords, learningChords, marks, setMarks, onOpenSong, goTo, goBack, plan, onToggleStep }) {
   // NEW songs I can play: playable, and not marked "I know this song". Easiest first.
   // Also songs I can play with a capo (v0.4) – after the no-capo ones of the same level.
   const { useCapo } = useCapoSetting()
@@ -27,7 +27,7 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
   const learningSongs = library.filter((s) => stageOf(marks[songKey(s)]) === 'learning')
 
   const [tab, setTab] = useState('new') // 'new' or 'known'
-  const best = nextChordsToLearn(library, knownChords, marks)[0]
+  const best = nextChordsToLearn(library, knownChords, marks, learningChords)[0]
 
   return (
     <div className="page">

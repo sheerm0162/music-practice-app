@@ -93,3 +93,5 @@ A list of key decisions and why we made them. (PM habit: write down decisions so
 | 87 | 2026-11-25 | Next-chord card (Home + Practice): smiling purple pick instead of the pick with the chord name | Sheer. TEST on localhost |
 | 88 | 2026-11-25 | The pick on the next-chord card moved to the right, no arrow – drawings are always on the right, like the other top cards | Sheer. TEST on localhost |
 | 89 | 2026-11-25 | Next-chord card: the pick with the chord name is a word in the sentence, "(F) unlocks 43 new songs"; arrow back on the right, no smiling pick there (replaces #87, #88) | Sheer. TEST on localhost |
+| 90 | 2026-11-25 | Song card: electric songs show an electric guitar (own drawing); guitar is big, centered on the right, text + level on the left | Sheer. TEST on localhost |
+| 91 | 2026-11-25 | Learned effect calmer: thin gold circle + check, two quiet rings (replaces check + music notes) | Sheer: less childish. TEST on localhost |

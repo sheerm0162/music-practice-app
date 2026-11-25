@@ -4,7 +4,7 @@ import { learned } from '../celebrate.js'
 import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
-import { SmallGuitar } from '../components/Art.jsx'
+import { SmallGuitar, ElectricGuitar } from '../components/Art.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
@@ -13,10 +13,7 @@ import { recommendedGuitar } from '../logic/guitar.js'
 
 // The line under the artist (#81): level, guitar (only when we're sure) and capo, each with a small symbol.
 const LEVELS = { easy: 1, medium: 2, hard: 3 }
-function SongFacts({ song, songKeyText }) {
-  const { overrides } = useGuitarSetting()
-  const rec = recommendedGuitar(song, songKeyText, overrides)
-  const guitar = rec && !rec.soft ? rec.type : null // soft = not sure → write nothing
+function SongFacts({ song, guitar }) {
   const level = LEVELS[song.difficulty]
   if (!level && !guitar && !(song.capo > 0)) return null
   return (
@@ -41,6 +38,9 @@ function LevelBars({ level }) {
 export default function SongPage({ song, knownChords, marks, setMarks, goBack }) {
   const key = songKey(song)
   const stage = stageOf(marks[key])
+  const { overrides } = useGuitarSetting()
+  const rec = recommendedGuitar(song, key, overrides)
+  const guitar = rec && !rec.soft ? rec.type : null // soft = not sure → write nothing
   const missing = missingChords(song, knownChords) || []
   const link = chordSiteLink(song)
   const [shownChord, setShownChord] = useState(null) // chord whose diagram is open
@@ -90,9 +90,9 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack })
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <Hero tone="song" title={song.title} dir="auto" sub={song.artist} art={<SmallGuitar height={92} />}>
-        <SongFacts song={song} songKeyText={key} />
-      </Hero>
+      <Hero tone="song" title={song.title} dir="auto" sub={song.artist} 
+        art={guitar === 'electric' ? <ElectricGuitar height={132} /> : <SmallGuitar height={132} />}
+        inside={<SongFacts song={song} guitar={guitar} />} />
 
       <div className="stage-picker" role="group" aria-label="My songbook">
         {STAGES.map((x) => (

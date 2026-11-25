@@ -50,21 +50,16 @@ export function confetti(amount = 110) {
   requestAnimationFrame(frame)
 }
 
-// You learned a song: a check badge pops where you marked it, a ring spreads, and music notes fly out (#79).
+// You learned a song: a thin gold circle and a check are drawn, two quiet rings spread like a string's vibration (#91).
 export function learned(x = window.innerWidth / 2, y = window.innerHeight / 2) {
   if (calm()) return
   const el = document.createElement('div')
   el.className = 'fx-learned'
-  el.style.left = Math.min(Math.max(x, 100), window.innerWidth - 100) + 'px' // never outside the screen
-  el.style.top = Math.max(y, 100) + 'px'
-  const notes = Array.from({ length: 10 }, (_, i) => {
-    const angle = (i / 10) * Math.PI * 2 - Math.PI / 2
-    const far = i % 2 ? 78 : 62
-    return `<g class="fx-note" style="--x:${Math.round(Math.cos(angle) * far)}px;--y:${Math.round(Math.sin(angle) * far)}px;--r:${i % 2 ? 24 : -24}deg" fill="${COLORS[i % COLORS.length]}"><ellipse cx="-3" cy="6" rx="5.5" ry="4.500" transform="rotate(-18 -3 6)"/><path d="M0.500 6V-11c4 1 7 4 7 8-2-2-4-3-5-3v12z"/></g>`
-  }).join('')
-  el.innerHTML = `<svg viewBox="-100 -100 200 200" width="200" height="200"><circle class="fx-ring" r="36" fill="none" stroke="#22b8b0" stroke-width="5"/>${notes}<g class="fx-badge"><circle r="34" fill="#22b8b0"/><path class="fx-check" d="M-15 1l10 11 20-22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`
+  el.style.left = Math.min(Math.max(x, 70), window.innerWidth - 70) + 'px' // never outside the screen
+  el.style.top = Math.max(y, 70) + 'px'
+  el.innerHTML = `<svg viewBox="-70 -70 140 140" width="140" height="140" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle class="fx-ring" r="28" stroke="#d9b565" stroke-width="1.500"/><circle class="fx-ring fx-ring2" r="28" stroke="#d9b565" stroke-width="1.500"/><g class="fx-badge"><circle r="27" fill="#1d1a33"/><circle class="fx-circle" r="27" stroke="#e9cf95" stroke-width="2.500" transform="rotate(-90)"/><path class="fx-check" d="M-10 1l7 7 13-15" stroke="#e9cf95" stroke-width="3.500"/></g></svg>`
   document.body.append(el)
-  setTimeout(() => el.remove(), 1500)
+  setTimeout(() => el.remove(), 1300)
 }
 
 // A short message at the bottom, with Undo.

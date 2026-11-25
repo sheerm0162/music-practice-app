@@ -32,6 +32,26 @@ export function SmallGuitar({ height = 42 }) {
   )
 }
 
+// The same, for songs that are best on an electric guitar (our own shape)
+export function ElectricGuitar({ height = 42 }) {
+  return (
+    <svg className="small-guitar" viewBox="8 2 78 116" width={height * 0.67} height={height} aria-hidden="true">
+      <g transform="rotate(24 50 66)" strokeLinejoin="round">
+        <path d="M45 23 43.500 8 Q44 3 50 2 L56 1 Q58 6 56 11 L55 23Z" fill="#ffe9c7" stroke="#5b2a16" strokeWidth="1.500" />
+        {[6, 9.500, 13, 16.500, 20].map((y) => <circle key={y} cx="41.500" cy={y} r="1.700" fill="#fff" />)}
+        <rect x="46" y="21" width="8" height="54" fill="#5b2a16" />
+        {[27, 33, 39, 45, 51, 57].map((y) => <path key={y} d={`M46 ${y}h8`} stroke="#ffe9c7" strokeWidth="1" />)}
+        <path d="M46 68 C44 66 43 58 37 53 C32 50 28 54 29 61 C30 69 31 74 28 82 C23 95 26 116 47 118 C70 120 79 104 73 90 C70 82 68 77 70 70 C71 64 67 60 62 63 C57 66 57 68 54 68Z" fill="#e23d4f" stroke="#6d1424" strokeWidth="2.500" />
+        <path d="M54 71 C59 72 63 69 65 71 C66 78 66 84 68 92 C69 100 64 106 57 104 L44 101 L44 71Z" fill="#fff6e3" opacity="0.95" />
+        {[77, 86, 95].map((y) => <rect key={y} x="42.500" y={y} width="15" height="4.500" rx="2" fill="#2a1620" />)}
+        <rect x="43.500" y="104" width="13" height="4" rx="1.500" fill="#c9ccd6" />
+        <circle cx="62.500" cy="91" r="2" fill="#2a1620" /><circle cx="63" cy="98" r="2" fill="#2a1620" />
+        {[48, 50, 52].map((x) => <path key={x} d={`M${x} 12V105`} stroke="#fff" strokeWidth="0.600" opacity="0.8" />)}
+      </g>
+    </svg>
+  )
+}
+
 // A guitar pick with a chord name on it
 export function ChordPick({ chord, size = 54 }) {
   const name = chord.split(' / ')[0] // "F#m / Gbm" → F#m

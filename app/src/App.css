@@ -779,3 +779,14 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .map-pill { max-width: 100%; padding: 6px 12px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .map-now .map-pills { padding: 2px 0; }
 .map-more { align-self: center; font-size: 13px; color: var(--muted); font-weight: 700; }
+
+/* This week's songs + chord-change challenge (#117) */
+.week-songs { display: flex; flex-direction: column; gap: 8px; }
+.week-songs h3 { margin: 0; }
+.week-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.week-pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 2px solid transparent; border-radius: 16px; background: var(--soft); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.week-pick .grow { display: flex; flex-direction: column; min-width: 0; }
+.week-pick.on { border-color: var(--accent); }
+.week-check { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--accent); color: #fff; }
+.week-pick.on .week-check { background: var(--accent); }
+.challenge-note { margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--pink) 16%, transparent); font-weight: 800; }

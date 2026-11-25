@@ -1,5 +1,6 @@
 import { stageOf } from '../logic/songbook.js'
 import TodayCard from '../components/TodayCard.jsx'
+import WeekSongs from '../components/WeekSongs.jsx'
 import { useState } from 'react'
 import { playableSongs, nextChordsToLearn, unlockText, songKey } from '../logic/songs.js'
 import { ChordPick } from '../components/Art.jsx'
@@ -12,7 +13,7 @@ import { useCapoSetting } from '../settings.js'
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
 
 // Practice screen: recommendations + best next chord + "Play by chord".
-export default function Practice({ library, knownChords, learningChords, marks, setMarks, onOpenSong, goTo, goBack, plan, onToggleStep }) {
+export default function Practice({ library, knownChords, learningChords, marks, setMarks, onOpenSong, goTo, goBack, plan, onToggleStep, onPickWeekSongs }) {
   // NEW songs I can play: playable, and not marked "I know this song". Easiest first.
   // Also songs I can play with a capo (v0.4) – after the no-capo ones of the same level.
   const { useCapo } = useCapoSetting()
@@ -32,9 +33,10 @@ export default function Practice({ library, knownChords, learningChords, marks, 
 
   return (
     <div className="page">
-      <h2>Practice</h2>
 
-      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} />
+      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} />
+
+      {plan?.weekChord && <WeekSongs plan={plan} library={library} knownChords={knownChords} marks={marks} onPick={onPickWeekSongs} onOpenSong={onOpenSong} />}
 
       <h3 className="quiz-more">More quizzes – 10 questions</h3>
       <QuizPair goTo={goTo} from="practice" />

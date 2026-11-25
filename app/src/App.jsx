@@ -71,7 +71,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
-  const [rhythmTab, setRhythmTab] = useState('metronome') // which part Rhythm opens with (#114)
+  const [rhythmTab, setRhythmTab] = useState({ tab: 'metronome' }) // which part Rhythm opens with (#114); pair = today's challenge (#117)
   const [funQuiz, setFunQuiz] = useState('see') // which quiz opens first on My Chords
   const [quizFrom, setQuizFrom] = useState('chords') // the page Back returns to
   const [dailyQuiz, setDailyQuiz] = useState(null) // 'see' / 'hear' = quiz from Today's practice, null = for fun
@@ -106,7 +106,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       setQuizFrom(!fun ? 'practice' : from || 'chords')
       setFunQuiz(extra === 'fun-hear' ? 'hear' : 'see')
     }
-    if (target === 'rhythm') setRhythmTab(extra || 'metronome')
+    if (target === 'rhythm') setRhythmTab(typeof extra === 'object' ? extra : { tab: extra || 'metronome' })
     if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
     window.scrollTo(0, 0)
@@ -199,6 +199,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     const id = 'quiz-' + mode
     if (quizState({ ...plan, picks }, mode).solved && !plan.done.includes(id)) toggleStep(id, planSteps(plan, library), { picks })
     else setPlan({ ...plan, picks })
+  }
+  // I chose this week's songs (#117): today's song steps follow, what's done stays done
+  function pickWeekSongs(keys) {
+    const songs = keys.slice(0, plan.chord ? 1 : 2)
+    setPlan({ ...plan, weekSongs: keys, songs, done: plan.done.filter((id) => !id.startsWith('song:') || songs.includes(id.slice(5))) })
   }
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
@@ -382,6 +387,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           goTo={goTo}
           plan={todayPlan}
           onToggleStep={toggleStep}
+          onPickWeekSongs={pickWeekSongs}
           goBack={goHome}
         />
       )
@@ -403,7 +409,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'rhythm') {
-      return <Rhythm key={rhythmTab} start={rhythmTab} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
+      return <Rhythm key={JSON.stringify(rhythmTab)} start={rhythmTab.tab} challenge={rhythmTab.pair && todayPlan?.change ? { pair: todayPlan.change, done: todayPlan.done.includes('changes'), onDone: () => { if (!plan.done.includes('changes')) toggleStep('changes', planSteps(plan, library)) } } : null} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
     }
 
     if (page === 'byChord') {

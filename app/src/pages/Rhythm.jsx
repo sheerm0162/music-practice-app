@@ -5,9 +5,11 @@ import { DiagramPic } from '../components/ChordDiagram.jsx'
 import { chordShapes } from '../logic/diagrams.js'
 import { usePersistentState } from '../storage.js'
 import { MetronomeArt } from '../components/Art.jsx'
+import { CHANGE_GOAL } from '../logic/today.js'
+import { confetti } from '../celebrate.js'
 
 // Rhythm (#114): a metronome + chord changes (switch between 2 chords on the beat).
-export default function Rhythm({ start, knownChords, learningChords, goBack, goTo }) {
+export default function Rhythm({ start, challenge, knownChords, learningChords, goBack, goTo }) {
   const [tab, setTab] = useState(start === 'changes' ? 'changes' : 'metronome')
   return (
     <div className="page">
@@ -18,26 +20,34 @@ export default function Rhythm({ start, knownChords, learningChords, goBack, goT
         <button className={tab === 'metronome' ? 'filter active' : 'filter'} aria-pressed={tab === 'metronome'} onClick={() => setTab('metronome')}>Metronome</button>
         <button className={tab === 'changes' ? 'filter active' : 'filter'} aria-pressed={tab === 'changes'} onClick={() => setTab('changes')}>Chord changes</button>
       </div>
-      {tab === 'metronome' ? <section className="panel"><Metronome /></section> : <Changes knownChords={knownChords} learningChords={learningChords} goTo={goTo} />}
+      {tab === 'metronome' ? <section className="panel"><Metronome /></section> : <Changes challenge={challenge} knownChords={knownChords} learningChords={learningChords} goTo={goTo} />}
     </div>
   )
 }
 
 const EVERY = [4, 2, 1]
-function Changes({ knownChords, learningChords, goTo }) {
+function Changes({ challenge, knownChords, learningChords, goTo }) {
   const mine = [...new Set([...learningChords, ...knownChords])].filter((c) => chordShapes(c).length)
-  const [saved, setPair] = usePersistentState('changePair', [])
-  const pair = saved.filter((c) => mine.includes(c))
+  const [savedPair, setPair] = usePersistentState('changePair', [])
+  const [picked, setPicked] = useState(false) // a chord I tapped replaces today's challenge pair
+  const saved = challenge && !picked ? challenge.pair : savedPair
+  const pair = saved.filter((c) => mine.includes(c) || challenge?.pair.includes(c))
   for (const c of mine) if (pair.length < 2 && !pair.includes(c)) pair.push(c)
   const [every, setEvery] = usePersistentState('changeEvery', 4)
   const [changes, setChanges] = useState(0)
-  const m = useMetronome((n) => { if (n > 0 && n % every === 0) setChanges((c) => c + 1) })
+  const goal = challenge && !picked ? CHANGE_GOAL : null
+  const m = useMetronome((n) => {
+    if (n > 0 && n % every === 0) setChanges((c) => {
+      if (goal && c + 1 === goal && !challenge.done) { challenge.onDone(); confetti(120) } // today's challenge is done
+      return c + 1
+    })
+  })
   const total = Math.max(0, m.beat)
   const now = pair[Math.floor(total / every) % 2]
   const next = pair[(Math.floor(total / every) + 1) % 2]
   const left = every - (total % every) // beats until the change
 
-  if (mine.length < 2) {
+  if (pair.length < 2) {
     return (
       <section className="panel">
         <p>Chord changes need 2 chords. Mark the chords you know or are learning.</p>
@@ -49,10 +59,12 @@ function Changes({ knownChords, learningChords, goTo }) {
     if (pair.includes(c)) return
     m.stop()
     setChanges(0)
+    setPicked(true)
     setPair([pair[1], c]) // the new chord replaces the older one
   }
   return (
     <>
+      {goal && <p className="challenge-note">Today's challenge: {goal} clean changes between {pair[0]} and {pair[1]}</p>}
       <section className="panel change-stage" aria-live="off">
         <BeatDots beat={m.beat} beats={every === 1 ? 4 : every} />
         <div className="change-now">
@@ -60,7 +72,9 @@ function Changes({ knownChords, learningChords, goTo }) {
           <DiagramPic shape={chordShapes(now)[0]} label={`How to play ${now}`} />
         </div>
         <p className="muted">{m.on ? `${left === every ? 'Change now!' : `Next: ${next} in ${left}`}` : `Then ${next}`}</p>
-        {m.on && <p className="change-count"><b>{changes}</b> changes</p>}
+        {goal ? (
+          <p className="change-count"><b>{Math.min(changes, goal)}</b> / {goal} changes{(changes >= goal || challenge.done) && ' · Challenge done!'}</p>
+        ) : m.on && <p className="change-count"><b>{changes}</b> changes</p>}
       </section>
       <section className="panel">
         <h3>Chords</h3>

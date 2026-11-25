@@ -140,8 +140,9 @@ export function planSteps(plan, library) {
   if (plan.quiz?.see) steps.push({ id: 'quiz-see', kind: 'quiz', mode: 'see', label: 'See quiz', title: 'Which chord is this?' })
   if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
   if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord this week' })
-  if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: "This week's goal", title: `Play a song with ${plan.weekChord}` })
   if (plan.change) steps.push({ id: 'changes', kind: 'changes', pair: plan.change, title: plan.change.join(' ↔ '), label: `Chord changes · ${CHANGE_GOAL} changes` })
+  // The song goal comes last, after the chord changes (#121)
+  if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: "This week's goal", title: `Play a song with ${plan.weekChord}` })
   for (const key of plan.songs) {
     const s = song(key)
     if (s) steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: plan.weekSongs?.includes(key) ? `This week's goal · song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length}` : s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })

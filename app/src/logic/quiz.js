@@ -48,13 +48,15 @@ function withOptions(chord, mine, mode, rand) {
 // The picture / sound of a question
 export const quizShape = (q) => chordShapes(q.chord)[0]
 
-// Daily quiz (#99): 1 by look + 1 by ear. Made from the date, so every device gets the same questions all day.
-// yesterday = the last daily quiz, so a chord isn't asked two days in a row.
+// Daily quiz (#101): a see question + a listen question, each with second-chance questions about other chords.
+// Made from the date, so every device gets the same questions all day.
+// yesterday = the last daily quiz, so a chord isn't the first question two days in a row.
+const CHANCES = 4 // questions ready per quiz (after that they repeat)
 export function makeDaily(knownChords, date, yesterday = null) {
   const mine = quizChords(knownChords).sort()
   if (mine.length === 0) return null
   const day = Math.round(Date.parse(date + 'T00:00:00Z') / 86400000)
-  const question = (mode, shift, avoid) => {
+  const questions = (mode, shift, avoid) => {
     let seed = day * 2 + (mode === 'hear' ? 1 : 0)
     const rand = () => { // repeatable "random" numbers
       seed = (seed + 0x6d2b79f5) | 0
@@ -63,10 +65,20 @@ export function makeDaily(knownChords, date, yesterday = null) {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296
     }
     const turn = mine.map((_, i) => mine[(day + shift + i) % mine.length]) // another chord every day
-    const chord = turn.find((c) => !avoid.includes(c)) || turn.find((c) => c !== avoid[0]) || turn[0]
-    return withOptions(chord, mine, mode, rand)
+    const first = turn.find((c) => !avoid.includes(c)) || turn.find((c) => c !== avoid[0]) || turn[0]
+    const rest = shuffle(turn.filter((c) => c !== first), rand)
+    return [first, ...rest].slice(0, CHANCES).map((c) => withOptions(c, mine, mode, rand))
   }
-  const see = question('see', 0, [yesterday?.see?.chord])
-  const hear = canHear(knownChords) ? question('hear', Math.floor(mine.length / 2), [yesterday?.hear?.chord, see.chord]) : null
+  const see = questions('see', 0, [yesterday?.see?.[0]?.chord])
+  const hear = canHear(knownChords) ? questions('hear', Math.floor(mine.length / 2), [yesterday?.hear?.[0]?.chord, see[0].chord]) : null
   return { see, hear }
+}
+
+// Where am I in today's quiz? picks = one guess per question.
+export function quizState(plan, mode) {
+  const list = plan.quiz[mode]
+  const picks = plan.picks?.[mode] || []
+  const q = (i) => list[i % list.length]
+  const last = picks.length - 1
+  return { q, count: picks.length, last: picks[last], solved: last >= 0 && picks[last] === q(last).chord }
 }

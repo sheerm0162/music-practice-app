@@ -3,14 +3,14 @@ import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import ChordQuiz, { Question } from '../components/ChordQuiz.jsx'
 import { Neck } from '../components/Art.jsx'
-import { quizChords, quizShape } from '../logic/quiz.js'
+import { quizChords, quizState, quizShape } from '../logic/quiz.js'
 import { playShape, stopSound } from '../logic/sound.js'
 import { usePersistentState } from '../storage.js'
 
-// Chord quiz. daily = from Today's practice (#99), not daily = for fun, from My Chords (#96).
+// Chord quiz. daily = 'see' / 'hear' from Today's practice (#101), else for fun, from My Chords (#96).
 export default function Quiz({ daily, plan, onPick, knownChords, goBack, goTo }) {
   useEffect(() => () => stopSound(), [])
-  if (daily && plan?.quiz?.see) return <DailyQuiz plan={plan} onPick={onPick} goBack={goBack} goTo={goTo} />
+  if (daily && plan?.quiz?.[daily]) return <DailyQuiz mode={daily} plan={plan} onPick={onPick} goBack={goBack} goTo={goTo} />
   if (quizChords(knownChords).length === 0) {
     return (
       <div className="page">
@@ -23,30 +23,32 @@ export default function Quiz({ daily, plan, onPick, knownChords, goBack, goTo })
   return <FunQuiz knownChords={knownChords} goBack={goBack} />
 }
 
-// 1 question by look, then 1 by ear. The same questions all day; my guesses are saved in today's plan.
-function DailyQuiz({ plan, onPick, goBack, goTo }) {
-  const { quiz, picks = {} } = plan
-  const solved = (m) => !!picks[m]?.includes(quiz[m].chord)
-  const modes = quiz.hear ? ['see', 'hear'] : ['see']
-  const left = modes.filter((m) => !solved(m)).length
-  const [step, setStep] = useState(solved('see') && quiz.hear ? 'hear' : 'see')
+// One question. Missed it → a second chance with another chord. The same questions all day; my guesses are in today's plan.
+function DailyQuiz({ mode, plan, onPick, goBack, goTo }) {
+  const { q, count, last, solved } = quizState(plan, mode)
+  const [again, setAgain] = useState(false) // on the second-chance question
+  const over = count > 0 && !again // show the answer of my last guess
+  const question = q(over ? count - 1 : count)
+  const other = mode === 'see' ? 'hear' : 'see'
+  const otherLeft = plan.quiz[other] && !plan.done.includes('quiz-' + other)
 
   function pick(option) {
-    if (option === quiz[step].chord) playShape(quizShape(quiz[step]))
-    onPick(step, option)
+    playShape(quizShape(question)) // hear the right answer
+    setAgain(false)
+    onPick(mode, option)
   }
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <Hero tone="chords" kicker="Daily quiz" title={left === 0 ? 'Done for today!' : step === 'see' ? 'By look' : 'By ear'}
-        sub={left === 0 ? 'New questions tomorrow' : modes.length > 1 ? `Question ${step === 'see' ? 1 : 2} of 2` : '1 question a day'} art={<Neck />} />
+      <Hero tone="chords" kicker={mode === 'see' ? 'See quiz' : 'Listen quiz'} title={solved ? 'Done for today!' : count === 0 ? 'Daily quiz' : again ? 'Second chance' : 'Almost!'}
+        sub={solved ? 'A new question tomorrow' : over ? 'Try again with another chord' : 'Guess right = 1 mark for today'} art={<Neck />} />
 
-      <Question key={step} q={quiz[step]} mode={step} picks={picks[step] || []} over={solved(step)} onPick={pick}>
-        {step === 'see' && quiz.hear && <button className="primary" onClick={() => setStep('hear')}>Now by ear</button>}
-        {step === 'hear' && <button className="link-btn" onClick={() => setStep('see')}>By look</button>}
+      <Question key={over ? count - 1 : count} q={question} mode={mode} picks={over ? [last] : []} over={over} onPick={pick}>
+        {!solved && <button className="primary" onClick={() => setAgain(true)}>Second chance</button>}
+        {solved && otherLeft && <button className="primary" onClick={() => goTo('quiz', other)}>{other === 'hear' ? 'Listen quiz' : 'See quiz'}</button>}
       </Question>
 
-      {left === 0 && (
+      {solved && !otherLeft && (
         <button className="color-card violet card-btn small-card" onClick={() => goTo('quiz')}>
           <div className="row">
             <span className="card-col grow">

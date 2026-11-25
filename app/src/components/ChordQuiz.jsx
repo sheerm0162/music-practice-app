@@ -59,7 +59,7 @@ export function Question({ q, mode, picks, over, onPick, children }) {
           )
         })}
       </div>
-      <p className="quiz-result" role="status">{over ? (right ? 'Right!' : `It's ${q.chord}`) : picks.length > 0 && 'Not this one – try again'}</p>
+      <p className="quiz-result" role="status">{over && (right ? 'Right!' : `It's ${q.chord}`)}</p>
       {over && (
         <div className="row quiz-next">
           <button className="link-btn" onClick={() => playShape(shape)}><Icon name="sound" size={16} /> Listen</button>

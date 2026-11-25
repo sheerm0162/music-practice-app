@@ -17,7 +17,7 @@ export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenC
       </div>
       {steps.map((s) => {
         const isDone = plan.done.includes(s.id)
-        const open = () => (s.kind === 'chord' ? onOpenChord(s.title) : s.kind === 'quiz' ? onOpenQuiz() : onOpenSong({ ...s.song, play: true }))
+        const open = () => (s.kind === 'chord' ? onOpenChord(s.title) : s.kind === 'quiz' ? onOpenQuiz(s.mode) : onOpenSong({ ...s.song, play: true }))
         return (
           <div key={s.id} className={isDone ? 'today-step done' : 'today-step'}>
             <button className="today-check" aria-pressed={isDone} aria-label={`${s.label} ${s.title} – done`} // the quiz mark comes only from a right answer

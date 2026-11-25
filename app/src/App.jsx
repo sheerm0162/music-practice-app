@@ -1,4 +1,5 @@
 import { makePlan, planFits, planSteps } from './logic/today.js'
+import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
@@ -60,7 +61,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
-  const [dailyQuiz, setDailyQuiz] = useState(false) // quiz from Today's practice, or for fun (#96)
+  const [dailyQuiz, setDailyQuiz] = useState(null) // 'see' / 'hear' = quiz from Today's practice, null = for fun
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
@@ -83,7 +84,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   // For My Playlist: a filter to open with (e.g. 'wish' from the Home wishlist card).
   function goTo(target, extra) {
     if (target === 'byChord') setChosenChord(extra || null)
-    if (target === 'quiz') setDailyQuiz(extra === 'daily')
+    if (target === 'quiz') setDailyQuiz(extra || null)
     if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
     window.scrollTo(0, 0)
@@ -118,24 +119,31 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords) return
-    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, null, plan))
+    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, plan))
     else if (!planFits(plan, library, knownChords)) {
       // Too hard now → new songs, but what I already did today stays done
-      const fresh = makePlan(library, knownChords, marks, today, plan.done.includes('chord') ? plan.chord : null, plan)
+      const fresh = makePlan(library, knownChords, marks, today, plan)
       const ids = planSteps(fresh, library).map((s) => s.id)
       setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id)) })
     }
   }, [hasChords, library, knownChords, today, plan]) // eslint-disable-line react-hooks/exhaustive-deps
   const todayPlan = plan?.date === today ? plan : null
-  // A guess in the daily quiz. Both questions right → the quiz step is done (#99).
+  // I marked the new chord as known (My Chords) → the step is done too
+  const chordLearned = !!todayPlan?.chord && knownChords.includes(todayPlan.chord) && !todayPlan.done.includes('chord')
+  useEffect(() => {
+    if (chordLearned) toggleStep('chord', planSteps(plan, library))
+  }, [chordLearned]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A guess in a daily quiz. Right → its step is done (#101).
   function pickDaily(mode, option) {
     const picks = { ...plan.picks, [mode]: [...(plan.picks?.[mode] || []), option] }
-    const right = (m) => !plan.quiz[m] || picks[m]?.includes(plan.quiz[m].chord)
-    if (right('see') && right('hear') && !plan.done.includes('quiz')) toggleStep('quiz', planSteps(plan, library), { picks })
+    const id = 'quiz-' + mode
+    if (quizState({ ...plan, picks }, mode).solved && !plan.done.includes(id)) toggleStep(id, planSteps(plan, library), { picks })
     else setPlan({ ...plan, picks })
   }
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
+    // The new chord is practiced → its week starts (unchecked → no week)
+    if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today } : null }
     setPlan({ ...plan, ...changes, done })
     // Everything done → confetti, and today counts as a practice day.
     if (steps.every((s) => done.includes(s.id))) {
@@ -288,7 +296,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     if (page === 'quiz') {
       return (
         <Quiz
-          key={dailyQuiz ? 'daily' : 'fun'}
+          key={dailyQuiz || 'fun'}
           daily={dailyQuiz}
           plan={todayPlan}
           onPick={pickDaily}

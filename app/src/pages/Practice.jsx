@@ -33,7 +33,7 @@ export default function Practice({ library, knownChords, marks, setMarks, onOpen
     <div className="page">
       <h2>Practice</h2>
 
-      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={() => goTo('quiz', 'daily')} />
+      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} />
 
       {best && (
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', best.chord)}>

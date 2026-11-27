@@ -14,9 +14,10 @@ const FEW = 10 // fewer songs with chords than this → offer the sample songs
 const SYNC_MS = 8000
 
 const LEVELS = [
-  { id: 'beginner', label: 'I\'m new to guitar', chords: [] },
-  { id: 'intermediate', label: 'I know a few chords', chords: ['Em', 'Am', 'C', 'G', 'D'] },
-  { id: 'advanced', label: 'I play a while', chords: ['Em', 'Am', 'C', 'G', 'D', 'A', 'E', 'Dm', 'F', 'Bm'] },
+  // Sheer (#132): New / Beginner / Not a beginner – the next screen lets you fix the exact chords
+  { id: 'beginner', label: 'New to guitar', sub: 'Never played, or just started', chords: [] },
+  { id: 'intermediate', label: 'Beginner', sub: 'I know a few chords', chords: ['Em', 'Am', 'C', 'G', 'D'] },
+  { id: 'advanced', label: 'Not a beginner', sub: 'I play songs with many chords', chords: ['Em', 'Am', 'C', 'G', 'D', 'A', 'E', 'Dm', 'F', 'Bm'] },
 ]
 const COMMON = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'Bm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7']
 
@@ -63,7 +64,7 @@ function LevelScreen({ level, setLevel, setKnownChords, next }) {
         {LEVELS.map((l) => (
           <button key={l.id} className={level === l.id ? 'welcome-option on' : 'welcome-option'} aria-pressed={level === l.id} onClick={() => pick(l)}>
             <b>{l.label}</b>
-            <span>{l.chords.length === 0 ? 'No chords yet' : l.chords.slice(0, 5).join(' · ') + (l.chords.length > 5 ? ' and more' : '')}</span>
+            <span>{l.sub}</span>
           </button>
         ))}
       </div>
@@ -284,7 +285,12 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
           <li>Come back here and pick the file. We'll wait on this screen</li>
         </ol>
       )}
-      {(useFile || songCount > 0) && !job && (
+      {songCount > 0 && !useFile && !job && (
+        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink('') }}>
+          <span className="import-label"><Icon name="refresh" /> Use another playlist link</span>
+        </button>
+      )}
+      {useFile && !job && (
         <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>
           <span className="import-label"><Icon name={songCount ? 'refresh' : 'plus'} /> {songCount ? 'Choose another file' : 'Choose the playlist file'}</span>
           <input type="file" accept=".csv,.txt" onChange={handleFile} className="sr-only" />

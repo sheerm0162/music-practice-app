@@ -15,9 +15,9 @@ import { uploadData, clearDataCache } from '../data.js'
 // My Profile: how I play (capo, level, guitar) + account + about.
 // Level and guitar are saved now and used later (recommendations, songs per guitar type).
 const LEVELS = [
-  { id: 'beginner', label: 'Beginner' },
-  { id: 'intermediate', label: 'Intermediate' },
-  { id: 'advanced', label: 'Advanced' },
+  { id: 'beginner', label: 'New to guitar' },
+  { id: 'intermediate', label: 'Beginner' },
+  { id: 'advanced', label: 'Not a beginner' },
 ]
 const GUITARS = [
   { id: 'classical', label: 'Classical' },

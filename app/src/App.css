@@ -848,3 +848,11 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .today-home { align-items: stretch; }
 .today-home .today-card { width: auto; margin: 0; }
 .today-home .link-btn { align-self: center; }
+
+/* Playlist link (option D, #126) */
+.link-form { display: flex; flex-direction: column; gap: 10px; }
+.link-form p { margin: 0; }
+.link-progress { padding: 16px; border-radius: 18px; background: var(--soft); }
+.link-progress p { margin: 0 0 8px; }
+.link-progress ul { margin: 0; padding-inline-start: 18px; color: var(--muted); }
+.today-collapse { display: grid; place-items: center; align-self: center; width: 36px; height: 36px; margin-inline-start: 4px; border: none; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; cursor: pointer; }

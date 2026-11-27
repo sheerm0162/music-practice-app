@@ -2,7 +2,7 @@ import Icon from './Icon.jsx'
 import { planSteps } from '../logic/today.js'
 
 // Today's practice: tap a step to open it, tap the circle when it's done.
-export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenChord, onOpenQuiz, onOpenChanges, onPickSongs }) {
+export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenChord, onOpenQuiz, onOpenChanges, onPickSongs, onCollapse }) {
   const steps = plan ? planSteps(plan, library) : []
   if (steps.length === 0) return null
   const done = steps.filter((s) => plan.done.includes(s.id)).length
@@ -14,6 +14,8 @@ export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenC
           <b className="today-big">{done === steps.length ? 'All done!' : done === 0 ? 'Ready to play?' : 'Keep going!'}</b>
         </div>
         <Ring done={done} total={steps.length} />
+        {/* On Home: the same arrow that opened the card closes it (#125) */}
+        {onCollapse && <button className="today-collapse" aria-label="Close today's practice" aria-expanded="true" onClick={onCollapse}><Icon name="right" size={20} className="turned-up" /></button>}
       </div>
       {steps.map((s) => {
         const isDone = plan.done.includes(s.id)

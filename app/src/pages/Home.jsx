@@ -90,8 +90,7 @@ export default function Home({ plan, onToggleStep, library, knownChords, learnin
       {todaySteps > 0 && (todayOpen ? (
         <div className="today-home">
           <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)}
-            onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onPickSongs={() => goTo('weekSongs')} />
-          <button className="link-btn" onClick={() => setTodayOpen(false)}>Hide</button>
+            onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onPickSongs={() => goTo('weekSongs')} onCollapse={() => setTodayOpen(false)} />
         </div>
       ) : (
         <button className="color-card today-mini card-btn" aria-expanded="false" onClick={() => setTodayOpen(true)}>

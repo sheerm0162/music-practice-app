@@ -54,6 +54,8 @@ export default function Practice({ library, knownChords, learningChords, marks, 
       <div className="tile-grid">
         <Tile tone="pink" icon="note" title="Metronome" sub="Play on the beat" onClick={() => goTo('rhythm', 'metronome')} />
         <Tile tone="night" icon="refresh" title="Chord changes" sub="Switch on the beat" onClick={() => goTo('rhythm', 'changes')} />
+        <Tile tone="mint" icon="guitar" title="Picking" sub="Fingerpicking patterns" onClick={() => goTo('rhythm', 'picking')} />
+        <Tile tone="gold" icon="bolt" title="Strumming" sub="Down-up patterns" onClick={() => goTo('rhythm', 'strumming')} />
       </div>
 
       <h3>My songbook</h3>

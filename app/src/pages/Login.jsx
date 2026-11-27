@@ -78,7 +78,7 @@ export default function Login({ onDemo, join = false }) {
             className="search code-input"
             inputMode="numeric"
             autoComplete="one-time-code"
-            placeholder="123456"
+            placeholder="The code from the email"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             required

@@ -15,11 +15,14 @@ const LINK = /^https:\/\/(open\.spotify\.com\/(intl-[a-z-]+\/)?playlist\/[A-Za-z
 let job = null // one at a time: { lines, done, error, file }
 
 function start(url) {
-  job = { lines: [], done: false, error: null, file: null }
+  job = { lines: [], done: false, error: null, file: null, started: Date.now() }
   const me = job
   const child = spawn('python3', [SCRIPT, url, '--auto', '--out', OUT], { cwd: ROOT, env: { ...process.env, PYTHONUNBUFFERED: '1' } })
+  let rest = '' // output can arrive cut in the middle of a line → keep the unfinished part for the next piece
   const read = (d) => {
-    for (const line of d.toString('utf8').split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const all = (rest + d.toString('utf8')).split('\n')
+    rest = all.pop()
+    for (const line of all.map((l) => l.trim()).filter(Boolean)) {
       if (line.startsWith('SAVED: ')) me.file = line.slice(7)
       else if (line.startsWith('FAILED: ')) me.error = `Got stuck at: ${line.slice(8)}`
       else if (line.startsWith('✓') || line.startsWith('…') || line.startsWith('✋')) me.lines.push(line)
@@ -28,6 +31,13 @@ function start(url) {
   child.stdout.on('data', read)
   child.stderr.on('data', (d) => { if (/Traceback|Error/.test(d)) me.error ||= 'The script stopped with an error.' })
   child.on('close', (code) => {
+    if (rest.trim()) read('\n')
+    // Safety net: the newest CSV saved in data/imports since this run started (the 1st real run missed the SAVED line)
+    if (!me.file) {
+      const fresh = fs.readdirSync(OUT).filter((f) => f.endsWith('.csv')).map((f) => path.join(OUT, f))
+        .filter((f) => fs.statSync(f).mtimeMs >= me.started).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
+      if (fresh[0]) me.file = fresh[0]
+    }
     me.done = true
     if (code !== 0 && !me.error) me.error = code === 3 ? 'No file arrived from TuneMyMusic.' : 'The script stopped.'
   })
@@ -45,7 +55,7 @@ export default function tmmPlugin() {
 
         if (req.method === 'GET') {
           if (!job) return send(200, { idle: true })
-          const out = { lines: job.lines, done: job.done, error: job.error }
+          const out = { lines: job.lines, done: job.done, error: job.error, file: job.file && path.basename(job.file) }
           // The file must be one the script saved in data/imports – never any other path
           if (job.done && job.file && path.dirname(path.resolve(job.file)) === OUT) out.csv = fs.readFileSync(job.file, 'utf8')
           return send(200, out)

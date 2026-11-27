@@ -20,7 +20,7 @@ export function LevelCard(props) {
       </div>
       <span className="streak-bar"><span style={{ width: p.percent + '%' }} /></span>
       <span className="level-next">{p.nextName ? `${p.toNext} points to ${p.nextName}` : 'Top level – rockstar!'}</span>
-      <button className="level-how" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'How I get points'} <Icon name={open ? 'up' : 'down'} size={16} /></button>
+      <button className="level-how" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'How I get points'} <Icon name="right" size={16} className={open ? 'turned-up' : 'turned'} /></button>
       {open && (
         <ul className="level-parts">
           {p.parts.map((x) => (

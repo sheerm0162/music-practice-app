@@ -842,3 +842,9 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .all-chords-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; padding: 14px 16px; border: none; border-radius: 16px; background: var(--soft); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .color-card.today-mini, .color-card.next-card { flex-direction: row; align-items: center; justify-content: flex-start; }
 .today-mini .card-col, .next-card .card-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.today-home { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.today-home .today-card { width: 100%; }
+.turned-up { transform: rotate(-90deg); }
+.today-home { align-items: stretch; }
+.today-home .today-card { width: auto; margin: 0; }
+.today-home .link-btn { align-self: center; }

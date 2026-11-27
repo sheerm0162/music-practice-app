@@ -319,6 +319,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return (
         <Home
           plan={inSetup ? null : todayPlan}
+          onToggleStep={toggleStep}
           learningChords={learningChords}
           library={library}
           knownChords={knownChords}

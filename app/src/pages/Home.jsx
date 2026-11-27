@@ -8,11 +8,14 @@ import { TOUCH } from '../components/SongRow.jsx'
 import PlaylistImport from '../components/PlaylistImport.jsx'
 import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
+import TodayCard from '../components/TodayCard.jsx'
+import { useState } from 'react'
 
 // Home = my dashboard (#41), new look (#42). Short since #124: streak, this week, today's practice, ONE next step, wishlist.
 // The numbers live on Playlist, the "1 chord away" songs on the Map, the steps on Practice.
-export default function Home({ plan, library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
+export default function Home({ plan, onToggleStep, library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
   const { useCapo } = useCapoSetting()
+  const [todayOpen, setTodayOpen] = useState(false)
   const canPlayNow = playableSongs(library, knownChords)
 
   // 1. This week: Sun..Sat dots + "I practiced today"
@@ -83,29 +86,37 @@ export default function Home({ plan, library, knownChords, learningChords, marks
         </button>
       </section>
 
-      {/* 2. Today's practice – a short summary; the steps live on the Practice page (#124) */}
-      {todaySteps > 0 && (
-        <button className="color-card today-mini card-btn" onClick={() => goTo('practice')}>
+      {/* 2. Today's practice: a short line; a tap opens the full card right here (#125) */}
+      {todaySteps > 0 && (todayOpen ? (
+        <div className="today-home">
+          <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)}
+            onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onPickSongs={() => goTo('weekSongs')} />
+          <button className="link-btn" onClick={() => setTodayOpen(false)}>Hide</button>
+        </div>
+      ) : (
+        <button className="color-card today-mini card-btn" aria-expanded="false" onClick={() => setTodayOpen(true)}>
           <span className="card-col grow">
             <span className="card-kicker">Today's practice</span>
             <b>{todayDone === todaySteps ? 'All done!' : todayDone === 0 ? `${todaySteps} short steps` : `${todaySteps - todayDone} steps left`}</b>
             <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? 'Quizzes, a chord and a song' : 'Keep going'}</span>
           </span>
           <span className="today-mini-num">{todayDone}/{todaySteps}</span>
-          <Icon name="right" size={20} />
+          <Icon name="right" size={20} className="turned" />
         </button>
-      )}
+      ))}
 
-      {/* 3. One next step: the chord that unlocks the most songs */}
+      {/* 3. Next chord – centered, like before (Sheer, #125) */}
       {next && (
-        <button className="color-card orange card-btn next-card" onClick={() => goTo('byChord', next.chord)}>
-          <ChordPick chord={next.chord} size={44} /><span className="sr-only">{next.chord}</span>
-          <span className="card-col grow">
-            <span className="card-kicker">{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</span>
-            <b>{next.chord}</b>
-            <span className="streak-sub">{unlockText(next)}</span>
-          </span>
-          <Icon name="right" size={20} />
+        <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', next.chord)}>
+          <div className="row pick-row">
+            <span className="card-col pick-text">
+              <b>{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</b>
+              <span>{unlockText(next)}</span>
+            </span>
+            <ChordPick chord={next.chord} size={42} /><span className="sr-only">{next.chord}</span>
+            <span className="grow" />
+            <Icon name="right" size={20} />
+          </div>
         </button>
       )}
 

@@ -35,7 +35,7 @@ export const STRUMMING = [
   { id: 'du', level: 'Easy', name: 'Down-up', sub: 2, beats: 4, tip: 'Down on the beat, up in between. Keep the hand moving.', steps: ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'] },
   { id: 'pop', level: 'Medium', name: 'Pop strum', sub: 2, beats: 4, tip: 'Down, down-up, up-down-up. In thousands of songs.', say: 'DOWN, down-UP, (miss) UP-down-UP', steps: ['D', null, 'D', 'U', null, 'U', 'D', 'U'] },
   { id: 'offbeat', level: 'Medium', name: 'Off-beat (reggae)', sub: 2, beats: 4, tip: 'Only the "and" between beats – short up strums.', say: '(1) CHK (2) CHK (3) CHK (4) CHK', steps: [null, 'U', null, 'U', null, 'U', null, 'U'] },
-  { id: 'waltz', level: 'Medium', name: 'Waltz', sub: 1, beats: 3, tip: 'Counts in 3: a strong down, then 2 light ones.', say: 'ONE two three, ONE two three', steps: ['D', 'D', 'D'] },
+  { id: 'waltz', level: 'Medium', name: 'Waltz', sub: 1, beats: 3, accent: true, tip: 'Counts in 3: a strong down, then 2 light ones.', say: 'ONE two three, ONE two three', steps: ['D', 'D', 'D'] },
 ]
 
 export const FINGER = { B: 'p', B2: 'p', 3: 'i', 2: 'm', 1: 'a' } // thumb, index, middle, ring
@@ -59,11 +59,17 @@ function noteOf(shape, stringNo) {
   return OPEN[idx(stringNo)] + (f === 0 ? 0 : f + shape.baseFret - 1)
 }
 
+// A fixed 'random' per note, so a pattern sounds the same every time (#130)
+function seeded(seed) {
+  let x = seed * 9301 + 49297
+  return () => ((x = (x * 9301 + 49297) % 233280) / 233280)
+}
+
 const cache = new Map() // one plucked sound per note (making it takes a moment)
 function buffer(ctx, midi, seconds) {
   const key = midi + '|' + seconds
   if (!cache.has(key)) {
-    const samples = pluck(noteHz(midi), ctx.sampleRate, seconds)
+    const samples = pluck(noteHz(midi), ctx.sampleRate, seconds, seeded(midi)) // the same note always sounds the same
     const b = ctx.createBuffer(1, samples.length, ctx.sampleRate)
     b.copyToChannel(samples, 0)
     cache.set(key, b)
@@ -76,22 +82,33 @@ export function startPattern({ kind, pattern, shape, bpm, click = true, onStep }
   const ctx = audio()
   if (!ctx) return null
   const out = ctx.createGain()
-  out.gain.value = 0.5
+  out.gain.value = 0.32
+  // A limiter that only catches peaks (a normal compressor made every round sound a bit different – Sheer, #130)
   const limit = ctx.createDynamicsCompressor()
+  limit.threshold.value = -3
+  limit.ratio.value = 20
   out.connect(limit).connect(ctx.destination)
   let speed = bpm
   let n = 0
-  let next = ctx.currentTime + 0.1
   const timers = new Set()
   const sources = []
+  const ringing = {} // the sound on each string – a new note on that string stops the old one, like a real guitar
 
-  function note(midi, time, gain = 1, seconds = 2.2) {
+  // Make all the sounds BEFORE starting, so the first round isn't late (making a sound takes a moment)
+  const seconds = kind === 'strum' ? 1.4 : 2.2
+  for (const no of [1, 2, 3, 4, 5, 6]) if (shape.frets[idx(no)] >= 0) buffer(ctx, noteOf(shape, no), seconds)
+  let next = ctx.currentTime + 0.15
+
+  function note(no, time, gain = 1) {
+    const prev = ringing[no]
+    if (prev) prev.g.gain.setTargetAtTime(0, time, 0.012) // damp the string's last note
     const src = ctx.createBufferSource()
-    src.buffer = buffer(ctx, midi, seconds)
+    src.buffer = buffer(ctx, noteOf(shape, no), seconds)
     const g = ctx.createGain()
-    g.gain.value = gain
+    g.gain.setValueAtTime(gain, time)
     src.connect(g).connect(out)
     src.start(time)
+    ringing[no] = { src, g }
     sources.push(src)
     if (sources.length > 60) sources.shift()
   }
@@ -106,14 +123,16 @@ export function startPattern({ kind, pattern, shape, bpm, click = true, onStep }
     osc.start(time)
     osc.stop(time + 0.05)
   }
-  function play(step, time) {
+  function play(step, time, i) {
+    const first = i % (pattern.beats * pattern.sub) === 0 // beat 1 of the bar
+    const accent = first ? 1 : pattern.accent ? 0.55 : 0.82 // waltz: ONE two three
     if (kind === 'strum') {
       if (!step) return
       const strings = [6, 5, 4, 3, 2, 1].filter((no) => shape.frets[idx(no)] >= 0)
       const order = step === 'D' ? strings : strings.slice(-4).reverse() // up strums hit the high strings
-      order.forEach((no, i) => note(noteOf(shape, no), time + i * 0.012, step === 'D' ? 0.55 : 0.4, 1.2))
+      order.forEach((no, k) => note(no, time + k * 0.012, (step === 'D' ? 0.6 : 0.42) * accent))
     } else {
-      for (const no of stepStrings(step, shape)) note(noteOf(shape, no), time, no >= 4 ? 0.9 : 0.75)
+      for (const no of stepStrings(step, shape)) note(no, time, (no >= 4 ? 0.9 : 0.75) * (first ? 1 : 0.9))
     }
   }
 
@@ -121,7 +140,7 @@ export function startPattern({ kind, pattern, shape, bpm, click = true, onStep }
     while (next < ctx.currentTime + 0.12) {
       const i = n
       const step = pattern.steps[i % pattern.steps.length]
-      play(step, next)
+      play(step, next, i)
       if (click && i % pattern.sub === 0) tick(next, (i / pattern.sub) % pattern.beats === 0)
       const t = setTimeout(() => { timers.delete(t); onStep(i) }, Math.max(0, (next - ctx.currentTime) * 1000))
       timers.add(t)

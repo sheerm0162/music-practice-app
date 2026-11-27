@@ -12,7 +12,7 @@ export function shapeNotes(shape) {
 export const noteHz = (midi) => 440 * 2 ** ((midi - 69) / 12)
 
 // One plucked string → sound samples
-export function pluck(hz, rate, seconds = 3.5) {
+export function pluck(hz, rate, seconds = 3.5, rand = Math.random) {
   const out = new Float32Array(Math.floor(rate * seconds))
   const period = rate / hz - 0.5 // the averaging below adds half a sample
   const size = Math.floor(period - 0.1)
@@ -20,7 +20,7 @@ export function pluck(hz, rate, seconds = 3.5) {
   const c = (1 - frac) / (1 + frac)
   const ring = new Float32Array(size)
   let last = 0
-  for (let i = 0; i < size; i++) ring[i] = last = 0.5 * (Math.random() * 2 - 1) + 0.5 * last // softer noise = warmer
+  for (let i = 0; i < size; i++) ring[i] = last = 0.5 * (rand() * 2 - 1) + 0.5 * last // softer noise = warmer
   const keep = Math.min(0.9985, 0.001 ** (1 / (hz * 6))) // rings like a real string
   let prev = 0, inPrev = 0, outPrev = 0
   for (let i = 0; i < out.length; i++) {

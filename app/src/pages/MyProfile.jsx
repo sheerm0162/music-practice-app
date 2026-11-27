@@ -1,3 +1,7 @@
+import Choice from '../components/Choice.jsx'
+import { LevelCard, SongProgress } from '../components/MyLevel.jsx'
+import BugReport from '../components/BugReport.jsx'
+import { APP_VERSION } from '../buglog.js'
 import { supabase } from '../supabase.js'
 import { useState } from 'react'
 import Hero from '../components/Hero.jsx'
@@ -34,31 +38,33 @@ function DevUpload() {
       setMsg('✗ ' + (e.message || 'Upload failed'))
     }
   }
+  // Friends' bug reports → ../bug-reports on this computer (#110)
+  async function getBugs() {
+    setMsg('Getting the reports…')
+    try {
+      const { data, error } = await supabase.from('bug_reports').select('*').order('id')
+      if (error) throw error
+      const res = await fetch('/api/bug-reports', { method: 'POST', body: JSON.stringify(data) })
+      const out = await res.json()
+      if (!out.ok) throw new Error(out.error)
+      setMsg(`✓ ${out.saved} ${out.saved === 1 ? 'report' : 'reports'} saved`)
+    } catch (e) {
+      setMsg('✗ ' + (e.message || 'Failed'))
+    }
+  }
   return (
     <>
       <h3>Developer</h3>
       <div className="row">
         <button className="link-btn" onClick={upload}>Upload data to cloud</button>
+        <button className="link-btn" onClick={getBugs}>Get bug reports</button>
         <span className="muted small">{msg}</span>
       </div>
     </>
   )
 }
 
-// A row of choices (one can be picked; tap again to clear).
-function Choice({ options, value, onChange }) {
-  return (
-    <div className="filters">
-      {options.map((o) => (
-        <button key={o.id} className={value === o.id ? 'filter active' : 'filter'} onClick={() => onChange(value === o.id ? null : o.id)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-export default function MyProfile({ firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
+export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
   const { useCapo, setUseCapo } = useCapoSetting()
 
   return (
@@ -66,6 +72,9 @@ export default function MyProfile({ firstName, onImport, email, demo, onExitDemo
       <Hero tone="violet" kicker="My Profile" dir="auto" title={firstName.trim() ? `Hi ${firstName.trim()}!` : 'Hi there!'}
         sub={[LEVELS.find((l) => l.id === level)?.label, GUITARS.find((g) => g.id === guitar)?.label && GUITARS.find((g) => g.id === guitar).label + ' guitar', `${weekGoal} days a week`].filter(Boolean).join(' · ')}
         art={<Mascot mood="happy" color="pink" size={88} />} />
+
+      <LevelCard knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
+      <SongProgress library={library} marks={marks} knownChords={knownChords} onOpenSong={onOpenSong} />
 
       <section className="panel">
       <h3>How I play</h3>
@@ -95,6 +104,7 @@ export default function MyProfile({ firstName, onImport, email, demo, onExitDemo
         <section className="panel">
           <h3>My songs</h3>
           <PlaylistImport onImport={onImport} />
+          {removeSamples && <button className="link-btn" onClick={removeSamples}>Remove the sample songs</button>}
         </section>
       )}
 
@@ -115,11 +125,18 @@ export default function MyProfile({ firstName, onImport, email, demo, onExitDemo
 
       </section>
 
+      {!demo && (
+        <section className="panel">
+          <h3>Found a bug?</h3>
+          <BugReport />
+        </section>
+      )}
+
       {import.meta.env.DEV && <section className="panel"><DevUpload /></section>}
 
       <h3>About</h3>
       <p className="muted small">
-        Play Your List v0.5 · Chord diagrams:{' '}
+        Play Your List v{APP_VERSION} · Chord diagrams:{' '}
         <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
         Chord pages: Tab4u (shown in the app) / Ultimate Guitar (links)
       </p>

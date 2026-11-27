@@ -1,7 +1,8 @@
-import { makePlan, planFits, planSteps } from './logic/today.js'
+import { makePlan, planFits, planSteps, weekQueue, weekSongToday } from './logic/today.js'
+import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
-import { useState, useMemo, useEffect, useContext } from 'react'
+import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
@@ -12,11 +13,13 @@ import MyChords from './pages/MyChords.jsx'
 import MyPlaylist from './pages/MyPlaylist.jsx'
 import SongPage from './pages/SongPage.jsx'
 import Quiz from './pages/Quiz.jsx'
+import WeekPick from './pages/WeekPick.jsx'
+import Rhythm from './pages/Rhythm.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
-import StartImport from './pages/StartImport.jsx'
+import Welcome from './pages/Welcome.jsx'
 import MyProfile from './pages/MyProfile.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
 import TabBar from './components/TabBar.jsx'
@@ -28,21 +31,21 @@ import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
-function MainApp({ email, signUpName, data, demo, onExitDemo }) {
+function MainApp({ email, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
   return (
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} signUpName={signUpName} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
+        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
   )
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGuitar }) {
+function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const { defaultPlaylistText } = data
   const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
   const { chordData, songLinks, guitarMarks, aliases } = data.personal ? found : data
@@ -69,19 +72,24 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
   const [playlistFilter, setPlaylistFilter] = useState('chords') // filter My Playlist opens with
+  const [rhythmTab, setRhythmTab] = useState({ tab: 'metronome' }) // which part Rhythm opens with (#114); pair = today's challenge (#117)
   const [funQuiz, setFunQuiz] = useState('see') // which quiz opens first on My Chords
+  const [quizFrom, setQuizFrom] = useState('chords') // the page Back returns to
   const [dailyQuiz, setDailyQuiz] = useState(null) // 'see' / 'hear' = quiz from Today's practice, null = for fun
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
-  const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', 4) // days per week
+  const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', data.personal ? 3 : 4) // days per week
   const [plan, setPlan] = usePersistentState('todayPlan', null) // today's practice (#74)
   const [firstName, setFirstName] = usePersistentState('firstName', '') // for "Hi …!" in My Profile (#92)
-  // The name comes from the sign-up page (#98). Accounts from before it: Sheer's is set once from their computer.
+  // The name comes from the welcome setup (#106). Sheer's account is older: set once from their computer.
   useEffect(() => {
-    const name = signUpName || (import.meta.env.DEV && email?.startsWith('sheer') ? 'Sheer' : '')
-    if (!firstName && name) setFirstName(name)
-  }, [firstName, signUpName, email]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (import.meta.env.DEV && !data.preview && !firstName && email?.startsWith('sheer')) setFirstName('Sheer')
+  }, [firstName, email]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [setupStep, setSetupStep] = usePersistentState('setupStep', null) // welcome setup: 0, 1… or 'done' (#106)
+  const [samples, setSamples] = usePersistentState('sampleSongs', false) // sample songs next to my own (#111)
   const [level, setLevel] = usePersistentState('playerLevel', null) // beginner / intermediate / advanced
+
+  useEffect(() => logPage(page), [page])
 
   function showSong(song, from) {
     setOpenSong(song)
@@ -91,33 +99,60 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
 
   // Go to a page; for Play by Chord we can also pass a chord to open with.
   // For My Playlist: a filter to open with (e.g. 'wish' from the Home wishlist card).
-  function goTo(target, extra) {
+  function goTo(target, extra, from) {
     if (target === 'byChord') setChosenChord(extra || null)
     if (target === 'quiz') {
       const fun = !extra || extra.startsWith('fun-')
       setDailyQuiz(fun ? null : extra)
+      setQuizFrom(!fun ? 'practice' : from || 'chords')
       setFunQuiz(extra === 'fun-hear' ? 'hear' : 'see')
     }
+    if (target === 'rhythm') setRhythmTab(typeof extra === 'object' ? extra : { tab: extra || 'metronome' })
     if (target === 'playlist') setPlaylistFilter(extra || 'chords')
     setPage(target)
     window.scrollTo(0, 0)
   }
 
   // My own playlist (#61): ask the shared list which of my songs have chords.
+  // check = { percent, ready } while it runs (null = nothing new to check); failed → tried again when the internet is back.
+  const [check, setCheck] = useState(null)
+  const firstCheck = useRef(true)
+  const [tryNo, setTryNo] = useState(0)
   useEffect(() => {
-    if (!data.personal || !playlistText || !navigator.onLine) return
+    if (!data.personal || !playlistText) return
+    if (!navigator.onLine) {
+      setCheck((c) => (found.chordData.songs.length ? c : { failed: true }))
+      return
+    }
     let on = true
-    lookupSongs(parsePlaylist(playlistText)).then((d) => {
+    let hide
+    // Opening the app again: the device already has the chords → check quietly
+    const quiet = firstCheck.current && found.chordData.songs.length > 0
+    firstCheck.current = false
+    if (!quiet) setCheck({ percent: 0, ready: 0 })
+    const show = (d) => on && setFound(d)
+    lookupSongs(parsePlaylist(playlistText), (percent, d) => {
       if (!on) return
-      saveLookup(d.rows)
-      setFound(d)
-    }, () => {}) // failed → keep the device copy
-    return () => { on = false }
-  }, [data.personal, playlistText])
+      if (!quiet) setCheck({ percent, ready: d.chordData.songs.length })
+      if (d.chordData.songs.length >= found.chordData.songs.length) show(d) // never hide songs the device already knows
+    }).then((d) => {
+      if (!on) return
+      if (!data.preview) saveLookup(d.rows)
+      show(d)
+      hide = setTimeout(() => setCheck(null), 1500)
+    }, () => on && !quiet && setCheck({ failed: true })) // failed → keep the device copy
+    return () => { on = false; clearTimeout(hide) }
+  }, [data.personal, playlistText, tryNo]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!check?.failed) return
+    const again = () => setTryNo((n) => n + 1)
+    window.addEventListener('online', again)
+    return () => window.removeEventListener('online', again)
+  }, [check?.failed])
 
   // Build the song library again only when the playlist changes.
   const noPlaylist = !playlistText && !defaultPlaylistText
-  const library = useMemo(
+  const ownLibrary = useMemo(
     () =>
       (noPlaylist ? [] : buildLibrary(parsePlaylist(playlistText || defaultPlaylistText), chordData, songLinks, aliases)).map((s) => {
         const mark = guitarMarks[resolveKey(s, (k) => k in guitarMarks, aliases)] // checked guitar mark (#49)
@@ -125,13 +160,20 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
       }),
     [noPlaylist, playlistText, defaultPlaylistText, chordData, songLinks, guitarMarks, aliases]
   )
+  // My songs + the sample songs I don't have
+  const library = useMemo(() => {
+    if (!samples || !data.personal || noPlaylist) return ownLibrary
+    const mine = new Set(ownLibrary.map((s) => s.title.toLowerCase()))
+    return [...ownLibrary, ...sampleLibrary().filter((s) => !mine.has(s.title.toLowerCase()))]
+  }, [ownLibrary, samples, noPlaylist, data.personal])
 
   // mode: 'replace' = the file becomes my playlist · 'add' = keep my songs and add the new ones (#71)
   // A new plan every day (once the songs and their chords are here).
   const today = dateStr()
+  const inSetup = data.personal && (noPlaylist || typeof setupStep === 'number') // the first plan waits for the answers (#111)
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
-    if (!hasChords) return
+    if (!hasChords || inSetup) return
     if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, plan, learningChords))
     else if (!planFits(plan, library, knownChords)) {
       // Too hard now → new songs, but what I already did today stays done
@@ -139,10 +181,16 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
       const ids = planSteps(fresh, library).map((s) => s.id)
       setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id)) })
     }
-  }, [hasChords, library, knownChords, today, plan]) // eslint-disable-line react-hooks/exhaustive-deps
+    else if (planSteps(plan, library).length < 4 && !check) {
+      // Made too early (songs / known chords came later, like in the welcome setup) → fill it, keep what's done
+      const fresh = makePlan(library, knownChords, marks, today, { ...plan, quiz: plan.quiz?.hear ? plan.quiz : null }, learningChords)
+      const ids = planSteps(fresh, library).map((s) => s.id)
+      if (ids.length > planSteps(plan, library).length && plan.done.every((id) => ids.includes(id))) setPlan({ ...fresh, done: plan.done })
+    }
+  }, [hasChords, library, knownChords, today, plan, check, inSetup]) // eslint-disable-line react-hooks/exhaustive-deps
   const todayPlan = plan?.date === today ? plan : null
   // I marked the new chord as known (My Chords) → the step is done too
-  const chordLearned = !!todayPlan?.chord && knownChords.includes(todayPlan.chord) && !todayPlan.done.includes('chord')
+  const chordLearned = !inSetup && !!todayPlan?.chord && knownChords.includes(todayPlan.chord) && !todayPlan.done.includes('chord')
   useEffect(() => {
     if (chordLearned) toggleStep('chord', planSteps(plan, library))
   }, [chordLearned]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -152,6 +200,14 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     const id = 'quiz-' + mode
     if (quizState({ ...plan, picks }, mode).solved && !plan.done.includes(id)) toggleStep(id, planSteps(plan, library), { picks })
     else setPlan({ ...plan, picks })
+  }
+  // I chose this week's songs (#117): today's song steps follow, what's done stays done
+  function pickWeekSongs(picked) {
+    const weekSongs = weekQueue(picked, library, knownChords, marks, plan.weekChord)
+    const today = weekSongToday(weekSongs, plan.learn, plan.date)
+    const songs = today ? [today] : []
+    setPlan({ ...plan, weekSongs, weekPicked: true, songs, done: plan.done.filter((id) => id !== 'pick-song' && (!id.startsWith('song:') || songs.includes(id.slice(5)))) })
+    goTo('practice')
   }
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
@@ -198,15 +254,15 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     }
     const ready = buildLibrary(songs, info.chordData, info.songLinks, info.aliases).filter((s) => s.chords).length
     if (adding) {
-      const now = library.length
+      const now = ownLibrary.length
       if (!confirm(`Found ${inFile} songs, ${songs.length - now} are new.\nAdd them? You'll have ${songs.length} songs, ${ready} with chords.`)) return
       setPlaylistText(toCsv(songs))
       return
     }
-    const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${library.length} songs)?`
+    const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${ownLibrary.length} songs)?`
     // Songs that only changed their name: move my marks / sheets / guitar choices to the new name (#53)
     const saved = new Set([marks, sheets, overrides].flatMap((x) => Object.keys(x)))
-    const old = library.map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
+    const old = ownLibrary.map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
     const { renames, gone } = planRenames(saved, old, songs)
     const list = Object.entries(renames)
     let more = ''
@@ -223,14 +279,42 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
 
   const goHome = () => setPage('home')
 
+  // New user → the welcome setup, without the tabs (#106)
+  if (inSetup) {
+    return (
+      <Welcome
+        step={noPlaylist ? Math.min(setupStep === 'done' ? 1 : setupStep || 0, 1) : setupStep}
+        setStep={setSetupStep}
+        name={firstName}
+        setName={setFirstName}
+        songs={ownLibrary}
+        library={library}
+        setPlaylistText={(text) => {
+          setSetupStep(1)
+          setPlaylistText(text)
+        }}
+        check={check}
+        level={level}
+        setLevel={setLevel}
+        knownChords={knownChords}
+        setKnownChords={setKnownChords}
+        guitar={guitar}
+        setGuitar={setGuitar}
+        weekGoal={weekGoal}
+        setWeekGoal={setWeekGoal}
+        samples={samples}
+        setSamples={setSamples}
+        onDone={() => { setSetupStep('done'); goTo('practice') }}
+        onLogout={() => { clearDataCache(); supabase.auth.signOut() }}
+      />
+    )
+  }
+
   // Which tab is lit: inside pages (song, play by chord, progress) light their parent tab.
-  const parent = { song: backTo, byChord: 'practice', progress: 'home', quiz: dailyQuiz ? 'practice' : 'chords' }
+  const parent = { song: backTo, byChord: 'practice', rhythm: 'practice', weekSongs: 'practice', progress: 'home', quiz: quizFrom }
   const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
 
   const screen = (() => {
-    // New user: no songs yet (#61)
-    if (noPlaylist && page !== 'profile') return <StartImport onImport={importPlaylist} />
-
     if (page === 'home') {
       return (
         <Home
@@ -250,13 +334,14 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
     }
 
     if (page === 'profile') {
-      return <MyProfile firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
+      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
     }
 
     if (page === 'chords') {
       return (
         <MyChords
           library={library}
+          marks={marks}
           knownChords={knownChords}
           learningChords={learningChords}
           setChordStage={setChordStage}
@@ -271,6 +356,7 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
         <MyPlaylist
           key={playlistFilter}
           startFilter={playlistFilter}
+          goTo={goTo}
           library={library}
           knownChords={knownChords}
           marks={marks}
@@ -320,9 +406,17 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
           onPick={pickDaily}
           knownChords={knownChords}
           goTo={goTo}
-          goBack={() => goTo(dailyQuiz ? 'practice' : 'chords')}
+          goBack={() => goTo(quizFrom)}
         />
       )
+    }
+
+    if (page === 'weekSongs') {
+      return <WeekPick plan={todayPlan} library={library} knownChords={knownChords} marks={marks} onSave={pickWeekSongs} goBack={() => setPage('practice')} />
+    }
+
+    if (page === 'rhythm') {
+      return <Rhythm key={JSON.stringify(rhythmTab)} start={rhythmTab.tab} challenge={rhythmTab.pair && todayPlan?.change ? { pair: todayPlan.change, done: todayPlan.done.includes('changes'), onDone: () => { if (!plan.done.includes('changes')) toggleStep('changes', planSteps(plan, library)) } } : null} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
     }
 
     if (page === 'byChord') {
@@ -374,10 +468,20 @@ function MainAppInner({ email, signUpName, data, demo, onExitDemo, guitar, setGu
         </div>
       )}
       {screen}
+      {check && (
+        <div className="check-pill" role="status">{check.failed ? "Couldn't check the chords" : check.percent < 100 ? `Checking songs ${check.percent}%` : `${check.ready} songs with chords`}</div>
+      )}
       <TabBar tab={tab} goTo={goTo} />
     </div>
   )
 }
+
+function sampleLibrary() {
+  const d = demoData()
+  return buildLibrary(parsePlaylist(d.defaultPlaylistText), d.chordData, d.songLinks, d.aliases).map((s) => ({ ...s, sample: true }))
+}
+
+const PREVIEW_DATA = { personal: true, preview: true, defaultPlaylistText: null, chordData: { songs: [] }, songLinks: {}, guitarMarks: {} }
 
 // The login saved on this device (used only when offline and it can't be renewed).
 function savedSession() {
@@ -399,6 +503,15 @@ function App() {
     const on = isDemo()
     setStoragePrefix(on ? DEMO_PREFIX : '')
     return on
+  })
+  const [preview] = useState(() => {
+    if (!import.meta.env.DEV || isDemo() || !window.location.pathname.startsWith('/welcome')) return false
+    if (window.location.search === '?new') {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('try:')) localStorage.removeItem(key)
+      window.history.replaceState(null, '', '/welcome')
+    }
+    setStoragePrefix('try:')
+    return true
   })
   const sample = useMemo(() => (demo ? demoData() : null), [demo])
   function tryDemo() {
@@ -472,8 +585,10 @@ function App() {
       </div>
     )
   }
+  // My computer only: try the welcome setup without touching my account (/welcome, /welcome?new = start over)
+  if (preview) return <MainApp key="preview" email={session.user.email} data={PREVIEW_DATA} />
   if (!ready || !data) return <div className="page"><p className="muted">Loading your data…</p></div>
-  return <MainApp key={userId} email={session.user.email} signUpName={session.user.user_metadata?.first_name} data={data} />
+  return <MainApp key={userId} email={session.user.email} data={data} />
 }
 
 export default App

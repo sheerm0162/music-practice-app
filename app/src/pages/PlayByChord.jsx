@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { nextChordsToLearn, songsWithChord, songKey } from '../logic/songs.js'
+import { nextChordsToLearn, unlockText, songsWithChord, songKey } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import { ChordPick } from '../components/Art.jsx'
@@ -47,7 +47,7 @@ export default function PlayByChord({ library, knownChords, learningChords, setC
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <Hero tone="orange" kicker="Play by chord" title="Pick a chord" sub="See how to play it and which songs use it" art={<ChordPick chord={unlocks[0]?.chord || 'G'} size={84} />} />
+      <Hero tone="orange" kicker="Play by chord" title="Pick a chord" sub="See how to play it and which songs use it" art={<ChordPick size={84} />} />
 
       {unlocks.length > 0 && (
         <>
@@ -56,7 +56,7 @@ export default function PlayByChord({ library, knownChords, learningChords, setC
             {unlocks.map((u) => (
               <button key={u.chord} className="unlock-row" onClick={() => { setTab('new'); setChord(u.chord) }}>
                 <ChordPick chord={u.chord} size={44} />
-                <span className="grow"><b>{u.chord}</b><br /><span className="muted small">unlocks {u.songs.length} {u.songs.length === 1 ? 'song' : 'songs'}</span></span>
+                <span className="grow"><b>{u.chord}</b><br /><span className="muted small">{unlockText(u)}</span></span>
                 <Icon name="right" size={18} />
               </button>
             ))}

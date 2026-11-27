@@ -118,6 +118,7 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
           <span className="song-artist">
             {song.artist}
             {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · <Icon name="mic" size={12} /> {song.cover}</span>}
+            {song.sample && <span className="sample-tag">Sample</span>}
             {status === 'none' && ' · no chords yet'}
             {showGuitar && <span className="guitar-tag" title={guitarMark(rec.type)}> · <Icon name={rec.type === 'electric' ? 'bolt' : 'guitar'} size={12} /> {rec.type}</span>}
           </span>

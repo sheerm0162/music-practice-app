@@ -1,3 +1,4 @@
+import ChordTheory from './ChordTheory.jsx'
 import Icon from './Icon.jsx'
 import { useEffect, useState } from 'react'
 import { chordShapes, shapeTitle } from '../logic/diagrams.js'
@@ -20,6 +21,7 @@ export default function ChordDiagram({ chord }) {
       <div className="diagram-box">
         <b>{chord}</b>
         <p className="muted">No diagram yet for this chord.</p>
+        <ChordTheory chord={chord} />
         <a href={'https://www.google.com/search?q=' + encodeURIComponent(chord + ' guitar chord')} target="_blank" rel="noreferrer">
           Look it up
         </a>
@@ -38,6 +40,7 @@ export default function ChordDiagram({ chord }) {
       <div className="row sound-row">
         <button className="sound-btn" onClick={() => playShape(shape)}><Icon name="sound" size={18} /> Listen</button>
         <button className="link-btn" onClick={() => playShape(shape, 0.5)}>One by one</button>
+        <ChordTheory chord={chord} />
       </div>
       {/* Title of this way to play it + ◀ ▶ to see the other ways */}
       <div className="row diagram-nav">

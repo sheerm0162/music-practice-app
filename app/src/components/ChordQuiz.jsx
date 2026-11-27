@@ -4,8 +4,8 @@ import { playShape } from '../logic/sound.js'
 import { DiagramPic } from './ChordDiagram.jsx'
 import Icon from './Icon.jsx'
 
-// For fun: one question after another (#96). onAnswer(right) – only the first guess counts.
-export default function ChordQuiz({ knownChords, mode, onAnswer }) {
+// For fun: one question after another (#96). onAnswer(right, { chord, pick }) – only the first guess counts.
+export default function ChordQuiz({ knownChords, mode, onAnswer, onNext, last, onFinish }) {
   const [q, setQ] = useState(() => makeQuestion(knownChords, mode))
   const [picked, setPicked] = useState(null)
   if (!q) {
@@ -14,15 +14,16 @@ export default function ChordQuiz({ knownChords, mode, onAnswer }) {
   function pick(option) {
     setPicked(option)
     playShape(quizShape(q)) // hear the right answer
-    onAnswer(option === q.chord)
+    onAnswer(option === q.chord, { chord: q.chord, pick: option })
   }
   function next() {
     setQ(makeQuestion(knownChords, mode, q.chord))
     setPicked(null)
+    onNext?.()
   }
   return (
     <Question q={q} mode={mode} picks={picked ? [picked] : []} over={!!picked} onPick={pick}>
-      <button className="primary" onClick={next}>Next question</button>
+      <button className="primary" onClick={last ? onFinish : next}>{last ? 'See my score' : 'Next question'}</button>
     </Question>
   )
 }

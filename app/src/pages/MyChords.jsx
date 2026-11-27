@@ -1,8 +1,10 @@
 import Icon from '../components/Icon.jsx'
 import { useState } from 'react'
 import { ROOTS, rootLabel, groupChords, searchChords } from '../logic/chordGroups.js'
+import { nextChordsToLearn } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import { Neck } from '../components/Art.jsx'
+import QuizPair from '../components/QuizPair.jsx'
 import ChordStage from '../components/ChordStage.jsx'
 import ChordDiagram from '../components/ChordDiagram.jsx'
 
@@ -29,7 +31,7 @@ function ChordGrid({ chords, knownChords, learningChords, shown, onTap }) {
   )
 }
 
-export default function MyChords({ library, knownChords, learningChords, setChordStage, goTo, goBack }) {
+export default function MyChords({ library, marks, knownChords, learningChords, setChordStage, goTo, goBack }) {
   const [mode, setMode] = useState('see') // 'see' = tap shows the diagram (default) · 'learning' / 'known' = tap marks the chord
   const [shown, setShown] = useState(null) // chord whose diagram is open
 
@@ -57,18 +59,22 @@ export default function MyChords({ library, knownChords, learningChords, setChor
 
   // My chords on top: a tap always shows the diagram (so a chord isn't un-marked by mistake).
   function showKnown(chord) {
-    setShown(mode === 'see' && shown === chord ? null : chord)
+    const opening = !(mode === 'see' && shown === chord)
+    setShown(opening ? chord : null)
     setMode('see')
+    // The diagram opens lower on the page → bring it into view
+    if (opening) setTimeout(() => document.querySelector('.diagram-sticky')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
   }
 
-  const nextOne = allChords.find((c) => !stageOf(c))
+  const nextOne = nextChordsToLearn(library, knownChords, marks, learningChords)[0]?.chord || allChords.find((c) => !stageOf(c))
   const grid = { knownChords, learningChords, shown: mode === 'see' ? shown : null, onTap }
 
   return (
     <div className="page">
       <Hero tone="chords" kicker="My Chords" title={`${knownChords.length} ${knownChords.length === 1 ? 'chord' : 'chords'} I know`}
-        sub={nextOne ? `Next one: ${nextOne}` : undefined} art={<Neck />}>
+        sub={nextOne ? `${knownChords.length ? 'Next one' : 'Your first chord'}: ${nextOne}` : undefined} art={<Neck />}>
         {/* All my chords, small (tap = see how to play it) */}
+        {knownChords.length > 0 && <span className="known-hint">Tap a chord to see how to play it</span>}
         {knownChords.length > 0 && (
           <div className="chip-row known-row">
             {[...knownChords].sort((a, b) => a.localeCompare(b)).map((c) => (
@@ -90,16 +96,7 @@ export default function MyChords({ library, knownChords, learningChords, setChor
         )}
       </Hero>
 
-      <div className="quiz-pair">
-        <button className="color-card violet card-btn" onClick={() => goTo('quiz', 'fun-see')}>
-          <span className="quiz-name"><Icon name="eye" size={20} /> <b>See quiz</b></span>
-          <span>Name the chord you see</span>
-        </button>
-        <button className="color-card teal card-btn" onClick={() => goTo('quiz', 'fun-hear')}>
-          <span className="quiz-name"><Icon name="sound" size={20} /> <b>Listen quiz</b></span>
-          <span>Name the chord you hear</span>
-        </button>
-      </div>
+      <QuizPair goTo={goTo} from="chords" />
 
       <div className="filters tap-mode">
         <span className="muted">Tap:</span>

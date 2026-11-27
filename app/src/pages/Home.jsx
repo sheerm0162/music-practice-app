@@ -1,6 +1,6 @@
 import { stageOf } from '../logic/songbook.js'
 import { confetti } from '../celebrate.js'
-import { playableSongs, missingChords, nextChordsToLearn, songKey, isStarted } from '../logic/songs.js'
+import { playableSongs, missingChords, nextChordsToLearn, unlockText, songKey, isStarted } from '../logic/songs.js'
 import { playableWithCapo, bestCapo } from '../logic/capo.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
@@ -117,8 +117,8 @@ export default function Home({ library, knownChords, learningChords, marks, prac
         <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', next.chord)}>
           <div className="row pick-row">
             <span className="card-col pick-text">
-              <b>Next chord to learn</b>
-              <span>Unlocks {next.songs.length} new {next.songs.length === 1 ? 'song' : 'songs'}{next.wish > 0 && ` · ${next.wish} wishlist`}</span>
+              <b>{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</b>
+              <span>{unlockText(next)}</span>
             </span>
             <ChordPick chord={next.chord} size={42} /><span className="sr-only">{next.chord}</span>
             <span className="grow" />

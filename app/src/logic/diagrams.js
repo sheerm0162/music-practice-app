@@ -3,6 +3,8 @@
 // Each shape: frets[6] (low E → high e; -1 = don't play, 0 = open), fingers[6] (1–4, 0 = none),
 // baseFret (fret where the picture starts), barres (frets where one finger presses many strings).
 import guitar from '@tombatossals/chords-db/lib/guitar.json'
+import { chordTheory, notePitch } from './theory.js'
+import { shapeNotes } from './sound.js'
 
 // chords-db key names
 const KEY = { C: 'C', 'C#': 'Csharp', Db: 'Csharp', D: 'D', 'D#': 'Eb', Eb: 'Eb', E: 'E', F: 'F', 'F#': 'Fsharp',
@@ -24,6 +26,8 @@ const EASY = {
   'Bb|major': easy([-1, -1, 3, 3, 3, 1], [0, 0, 3, 3, 3, 1], [3]), // x x 3 3 3 1
   'B|major': easy([-1, -1, 4, 4, 4, 2], [0, 0, 3, 3, 3, 1], [4]), // x x 4 4 4 2
   'B|minor': easy([-1, -1, 4, 4, 3, 2], [0, 0, 3, 4, 2, 1]), // x x 4 4 3 2
+  // chords-db's Emadd9 shapes are 1 fret too high (they play Fmadd9) – the open shape, #112
+  'E|madd9': easy([0, 2, 4, 0, 0, 0], [0, 1, 3, 0, 0, 0]), // 0 2 4 0 0 0
 }
 
 // Notes from low E: E=0 … so we can place power chords.
@@ -57,9 +61,20 @@ function powerChord(root) {
 export function chordShapes(label) {
   for (const name of label.split(' / ')) {
     const shapes = findOne(name.trim())
-    if (shapes.length) return shapes
+    if (shapes.length) return rightNotes(label, shapes)
   }
   return []
+}
+
+// A few shapes in chords-db play a note that isn't in the chord (C#aug, Emadd9, Am/G#) → skip them (#112).
+function rightNotes(label, shapes) {
+  const t = chordTheory(label)
+  if (!t) return shapes
+  const ok = new Set(t.notes.map((n) => notePitch(n.note)))
+  const bass = label.split(' / ')[0].match(/\/([A-G][#b]?)$/)
+  if (bass) ok.add(notePitch(bass[1]))
+  const good = shapes.filter((s) => shapeNotes(s).every((n) => ok.has(n % 12)))
+  return good.length ? good : shapes
 }
 
 function findOne(name) {

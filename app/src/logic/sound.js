@@ -39,6 +39,16 @@ export function pluck(hz, rate, seconds = 3.5) {
 }
 
 let ctx = null
+
+// The one sound engine of the app (also used by the metronome, #114)
+export function audio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext
+  if (!Ctx) return null
+  if (navigator.audioSession) navigator.audioSession.type = 'playback' // iPhone: also in silent mode (newer iOS)
+  ctx ||= new Ctx()
+  if (ctx.state !== 'running') ctx.resume()
+  return ctx
+}
 let playing = null // a new chord stops the old one
 
 export function playShape(shape, gap = 0.035) {

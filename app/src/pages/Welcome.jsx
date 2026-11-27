@@ -1,0 +1,243 @@
+import { useEffect, useState } from 'react'
+import Choice from '../components/Choice.jsx'
+import GoalDays from '../components/GoalDays.jsx'
+import Hero from '../components/Hero.jsx'
+import Icon from '../components/Icon.jsx'
+import Mascot from '../components/Mascot.jsx'
+import { ChordPick, Neck, Record, SmallGuitar } from '../components/Art.jsx'
+import { nextChordsToLearn, parsePlaylist, playableSongs } from '../logic/songs.js'
+
+// Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
+// step = which screen (saved in the account).
+const SCREENS = 7
+const FEW = 10 // fewer songs with chords than this → offer the sample songs
+const SYNC_MS = 8000
+
+const LEVELS = [
+  { id: 'beginner', label: 'I\'m new to guitar', chords: [] },
+  { id: 'intermediate', label: 'I know a few chords', chords: ['Em', 'Am', 'C', 'G', 'D'] },
+  { id: 'advanced', label: 'I play a while', chords: ['Em', 'Am', 'C', 'G', 'D', 'A', 'E', 'Dm', 'F', 'Bm'] },
+]
+const COMMON = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'Bm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7']
+
+export default function Welcome(p) {
+  const { step, setStep, check, onDone, onLogout } = p
+  const go = (n) => {
+    window.scrollTo(0, 0)
+    if (n < SCREENS) setStep(n)
+    else onDone()
+  }
+  const next = () => go(step + 1)
+  // Back from the last screen skips the waiting screen
+  const back = () => go(step === 6 ? 4 : step - 1)
+  return (
+    <div className="page welcome">
+      <div className="welcome-top">
+        {step > 0 ? <button className="back" onClick={back}>← Back</button> : <button className="back" onClick={onLogout}>Log out</button>}
+        <span className="welcome-bar" role="progressbar" aria-label="Setup" aria-valuemin={0} aria-valuemax={SCREENS} aria-valuenow={step + 1}>
+          <span style={{ width: ((step + 1) / SCREENS) * 100 + '%' }} />
+        </span>
+        {step >= 2 && step <= 4 && <button className="back" onClick={next}>Not now</button>}
+      </div>
+      {step === 0 && <NameScreen name={p.name} setName={p.setName} next={next} />}
+      {step === 1 && <SongsScreen songCount={p.songs.length} setPlaylistText={p.setPlaylistText} check={check} next={next} />}
+      {step === 2 && <LevelScreen {...p} next={next} />}
+      {step === 3 && <ChordsScreen {...p} next={next} />}
+      {step === 4 && <GuitarScreen {...p} next={next} />}
+      {step === 5 && <SyncScreen {...p} next={next} />}
+      {step === 6 && <ReadyScreen {...p} next={next} />}
+    </div>
+  )
+}
+
+function LevelScreen({ level, setLevel, setKnownChords, next }) {
+  const pick = (l) => {
+    if (l.id === level) return
+    setLevel(l.id)
+    setKnownChords(l.chords) // a first guess – changed on the next screen
+  }
+  return (
+    <>
+      <Hero tone="violet" kicker="Your level" title="How do you play?" sub="So we know where to start" art={<SmallGuitar height={84} />} />
+      <div className="welcome-options" role="group" aria-label="Your level">
+        {LEVELS.map((l) => (
+          <button key={l.id} className={level === l.id ? 'welcome-option on' : 'welcome-option'} aria-pressed={level === l.id} onClick={() => pick(l)}>
+            <b>{l.label}</b>
+            <span>{l.chords.length === 0 ? 'No chords yet' : l.chords.slice(0, 5).join(' · ') + (l.chords.length > 5 ? ' and more' : '')}</span>
+          </button>
+        ))}
+      </div>
+      <button className="primary" disabled={!level} onClick={next}>Next</button>
+    </>
+  )
+}
+
+function ChordsScreen({ songs, knownChords, setKnownChords, next }) {
+  // The easy chords + the most used ones in my songs. Picked once, so nothing moves while I tap.
+  const [list] = useState(() => {
+    const uses = new Map()
+    for (const s of songs) for (const c of s.chords || []) uses.set(c, (uses.get(c) || 0) + 1)
+    const more = [...uses.keys()].filter((c) => !COMMON.includes(c) && !c.includes('/ ') && !c.includes('/')).sort((a, b) => uses.get(b) - uses.get(a))
+    return [...new Set([...COMMON, ...more.slice(0, 8), ...knownChords])]
+  })
+  const toggle = (c) => setKnownChords(knownChords.includes(c) ? knownChords.filter((x) => x !== c) : [...knownChords, c])
+  const n = knownChords.length
+  return (
+    <>
+      <Hero tone="chords" kicker="Your chords" title={n === 0 ? 'Which chords do you know?' : `${n} ${n === 1 ? 'chord' : 'chords'} I know`} sub="Tap the ones you can play" art={<Neck />} />
+      <button className={n === 0 ? 'welcome-option on' : 'welcome-option'} aria-pressed={n === 0} onClick={() => setKnownChords([])}><b>None yet</b></button>
+      <div className="chord-grid">
+        {list.map((c) => (
+          <button key={c} className={knownChords.includes(c) ? 'chord known' : 'chord'} aria-pressed={knownChords.includes(c)} onClick={() => toggle(c)}>{c}</button>
+        ))}
+      </div>
+      <p className="muted small">You can add more later on the Chords page.</p>
+      <button className="primary" onClick={next}>Next</button>
+    </>
+  )
+}
+
+const GUITARS = [
+  { id: 'classical', label: 'Classical' },
+  { id: 'acoustic', label: 'Acoustic' },
+  { id: 'electric', label: 'Electric' },
+  { id: null, label: 'Not sure' },
+]
+function GuitarScreen({ guitar, setGuitar, weekGoal, setWeekGoal, next }) {
+  return (
+    <>
+      <Hero tone="orange" kicker="Your practice" title="Your guitar and your goal" art={<SmallGuitar height={84} />} />
+      <section className="panel">
+        <h3>My guitar</h3>
+        <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
+      </section>
+      <section className="panel">
+        <h3>Practice days a week</h3>
+        <GoalDays value={weekGoal} onChange={setWeekGoal} />
+      </section>
+      <button className="primary" onClick={next}>Next</button>
+    </>
+  )
+}
+
+// About 5 seconds. The check itself goes on in the app if it needs longer.
+function SyncScreen({ songs, library, knownChords, check, next }) {
+  const [part, setPart] = useState(0)
+  useEffect(() => {
+    const start = Date.now()
+    const t = setInterval(() => {
+      const now = Math.min(1, (Date.now() - start) / SYNC_MS)
+      setPart(now)
+      if (now === 1) {
+        clearInterval(t)
+        next()
+      }
+    }, 100)
+    return () => clearInterval(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Two steps, so the numbers match the next screen (#122): songs with chords, then the ones I can play with my chords
+  const withChords = songs.filter((s) => s.chords).length
+  const can = playableSongs(library, knownChords).length
+  const first = Math.min(1, part / 0.55)
+  const second = Math.max(0, (part - 0.55) / 0.45)
+  return (
+    <div className="welcome-sync" role="status">
+      <span className="spin"><Record size={150} /></span>
+      <h2>Syncing your playlist…</h2>
+      {check?.failed ? <p className="muted">We couldn't check the chords now. We'll try again when you're online.</p> : (
+        <div className="sync-steps">
+          <p className={first < 1 ? 'on' : 'done'}><b>{Math.round(withChords * first)}</b> of your {songs.length} songs have chords</p>
+          <p className={second === 0 ? 'wait' : second < 1 ? 'on' : 'done'}><b>{Math.round(can * second)}</b> you can play with your chords</p>
+        </div>
+      )}
+      <p className="muted small">This can take a minute. Please keep the app open.</p>
+    </div>
+  )
+}
+
+function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, next }) {
+  const withChords = songs.filter((s) => s.chords).length
+  const can = playableSongs(library, knownChords).length
+  const chord = nextChordsToLearn(library, knownChords)[0]?.chord
+  const checking = check && !check.failed && check.percent < 100
+  return (
+    <>
+      <Hero tone="orange" kicker="Ready!" art={chord && can === 0 ? <ChordPick chord={chord} size={84} /> : <Mascot mood="cool" color="pink" size={84} />}
+        title={can > 0 ? `You can play ${can} ${can === 1 ? 'song' : 'songs'} now` : chord ? `${knownChords.length ? 'Your next chord' : 'Your first chord'}: ${chord}` : "You're all set"}
+        sub={check?.failed ? "We'll check your songs when you're online" : checking ? `Checking songs ${check.percent}%` : `${withChords} of your ${songs.length} songs have chords`} />
+      {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
+      {!checking && !check?.failed && withChords < FEW && (
+        <section className="panel">
+          <h3>Sample songs</h3>
+          <p className="muted">{withChords === 0 ? "We don't have chords for your songs yet." : 'Only a few of your songs have chords.'} Want some well-known songs to start with? You can remove them in My Profile.</p>
+          <button className={samples ? 'link-btn' : 'white-btn welcome-add'} aria-pressed={samples} onClick={() => setSamples(!samples)}>{samples ? 'Remove the sample songs' : 'Add the sample songs'}</button>
+        </section>
+      )}
+      <button className="primary" onClick={next}>Start practicing</button>
+    </>
+  )
+}
+
+function NameScreen({ name, setName, next }) {
+  function submit(e) {
+    e.preventDefault()
+    setName(name.trim())
+    next()
+  }
+  return (
+    <form className="welcome-form" onSubmit={submit}>
+      <Hero tone="violet" kicker="Welcome" title="What should we call you?" sub="Your name or a nickname" art={<Mascot mood="happy" color="pink" size={84} />} />
+      <input className="search" dir="auto" autoComplete="given-name" maxLength={30} placeholder="Name or nickname" aria-label="Name or nickname"
+        value={name} onChange={(e) => setName(e.target.value)} />
+      <button className="primary" disabled={!name.trim()}>Next</button>
+    </form>
+  )
+}
+
+function SongsScreen({ songCount, setPlaylistText, check, next }) {
+  const [error, setError] = useState('')
+  function handleFile(event) {
+    const file = event.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        if (parsePlaylist(reader.result).length === 0) throw new Error('empty')
+        setError('')
+        setPlaylistText(reader.result) // the chord check starts by itself, in the background
+      } catch {
+        setError("This file doesn't look like a playlist. Choose the .csv file from TuneMyMusic.")
+      }
+    }
+    reader.onerror = () => setError("Couldn't read the file. Please try again.")
+    reader.readAsText(file)
+    event.target.value = '' // so the same file can be picked again
+  }
+  return (
+    <>
+      <Hero tone="music" kicker="Your songs" title={songCount ? `${songCount} songs added` : 'Add your playlist'} dir="auto"
+        sub={songCount ? 'We look for their chords while you continue' : 'From Apple Music or Spotify'} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
+      {songCount ? (
+        <>
+          <p className="muted" role="status">
+            {!check ? 'We checked your songs' : check.failed ? "We couldn't check the chords now. We'll try again when you're online." : check.percent < 100 ? `Checking songs ${check.percent}%` : `${check.ready} songs have chords`}
+          </p>
+          <button className="primary" onClick={next}>Next</button>
+        </>
+      ) : (
+        <ol className="welcome-steps">
+          <li>In your music app: share your playlist and copy its link</li>
+          <li>Open <a href="https://www.tunemymusic.com" target="_blank" rel="noreferrer">TuneMyMusic</a>, choose your music app and paste the link</li>
+          <li>Choose “Export to file” → CSV</li>
+          <li>Come back here and pick the file. We'll wait on this screen</li>
+        </ol>
+      )}
+      <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>
+        <span className="import-label"><Icon name={songCount ? 'refresh' : 'plus'} /> {songCount ? 'Choose another file' : 'Choose the playlist file'}</span>
+        <input type="file" accept=".csv,.txt" onChange={handleFile} className="sr-only" />
+      </label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <p className="muted small">Only you see your playlist in the app.</p>
+    </>
+  )
+}

@@ -70,8 +70,10 @@ function readCache() {
 
 // Get the data after login. Cloud first; no internet → the device copy.
 export async function loadData() {
+  // On my computer: my files – but only for an admin (me). A new test account gets the real new-user flow (#128),
+  // like online, where only admins can read app_data.
   const local = await localFiles()
-  if (local) return buildData(local)
+  if (local && (await isAdmin())) return buildData(local)
 
   // Offline: don't even try (it would wait ~30 seconds) – use the device copy (#48)
   const { data, error } = navigator.onLine ? await supabase.from('app_data').select('name, content') : { error: 'offline' }
@@ -90,6 +92,13 @@ export async function loadData() {
   if (cached) return buildData(cached)
   if (readLookup()) return personalData() // offline
   throw new Error('no data')
+}
+
+// Am I an admin? (app_admins shows each user only their own row)
+async function isAdmin() {
+  if (!navigator.onLine) return true // offline on my computer = me working on the app
+  const { data, error } = await supabase.from('app_admins').select('user_id').limit(1)
+  return !error && data.length > 0
 }
 
 export function clearDataCache() {

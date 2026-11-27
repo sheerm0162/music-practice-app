@@ -221,6 +221,11 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
     const timer = setInterval(async () => {
       const s = await fetch('/api/tmm').then((r) => r.json()).catch(() => null)
       if (!s) return
+      if (s.idle) { // the local server restarted in the middle
+        clearInterval(timer)
+        setJob(null)
+        return setError('Something restarted on this computer. Tap "Get my songs" again.')
+      }
       setJob({ lines: s.lines || [] })
       if (!s.done) return
       clearInterval(timer)

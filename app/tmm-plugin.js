@@ -14,7 +14,29 @@ const LINK = /^https:\/\/(open\.spotify\.com\/(intl-[a-z-]+\/)?playlist\/[A-Za-z
 
 let job = null // one at a time: { lines, done, error, file }
 
+// A link exported in the last day → reuse its file (fast tests, and TuneMyMusic's free tracks last longer – #131)
+const LINKS = path.join(OUT, 'links.json')
+const DAY = 24 * 3600 * 1000
+const clean = (url) => url.split('?')[0].replace(/\/$/, '')
+function readLinks() {
+  try { return JSON.parse(fs.readFileSync(LINKS, 'utf8')) } catch { return {} }
+}
+function recent(url) {
+  const hit = readLinks()[clean(url)]
+  return hit && Date.now() - hit.at < DAY && fs.existsSync(path.join(OUT, hit.file)) ? path.join(OUT, hit.file) : null
+}
+function remember(url, file) {
+  const all = readLinks()
+  all[clean(url)] = { file: path.basename(file), at: Date.now() }
+  fs.writeFileSync(LINKS, JSON.stringify(all, null, 1))
+}
+
 function start(url) {
+  const saved = recent(url)
+  if (saved) {
+    job = { lines: ['✓ Used the copy of this playlist from earlier today'], done: true, error: null, file: saved }
+    return
+  }
   job = { lines: [], done: false, error: null, file: null, started: Date.now() }
   const me = job
   const child = spawn('python3', [SCRIPT, url, '--auto', '--out', OUT], { cwd: ROOT, env: { ...process.env, PYTHONUNBUFFERED: '1' } })
@@ -39,6 +61,7 @@ function start(url) {
       if (fresh[0]) me.file = fresh[0]
     }
     me.done = true
+    if (me.file && code === 0) remember(url, me.file)
     if (code !== 0 && !me.error) me.error = code === 3 ? 'No file arrived from TuneMyMusic.' : 'The script stopped.'
   })
 }

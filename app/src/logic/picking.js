@@ -16,16 +16,16 @@ export const PICKING = [
     tip: 'One string at a time: bass, 3, 2, 1. Let every string ring.',
     steps: [['B'], [3], [2], [1], ['B'], [3], [2], [1]] },
   { id: 'updown', level: 'Medium', name: 'Up and down (waltz)', sub: 2, beats: 3,
-    tip: 'Bass, 3, 2, 1, 2, 3 – counts in 3. Great for slow songs.',
+    tip: 'Bass, 3, 2, 1, 2, 3 – counts in 3. Great for slow songs.', say: 'BOOM-ta-ta-ta-ta-ta',
     steps: [['B'], [3], [2], [1], [2], [3]] },
   { id: 'folk', level: 'Medium', name: 'Folk pattern', sub: 2, beats: 4,
-    tip: 'Bass, 3, 2, 3, 1, 3, 2, 3 – string 3 comes back between the others.',
+    tip: 'Bass, 3, 2, 3, 1, 3, 2, 3 – string 3 comes back between the others.', say: 'BOOM-ti-ta-ti TOP-ti-ta-ti',
     steps: [['B'], [3], [2], [3], [1], [3], [2], [3]] },
   { id: 'alt', level: 'Hard', name: 'Alternating bass', sub: 2, beats: 4,
-    tip: 'Thumb on every beat, switching between 2 bass strings. Fingers in between.',
+    tip: 'Thumb on every beat, switching between 2 bass strings. Fingers in between.', say: 'BOOM-ta BOM-ta BOOM-ta BOM-ta',
     steps: [['B'], [2], ['B2'], [1], ['B'], [2], ['B2'], [1]] },
   { id: 'travis', level: 'Hard', name: 'Travis picking', sub: 2, beats: 4,
-    tip: 'Starts with a pinch (bass + string 1 together). The thumb never stops.',
+    tip: 'Starts with a pinch (bass + string 1 together). The thumb never stops.', say: 'PINCH-ta BOM-ta BOOM-ta BOM-ta',
     steps: [['B', 1], [3], ['B2'], [2], ['B'], [3], ['B2'], [2]] },
 ]
 
@@ -33,9 +33,9 @@ export const PICKING = [
 export const STRUMMING = [
   { id: 'downs', level: 'Easy', name: 'All downs', sub: 1, beats: 4, tip: 'One down strum on every beat.', steps: ['D', 'D', 'D', 'D'] },
   { id: 'du', level: 'Easy', name: 'Down-up', sub: 2, beats: 4, tip: 'Down on the beat, up in between. Keep the hand moving.', steps: ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'] },
-  { id: 'pop', level: 'Medium', name: 'Pop strum', sub: 2, beats: 4, tip: 'Down, down-up, up-down-up. In thousands of songs.', steps: ['D', null, 'D', 'U', null, 'U', 'D', 'U'] },
-  { id: 'offbeat', level: 'Medium', name: 'Off-beat (reggae)', sub: 2, beats: 4, tip: 'Only the "and" between beats – short up strums.', steps: [null, 'U', null, 'U', null, 'U', null, 'U'] },
-  { id: 'waltz', level: 'Medium', name: 'Waltz', sub: 1, beats: 3, tip: 'Counts in 3: a strong down, then 2 light ones.', steps: ['D', 'D', 'D'] },
+  { id: 'pop', level: 'Medium', name: 'Pop strum', sub: 2, beats: 4, tip: 'Down, down-up, up-down-up. In thousands of songs.', say: 'DOWN, down-UP, (miss) UP-down-UP', steps: ['D', null, 'D', 'U', null, 'U', 'D', 'U'] },
+  { id: 'offbeat', level: 'Medium', name: 'Off-beat (reggae)', sub: 2, beats: 4, tip: 'Only the "and" between beats – short up strums.', say: '(1) CHK (2) CHK (3) CHK (4) CHK', steps: [null, 'U', null, 'U', null, 'U', null, 'U'] },
+  { id: 'waltz', level: 'Medium', name: 'Waltz', sub: 1, beats: 3, tip: 'Counts in 3: a strong down, then 2 light ones.', say: 'ONE two three, ONE two three', steps: ['D', 'D', 'D'] },
 ]
 
 export const FINGER = { B: 'p', B2: 'p', 3: 'i', 2: 'm', 1: 'a' } // thumb, index, middle, ring

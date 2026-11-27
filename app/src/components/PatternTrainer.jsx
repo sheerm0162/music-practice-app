@@ -29,13 +29,20 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
 
   const stop = () => { run.current?.stop(); run.current = null; setStep(-1) }
   useEffect(() => stop, [])
-  const start = () => {
+  const [listening, setListening] = useState(false)
+  const start = (demo = false) => {
     stop()
     stopSound()
-    run.current = startPattern({ kind, pattern, shape, bpm, click, onStep: setStep })
+    setListening(demo)
+    const end = pattern.steps.length * 2 // "Listen" = the pattern twice, then stop
+    run.current = startPattern({ kind, pattern, shape, bpm, click: demo ? false : click, onStep: (i) => {
+      setStep(i)
+      if (demo && i >= end - 1) setTimeout(() => { stop(); setListening(false) }, (60 / bpm / pattern.sub) * 1000 + 600)
+    } })
   }
   // A new chord / pattern / click setting while playing → start again with it
-  useEffect(() => { if (run.current) start() }, [now, pid, click]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (run.current && !listening) start() }, [now, pid, click]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (listening) { stop(); setListening(false) } }, [now, pid]) // eslint-disable-line react-hooks/exhaustive-deps
   const setBpm = (b) => {
     const v = Math.min(160, Math.max(40, b))
     setBpmState(v)
@@ -58,6 +65,10 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
           ))}
         </div>
         <p className="muted pattern-tip">{pattern.tip}</p>
+        {pattern.say && <p className="pattern-say" aria-label={`Say it: ${pattern.say}`}>“{pattern.say}”</p>}
+        <button className="listen-btn" onClick={() => (listening ? (stop(), setListening(false)) : start(true))}>
+          {listening ? '■ Stop' : '▶ Listen to how it sounds'}
+        </button>
       </section>
 
       <section className="panel pattern-stage" aria-live="off">
@@ -69,7 +80,8 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
           <div className="strum-row" style={{ gridTemplateColumns: `repeat(${pattern.steps.length}, 1fr)` }}>
             {pattern.steps.map((s, i) => (
               <div key={i} className={'strum-cell' + (i === at ? ' lit' : '')}>
-                <span className={'strum-arrow ' + (s || 'rest')}>{s === 'D' ? '↓' : s === 'U' ? '↑' : '·'}</span>
+                {/* No strum = a faint arrow: the hand still moves (down on the beat, up on the "and") */}
+                <span className={'strum-arrow ' + (s || 'rest')}>{(s || (i % pattern.sub === 0 ? 'D' : 'U')) === 'D' ? '↓' : '↑'}</span>
                 <span className="pattern-count">{counts[i]}</span>
               </div>
             ))}
@@ -96,8 +108,9 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
             </div>
           </div>
         )}
-        {kind !== 'strum' && <p className="muted small">p = thumb · i = index · m = middle · a = ring</p>}
-        {step >= 0 && (
+        {kind !== 'strum' ? <p className="muted small">p = thumb · i = index · m = middle · a = ring</p>
+          : pattern.steps.includes(null) && <p className="muted small">Faint arrow = move your hand, but miss the strings.</p>}
+        {step >= 0 && !listening && (
           <p className="change-count"><b>{rounds}</b> {rounds === 1 ? 'round' : 'rounds'}
             {rounds >= 4 && <button className="link-btn" onClick={() => setBpm(bpm + 5)}> · Easy? Go faster (+5)</button>}
           </p>
@@ -115,8 +128,8 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
           <button className="metro-step" aria-label="Faster" onClick={() => setBpm(bpm + 5)}>+</button>
         </div>
         <label className="pattern-click"><input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} /> Metronome click</label>
-        <button className={run.current ? 'primary metro-go on' : 'primary metro-go'} onClick={run.current ? stop : start}>{run.current ? 'Stop' : 'Play with me'}</button>
-        <p className="muted small">Listen once, then play along. Start slow – clean beats fast.</p>
+        <button className={run.current && !listening ? 'primary metro-go on' : 'primary metro-go'} onClick={run.current && !listening ? stop : () => start()}>{run.current && !listening ? 'Stop' : 'Play with me'}</button>
+        <p className="muted small">Listen first, then play along – it loops until you stop. Start slow: clean beats fast.</p>
       </section>
     </>
   )

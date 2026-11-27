@@ -891,3 +891,10 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .strum-arrow.rest { color: var(--border); }
 .strum-cell.lit .strum-arrow { transform: scale(1.3); }
 .pattern-click { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
+
+/* Strumming / picking fixes (#129) */
+.chip.big.shown { outline: none; background: var(--accent); color: #fff; }
+.chip-row:has(.chip.big) { gap: 8px; }
+.strum-arrow.rest { color: var(--muted); opacity: 0.28; }
+.pattern-say { margin: 0; font-weight: 800; letter-spacing: 0.02em; color: var(--accent); }
+.listen-btn { align-self: flex-start; padding: 10px 14px; border: none; border-radius: 999px; background: var(--card); color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }

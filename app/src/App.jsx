@@ -318,6 +318,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (page === 'home') {
       return (
         <Home
+          plan={inSetup ? null : todayPlan}
           learningChords={learningChords}
           library={library}
           knownChords={knownChords}

@@ -1,7 +1,7 @@
-import { stageOf } from '../logic/songbook.js'
 import { confetti } from '../celebrate.js'
-import { playableSongs, missingChords, nextChordsToLearn, unlockText, songKey, isStarted } from '../logic/songs.js'
-import { playableWithCapo, bestCapo } from '../logic/capo.js'
+import { playableSongs, nextChordsToLearn, unlockText, songKey } from '../logic/songs.js'
+import { bestCapo } from '../logic/capo.js'
+import { planSteps } from '../logic/today.js'
 import { dateStr } from '../logic/progress.js'
 import { useCapoSetting } from '../settings.js'
 import { TOUCH } from '../components/SongRow.jsx'
@@ -9,13 +9,11 @@ import PlaylistImport from '../components/PlaylistImport.jsx'
 import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
 
-// Home = my dashboard (#41), new look (#42). Every block leads to an action: practice, learn a chord, play a song.
-export default function Home({ library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
+// Home = my dashboard (#41), new look (#42). Short since #124: streak, this week, today's practice, ONE next step, wishlist.
+// The numbers live on Playlist, the "1 chord away" songs on the Map, the steps on Practice.
+export default function Home({ plan, library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
   const { useCapo } = useCapoSetting()
   const canPlayNow = playableSongs(library, knownChords)
-  const withCapo = useCapo ? playableWithCapo(library, knownChords).length : 0 // playable only with a capo (v0.4)
-  const canPlay = canPlayNow.length + withCapo
-  const songsIKnow = Object.values(marks).filter((m) => m.known).length
 
   // 1. This week: Sun..Sat dots + "I practiced today"
   const now = new Date()
@@ -32,22 +30,11 @@ export default function Home({ library, knownChords, learningChords, marks, prac
     setPracticeDays(practicedToday ? practiceDays.filter((d) => d !== today) : [...practiceDays, today])
   }
 
+  const todaySteps = plan ? planSteps(plan, library).length : 0
+  const todayDone = plan ? planSteps(plan, library).filter((x) => plan.done.includes(x.id)).length : 0
+
   // 3. The one chord that unlocks the most songs
   const next = nextChordsToLearn(library, knownChords, marks, learningChords)[0]
-
-  // 4. Songs only ONE chord away (as written; skip songs already playable with capo if the switch is on)
-  //    New songs only, my wishlist first (#95)
-  const stage = (s) => stageOf(marks[songKey(s)])
-  const almost = library
-    .filter((s) => {
-      if (isStarted(marks, s)) return false
-      const miss = missingChords(s, knownChords)
-      if (!miss || miss.length !== 1) return false
-      if (useCapo && bestCapo(s, knownChords)?.missing.length === 0) return false
-      return true
-    })
-    .sort((a, b) => (stage(b) === 'wish') - (stage(a) === 'wish'))
-    .slice(0, 3)
 
   // 5. Wishlist
   const wish = library.filter((s) => marks[songKey(s)]?.wish)
@@ -96,48 +83,30 @@ export default function Home({ library, knownChords, learningChords, marks, prac
         </button>
       </section>
 
-      {/* 2. Big numbers */}
-      <section className="dash-stats">
-        <button className="stat" onClick={() => goTo('practice')}>
-          <span className="stat-num">{canPlay}</span>
-          <span className="stat-label">songs I can play</span>
-        </button>
-        <button className="stat" onClick={() => goTo('chords')}>
-          <span className="stat-num">{knownChords.length}</span>
-          <span className="stat-label">chords I know</span>
-        </button>
-        <button className="stat" onClick={() => goTo('playlist', 'known')}>
-          <span className="stat-num">{songsIKnow}</span>
-          <span className="stat-label">songs learned</span>
-        </button>
-      </section>
-
-      {/* 3. Next chord */}
-      {next && (
-        <button className="color-card orange card-btn small-card" onClick={() => goTo('byChord', next.chord)}>
-          <div className="row pick-row">
-            <span className="card-col pick-text">
-              <b>{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</b>
-              <span>{unlockText(next)}</span>
-            </span>
-            <ChordPick chord={next.chord} size={42} /><span className="sr-only">{next.chord}</span>
-            <span className="grow" />
-            <Icon name="right" size={20} />
-          </div>
+      {/* 2. Today's practice – a short summary; the steps live on the Practice page (#124) */}
+      {todaySteps > 0 && (
+        <button className="color-card today-mini card-btn" onClick={() => goTo('practice')}>
+          <span className="card-col grow">
+            <span className="card-kicker">Today's practice</span>
+            <b>{todayDone === todaySteps ? 'All done!' : todayDone === 0 ? `${todaySteps} short steps` : `${todaySteps - todayDone} steps left`}</b>
+            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? 'Quizzes, a chord and a song' : 'Keep going'}</span>
+          </span>
+          <span className="today-mini-num">{todayDone}/{todaySteps}</span>
+          <Icon name="right" size={20} />
         </button>
       )}
 
-      {/* 4. Almost there */}
-      {almost.length > 0 && (
-        <section className="color-card teal">
-          <b>Almost there – 1 chord away</b>
-          {almost.map((s) => (
-            <button key={songKey(s)} className="glass-row" onClick={() => onOpenSong(s)}>
-              <span className="glass-title">{s.title}</span>
-              <span className="glass-chip">+ {missingChords(s, knownChords)[0]}</span>
-            </button>
-          ))}
-        </section>
+      {/* 3. One next step: the chord that unlocks the most songs */}
+      {next && (
+        <button className="color-card orange card-btn next-card" onClick={() => goTo('byChord', next.chord)}>
+          <ChordPick chord={next.chord} size={44} /><span className="sr-only">{next.chord}</span>
+          <span className="card-col grow">
+            <span className="card-kicker">{knownChords.length === 0 && learningChords.length === 0 ? 'Your first chord' : 'Next chord to learn'}</span>
+            <b>{next.chord}</b>
+            <span className="streak-sub">{unlockText(next)}</span>
+          </span>
+          <Icon name="right" size={20} />
+        </button>
       )}
 
       {/* 5. Wishlist – dark and calm; the first 3 songs, then the whole list */}

@@ -76,7 +76,7 @@ export default function MyPlaylist({ startFilter = 'chords', goTo, library, know
       </div>
 
       {view === 'map' ? <MusicMap library={library} knownChords={knownChords} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} /> : <>
-      <div className="filters">
+      <div className="filters wrap">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (
           <button
             key={f.id}

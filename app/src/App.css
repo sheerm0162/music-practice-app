@@ -832,3 +832,13 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .sync-steps .wait { opacity: 0.35; }
 .sync-steps .done b { color: var(--teal); }
 .welcome-next { margin: 0; text-align: center; }
+
+/* UI fixes (#124) */
+.today-mini { display: flex; align-items: center; gap: 12px; background: linear-gradient(140deg, #2bc3b0, #1f6fb0); color: #fff; text-align: start; }
+.today-mini-num { font-size: 22px; font-weight: 900; }
+.next-card { display: flex; align-items: center; gap: 12px; text-align: start; }
+.next-card b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.filters.wrap { flex-wrap: wrap; overflow: visible; }
+.all-chords-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; padding: 14px 16px; border: none; border-radius: 16px; background: var(--soft); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.color-card.today-mini, .color-card.next-card { flex-direction: row; align-items: center; justify-content: flex-start; }
+.today-mini .card-col, .next-card .card-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }

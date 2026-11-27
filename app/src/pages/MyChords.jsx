@@ -37,6 +37,7 @@ export default function MyChords({ library, marks, knownChords, learningChords, 
 
   const [letter, setLetter] = useState('C')
   const [search, setSearch] = useState('')
+  const [showAll, setShowAll] = useState(false) // "All chords" is closed at first (#124)
 
   // Every chord in our songs (+ the ones I marked), the most used first.
   const uses = new Map([...knownChords, ...learningChords].map((c) => [c, 0]))
@@ -132,30 +133,28 @@ export default function MyChords({ library, marks, knownChords, learningChords, 
             </>
           )}
 
-          <h3>All chords</h3>
-          <div className="letter-grid">
-            {letters.map((r) => {
-              const all = chordsOf(r)
-              const known = all.filter((c) => knownChords.includes(c)).length
-              return (
-                <button key={r} className={r === letter ? 'letter active' : 'letter'} disabled={all.length === 0}
-                  aria-pressed={r === letter} onClick={() => setLetter(r)}>
-                  {rootLabel(r)}
-                  {known > 0 && <span className="letter-known">{known}</span>}
-                </button>
-              )
-            })}
-          </div>
-
-          <p className="muted small">
-            {rootLabel(letter)}: you know {chordsOf(letter).filter((c) => knownChords.includes(c)).length} of {chordsOf(letter).length}
-          </p>
-          {/* key = a new letter starts with its groups closed */}
-          <div className="letter-groups" key={letter}>
-            {open.basic.length > 0 && <ChordGrid chords={open.basic} {...grid} />}
-            <ChordGroup title="More" chords={open.more} startOpen={open.basic.length === 0} grid={grid} />
-            <ChordGroup title="Other bass note (like C/G)" chords={open.bass} grid={grid} />
-          </div>
+          <button className="all-chords-btn" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+            <span><b>All chords</b><span className="muted"> · {allChords.length} in your songs, by letter</span></span>
+            <Icon name="right" size={18} className={showAll ? 'turned' : ''} />
+          </button>
+          {showAll && (
+            <>
+              {/* Only letters that have chords in my songs */}
+              <div className="letter-grid">
+                {letters.filter((r) => chordsOf(r).length > 0).map((r) => (
+                  <button key={r} className={r === letter ? 'letter active' : 'letter'} aria-pressed={r === letter} onClick={() => setLetter(r)}>
+                    {rootLabel(r)}
+                  </button>
+                ))}
+              </div>
+              {/* key = a new letter starts with its groups closed */}
+              <div className="letter-groups" key={letter}>
+                {open.basic.length > 0 && <ChordGrid chords={open.basic} {...grid} />}
+                <ChordGroup title="More" chords={open.more} startOpen={open.basic.length === 0} grid={grid} />
+                <ChordGroup title="With another bass note (like C/G)" chords={open.bass} grid={grid} />
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

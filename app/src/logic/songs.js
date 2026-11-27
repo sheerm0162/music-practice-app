@@ -91,6 +91,18 @@ export function simplifyChord(chord) {
   return sharpName === flatName ? sharpName : `${sharpName} / ${flatName}`
 }
 
+// "Easy chords" (#133): the basic chord – only the root + major/minor. E7/G# → E, D9/F# → D, Fm6 → Fm, Bbm7 → A#m / Bbm.
+// (Decision #15 still holds by default – this is an opt-in switch.)
+export function basicChord(chord) {
+  const m = chord.split(' / ')[0].match(/^([A-G][#b]?)([^/]*)/)
+  if (!m) return chord
+  const minor = /^m(?!aj)/.test(m[2]) || /^dim/.test(m[2])
+  return simplifyChord(m[1] + (minor ? 'm' : ''))
+}
+export function easyLibrary(library) {
+  return library.map((s) => (s.chords ? { ...s, chords: [...new Set(s.chords.map(basicChord))], fullChords: s.chords } : s))
+}
+
 // 2. Join the playlist with the chord data and the chord-page links we have.
 //    Songs without chord data get chords = null ("no chords yet").
 //    links = { "title|artist": { site, url } } from tools/find_links.py

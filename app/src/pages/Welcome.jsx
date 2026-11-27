@@ -14,9 +14,10 @@ const FEW = 10 // fewer songs with chords than this → offer the sample songs
 const SYNC_MS = 8000
 
 const LEVELS = [
-  { id: 'beginner', label: 'I\'m new to guitar', chords: [] },
-  { id: 'intermediate', label: 'I know a few chords', chords: ['Em', 'Am', 'C', 'G', 'D'] },
-  { id: 'advanced', label: 'I play a while', chords: ['Em', 'Am', 'C', 'G', 'D', 'A', 'E', 'Dm', 'F', 'Bm'] },
+  // Sheer (#132): New / Beginner / Not a beginner – the next screen lets you fix the exact chords
+  { id: 'beginner', label: 'New to guitar', sub: 'Never played, or just started', chords: [] },
+  { id: 'intermediate', label: 'Beginner', sub: 'I know a few chords', chords: ['Em', 'Am', 'C', 'G', 'D'] },
+  { id: 'advanced', label: 'Not a beginner', sub: 'I play songs with many chords', chords: ['Em', 'Am', 'C', 'G', 'D', 'A', 'E', 'Dm', 'F', 'Bm'] },
 ]
 const COMMON = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm', 'F', 'Bm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7']
 
@@ -63,7 +64,7 @@ function LevelScreen({ level, setLevel, setKnownChords, next }) {
         {LEVELS.map((l) => (
           <button key={l.id} className={level === l.id ? 'welcome-option on' : 'welcome-option'} aria-pressed={level === l.id} onClick={() => pick(l)}>
             <b>{l.label}</b>
-            <span>{l.chords.length === 0 ? 'No chords yet' : l.chords.slice(0, 5).join(' · ') + (l.chords.length > 5 ? ' and more' : '')}</span>
+            <span>{l.sub}</span>
           </button>
         ))}
       </div>
@@ -194,17 +195,57 @@ function NameScreen({ name, setName, next }) {
   )
 }
 
+// On my computer (npm run dev) the setup asks only for a LINK – our script gets the songs (option D, #126).
+// The online app can't run it (and TuneMyMusic's terms are personal use only), so there it stays the file.
+const LINK_MODE = import.meta.env.DEV
+
 function SongsScreen({ songCount, setPlaylistText, check, next }) {
   const [error, setError] = useState('')
+  const [link, setLink] = useState('')
+  const [job, setJob] = useState(null) // { lines } while the script runs
+  const [useFile, setUseFile] = useState(!LINK_MODE)
+
+  function useCsv(text) {
+    if (parsePlaylist(text).length === 0) throw new Error('empty')
+    setError('')
+    setPlaylistText(text) // the chord check starts by itself, in the background
+  }
+
+  async function getSongs(e) {
+    e.preventDefault()
+    setError('')
+    const res = await fetch('/api/tmm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: link }) }).catch(() => null)
+    const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app on this computer." }
+    if (!res?.ok) return setError(out.error || 'Something went wrong.')
+    setJob({ lines: [] })
+    // Ask for progress every 2 seconds until the file arrives
+    const timer = setInterval(async () => {
+      const s = await fetch('/api/tmm').then((r) => r.json()).catch(() => null)
+      if (!s) return
+      if (s.idle) { // the local server restarted in the middle
+        clearInterval(timer)
+        setJob(null)
+        return setError('Something restarted on this computer. Tap "Get my songs" again.')
+      }
+      setJob({ lines: s.lines || [] })
+      if (!s.done) return
+      clearInterval(timer)
+      setJob(null)
+      if (s.error || !s.csv) return setError(s.error || 'No songs came back.')
+      try {
+        useCsv(s.csv)
+      } catch {
+        setError("The playlist came back empty. Check the link and try again.")
+      }
+    }, 2000)
+  }
   function handleFile(event) {
     const file = event.target.files[0]
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
       try {
-        if (parsePlaylist(reader.result).length === 0) throw new Error('empty')
-        setError('')
-        setPlaylistText(reader.result) // the chord check starts by itself, in the background
+        useCsv(reader.result)
       } catch {
         setError("This file doesn't look like a playlist. Choose the .csv file from TuneMyMusic.")
       }
@@ -224,6 +265,18 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
           </p>
           <button className="primary" onClick={next}>Next</button>
         </>
+      ) : job ? (
+        <div className="link-progress" role="status">
+          <p><b>Getting your songs…</b> A browser window opens by itself – no need to touch it. This takes a few minutes.</p>
+          <ul>{['Opening TuneMyMusic', ...job.lines.map((l) => l.replace(/^[✓…✋]\s*/, ''))].slice(-4).map((l, i) => <li key={i}>{l}</li>)}</ul>
+        </div>
+      ) : !useFile ? (
+        <form className="link-form" onSubmit={getSongs}>
+          <p className="muted">In Apple Music or Spotify: open your playlist → Share → Copy link. Then paste it here.</p>
+          <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://music.apple.com/… or https://open.spotify.com/…"
+            aria-label="Playlist link" value={link} onChange={(e) => setLink(e.target.value)} />
+          <button className="primary" disabled={!link.trim()}>Get my songs</button>
+        </form>
       ) : (
         <ol className="welcome-steps">
           <li>In your music app: share your playlist and copy its link</li>
@@ -232,10 +285,17 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
           <li>Come back here and pick the file. We'll wait on this screen</li>
         </ol>
       )}
-      <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>
-        <span className="import-label"><Icon name={songCount ? 'refresh' : 'plus'} /> {songCount ? 'Choose another file' : 'Choose the playlist file'}</span>
-        <input type="file" accept=".csv,.txt" onChange={handleFile} className="sr-only" />
-      </label>
+      {songCount > 0 && !useFile && !job && (
+        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink('') }}>
+          <span className="import-label"><Icon name="refresh" /> Use another playlist link</span>
+        </button>
+      )}
+      {useFile && !job && (
+        <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>
+          <span className="import-label"><Icon name={songCount ? 'refresh' : 'plus'} /> {songCount ? 'Choose another file' : 'Choose the playlist file'}</span>
+          <input type="file" accept=".csv,.txt" onChange={handleFile} className="sr-only" />
+        </label>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       <p className="muted small">Only you see your playlist in the app.</p>
     </>

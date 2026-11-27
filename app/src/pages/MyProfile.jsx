@@ -8,16 +8,16 @@ import Hero from '../components/Hero.jsx'
 import GoalDays from '../components/GoalDays.jsx'
 import Mascot from '../components/Mascot.jsx'
 import PlaylistImport from '../components/PlaylistImport.jsx'
-import { useCapoSetting } from '../settings.js'
+import { useCapoSetting, useEasySetting } from '../settings.js'
 import { downloadMyData } from '../sync.js'
 import { uploadData, clearDataCache } from '../data.js'
 
 // My Profile: how I play (capo, level, guitar) + account + about.
 // Level and guitar are saved now and used later (recommendations, songs per guitar type).
 const LEVELS = [
-  { id: 'beginner', label: 'Beginner' },
-  { id: 'intermediate', label: 'Intermediate' },
-  { id: 'advanced', label: 'Advanced' },
+  { id: 'beginner', label: 'New to guitar' },
+  { id: 'intermediate', label: 'Beginner' },
+  { id: 'advanced', label: 'Not a beginner' },
 ]
 const GUITARS = [
   { id: 'classical', label: 'Classical' },
@@ -66,6 +66,7 @@ function DevUpload() {
 
 export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
   const { useCapo, setUseCapo } = useCapoSetting()
+  const { easy, setEasy } = useEasySetting()
 
   return (
     <div className="page">
@@ -83,6 +84,13 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
         <span>
           I play with a capo
           <span className="muted small"> – shows songs you can play with easier chords + a capo</span>
+        </span>
+      </label>
+      <label className="switch-row">
+        <input type="checkbox" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
+        <span>
+          Easy chords
+          <span className="muted small"> – plays hard chords as the basic one (E7/G# → E, Fm6 → Fm), so more songs are playable</span>
         </span>
       </label>
 

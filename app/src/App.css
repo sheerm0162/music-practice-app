@@ -832,3 +832,73 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .sync-steps .wait { opacity: 0.35; }
 .sync-steps .done b { color: var(--teal); }
 .welcome-next { margin: 0; text-align: center; }
+
+/* UI fixes (#124) */
+.today-mini { display: flex; align-items: center; gap: 12px; background: linear-gradient(140deg, #2bc3b0, #1f6fb0); color: #fff; text-align: start; }
+.today-mini-num { font-size: 22px; font-weight: 900; }
+.next-card { display: flex; align-items: center; gap: 12px; text-align: start; }
+.next-card b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.filters.wrap { flex-wrap: wrap; overflow: visible; }
+.all-chords-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; padding: 14px 16px; border: none; border-radius: 16px; background: var(--soft); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.color-card.today-mini, .color-card.next-card { flex-direction: row; align-items: center; justify-content: flex-start; }
+.today-mini .card-col, .next-card .card-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.today-home { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.today-home .today-card { width: 100%; }
+.turned-up { transform: rotate(-90deg); }
+.today-home { align-items: stretch; }
+.today-home .today-card { width: auto; margin: 0; }
+.today-home .link-btn { align-self: center; }
+
+/* Playlist link (option D, #126) */
+.link-form { display: flex; flex-direction: column; gap: 10px; }
+.link-form p { margin: 0; }
+.link-progress { padding: 16px; border-radius: 18px; background: var(--soft); }
+.link-progress p { margin: 0 0 8px; }
+.link-progress ul { margin: 0; padding-inline-start: 18px; color: var(--muted); }
+.today-collapse { display: grid; place-items: center; align-self: center; width: 36px; height: 36px; margin-inline-start: 4px; border: none; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; cursor: pointer; }
+
+/* Picking + strumming (#127) */
+.tile-card.mint { background: linear-gradient(140deg, #6fd8a8, #1f9b77); }
+.tile-card.gold { background: linear-gradient(140deg, #ffd166, #e7962a); }
+.pattern-list { display: flex; flex-direction: column; gap: 6px; }
+.pattern-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--card); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.pattern-item.on { border-color: var(--accent); }
+.level-tag { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.level-tag.easy { background: #d8f5ec; color: #11765a; }
+.level-tag.medium { background: #fff0cf; color: #8a5a00; }
+.level-tag.hard { background: #fde2e1; color: #a2302b; }
+.pattern-tip { margin: 0; }
+.pattern-stage { align-items: stretch; }
+.pattern-chord { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.pattern-chord b { font-size: 34px; font-weight: 900; }
+.pattern-chord svg, .pattern-chord img { width: 74px; height: auto; }
+.tab-view { display: flex; flex-direction: column; gap: 2px; }
+.tab-line { display: flex; align-items: center; position: relative; }
+.tab-line:not(.counts)::before { content: ''; position: absolute; left: 22px; right: 0; top: 50%; height: 2px; background: var(--border); }
+.tab-name { width: 22px; flex: none; font-size: 12px; font-weight: 800; color: var(--muted); }
+.tab-cell { flex: 1; display: grid; place-items: center; height: 26px; position: relative; border-radius: 8px; }
+.tab-cell.lit { background: rgba(124, 77, 255, 0.16); }
+.tab-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 900; position: relative; z-index: 1; }
+.tab-dot.bass { background: #e04f86; }
+.tab-cell.lit .tab-dot { transform: scale(1.25); box-shadow: 0 0 0 4px rgba(124, 77, 255, 0.25); }
+.pattern-count { font-size: 13px; font-weight: 800; color: var(--muted); }
+.tab-cell.pattern-count.lit { color: var(--accent); background: none; }
+.strum-row { display: grid; gap: 4px; }
+.strum-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 12px; }
+.strum-cell.lit { background: rgba(124, 77, 255, 0.16); }
+.strum-arrow { font-size: 30px; font-weight: 900; line-height: 1; color: var(--accent); }
+.strum-arrow.U { color: #e04f86; }
+.strum-arrow.rest { color: var(--border); }
+.strum-cell.lit .strum-arrow { transform: scale(1.3); }
+.pattern-click { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
+
+/* Strumming / picking fixes (#129) */
+.chip.big.shown { outline: none; background: var(--accent); color: #fff; }
+.chip-row:has(.chip.big) { gap: 8px; }
+.strum-arrow.rest { color: var(--muted); opacity: 0.28; }
+.pattern-say { margin: 0; font-weight: 800; letter-spacing: 0.02em; color: var(--accent); }
+.listen-btn { align-self: flex-start; padding: 10px 14px; border: none; border-radius: 999px; background: var(--card); color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Easy chords switch on My Playlist (#133) */
+.easy-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--card); cursor: pointer; }
+.easy-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }

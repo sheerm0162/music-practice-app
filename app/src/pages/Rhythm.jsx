@@ -7,20 +7,32 @@ import { usePersistentState } from '../storage.js'
 import { MetronomeArt } from '../components/Art.jsx'
 import { CHANGE_GOAL } from '../logic/today.js'
 import { confetti } from '../celebrate.js'
+import PatternTrainer from '../components/PatternTrainer.jsx'
 
-// Rhythm (#114): a metronome + chord changes (switch between 2 chords on the beat).
+// Rhythm (#114): a metronome + chord changes (switch between 2 chords on the beat) + picking and strumming (#127).
+const TABS = [
+  { id: 'metronome', title: 'Metronome', sub: 'Play on the beat' },
+  { id: 'changes', title: 'Chord changes', sub: 'Switch between 2 chords on the beat' },
+  { id: 'picking', title: 'Picking', sub: 'Fingerpicking patterns, one string at a time' },
+  { id: 'strumming', title: 'Strumming', sub: 'Down and up strum patterns' },
+]
 export default function Rhythm({ start, challenge, knownChords, learningChords, goBack, goTo }) {
-  const [tab, setTab] = useState(start === 'changes' ? 'changes' : 'metronome')
+  const [tab, setTab] = useState(TABS.some((t) => t.id === start) ? start : 'metronome')
+  const t = TABS.find((x) => x.id === tab)
   return (
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
-      <Hero tone="pink" kicker="Rhythm" title={tab === 'metronome' ? 'Metronome' : 'Chord changes'}
-        sub={tab === 'metronome' ? 'Play on the beat' : 'Switch between 2 chords on the beat'} art={<MetronomeArt />} />
-      <div className="filters" role="group" aria-label="Rhythm">
-        <button className={tab === 'metronome' ? 'filter active' : 'filter'} aria-pressed={tab === 'metronome'} onClick={() => setTab('metronome')}>Metronome</button>
-        <button className={tab === 'changes' ? 'filter active' : 'filter'} aria-pressed={tab === 'changes'} onClick={() => setTab('changes')}>Chord changes</button>
+      <Hero tone="pink" kicker="Rhythm" title={t.title} sub={t.sub} art={<MetronomeArt />} />
+      <div className="filters wrap" role="group" aria-label="Rhythm">
+        {TABS.map((x) => (
+          <button key={x.id} className={tab === x.id ? 'filter active' : 'filter'} aria-pressed={tab === x.id} onClick={() => setTab(x.id)}>{x.title}</button>
+        ))}
       </div>
-      {tab === 'metronome' ? <section className="panel"><Metronome /></section> : <Changes challenge={challenge} knownChords={knownChords} learningChords={learningChords} goTo={goTo} />}
+      {tab === 'metronome' && <section className="panel"><Metronome /></section>}
+      {tab === 'changes' && <Changes challenge={challenge} knownChords={knownChords} learningChords={learningChords} goTo={goTo} />}
+      {/* key = a new trainer when switching, so the sound stops */}
+      {tab === 'picking' && <PatternTrainer key="pick" kind="pick" knownChords={knownChords} learningChords={learningChords} />}
+      {tab === 'strumming' && <PatternTrainer key="strum" kind="strum" knownChords={knownChords} learningChords={learningChords} />}
     </div>
   )
 }

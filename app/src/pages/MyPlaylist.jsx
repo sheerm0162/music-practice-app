@@ -2,7 +2,7 @@ import { stageOf } from '../logic/songbook.js'
 import { useState } from 'react'
 import { missingChords, songKey } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
-import { useCapoSetting } from '../settings.js'
+import { useCapoSetting, useEasySetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
 import { Record } from '../components/Art.jsx'
 import MusicMap from '../components/MusicMap.jsx'
@@ -22,6 +22,7 @@ export default function MyPlaylist({ startFilter = 'chords', goTo, library, know
   const [search, setSearch] = useState('')
   const [view, setView] = useState('list') // 'list' or 'map' (#116)
   const { useCapo } = useCapoSetting()
+  const { easy, setEasy } = useEasySetting()
 
   // Status of one song: can play / can play with capo / not yet / no chords.
   function status(song) {
@@ -57,6 +58,13 @@ export default function MyPlaylist({ startFilter = 'chords', goTo, library, know
     const q = search.trim().toLowerCase()
     return !q || (song.title + ' ' + song.artist).toLowerCase().includes(q)
   })
+  // Easiest first (#133): songs I can play, then 1 chord away, 2 away… (no chords = last). Same order otherwise = playlist order.
+  const away = (song) => {
+    const s = status(song)
+    if (s === 'canPlay' || s === 'capo') return 0
+    return s === 'none' ? 999 : missingChords(song, knownChords).length
+  }
+  shown.sort((a, b) => away(a) - away(b))
 
   return (
     <div className="page">
@@ -76,7 +84,7 @@ export default function MyPlaylist({ startFilter = 'chords', goTo, library, know
       </div>
 
       {view === 'map' ? <MusicMap library={library} knownChords={knownChords} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} /> : <>
-      <div className="filters">
+      <div className="filters wrap">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (
           <button
             key={f.id}
@@ -95,7 +103,11 @@ export default function MyPlaylist({ startFilter = 'chords', goTo, library, know
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <p className="muted small">{shown.length} shown · {SWIPE_HELP}</p>
+      <label className="easy-toggle">
+        <input type="checkbox" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
+        <span><b>Easy chords</b> <span className="muted small">– E7/G# → E, Fm6 → Fm</span></span>
+      </label>
+      <p className="muted small">{shown.length} shown · easiest first · {SWIPE_HELP}</p>
 
       <ul className="song-list">
         {shown.slice(0, 200).map((song) => (

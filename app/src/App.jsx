@@ -4,7 +4,7 @@ import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
-import { toCsv, parsePlaylist, buildLibrary, simplifyChord } from './logic/songs.js'
+import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState, setStoragePrefix } from './storage.js'
 import { isDemo, startDemo, exitDemo, demoData, DEMO_PREFIX } from './demo.js'
@@ -25,7 +25,7 @@ import CaseStudy from './pages/CaseStudy.jsx'
 import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, cleanForUser, pullFromCloud, sendPending } from './sync.js'
-import { CapoContext, GuitarContext } from './settings.js'
+import { CapoContext, GuitarContext, EasyContext } from './settings.js'
 import { weekStreak, dateStr } from './logic/progress.js'
 import './App.css'
 
@@ -35,12 +35,15 @@ function MainApp({ email, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
+  const [easy, setEasy] = usePersistentState('easyChords', false) // off by default (#133)
   return (
+    <EasyContext.Provider value={{ easy, setEasy }}>
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
         <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
+    </EasyContext.Provider>
   )
 }
 
@@ -50,6 +53,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
   const { chordData, songLinks, guitarMarks, aliases } = data.personal ? found : data
   const { overrides, setOverrides } = useContext(GuitarContext)
+  const { easy } = useContext(EasyContext)
   const [page, setPage] = useState('home')
   // Saved in the browser:
   const [knownChords, setKnownChords] = usePersistentState('knownChords', [])
@@ -162,10 +166,13 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   )
   // My songs + the sample songs I don't have
   const library = useMemo(() => {
-    if (!samples || !data.personal || noPlaylist) return ownLibrary
-    const mine = new Set(ownLibrary.map((s) => s.title.toLowerCase()))
-    return [...ownLibrary, ...sampleLibrary().filter((s) => !mine.has(s.title.toLowerCase()))]
-  }, [ownLibrary, samples, noPlaylist, data.personal])
+    let all = ownLibrary
+    if (samples && data.personal && !noPlaylist) {
+      const mine = new Set(ownLibrary.map((s) => s.title.toLowerCase()))
+      all = [...ownLibrary, ...sampleLibrary().filter((s) => !mine.has(s.title.toLowerCase()))]
+    }
+    return easy ? easyLibrary(all) : all // "Easy chords" switch (#133)
+  }, [ownLibrary, samples, noPlaylist, data.personal, easy])
 
   // mode: 'replace' = the file becomes my playlist · 'add' = keep my songs and add the new ones (#71)
   // A new plan every day (once the songs and their chords are here).

@@ -9,3 +9,7 @@ external/
 # Friends' bug reports (screenshots) - local only
 bug-reports/
 data/imports/
+
+# Not public (#150): chord data/links collected from chord sites + the TuneMyMusic bot – local only
+data/
+tools/tmm_export.py

@@ -15,6 +15,15 @@ const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
 const PER_CALL = { app: 6, cron: 45 } // songs per call (~4 s a song)
 const TIME_LIMIT = { app: 45000, cron: 240000 } // ms – stop early, Vercel allows 300 s
 
+// One song at a time: names with ( ) , " broke the ".in(…)" list filter, so the songs were never marked
+// and the same 6 were searched again and again (#144)
+async function mark(db, keys, searched) {
+  for (const key of keys) {
+    const { error } = await db.from('song_requests').update({ searched }).eq('key', key)
+    if (error) console.error('find-chords: mark failed', key, error)
+  }
+}
+
 export default async function handler(req, res) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key) return res.status(500).json({ error: 'Server not set up yet (SUPABASE_SERVICE_ROLE_KEY missing).' })
@@ -34,7 +43,7 @@ export default async function handler(req, res) {
   const { data: todo, error } = await db.from('song_requests').select('key, title, artist, isrc')
     .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who])
   if (error) { console.error('find-chords: list failed', error); return res.status(500).json({ error: error.message }) }
-  if (todo.length) await db.from('song_requests').update({ searched: true }).in('key', todo.map((s) => s.key))
+  await mark(db, todo.map((s) => s.key), true)
 
   const start = Date.now()
   let found = 0
@@ -62,7 +71,7 @@ export default async function handler(req, res) {
   }
   // Songs we took but didn't get to (time limit / error) go back to the list
   const left = todo.slice(tried).map((s) => s.key)
-  if (left.length) await db.from('song_requests').update({ searched: false }).in('key', left)
+  await mark(db, left, false)
 
   const { count } = await db.from('song_requests').select('key', { count: 'exact', head: true }).eq('searched', false)
   console.log('find-chords', who, { took: todo.length, tried, found, left: count, error: blocked })

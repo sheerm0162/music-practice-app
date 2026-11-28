@@ -76,9 +76,7 @@ function DevUpload() {
         setMsg(`Found ${s.found} of ${s.total}. Uploading…`)
         try {
           await uploadData()
-          for (let i = 0; i < data.length; i += 200) {
-            await supabase.from('song_requests').update({ searched: true }).in('key', data.slice(i, i + 200).map((r) => r.key))
-          }
+          for (const r of data) await supabase.from('song_requests').update({ searched: true }).eq('key', r.key) // one by one (#144)
           setMsg(`✓ Found chords for ${s.found} of ${s.total} songs – uploaded. Users see them the next time they open the app.${s.error ? ' (' + s.error + ')' : ''}`)
         } catch (e) {
           setMsg('✗ Upload failed: ' + (e.message || '') + ' – tap Upload data to cloud')

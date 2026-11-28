@@ -7,10 +7,13 @@ Most guitar apps teach you *their* songs. Play Your List starts from the songs y
 **Live app:** https://guitar-kjdlmuuxl4jg.vercel.app · **Case study:** [/case-study](https://guitar-kjdlmuuxl4jg.vercel.app/case-study) (no login)
 
 <p>
-  <img src="app/public/case-study/home.png" width="190" alt="Home – my week, my streak, the next chord to learn" />
-  <img src="app/public/case-study/bychord.png" width="190" alt="Learn a chord – diagram and the songs it unlocks" />
-  <img src="app/public/case-study/practice.png" width="190" alt="Practice – songs I can play now, easiest first" />
-  <img src="app/public/case-study/song.png" width="190" alt="Song page – chords I know vs. missing" />
+  <img src="app/public/case-study/home.png" width="160" alt="Home – my week, streak, today's practice, next chord" />
+  <img src="app/public/case-study/playlist.png" width="160" alt="My playlist – easiest first" />
+  <img src="app/public/case-study/map.png" width="160" alt="Music map – play now, 1 chord away" />
+  <img src="app/public/case-study/bychord.png" width="160" alt="Learn a chord – diagram, sound, easier versions" />
+  <img src="app/public/case-study/practice.png" width="160" alt="Today's practice – 5 short steps" />
+  <img src="app/public/case-study/rhythm.png" width="160" alt="Rhythm – chord changes, strumming, picking" />
+  <img src="app/public/case-study/song.png" width="160" alt="Song page – chords and finger shapes" />
 </p>
 
 ## Why this repo is interesting
@@ -21,7 +24,7 @@ This is a learning project in **product building**: I built it step by step with
 
 | Document | What you'll find |
 |---|---|
-| **[Decisions log](docs/01-decisions.md)** | 150 product & technical decisions, each with the date and *why* – the best single view of how the product evolved |
+| **[Decisions log](docs/01-decisions.md)** | 150+ product & technical decisions, each with the date and *why* – the best single view of how the product evolved |
 | [Project brief](docs/00-project-brief.md) | The original idea, differentiator and 3-phase roadmap |
 | [Problem & user](docs/02-problem-and-user.md) · [MVP scope](docs/03-mvp-scope.md) | Who it's for and what v0.1 had to prove |
 | [Progress](docs/00-progress.md) | The running "where we stopped" log, phase by phase |
@@ -36,12 +39,30 @@ A few entries from the [decisions log](docs/01-decisions.md) that show the trade
 - **#137, #144 – A 24/7 chord search on a free server**, and the bug found in production logs (song names with brackets made it search the same 6 songs in a loop).
 - **#141 – Checking the rules before building.** Every candidate chord site was checked for frame blocking, terms and robots.txt; none allowed it, so the feature wasn't built.
 - **#146 – Solving cold start.** Pre-loading chords for Israel's 2,000 most-streamed songs, so new users get value on day one.
+- **#155 – Hebrew songs in English letters.** A "sound key" (consonants only) makes "Malkat Hador – Omer Adam" find מלכת הדור; keys that fit two different songs are dropped.
 - **#147, #149 – Official APIs only.** YouTube playlists through the official API; Spotify and Apple through a guided export, not scraping.
 
 ### Feature scopes
 
 Each version was scoped before building, with a success goal:
 [v0.2 login & cloud](docs/06-v0.2-scope.md) · [v0.3 chord diagrams](docs/07-chord-diagrams-scope.md) · [v0.4 capo](docs/08-capo-scope.md) · [v0.5 guitar type](docs/09-guitar-type-scope.md) · [v0.6 not-a-guitar-song (parked)](docs/10-not-guitar-scope.md) · [Welcome setup](docs/13-welcome-setup-scope.md) · [Screens](docs/04-screens.md)
+
+## Versions
+
+Small versions, each with one success goal tested on my own phone:
+
+| Version | What | Goal |
+|---|---|---|
+| v0.1 | My playlist + chords I know → songs I can play, next chord, streak | Find 5 songs I can play from my own playlist ✅ |
+| v0.2 | Email-code login + sync between phone and computer | Mark a chord on the iPhone, see it on the computer ✅ |
+| v0.3 | Chord diagrams with easier versions | Learn a new chord without leaving the app ✅ |
+| v0.4 | "Easier with a capo" | More playable songs without new chords ✅ |
+| v0.5 | Recommended guitar per song | A mark only – never hide a song ✅ |
+| v0.6 | New design – a colorful card on every page, own drawings | Feels like an app ✅ |
+| v0.7 | Daily 5-step practice, quizzes, chord changes, strumming & picking with real sound | A full practice day in the app ✅ |
+| v0.8 | Music map, easiest-first playlist, difficulty-weighted next chord | Beginners get A or E before F ✅ |
+| v0.9 | Welcome setup, 24/7 chord search server, 2,000-song library | Songs with chords on day one ✅ |
+| v1.0 | Pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
 
 ## How it works
 
@@ -51,6 +72,7 @@ Each version was scoped before building, with a success goal:
 | Login & data | Supabase (email code login, Postgres with row-level security – users only see their own data) |
 | Server | Vercel functions (free plan): chord search for missing songs (on demand + a daily cron), YouTube playlist import |
 | Sound | Web Audio API – metronome and strumming/picking patterns with a lookahead scheduler |
+| Playlist import | YouTube Data API (official) · Spotify / Apple Music through a guided TuneMyMusic export |
 
 Folders: `app/` the web app and server functions · `supabase/` database setup (SQL) · `tools/` data scripts · `docs/` product documents.
 

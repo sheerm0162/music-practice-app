@@ -165,6 +165,14 @@ export async function lookupSongs(songs, onPart) {
   return result()
 }
 
+// Songs that came back without chords → the search list (#136, supabase/05-song-requests.sql).
+// Only the song name goes there – not who asked. Fails quietly (e.g. the SQL wasn't run yet).
+export async function requestMissing(songs, rows) {
+  const missing = songs.filter((s) => !rows[s.title + '|' + s.artist]?.chords).map(({ title, artist, isrc }) => ({ title, artist, isrc: isrc || null }))
+  if (!missing.length) return
+  await supabase.rpc('request_songs', { songs: missing.slice(0, 1000) }).then(() => {}, () => {})
+}
+
 export function saveLookup(rows) {
   try {
     localStorage.setItem(LOOKUP, JSON.stringify(rows))
@@ -201,7 +209,8 @@ export async function uploadData() {
   const { error } = await supabase.from('app_data').upsert(rows)
   if (error) throw error
   // The shared chord list for other users (#61)
-  const extra = import.meta.env.DEV ? (await import('../../data/shared-chords.json')).default.songs : []
+  // Read fresh from this computer (#136: the search tool may have just added songs)
+  const extra = import.meta.env.DEV ? (await fetch('/api/song-search/shared').then((r) => r.json())).songs : []
   const shared = Object.entries(sharedRows(files, extra)).map(([key, content]) => ({ key, content, updated_at: now }))
   for (let i = 0; i < shared.length; i += 300) {
     const { error } = await supabase.from('song_chords').upsert(shared.slice(i, i + 300))

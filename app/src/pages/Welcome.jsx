@@ -11,7 +11,12 @@ import { nextChordsToLearn, unlockText, parsePlaylist, playableSongs } from '../
 // step = which screen (saved in the account).
 const SCREENS = 7
 const FEW = 10 // fewer songs with chords than this → offer the sample songs
-const SYNC_MS = 8000
+const SYNC_MS = 12000 // time for the 3 "how it works" cards (#136)
+const HOW = [
+  { title: 'Your songs → your chords', text: 'We find the chords of the songs in your playlist and show which ones you can play now.' },
+  { title: 'One chord at a time', text: 'We pick the next chord that opens the most songs for you – easy chords first.' },
+  { title: 'A little every day', text: "Today's practice gives you a few minutes: a chord, a song, a quiz. Mark songs as you learn them." },
+]
 
 const LEVELS = [
   // Sheer (#132): New / Beginner / Not a beginner – the next screen lets you fix the exact chords
@@ -151,7 +156,13 @@ function SyncScreen({ songs, library, knownChords, check, next }) {
           <p className={second === 0 ? 'wait' : second < 1 ? 'on' : 'done'}><b>{Math.round(can * second)}</b> you can play with your chords</p>
         </div>
       )}
-      <p className="muted small">This can take a minute. Please keep the app open.</p>
+      {/* How the app works (#136) – one card every 4 seconds while we sync */}
+      <div className="how-card" key={Math.min(2, Math.floor(part * 3))}>
+        <span className="card-kicker">How it works · {Math.min(3, Math.floor(part * 3) + 1)} of 3</span>
+        <b>{HOW[Math.min(2, Math.floor(part * 3))].title}</b>
+        <p>{HOW[Math.min(2, Math.floor(part * 3))].text}</p>
+      </div>
+      <button className="link-btn" onClick={next}>Skip</button>
     </div>
   )
 }
@@ -168,6 +179,10 @@ function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, 
         title={can > 0 ? `You can play ${can} ${can === 1 ? 'song' : 'songs'} now` : chord ? `${knownChords.length ? 'Your next chord' : 'Your first chord'}: ${chord}` : "You're all set"}
         sub={check?.failed ? "We'll check your songs when you're online" : checking ? `Checking songs ${check.percent}%` : can === 0 && pick ? unlockText(pick, true) : `${withChords} of your ${songs.length} songs have chords`} />
       {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
+      {/* Honest (#136): songs without chords are searched for later – they show up by themselves */}
+      {!checking && !check?.failed && songs.length - withChords > 0 && (
+        <p className="muted welcome-missing">{songs.length - withChords} of your songs don't have chords yet. We're looking for them – new chords show up in the app by themselves, so come back in a few days. Meanwhile, explore the app.</p>
+      )}
       {!checking && !check?.failed && withChords < FEW && (
         <section className="panel">
           <h3>Sample songs</h3>
@@ -206,7 +221,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   const [job, setJob] = useState(null) // { lines } while the script runs
   const [useFile, setUseFile] = useState(!LINK_MODE)
 
-  function useCsv(text) {
+  function takeCsv(text) {
     if (parsePlaylist(text).length === 0) throw new Error('empty')
     setError('')
     setPlaylistText(text) // the chord check starts by itself, in the background
@@ -234,7 +249,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       setJob(null)
       if (s.error || !s.csv) return setError(s.error || 'No songs came back.')
       try {
-        useCsv(s.csv)
+        takeCsv(s.csv)
       } catch {
         setError("The playlist came back empty. Check the link and try again.")
       }
@@ -246,7 +261,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
     const reader = new FileReader()
     reader.onload = () => {
       try {
-        useCsv(reader.result)
+        takeCsv(reader.result)
       } catch {
         setError("This file doesn't look like a playlist. Choose the .csv file from TuneMyMusic.")
       }

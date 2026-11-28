@@ -3,7 +3,7 @@ import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
-import { loadData, lookupSongs, saveLookup, clearDataCache } from './data.js'
+import { loadData, lookupSongs, requestMissing, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState, setStoragePrefix } from './storage.js'
@@ -142,6 +142,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }).then((d) => {
       if (!on) return
       if (!data.preview) saveLookup(d.rows)
+      if (!data.preview && !quiet) requestMissing(parsePlaylist(playlistText), d.rows) // songs to search for (#136)
       show(d)
       hide = setTimeout(() => setCheck(null), 1500)
     }, () => on && !quiet && setCheck({ failed: true })) // failed → keep the device copy

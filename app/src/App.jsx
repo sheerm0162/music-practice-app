@@ -167,7 +167,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }).then((d) => {
       if (!on) return
       if (!data.preview) saveLookup(d.rows)
-      if (!data.preview && !quiet) requestMissing(parsePlaylist(playlistText), d.rows).then(() => findMissing(playlistText)) // songs to search for (#136, #137)
+      // New playlist → add its missing songs to the search list; every open → go on searching what's left (#136, #137)
+      if (!data.preview) (quiet ? Promise.resolve() : requestMissing(parsePlaylist(playlistText), d.rows)).then(() => findMissing(playlistText))
       show(d)
       hide = setTimeout(() => setCheck(null), 1500)
     }, () => on && !quiet && setCheck({ failed: true })) // failed → keep the device copy
@@ -290,6 +291,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       const now = ownLibrary.length
       if (!confirm(`Found ${inFile} songs, ${songs.length - now} are new.\nAdd them? You'll have ${songs.length} songs, ${ready} with chords.`)) return
       setPlaylistText(toCsv(songs))
+      setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
       return
     }
     const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${ownLibrary.length} songs)?`
@@ -308,6 +310,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       setOverrides(applyRenames(overrides, renames))
     }
     setPlaylistText(text)
+    setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
   }
 
   const goHome = () => setPage('home')

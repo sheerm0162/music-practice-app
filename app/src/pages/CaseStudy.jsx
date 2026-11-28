@@ -6,12 +6,15 @@ import Mascot from '../components/Mascot.jsx'
 // Video: put the file at public/case-study/demo.mp4 and set HAS_VIDEO = true.
 const HAS_VIDEO = false
 
+// Keep in sync with the app: retake these + update VERSIONS / DECISIONS when the app changes (and the README).
 const SHOTS = [
-  { src: 'home.png', caption: 'Home – my week, my streak, the next chord to learn' },
-  { src: 'bychord.png', caption: 'Learn a chord – diagram + the songs it unlocks' },
-  { src: 'practice.png', caption: 'Practice – songs I can play now, easiest first' },
-  { src: 'song.png', caption: 'Song page – chords I know vs. missing, link to the chord page' },
-  { src: 'progress.png', caption: 'Progress – practice days and weekly goal' },
+  { src: 'home.png', caption: 'Home – my week, my streak, today\'s practice, the next chord to learn' },
+  { src: 'playlist.png', caption: 'My playlist – easiest first, what I can play now' },
+  { src: 'map.png', caption: 'Music map – play now, 1 chord away, 2 chords away' },
+  { src: 'bychord.png', caption: 'Learn a chord – diagram, sound, easier versions' },
+  { src: 'practice.png', caption: 'Today\'s practice – 5 short steps' },
+  { src: 'rhythm.png', caption: 'Rhythm – chord changes, strumming and picking with sound' },
+  { src: 'song.png', caption: 'Song page – chords, finger shapes, the chord page' },
 ]
 
 const VERSIONS = [
@@ -20,6 +23,11 @@ const VERSIONS = [
   { v: 'v0.3', what: 'Chord diagrams with easier versions, explained in plain words', goal: 'Learn a new chord without leaving the app', ok: true },
   { v: 'v0.4', what: '"Easier with a capo" – same song, chords I already know', goal: 'More playable songs without learning new chords', ok: true },
   { v: 'v0.5', what: 'Recommended guitar per song (electric / classical)', goal: 'A mark only – never hide a song', ok: true },
+  { v: 'v0.6', what: 'New design – a colorful card on top of every page, own drawings', goal: 'Feels like an app, not a spreadsheet', ok: true },
+  { v: 'v0.7', what: 'Practice: daily 5-step plan, quizzes, chord changes, strumming and picking patterns with real sound', goal: 'A full practice day inside the app', ok: true },
+  { v: 'v0.8', what: 'Music map + easiest-first playlist + a "next chord" that weighs how hard the chord is', goal: 'Beginners get A or E before F', ok: true },
+  { v: 'v0.9', what: 'Welcome setup for new users + a server that finds missing chords 24/7 + a library of Israel\'s 2,000 most-played songs', goal: 'A new user gets songs with chords on day one', ok: true },
+  { v: 'v1.0', what: 'Pick your music app: YouTube Music link, or a guided Spotify / Apple Music export + intro slides for friends', goal: 'Friends can join from their phone', ok: false },
 ]
 
 const DECISIONS = [
@@ -42,6 +50,22 @@ const DECISIONS = [
   {
     title: 'Buy the boring parts',
     text: 'Login and the database use Supabase instead of my own server: ready in a day, free, and every user sees only their own data (row-level security).',
+  },
+  {
+    title: 'Weigh difficulty, not just count',
+    text: 'The "next chord" first picked the chord that unlocked the most songs – often F, a hard barre chord. Now it\'s songs unlocked × how easy the chord is, so beginners start with A or E.',
+  },
+  {
+    title: 'Check the rules before building',
+    text: 'English songs can\'t open inside the app. Before adding another chord site I checked every option – frame blocking, terms, robots.txt. None allowed it, so I didn\'t build it, and improved the outside link instead.',
+  },
+  {
+    title: 'Solve the cold start',
+    text: 'A new user waited minutes for chords to be found. So the app searches Israel\'s 2,000 most-streamed songs ahead of time – most new playlists find chords at once.',
+  },
+  {
+    title: 'Official APIs only',
+    text: 'YouTube playlists come in through the official YouTube API. Spotify and Apple don\'t allow it for free, so the app guides users through an export instead of scraping.',
   },
   {
     title: 'Data behind the login',
@@ -73,8 +97,8 @@ export default function CaseStudy({ onDemo }) {
       <section className="cs-numbers">
         <div className="stat"><span className="stat-num">1,217</span><span className="stat-label">songs in my playlist</span></div>
         <div className="stat"><span className="stat-num">94%</span><span className="stat-label">matched with chords</span></div>
-        <div className="stat"><span className="stat-num">5</span><span className="stat-label">versions shipped in 8 days</span></div>
-        <div className="stat"><span className="stat-num">46</span><span className="stat-label">product decisions logged</span></div>
+        <div className="stat"><span className="stat-num">14</span><span className="stat-label">days from idea to live app</span></div>
+        <div className="stat"><span className="stat-num">150+</span><span className="stat-label">product decisions logged</span></div>
       </section>
 
       <section className="cs-section">
@@ -139,26 +163,14 @@ export default function CaseStudy({ onDemo }) {
       <section className="cs-section">
         <h2>How it works</h2>
         <ul className="cs-list">
-          <li><b>Data:</b> Apple Music playlist export → a Python tool finds each song's chord page (Tab4u / Ultimate Guitar) and reads the chord names only.</li>
+          <li><b>Playlist in:</b> a YouTube Music link (official YouTube API) or a Spotify / Apple Music export file.</li>
+          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page and saves the chord names only – while the user explores, plus once a day. Popular songs are ready ahead of time.</li>
+          <li><b>Sound:</b> metronome, strumming and picking patterns with the Web Audio API.</li>
           <li><b>App:</b> React + Vite, installable on the iPhone home screen (PWA), hosted on Vercel.</li>
           <li><b>Accounts:</b> Supabase – email code login, data synced between devices.</li>
           <li><b>Offline:</b> a service worker saves the app on the phone, so it opens and works with no internet; changes are sent when it's back.</li>
           <li><b>Built with AI:</b> I worked with Claude Code as my engineer – I owned the problem, scope, priorities and every product decision; it wrote and explained the code.</li>
         </ul>
-      </section>
-
-      <section className="cs-section">
-        <h2>What I learned</h2>
-        <ul className="cs-list">
-          <li>Testing on myself found the biggest problems early (C9 ≠ C; "nothing may show below the tab bar"; airplane mode showed the app didn't open offline yet – now it does).</li>
-          <li>Writing every decision down with its "why" made changes cheap – I always knew what a change would break.</li>
-          <li>Automation has a limit: smart search stopped finding new songs – the rest need a human or a better source.</li>
-        </ul>
-      </section>
-
-      <section className="cs-section">
-        <h2>Next</h2>
-        <p>Open it to other users: a welcome setup (chords you know, capo yes/no), import any playlist, and keep showing songs while their chords are still being found.</p>
       </section>
 
       <footer className="cs-footer">

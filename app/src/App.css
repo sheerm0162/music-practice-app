@@ -927,3 +927,17 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .shape-cell b { font-size: 1.05rem; }
 .shape-cell.missing b { color: var(--missing, #c0392b); }
 .shape-cell svg { width: 70px; height: auto; }
+
+/* Intro page for friends (#148) */
+.intro-lead { font-size: 1.1rem; line-height: 1.5; margin: 4px 0 0; }
+.intro-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.intro-steps li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 20px; background: var(--card, #f3f0f8); }
+.intro-steps p { margin: 4px 0 0; }
+.intro-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--accent, #7c4dff); }
+.intro-shots { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.intro-shots figure { flex: none; width: min(62vw, 230px); margin: 0; scroll-snap-align: start; }
+.intro-shots img { width: 100%; border-radius: 18px; box-shadow: 0 4px 16px rgba(40, 20, 80, 0.12); display: block; }
+.intro-shots figcaption { margin-top: 6px; text-align: center; }
+.intro-facts { text-align: center; }
+.intro-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.intro-actions .primary { width: 100%; }

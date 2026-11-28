@@ -640,7 +640,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .import-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 .welcome-pick { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff; text-align: center; min-height: 52px; display: grid; place-items: center; }
 /* The chord check is still running */
-.check-pill { position: fixed; z-index: 6; inset-inline-end: 14px; bottom: calc(86px + env(safe-area-inset-bottom)); padding: 8px 14px; border-radius: 999px; background: #2b2547; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 6px 18px rgba(30, 20, 70, 0.3); }
+.check-pill { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(440px, calc(100vw - 32px)); text-align: center; bottom: calc(86px + env(safe-area-inset-bottom)); padding: 8px 14px; border-radius: 999px; background: #2b2547; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 6px 18px rgba(30, 20, 70, 0.3); }
 
 /* Quiz score (#107) */
 .quiz-dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 420px; width: 100%; margin: 4px auto; }

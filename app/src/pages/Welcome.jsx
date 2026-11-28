@@ -223,7 +223,10 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   const [error, setError] = useState('')
   const [link, setLink] = useState('')
   const [job, setJob] = useState(null) // { lines } while the script runs
-  const [useFile, setUseFile] = useState(false)
+  // Where is the playlist? (#149) youtube → paste the link · spotify / apple → TuneMyMusic file (on my computer: the script)
+  const [source, setSource] = useState(null)
+  const useFile = (source === 'spotify' || source === 'apple') && !SCRIPT_MODE
+  const appName = { youtube: 'YouTube Music', spotify: 'Spotify', apple: 'Apple Music' }[source]
 
   function takeCsv(text) {
     if (parsePlaylist(text).length === 0) throw new Error('empty')
@@ -235,7 +238,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
     e.preventDefault()
     setError('')
     if (isYouTube(link)) return getYouTube()
-    if (!SCRIPT_MODE) return setError("Apple Music and Spotify links can't be read online yet. Paste a YouTube Music playlist link – or tap \"Use a file instead\".")
+    if (!SCRIPT_MODE) return setError('This is not a YouTube Music link. Check the link, or go back and pick your app.')
     const res = await fetch('/api/tmm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: link }) }).catch(() => null)
     const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app on this computer." }
     if (!res?.ok) return setError(out.error || 'Something went wrong.')
@@ -293,7 +296,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   return (
     <>
       <Hero tone="music" kicker="Your songs" title={songCount ? `${songCount} songs added` : 'Add your playlist'} dir="auto"
-        sub={songCount ? 'We look for their chords while you continue' : SCRIPT_MODE ? 'From YouTube Music, Apple Music or Spotify' : 'From YouTube Music – or a file'} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
+        sub={songCount ? 'We look for their chords while you continue' : !source ? 'Where is your playlist?' : `From ${appName}`} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
       {songCount ? (
         <>
           <p className="muted" role="status">
@@ -308,29 +311,40 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
           <p><b>Getting your songs…</b> A browser window opens by itself – no need to touch it. This takes a few minutes.</p>
           <ul>{['Opening TuneMyMusic', ...job.lines.map((l) => l.replace(/^[✓…✋]\s*/, ''))].slice(-4).map((l, i) => <li key={i}>{l}</li>)}</ul>
         </div>
+      ) : !source ? (
+        <div className="source-pick">
+          {[['youtube', 'YouTube Music'], ['spotify', 'Spotify'], ['apple', 'Apple Music']].map(([id, name]) => (
+            <button key={id} className={'source-btn ' + id} onClick={() => { setSource(id); setError(''); setLink('') }}>
+              <span className="source-dot" aria-hidden="true" /> {name}
+            </button>
+          ))}
+        </div>
       ) : !useFile ? (
         <form className="link-form" onSubmit={getSongs}>
-          <p className="muted">{SCRIPT_MODE ? 'In YouTube Music, Apple Music or Spotify' : 'In YouTube Music'}: open your playlist → Share → Copy link. Then paste it here.</p>
-          <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://music.youtube.com/playlist?list=…"
+          <p className="muted">In {appName}: open your playlist → <b>Share</b> → <b>Copy link</b>. Then paste it here.</p>
+          <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off"
+            placeholder={source === 'youtube' ? 'https://music.youtube.com/playlist?list=…' : source === 'spotify' ? 'https://open.spotify.com/playlist/…' : 'https://music.apple.com/…'}
             aria-label="Playlist link" value={link} onChange={(e) => setLink(e.target.value)} />
           <button className="primary" disabled={!link.trim()}>Get my songs</button>
-          {!SCRIPT_MODE && <p className="muted small">The playlist must be Public or Unlisted. Spotify / Apple Music? <button type="button" className="link-btn inline" onClick={() => { setUseFile(true); setError('') }}>Use a file instead</button></p>}
+          {source === 'youtube' && <p className="muted small">The playlist must be Public or Unlisted.</p>}
         </form>
       ) : (
-        <ol className="welcome-steps">
-          <li>In your music app: share your playlist and copy its link</li>
-          <li>Open <a href="https://www.tunemymusic.com" target="_blank" rel="noreferrer">TuneMyMusic</a>, choose your music app and paste the link</li>
-          <li>Choose “Export to file” → CSV</li>
-          <li>Come back here and pick the file. We'll wait on this screen</li>
-        </ol>
+        <>
+          <ol className="tmm-steps">
+            <li><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></li>
+            <li><b>In TuneMyMusic:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></li>
+            <li><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</li>
+          </ol>
+          <a className="primary tmm-open" href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">Open TuneMyMusic <Icon name="out" size={16} /></a>
+        </>
+      )}
+      {source && !songCount && !job && (
+        <button className="link-btn" onClick={() => { setSource(null); setError('') }}>← Another app</button>
       )}
       {songCount > 0 && !useFile && !job && (
-        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink('') }}>
+        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink(''); setSource(null) }}>
           <span className="import-label"><Icon name="refresh" /> Use another playlist link</span>
         </button>
-      )}
-      {useFile && !job && !songCount && (
-        <button className="link-btn" onClick={() => { setUseFile(false); setError('') }}>← Paste a link instead</button>
       )}
       {useFile && !job && (
         <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>

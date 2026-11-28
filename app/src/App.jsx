@@ -19,6 +19,7 @@ import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
+import Intro from './pages/Intro.jsx'
 import Welcome from './pages/Welcome.jsx'
 import MyProfile from './pages/MyProfile.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
@@ -552,9 +553,13 @@ function savedSession() {
   }
 }
 
+// Sign-up open? Today only on my computer (the /join lock, #62). Set to true when ready for friends.
+const JOIN_OPEN = import.meta.env.DEV
+
 // The "gate": shows the Login page until you're logged in, then gets my data from the cloud, then the app.
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
+  const [joinForm, setJoinForm] = useState(false) // /join: past the intro page
   const [ready, setReady] = useState(false) // cloud data copied to this device?
   const [data, setData] = useState(null) // song data – loaded only after login (#45)
   const [dataError, setDataError] = useState(false)
@@ -636,7 +641,12 @@ function App() {
   }
   if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} />
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
-  if (!session) return <Login onDemo={tryDemo} join={import.meta.env.DEV && window.location.pathname.replace(/\/$/, '') === '/join'} />
+  if (!session) {
+    // /join = the link for friends: the intro page first, then the sign-up form (#148). Sign-up only on my computer for now (#62).
+    const onJoin = window.location.pathname.replace(/\/$/, '') === '/join'
+    if (onJoin && !joinForm) return <Intro open={JOIN_OPEN} onStart={() => { setJoinForm(true); window.scrollTo(0, 0) }} onDemo={tryDemo} />
+    return <Login onDemo={tryDemo} join={JOIN_OPEN && onJoin} />
+  }
   if (dataError && !data) {
     return (
       <div className="page">

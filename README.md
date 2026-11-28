@@ -39,6 +39,7 @@ A few entries from the [decisions log](docs/01-decisions.md) that show the trade
 - **#137, #144 – A 24/7 chord search on a free server**, and the bug found in production logs (song names with brackets made it search the same 6 songs in a loop).
 - **#141 – Checking the rules before building.** Every candidate chord site was checked for frame blocking, terms and robots.txt; none allowed it, so the feature wasn't built.
 - **#146 – Solving cold start.** Pre-loading chords for Israel's 2,000 most-streamed songs, so new users get value on day one.
+- **#155 – Hebrew songs in English letters.** A "sound key" (consonants only) makes "Malkat Hador – Omer Adam" find מלכת הדור; keys that fit two different songs are dropped.
 - **#147, #149 – Official APIs only.** YouTube playlists through the official API; Spotify and Apple through a guided export, not scraping.
 
 ### Feature scopes

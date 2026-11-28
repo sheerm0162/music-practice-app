@@ -9,7 +9,7 @@
 //   SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API keys → secret key) · CRON_SECRET (any long random text)
 import { createClient } from '@supabase/supabase-js'
 import { findSong } from './_tab4u.js'
-import { matchKeys } from '../src/logic/match.js'
+import { saveKeys, soundKeyToSave } from '../src/logic/match.js'
 
 const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
 const PER_CALL = { app: 6, cron: 45 } // songs per call (~4 s a song)
@@ -58,10 +58,13 @@ export default async function handler(req, res) {
       const { link, ...chords } = hit
       const content = { ...chords, link: { site: link.site, url: link.url, matchedArtist: link.matchedArtist } }
       const now = new Date().toISOString()
-      // Saved under all the names the app looks for: "title|artist", ISRC, cleaned name
-      const rows = matchKeys(song).map((k) => ({ key: k, content, updated_at: now }))
+      // Saved under all the names the app looks for: "title|artist", ISRC, cleaned name, sound key (#155)
+      const rows = saveKeys(song).map((k) => ({ key: k, content, updated_at: now }))
       const { error: e } = await db.from('song_chords').upsert(rows)
       if (e) throw e
+      // Sound key (#155) only if no other song has it yet (never overwrite)
+      const sk = soundKeyToSave(song)
+      if (sk) await db.from('song_chords').upsert({ key: sk, content, updated_at: now }, { onConflict: 'key', ignoreDuplicates: true })
       found++
     } catch (e) {
       console.error('find-chords: search failed for', song.key, e)

@@ -5,7 +5,8 @@
 // On my computer (npm run dev): read straight from the ../data folder (so 🔧 Fix link changes show at once),
 //   and the "Upload data" button in My Profile sends the files to the cloud.
 import { supabase } from './supabase.js'
-import { buildAliases, matchKeys } from './logic/match.js'
+import { buildAliases, lookupKeys } from './logic/match.js'
+import { soundRows } from './logic/soundkey.js'
 
 const CACHE = 'appDataCache' // device copy of the cloud data
 const LOOKUP = 'songLookupCache' // device copy of the chords found for my own playlist (#61)
@@ -144,13 +145,13 @@ function fromRows(rows) {
 
 // onPart(percent, result so far) is called after every part, so songs can appear while the rest is checked (#106).
 export async function lookupSongs(songs, onPart) {
-  const keys = [...new Set(songs.flatMap(matchKeys))] // exact name, ISRC, cleaned name
+  const keys = [...new Set(songs.flatMap(lookupKeys))] // exact name, ISRC, cleaned name, sound key (#155)
   const found = {}
   // Keep the answer under MY song's name. Best match that has chords wins (else a link only).
   const result = () => {
     const rows = {}
     for (const song of songs) {
-      const hits = matchKeys(song).map((k) => found[k]).filter(Boolean)
+      const hits = lookupKeys(song).map((k) => found[k]).filter(Boolean)
       const best = hits.find((c) => c.chords) || hits[0]
       if (best) rows[song.title + '|' + song.artist] = best
     }
@@ -218,5 +219,18 @@ export async function uploadData() {
     const { error } = await supabase.from('song_chords').upsert(shared.slice(i, i + 300))
     if (error) throw error
   }
-  return { files: rows.length, songs: shared.length }
+  // Hebrew songs under their sound key (#155): my files + the songs the online search found (#137)
+  const all = shared.map((r) => [r.key, r.content])
+  for (let from = 0; ; from += 1000) {
+    const { data, error: e } = await supabase.from('song_chords').select('key, content').range(from, from + 999)
+    if (e) throw e
+    all.push(...data.map((r) => [r.key, r.content]))
+    if (data.length < 1000) break
+  }
+  const more = Object.entries(soundRows(all)).map(([key, content]) => ({ key, content, updated_at: now }))
+  for (let i = 0; i < more.length; i += 300) {
+    const { error } = await supabase.from('song_chords').upsert(more.slice(i, i + 300))
+    if (error) throw error
+  }
+  return { files: rows.length, songs: shared.length + more.length }
 }

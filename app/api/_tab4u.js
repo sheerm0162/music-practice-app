@@ -56,13 +56,8 @@ export function titlesMatch(a, b) {
   return false
 }
 
-const HEB = { א: '', ב: 'v', ג: 'g', ד: 'd', ה: '', ו: '', ז: 'z', ח: '', ט: 't', י: '', כ: 'k', ך: 'k', ל: 'l', מ: 'm', ם: 'm', נ: 'n', ן: 'n', ס: 's', ע: '', פ: 'p', ף: 'f', צ: 's', ץ: 's', ק: 'k', ר: 'r', ש: 's', ת: 't' }
-export function skeleton(name) {
-  let s = [...name.toLowerCase()].map((ch) => (ch in HEB ? HEB[ch] : ch)).join('')
-  for (const [a, b] of [['ph', 'p'], ['ch', 'k'], ['kh', 'k'], ['ck', 'k'], ['sh', 's'], ['tz', 's'], ['ts', 's'], ['z', 's'], ['b', 'v'], ['c', 'k'], ['q', 'k'], ['f', 'p'], ['j', 'g'], ['x', '']]) s = s.split(a).join(b)
-  s = s.replace(/[^a-z]/g, '').replace(/[aeiouyhw]/g, '')
-  return s.replace(/(.)\1+/g, '$1')
-}
+export { skeleton } from '../src/logic/soundkey.js'
+import { skeleton } from '../src/logic/soundkey.js'
 
 // Python's difflib.SequenceMatcher(None, a, b).ratio() (no "junk" rule – fine for short names)
 export function ratio(a, b) {

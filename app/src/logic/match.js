@@ -26,6 +26,22 @@ export function cleanKey({ title, artist }) {
   return t && a ? `n:${t}|${a}` : null
 }
 
+import { soundKey, hasHebrew } from './soundkey.js'
+
+// Keys to SAVE a found song under (#155): its names + the sound key for Hebrew songs (English spellings find it)
+// (Sound keys are saved by "Upload data" with a mix-up check – soundRows; the server adds them only if free.)
+export function saveKeys(song) {
+  return matchKeys(song)
+}
+export function soundKeyToSave(song) {
+  return hasHebrew(song.title + song.artist) ? soundKey(song) : null
+}
+// Keys to LOOK UP a song: its names + (for a name in English letters) the sound key, as a last try
+export function lookupKeys(song) {
+  const sk = !hasHebrew(song.title + song.artist) && soundKey(song)
+  return [...matchKeys(song), sk].filter(Boolean)
+}
+
 // All the names we can ask about a song, best first.
 export function matchKeys(song) {
   return [song.title + '|' + song.artist, song.isrc && 'isrc:' + song.isrc, cleanKey(song)].filter(Boolean)

@@ -164,7 +164,7 @@ export default function CaseStudy({ onDemo }) {
         <h2>How it works</h2>
         <ul className="cs-list">
           <li><b>Playlist in:</b> a YouTube Music link (official YouTube API) or a Spotify / Apple Music export file.</li>
-          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page and saves the chord names only – while the user explores, plus once a day. Popular songs are ready ahead of time.</li>
+          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page and saves the chord names only – while the user explores, plus once a day. Popular songs are ready ahead of time. Hebrew songs are also found by their English spelling ("Malkat Hador" = מלכת הדור) with a sound-alike key.</li>
           <li><b>Sound:</b> metronome, strumming and picking patterns with the Web Audio API.</li>
           <li><b>App:</b> React + Vite, installable on the iPhone home screen (PWA), hosted on Vercel.</li>
           <li><b>Accounts:</b> Supabase – email code login, data synced between devices.</li>

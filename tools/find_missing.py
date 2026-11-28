@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "shared-chords.json"
 WORK = ROOT / "tools" / "find-missing.work.json"
 PAUSE = 3
+# Slow mode for big lists (#154): --limit N = stop after N songs, --pause S = seconds between requests
+def flag(name, default):
+    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+LIMIT = flag("--limit", 0)
+PAUSE = flag("--pause", PAUSE)
 for m in (find_links, fetch_chords):
     m.HEADERS = {"User-Agent": "GuitarPracticeTool/0.6 (personal learning project)"}
 
@@ -41,6 +46,8 @@ def main():
     print(len(todo), "songs to search", flush=True)
     errors = 0
     found = 0
+    if LIMIT:
+        todo = todo[:LIMIT]
     for i, s in enumerate(todo, 1):
         if APP:
             print(f"PROGRESS: {i - 1}/{len(todo)} found {found}", flush=True)

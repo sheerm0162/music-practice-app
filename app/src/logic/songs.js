@@ -181,7 +181,8 @@ export function nextChordsToLearn(library, knownChords, marks = {}, learning = [
       unlocks.set(missing[0], u)
     } else if (wish) for (const c of missing) wishUses.set(c, (wishUses.get(c) || 0) + 1)
   }
-  const score = (u) => u.songs.length + 10 * u.wish + 2 * (wishUses.get(u.chord) || 0)
+  // × how easy the chord is (#135): a hard chord (like F) wins only when it unlocks ~3× more than an easy one
+  const score = (u) => (u.songs.length + 10 * u.wish + 2 * (wishUses.get(u.chord) || 0)) * LEVEL_WEIGHT[chordLevel(u.chord)]
   const list = [...unlocks.values()].filter((u) => !learning.includes(u.chord)).sort((a, b) => score(b) - score(a))
   // Too few chords to unlock a song with one more → the most useful easy chord (#111)
   if (knownChords.length >= EASY_UNTIL) return list.length ? list : firstChords(library, knownChords, marks, learning, unlocks)
@@ -194,6 +195,17 @@ export function nextChordsToLearn(library, knownChords, marks = {}, learning = [
 // A song with few missing chords counts more. No easy chord left → any chord.
 const EASY_UNTIL = 5
 const EASY_CHORDS = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm']
+
+// How hard a chord is (#135, Sheer: "F is more difficult – A or E first").
+// easy = open chords · medium = open chords with a stretch / 4 fingers · hard = everything else (mostly barre chords)
+const MEDIUM_CHORDS = ['E7', 'A7', 'D7', 'G7', 'C7', 'B7', 'Em7', 'Am7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'Esus4', 'Cadd9', 'G/B', 'C/G', 'D/F#', 'Am/G', 'Em/D', 'A/E', 'D/A']
+const LEVEL_WEIGHT = { easy: 1, medium: 0.6, hard: 0.35 }
+export function chordLevel(chord) {
+  const name = chord.split(' / ')[0]
+  if (EASY_CHORDS.includes(name)) return 'easy'
+  if (MEDIUM_CHORDS.includes(name)) return 'medium'
+  return 'hard'
+}
 function firstChords(library, knownChords, marks, learning, unlocks) {
   const uses = new Map()
   for (const song of library) {
@@ -212,10 +224,11 @@ function firstChords(library, knownChords, marks, learning, unlocks) {
 }
 
 // "Unlocks 3 new songs" / "In 12 of your songs"
-export function unlockText(u) {
+export function unlockText(u, withLevel = false) {
   const n = u.songs.length
-  if (n === 0) return `In ${u.uses} of your songs`
-  return `Unlocks ${n} new ${n === 1 ? 'song' : 'songs'}${u.wish > 0 ? ` · ${u.wish} wishlist` : ''}`
+  const level = withLevel ? `${chordLevel(u.chord) === 'hard' ? 'harder' : chordLevel(u.chord)} chord · ` : ''
+  if (n === 0) return `${level}In ${u.uses} of your songs`
+  return `${level}Unlocks ${n} new ${n === 1 ? 'song' : 'songs'}${u.wish > 0 ? ` · ${u.wish} wishlist` : ''}`
 }
 
 // 5. Songs that use a specific chord. Songs with fewer missing chords come first.

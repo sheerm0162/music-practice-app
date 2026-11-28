@@ -52,14 +52,56 @@ function DevUpload() {
       setMsg('✗ ' + (e.message || 'Failed'))
     }
   }
+  // Songs users are missing → search Tab4u on this computer → upload (#136). Users get them the next time they open the app.
+  const [search, setSearch] = useState(null) // { at, total, found, last } while it runs
+  async function findChords() {
+    setMsg('Getting the song list…')
+    try {
+      const { data, error } = await supabase.from('song_requests').select('key, title, artist, isrc').eq('searched', false).order('asked', { ascending: false }).limit(1000)
+      if (error) throw error
+      if (!data.length) return setMsg('✓ No new songs to search')
+      const res = await fetch('/api/song-search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ songs: data }) })
+      const out = await res.json()
+      if (!res.ok) throw new Error(out.error)
+      setMsg('')
+      setSearch({ at: 0, total: data.length, found: 0 })
+      const timer = setInterval(async () => {
+        const s = await fetch('/api/song-search').then((r) => r.json()).catch(() => null)
+        if (!s || s.idle) return
+        setSearch(s)
+        if (!s.done) return
+        clearInterval(timer)
+        setSearch(null)
+        if (s.error && !s.found) return setMsg('✗ ' + s.error)
+        setMsg(`Found ${s.found} of ${s.total}. Uploading…`)
+        try {
+          await uploadData()
+          for (let i = 0; i < data.length; i += 200) {
+            await supabase.from('song_requests').update({ searched: true }).in('key', data.slice(i, i + 200).map((r) => r.key))
+          }
+          setMsg(`✓ Found chords for ${s.found} of ${s.total} songs – uploaded. Users see them the next time they open the app.${s.error ? ' (' + s.error + ')' : ''}`)
+        } catch (e) {
+          setMsg('✗ Upload failed: ' + (e.message || '') + ' – tap Upload data to cloud')
+        }
+      }, 3000)
+    } catch (e) {
+      setMsg('✗ ' + (e.message || 'Failed'))
+    }
+  }
   return (
     <>
       <h3>Developer</h3>
       <div className="row">
         <button className="link-btn" onClick={upload}>Upload data to cloud</button>
         <button className="link-btn" onClick={getBugs}>Get bug reports</button>
+        <button className="link-btn" disabled={!!search} onClick={findChords}>Find chords for new songs</button>
         <span className="muted small">{msg}</span>
       </div>
+      {search && (
+        <p className="muted small" role="status">
+          Searching Tab4u: {search.at} of {search.total} · found {search.found}{search.last ? ` · last: ${search.last}` : ''} (about 7 seconds a song – keep this page open)
+        </p>
+      )}
     </>
   )
 }

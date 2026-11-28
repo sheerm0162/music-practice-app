@@ -902,3 +902,11 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 /* Easy chords switch on My Playlist (#133) */
 .easy-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--card); cursor: pointer; }
 .easy-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* Setup: how it works cards (#136) */
+.how-card { display: flex; flex-direction: column; gap: 4px; max-width: 340px; margin: 18px auto 4px; padding: 16px 18px; border-radius: 20px; background: var(--card); text-align: left; animation: how-in 0.4s ease; }
+.how-card b { font-size: 1.1rem; }
+.how-card p { margin: 0; color: var(--muted); }
+@keyframes how-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .how-card { animation: none; } }
+.welcome-missing { margin: 0; }

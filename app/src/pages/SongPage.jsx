@@ -6,7 +6,8 @@ import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import { SmallGuitar, ElectricGuitar } from '../components/Art.jsx'
 import { MetronomeToggle } from '../components/Metronome.jsx'
-import ChordDiagram from '../components/ChordDiagram.jsx'
+import ChordDiagram, { DiagramPic } from '../components/ChordDiagram.jsx'
+import { chordShapes } from '../logic/diagrams.js'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame, isHebrewPage } from '../logic/frame.js'
@@ -171,6 +172,27 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack })
             </div>
           )}
         </div>
+      ) : song.url && song.chords ? (
+        // Songs that can't open inside the app (Ultimate Guitar, #142): one big button + every chord's shape here,
+        // so you look at the song there and the finger shapes here
+        <section className="panel play-out">
+          <a className="primary play-out-btn" href={link.href} target="_blank" rel="noreferrer">
+            Open the song on {link.site} <Icon name="out" size={16} />
+          </a>
+          <p className="muted small">It opens in a new tab. On a computer, put the two windows side by side.</p>
+          <h3>The shapes for this song</h3>
+          <div className="shape-grid">
+            {song.chords.map((c) => {
+              const shape = chordShapes(c)[0]
+              return (
+                <div key={c} className={'shape-cell' + (missing.includes(c) ? ' missing' : '')}>
+                  <b>{c}</b>
+                  {shape ? <DiagramPic shape={shape} label={`How to play ${c}`} /> : <span className="muted small">no diagram</span>}
+                </div>
+              )
+            })}
+          </div>
+        </section>
       ) : (
         <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">
           {song.url ? `Play now on ${link.site}` : `Search chords on ${link.site}`}

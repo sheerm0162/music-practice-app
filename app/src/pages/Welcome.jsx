@@ -5,7 +5,7 @@ import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import Mascot from '../components/Mascot.jsx'
 import { ChordPick, Neck, Record, SmallGuitar } from '../components/Art.jsx'
-import { nextChordsToLearn, parsePlaylist, playableSongs } from '../logic/songs.js'
+import { nextChordsToLearn, unlockText, parsePlaylist, playableSongs } from '../logic/songs.js'
 
 // Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
 // step = which screen (saved in the account).
@@ -159,13 +159,14 @@ function SyncScreen({ songs, library, knownChords, check, next }) {
 function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, next }) {
   const withChords = songs.filter((s) => s.chords).length
   const can = playableSongs(library, knownChords).length
-  const chord = nextChordsToLearn(library, knownChords)[0]?.chord
+  const pick = nextChordsToLearn(library, knownChords)[0]
+  const chord = pick?.chord
   const checking = check && !check.failed && check.percent < 100
   return (
     <>
       <Hero tone="orange" kicker="Ready!" art={chord && can === 0 ? <ChordPick chord={chord} size={84} /> : <Mascot mood="cool" color="pink" size={84} />}
         title={can > 0 ? `You can play ${can} ${can === 1 ? 'song' : 'songs'} now` : chord ? `${knownChords.length ? 'Your next chord' : 'Your first chord'}: ${chord}` : "You're all set"}
-        sub={check?.failed ? "We'll check your songs when you're online" : checking ? `Checking songs ${check.percent}%` : `${withChords} of your ${songs.length} songs have chords`} />
+        sub={check?.failed ? "We'll check your songs when you're online" : checking ? `Checking songs ${check.percent}%` : can === 0 && pick ? unlockText(pick, true) : `${withChords} of your ${songs.length} songs have chords`} />
       {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
       {!checking && !check?.failed && withChords < FEW && (
         <section className="panel">

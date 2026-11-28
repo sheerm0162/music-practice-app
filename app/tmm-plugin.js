@@ -5,6 +5,8 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { readPlaylist } from './api/_youtube.js'
+import { loadEnv } from 'vite'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const SCRIPT = path.join(ROOT, 'tools', 'tmm_export.py')
@@ -66,10 +68,33 @@ function start(url) {
   })
 }
 
+// Localhost copy of the online /api/youtube-playlist (#147): YOUTUBE_API_KEY from app/.env.local (Sheer adds it – optional)
+function youtubeDev(server) {
+  server.middlewares.use('/api/youtube-playlist', (req, res) => {
+    res.setHeader('Content-Type', 'application/json')
+    const send = (code, body) => { res.statusCode = code; res.end(JSON.stringify(body)) }
+    const fromUs = /^http:\/\/localhost(:\d+)?$/.test(req.headers.origin || '')
+    if (req.method !== 'POST' || !LOCAL.has(req.socket.remoteAddress) || !fromUs) return send(403, { error: 'Only from localhost' })
+    const key = loadEnv('development', process.cwd(), 'YOUTUBE_').YOUTUBE_API_KEY // only YOUTUBE_* names are read
+    if (!key) return send(500, { error: 'Add YOUTUBE_API_KEY to app/.env.local to use YouTube links on this computer.' })
+    const parts = []
+    req.on('data', (d) => parts.push(d))
+    req.on('end', async () => {
+      try {
+        const out = await readPlaylist(JSON.parse(Buffer.concat(parts).toString('utf8')).url || '', key)
+        send(out.error ? 400 : 200, out)
+      } catch (e) {
+        send(500, { error: e.message })
+      }
+    })
+  })
+}
+
 export default function tmmPlugin() {
   return {
     name: 'tmm-link',
     configureServer(server) {
+      youtubeDev(server)
       server.middlewares.use('/api/tmm', (req, res) => {
         res.setHeader('Content-Type', 'application/json')
         const send = (code, body) => { res.statusCode = code; res.end(JSON.stringify(body)) }

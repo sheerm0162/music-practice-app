@@ -6,6 +6,7 @@ import Icon from '../components/Icon.jsx'
 import Mascot from '../components/Mascot.jsx'
 import { ChordPick, Neck, Record, SmallGuitar } from '../components/Art.jsx'
 import { nextChordsToLearn, unlockText, parsePlaylist, playableSongs } from '../logic/songs.js'
+import { supabase } from '../supabase.js'
 
 // Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
 // step = which screen (saved in the account).
@@ -211,15 +212,18 @@ function NameScreen({ name, setName, next }) {
   )
 }
 
-// On my computer (npm run dev) the setup asks only for a LINK – our script gets the songs (option D, #126).
-// The online app can't run it (and TuneMyMusic's terms are personal use only), so there it stays the file.
-const LINK_MODE = import.meta.env.DEV
+// The setup asks for a playlist LINK (#126, #147):
+//   • YouTube / YouTube Music → our server reads it with the official YouTube API (online + on my computer)
+//   • Apple Music / Spotify → only on my computer (npm run dev): the TuneMyMusic script (personal use only)
+//   • otherwise: "Use a file instead" (TuneMyMusic CSV)
+const SCRIPT_MODE = import.meta.env.DEV
+const isYouTube = (l) => /^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(l.trim())
 
 function SongsScreen({ songCount, setPlaylistText, check, next }) {
   const [error, setError] = useState('')
   const [link, setLink] = useState('')
   const [job, setJob] = useState(null) // { lines } while the script runs
-  const [useFile, setUseFile] = useState(!LINK_MODE)
+  const [useFile, setUseFile] = useState(false)
 
   function takeCsv(text) {
     if (parsePlaylist(text).length === 0) throw new Error('empty')
@@ -230,6 +234,8 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   async function getSongs(e) {
     e.preventDefault()
     setError('')
+    if (isYouTube(link)) return getYouTube()
+    if (!SCRIPT_MODE) return setError("Apple Music and Spotify links can't be read online yet. Paste a YouTube Music playlist link – or tap \"Use a file instead\".")
     const res = await fetch('/api/tmm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: link }) }).catch(() => null)
     const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app on this computer." }
     if (!res?.ok) return setError(out.error || 'Something went wrong.')
@@ -255,6 +261,20 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       }
     }, 2000)
   }
+  // YouTube / YouTube Music playlist → our server (api/youtube-playlist.js) → the song list
+  async function getYouTube() {
+    setJob({ lines: [], youtube: true })
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const res = await fetch('/api/youtube-playlist', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ url: link.trim() }) }).catch(() => null)
+    const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app's server. Check the internet and try again." }
+    setJob(null)
+    if (!res?.ok || !out.csv) return setError(out.error || 'Something went wrong. Try again.')
+    try {
+      takeCsv(out.csv)
+    } catch {
+      setError('The playlist came back empty. Check the link and try again.')
+    }
+  }
   function handleFile(event) {
     const file = event.target.files[0]
     if (!file) return
@@ -273,7 +293,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   return (
     <>
       <Hero tone="music" kicker="Your songs" title={songCount ? `${songCount} songs added` : 'Add your playlist'} dir="auto"
-        sub={songCount ? 'We look for their chords while you continue' : 'From Apple Music or Spotify'} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
+        sub={songCount ? 'We look for their chords while you continue' : SCRIPT_MODE ? 'From YouTube Music, Apple Music or Spotify' : 'From YouTube Music – or a file'} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
       {songCount ? (
         <>
           <p className="muted" role="status">
@@ -281,6 +301,8 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
           </p>
           <button className="primary" onClick={next}>Next</button>
         </>
+      ) : job?.youtube ? (
+        <div className="link-progress" role="status"><p><b>Getting your songs from YouTube…</b> A few seconds.</p></div>
       ) : job ? (
         <div className="link-progress" role="status">
           <p><b>Getting your songs…</b> A browser window opens by itself – no need to touch it. This takes a few minutes.</p>
@@ -288,10 +310,11 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
         </div>
       ) : !useFile ? (
         <form className="link-form" onSubmit={getSongs}>
-          <p className="muted">In Apple Music or Spotify: open your playlist → Share → Copy link. Then paste it here.</p>
-          <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://music.apple.com/… or https://open.spotify.com/…"
+          <p className="muted">{SCRIPT_MODE ? 'In YouTube Music, Apple Music or Spotify' : 'In YouTube Music'}: open your playlist → Share → Copy link. Then paste it here.</p>
+          <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://music.youtube.com/playlist?list=…"
             aria-label="Playlist link" value={link} onChange={(e) => setLink(e.target.value)} />
           <button className="primary" disabled={!link.trim()}>Get my songs</button>
+          {!SCRIPT_MODE && <p className="muted small">The playlist must be Public or Unlisted. Spotify / Apple Music? <button type="button" className="link-btn inline" onClick={() => { setUseFile(true); setError('') }}>Use a file instead</button></p>}
         </form>
       ) : (
         <ol className="welcome-steps">
@@ -305,6 +328,9 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
         <button className="import-btn" onClick={() => { setPlaylistText(''); setLink('') }}>
           <span className="import-label"><Icon name="refresh" /> Use another playlist link</span>
         </button>
+      )}
+      {useFile && !job && !songCount && (
+        <button className="link-btn" onClick={() => { setUseFile(false); setError('') }}>← Paste a link instead</button>
       )}
       {useFile && !job && (
         <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>

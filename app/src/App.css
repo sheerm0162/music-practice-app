@@ -917,3 +917,13 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .note-box h3 { margin: 0 0 8px; }
 .note-box p { margin: 0 0 10px; }
 .note-box .primary { width: 100%; margin-top: 6px; }
+
+/* Songs that open outside the app (#142) */
+.play-out { display: flex; flex-direction: column; gap: 8px; }
+.play-out-btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.play-out h3 { margin: 8px 0 0; }
+.shape-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.shape-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 16px; background: var(--bg); }
+.shape-cell b { font-size: 1.05rem; }
+.shape-cell.missing b { color: var(--missing, #c0392b); }
+.shape-cell svg { width: 70px; height: auto; }

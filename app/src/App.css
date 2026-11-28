@@ -928,16 +928,18 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .shape-cell.missing b { color: var(--missing, #c0392b); }
 .shape-cell svg { width: 70px; height: auto; }
 
-/* Intro page for friends (#148) */
-.intro-lead { font-size: 1.1rem; line-height: 1.5; margin: 4px 0 0; }
-.intro-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.intro-steps li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 20px; background: var(--card, #f3f0f8); }
-.intro-steps p { margin: 4px 0 0; }
-.intro-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--accent, #7c4dff); }
-.intro-shots { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
-.intro-shots figure { flex: none; width: min(62vw, 230px); margin: 0; scroll-snap-align: start; }
-.intro-shots img { width: 100%; border-radius: 18px; box-shadow: 0 4px 16px rgba(40, 20, 80, 0.12); display: block; }
-.intro-shots figcaption { margin-top: 6px; text-align: center; }
-.intro-facts { text-align: center; }
-.intro-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* Intro slides for friends (#148) */
+.intro { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 24px; }
+.intro-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; }
+.intro-track::-webkit-scrollbar { display: none; }
+.intro-slide { flex: 0 0 100%; scroll-snap-align: center; padding: 0 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; }
+.intro-hero { min-height: 340px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.intro-art { flex: 1; display: grid; place-items: center; }
+.intro-hero h2 { font-size: 30px; }
+.intro-text { font-size: 1.15rem; line-height: 1.5; margin: 0 4px; color: var(--muted); }
+.intro-dots { display: flex; justify-content: center; gap: 8px; margin: 22px 0 18px; }
+.intro-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; background: var(--line, #ddd6ea); transition: width 0.25s, background 0.25s; }
+.intro-dots button.on { width: 26px; background: var(--accent, #7c4dff); }
+.intro-actions { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .intro-actions .primary { width: 100%; }
+.intro-actions > * { align-self: center; }

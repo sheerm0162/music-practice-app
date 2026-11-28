@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   // Take the next songs (the most asked first) and mark them as taken, so 2 calls don't search the same song
   const { data: todo, error } = await db.from('song_requests').select('key, title, artist, isrc')
     .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who])
-  if (error) return res.status(500).json({ error: error.message })
+  if (error) { console.error('find-chords: list failed', error); return res.status(500).json({ error: error.message }) }
   if (todo.length) await db.from('song_requests').update({ searched: true }).in('key', todo.map((s) => s.key))
 
   const start = Date.now()
@@ -55,6 +55,7 @@ export default async function handler(req, res) {
       if (e) throw e
       found++
     } catch (e) {
+      console.error('find-chords: search failed for', song.key, e)
       blocked = String(e.message || e) // e.g. Tab4u stopped answering → stop, try again later
       break
     }
@@ -64,5 +65,6 @@ export default async function handler(req, res) {
   if (left.length) await db.from('song_requests').update({ searched: false }).in('key', left)
 
   const { count } = await db.from('song_requests').select('key', { count: 'exact', head: true }).eq('searched', false)
+  console.log('find-chords', who, { took: todo.length, tried, found, left: count, error: blocked })
   res.status(200).json({ tried, found, left: count ?? 0, error: blocked })
 }

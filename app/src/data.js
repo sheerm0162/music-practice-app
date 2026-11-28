@@ -169,8 +169,10 @@ export async function lookupSongs(songs, onPart) {
 // Only the song name goes there – not who asked. Fails quietly (e.g. the SQL wasn't run yet).
 export async function requestMissing(songs, rows) {
   const missing = songs.filter((s) => !rows[s.title + '|' + s.artist]?.chords).map(({ title, artist, isrc }) => ({ title, artist, isrc: isrc || null }))
-  if (!missing.length) return
-  await supabase.rpc('request_songs', { songs: missing.slice(0, 1000) }).then(() => {}, () => {})
+  if (!missing.length) return 0
+  const { error } = await supabase.rpc('request_songs', { songs: missing.slice(0, 1000) })
+  if (error) console.warn('request_songs failed', error)
+  return missing.length
 }
 
 export function saveLookup(rows) {

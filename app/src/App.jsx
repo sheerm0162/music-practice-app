@@ -123,7 +123,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const firstCheck = useRef(true)
   // Songs without chords → the online search finds them (#137, api/find-chords.js), a few songs per call.
   // Each time it finds some, we ask the shared list again, so the chords show up by themselves.
-  const [finding, setFinding] = useState(null) // { found } while it runs
+  const [finding, setFinding] = useState(null) // { found } while it runs · { error } when it couldn't search
+  const [findNote, setFindNote] = useState(0) // pop-up: "N songs – this takes a few minutes" (Sheer, #139)
   const searching = useRef(false)
   async function findMissing(text) {
     if (searching.current || !import.meta.env.PROD) return // localhost: Profile → "Find chords for new songs"
@@ -134,7 +135,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       const token = (await supabase.auth.getSession()).data.session?.access_token
       if (!token) break
       const r = await fetch('/api/find-chords', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).then((x) => x.json()).catch(() => null)
-      if (!r || (r.error && !r.tried)) break // not set up / site not answering → the daily run tries again
+      if (!r || (r.error && !r.tried)) { // not set up / site not answering → the daily run tries again
+        console.warn('find-chords stopped', r)
+        setFinding({ error: true })
+        await new Promise((ok) => setTimeout(ok, 6000))
+        break
+      }
       total += r.found
       setFinding({ found: total })
       if (r.found) {
@@ -168,7 +174,10 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       if (!on) return
       if (!data.preview) saveLookup(d.rows)
       // New playlist → add its missing songs to the search list; every open → go on searching what's left (#136, #137)
-      if (!data.preview) (quiet ? Promise.resolve() : requestMissing(parsePlaylist(playlistText), d.rows)).then(() => findMissing(playlistText))
+      if (!data.preview) (quiet ? Promise.resolve(0) : requestMissing(parsePlaylist(playlistText), d.rows)).then((n) => {
+        if (n && import.meta.env.PROD) setFindNote(n)
+        findMissing(playlistText)
+      })
       show(d)
       hide = setTimeout(() => setCheck(null), 1500)
     }, () => on && !quiet && setCheck({ failed: true })) // failed → keep the device copy
@@ -509,8 +518,18 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       {check && (
         <div className="check-pill" role="status">{check.failed ? "Couldn't check the chords" : check.percent < 100 ? `Checking songs ${check.percent}%` : `${check.ready} songs with chords`}</div>
       )}
-      {!check && finding && (
-        <div className="check-pill" role="status">Finding chords for your songs{finding.found ? ` · ${finding.found} found` : '…'}</div>
+      {(finding?.error || (!check && finding)) && (
+        <div className="check-pill" role="status">{finding.error ? "Couldn't search for chords now – we'll try again later" : `Finding chords for your songs${finding.found ? ` · ${finding.found} found` : '…'}`}</div>
+      )}
+      {findNote > 0 && (
+        <div className="note-backdrop" onClick={() => setFindNote(0)}>
+          <div className="note-box" role="dialog" aria-modal="true" aria-labelledby="find-note-title" onClick={(e) => e.stopPropagation()}>
+            <h3 id="find-note-title">Finding your chords</h3>
+            <p>{findNote} of your songs don't have chords yet. We're searching for them now – <b>it takes a few minutes</b>.</p>
+            <p className="muted">Keep using the app – new chords show up by themselves.</p>
+            <button className="primary" autoFocus onClick={() => setFindNote(0)}>Got it</button>
+          </div>
+        </div>
       )}
       <TabBar tab={tab} goTo={goTo} />
     </div>

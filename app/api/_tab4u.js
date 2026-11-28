@@ -1,0 +1,179 @@
+// Tab4u search + chord NAMES (no lyrics) – the same rules as tools/find_links.py + tools/fetch_chords.py,
+// in JavaScript so the online server can run it (#137). Files starting with "_" are not their own API address.
+
+const UA = 'GuitarPracticeTool/0.6 (personal learning project)'
+export const PAUSE_MS = 1500 // between requests – be polite to the site
+
+export async function fetchPage(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.text()
+}
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const unescapeHtml = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+
+// ---------- Names ----------
+export function cleanTitle(title) {
+  let t = title.replace(/\(.*?\)|\[.*?\]/g, ' ')
+  t = t.replace(/הופעה חיה|בהופעה חיה|לייב/g, ' ')
+  t = t.replace(/[()[\]]/g, ' ')
+  t = t.replace(/\s-\s.*$/, '')
+  return t.replace(/\s+/g, ' ').trim()
+}
+// JS \b doesn't know Hebrew letters → the Hebrew junk words use their own "not inside a word" check
+const JUNK = /(?:\b(?:feat\.?|ft\.?|with)\s.*$)|\b(?:remaster(?:ed)?|\d{4}\s*remaster(?:ed)?|live|remix|radio edit|version|acoustic|single|mono|stereo|mix(?:ed)?|edit|deluxe|bonus track)\b|(?<![\u0590-\u05FF\w])(?:הופעה חיה|בהופעה|לייב|רמיקס|גרסה אקוסטית|גרסת)(?![\u0590-\u05FF\w])/gi
+function stripEnds(s, chars) {
+  let a = 0
+  let b = s.length
+  while (a < b && chars.includes(s[a])) a++
+  while (b > a && chars.includes(s[b - 1])) b--
+  return s.slice(a, b)
+}
+export function plainTitle(title) {
+  const parts = title.split(/[()[\]]|\s-\s/)
+  const keep = parts.map((p) => stripEnds(p.replace(JUNK, '').trim(), ' ,/&'))
+  return keep.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+}
+const titleVersions = (t) => [...new Set([cleanTitle(t), plainTitle(t)].filter(Boolean))]
+export function norm(text) {
+  return text.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9֐-׿]/g, '')
+}
+function hebrewSound(text) {
+  let t = norm(text)
+  for (const [a, b] of [['ס', 'ש'], ['ע', 'א'], ['ק', 'כ'], ['ט', 'ת'], ['ך', 'כ'], ['ם', 'מ'], ['ן', 'נ'], ['ף', 'פ'], ['ץ', 'צ']]) t = t.split(a).join(b)
+  return t ? t[0] + t.slice(1).replace(/[ויא]/g, '') : t
+}
+export function titlesMatch(a, b) {
+  for (const x of titleVersions(a)) {
+    for (const y of titleVersions(b)) {
+      const x2 = norm(x)
+      const y2 = norm(y)
+      if (x2 && (x2 === y2 || x2 === 'ה' + y2 || 'ה' + x2 === y2)) return true
+      const hx = hebrewSound(x)
+      if (/[֐-׿]/.test(x2) && hx.length >= 4 && hx === hebrewSound(y)) return true
+    }
+  }
+  return false
+}
+
+const HEB = { א: '', ב: 'v', ג: 'g', ד: 'd', ה: '', ו: '', ז: 'z', ח: '', ט: 't', י: '', כ: 'k', ך: 'k', ל: 'l', מ: 'm', ם: 'm', נ: 'n', ן: 'n', ס: 's', ע: '', פ: 'p', ף: 'f', צ: 's', ץ: 's', ק: 'k', ר: 'r', ש: 's', ת: 't' }
+export function skeleton(name) {
+  let s = [...name.toLowerCase()].map((ch) => (ch in HEB ? HEB[ch] : ch)).join('')
+  for (const [a, b] of [['ph', 'p'], ['ch', 'k'], ['kh', 'k'], ['ck', 'k'], ['sh', 's'], ['tz', 's'], ['ts', 's'], ['z', 's'], ['b', 'v'], ['c', 'k'], ['q', 'k'], ['f', 'p'], ['j', 'g'], ['x', '']]) s = s.split(a).join(b)
+  s = s.replace(/[^a-z]/g, '').replace(/[aeiouyhw]/g, '')
+  return s.replace(/(.)\1+/g, '$1')
+}
+
+// Python's difflib.SequenceMatcher(None, a, b).ratio() (no "junk" rule – fine for short names)
+export function ratio(a, b) {
+  if (!a.length && !b.length) return 1
+  function matches(a0, a1, b0, b1) {
+    let best = [a0, b0, 0]
+    let run = new Map()
+    for (let i = a0; i < a1; i++) {
+      const next = new Map()
+      for (let j = b0; j < b1; j++) {
+        if (a[i] !== b[j]) continue
+        const k = (run.get(j - 1) || 0) + 1
+        next.set(j, k)
+        if (k > best[2]) best = [i - k + 1, j - k + 1, k]
+      }
+      run = next
+    }
+    const [i, j, k] = best
+    if (!k) return 0
+    return k + matches(a0, i, b0, j) + matches(i + k, a1, j + k, b1)
+  }
+  return (2 * matches(0, a.length, 0, b.length)) / (a.length + b.length)
+}
+
+const FILLER = new Set(['the', 'of', 'and', 'a', 'של'])
+function wordsMatch(a, b) {
+  const words = (n) => n.toLowerCase().split(/[\s-]+/).filter((w) => !FILLER.has(w) && skeleton(w)).map(skeleton)
+  const [short, long] = [words(a), words(b)].sort((x, y) => x.length - y.length)
+  const close = (x, y) => x === y || (x.length >= 3 && ratio(x, y) >= 0.8)
+  if (short.length < 2) return false
+  const unused = [...long]
+  for (const w of short) {
+    const i = unused.findIndex((l) => close(w, l))
+    if (i < 0) return false
+    unused.splice(i, 1)
+  }
+  return true
+}
+export const ARTIST_MIN = 0.8
+export function artistParts(artist) {
+  const a = artist.replace(/[()]/g, ',')
+  const parts = a.split(/\s*(?:&|,|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)/).map((p) => (p || '').trim()).filter(Boolean)
+  return parts.length ? parts : [a]
+}
+export function artistScore(mine, site) {
+  let best = 0
+  for (const a of [...artistParts(mine), mine]) {
+    for (const b of [...artistParts(site), site]) {
+      if ((norm(a) && norm(a) === norm(b)) || wordsMatch(a, b)) return 1
+      best = Math.max(best, ratio(skeleton(a), skeleton(b)))
+    }
+  }
+  return best
+}
+
+// ---------- Tab4u ----------
+export function namesFromUrl(url) {
+  let slug = url.slice(url.lastIndexOf('/') + 1)
+  try { slug = decodeURIComponent(slug) } catch { /* keep as is */ }
+  const m = /^\d+_(.+?)_-_(.+)\.html$/.exec(unescapeHtml(slug))
+  return m ? [m[1].replace(/_/g, ' ').trim(), m[2].replace(/_/g, ' ').trim()] : null
+}
+export async function tab4uResults(query) {
+  const page = await fetchPage('https://www.tab4u.com/resultsSimple?tab=songs&q=' + encodeURIComponent(query))
+  const out = []
+  const seen = new Set()
+  for (const [, href] of page.matchAll(/href="(tabs\/songs\/[^"]+)"/g)) {
+    const url = 'https://www.tab4u.com/' + unescapeHtml(href)
+    if (seen.has(url)) continue
+    seen.add(url)
+    const names = namesFromUrl(url)
+    if (names) out.push({ song: names[1], artist: names[0], url })
+  }
+  return out
+}
+export async function searchTab4u(title, artist) {
+  let best = null
+  for (const r of await tab4uResults(cleanTitle(title))) {
+    if (!titlesMatch(title, r.song)) continue
+    const score = artistScore(artist, r.artist)
+    if (score >= ARTIST_MIN && (!best || score > best.score)) best = { score, url: r.url, matchedArtist: r.artist }
+  }
+  return best && { site: 'Tab4u', url: best.url, matchedArtist: best.matchedArtist }
+}
+
+// ---------- Chord names ----------
+const OPEN = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Gmaj7', 'Cadd9', 'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'Esus4', 'Gsus4', 'E5', 'A5', 'D5'])
+const CHORD_RE = /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M|\+|°)*\d*(?:(?:sus|add|maj|b|#|\+|-)?\d+)*\+?(?:\/[A-G][#b]?)?$/
+export function chordsFromTab4u(page) {
+  const out = []
+  for (const [, c] of page.matchAll(/class="c_C">(.*?)<\/span>/g)) {
+    const name = unescapeHtml(c).trim()
+    if (CHORD_RE.test(name) && !out.includes(name)) out.push(name)
+  }
+  const capo = /קאפו\s*(?:על\s*)?(\d+)|[Cc]apo\s*(\d+)/.exec(page)
+  return { chords: out, capo: capo ? Number(capo[1] || capo[2]) : 0 }
+}
+export function difficulty(chords) {
+  const simple = new Set(chords)
+  const barre = [...simple].filter((c) => !OPEN.has(c))
+  if (!barre.length && simple.size <= 5) return 'easy'
+  if (simple.size > 8 || barre.length >= 3) return 'hard'
+  return 'medium'
+}
+
+// One song: search → read its chord page. null = not found.
+export async function findSong(title, artist) {
+  const link = await searchTab4u(title, artist)
+  await sleep(PAUSE_MS)
+  if (!link) return null
+  const { chords, capo } = chordsFromTab4u(await fetchPage(link.url))
+  await sleep(PAUSE_MS)
+  return chords.length ? { chords, capo, difficulty: difficulty(chords), url: link.url, site: 'Tab4u', link } : null
+}

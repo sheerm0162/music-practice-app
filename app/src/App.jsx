@@ -121,6 +121,31 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   // check = { percent, ready } while it runs (null = nothing new to check); failed → tried again when the internet is back.
   const [check, setCheck] = useState(null)
   const firstCheck = useRef(true)
+  // Songs without chords → the online search finds them (#137, api/find-chords.js), a few songs per call.
+  // Each time it finds some, we ask the shared list again, so the chords show up by themselves.
+  const [finding, setFinding] = useState(null) // { found } while it runs
+  const searching = useRef(false)
+  async function findMissing(text) {
+    if (searching.current || !import.meta.env.PROD) return // localhost: Profile → "Find chords for new songs"
+    searching.current = true
+    let total = 0
+    setFinding({ found: 0 })
+    for (let call = 0; call < 80; call++) {
+      const token = (await supabase.auth.getSession()).data.session?.access_token
+      if (!token) break
+      const r = await fetch('/api/find-chords', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).then((x) => x.json()).catch(() => null)
+      if (!r || (r.error && !r.tried)) break // not set up / site not answering → the daily run tries again
+      total += r.found
+      setFinding({ found: total })
+      if (r.found) {
+        const d = await lookupSongs(parsePlaylist(text)).catch(() => null)
+        if (d) { setFound(d); saveLookup(d.rows) }
+      }
+      if (!r.left) break
+    }
+    setFinding(null)
+    searching.current = false
+  }
   const [tryNo, setTryNo] = useState(0)
   useEffect(() => {
     if (!data.personal || !playlistText) return
@@ -142,7 +167,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }).then((d) => {
       if (!on) return
       if (!data.preview) saveLookup(d.rows)
-      if (!data.preview && !quiet) requestMissing(parsePlaylist(playlistText), d.rows) // songs to search for (#136)
+      if (!data.preview && !quiet) requestMissing(parsePlaylist(playlistText), d.rows).then(() => findMissing(playlistText)) // songs to search for (#136, #137)
       show(d)
       hide = setTimeout(() => setCheck(null), 1500)
     }, () => on && !quiet && setCheck({ failed: true })) // failed → keep the device copy
@@ -480,6 +505,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       {screen}
       {check && (
         <div className="check-pill" role="status">{check.failed ? "Couldn't check the chords" : check.percent < 100 ? `Checking songs ${check.percent}%` : `${check.ready} songs with chords`}</div>
+      )}
+      {!check && finding && (
+        <div className="check-pill" role="status">Finding chords for your songs{finding.found ? ` · ${finding.found} found` : '…'}</div>
       )}
       <TabBar tab={tab} goTo={goTo} />
     </div>

@@ -11,5 +11,16 @@
       "source": "/join",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/find-chords",
+      "schedule": "0 4 * * *"
+    }
+  ],
+  "functions": {
+    "api/find-chords.js": {
+      "maxDuration": 300
+    }
+  }
 }

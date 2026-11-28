@@ -1,0 +1,68 @@
+// Online search for songs without chords (#137) – a Vercel function, runs on Vercel's server (free plan).
+// Takes songs from the "to search" list (song_requests, filled by the app), searches Tab4u (chord NAMES only, no lyrics),
+// and saves what it finds in the shared chord list (song_chords). The app then shows them by itself.
+//
+// Who can start it:
+//   • the app (POST) – any logged-in user, right after they add a playlist: a few songs per call, the app calls again.
+//   • Vercel Cron (GET, once a day, vercel.json) – the safety net for songs left when the app was closed.
+// Needs 2 settings in Vercel (Settings → Environment Variables), added by Sheer – NEVER in the app's code:
+//   SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API keys → secret key) · CRON_SECRET (any long random text)
+import { createClient } from '@supabase/supabase-js'
+import { findSong } from './_tab4u.js'
+import { matchKeys } from '../src/logic/match.js'
+
+const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
+const PER_CALL = { app: 6, cron: 45 } // songs per call (~4 s a song)
+const TIME_LIMIT = { app: 45000, cron: 240000 } // ms – stop early, Vercel allows 300 s
+
+export default async function handler(req, res) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!key) return res.status(500).json({ error: 'Server not set up yet (SUPABASE_SERVICE_ROLE_KEY missing).' })
+  const db = createClient(SUPABASE_URL, key, { auth: { persistSession: false } })
+
+  // Who is asking?
+  let who
+  const auth = req.headers.authorization || ''
+  if (req.method === 'GET' && process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`) who = 'cron'
+  else if (req.method === 'POST' && auth.startsWith('Bearer ')) {
+    const { data, error } = await db.auth.getUser(auth.slice(7))
+    if (error || !data?.user) return res.status(401).json({ error: 'Log in first.' })
+    who = 'app'
+  } else return res.status(401).json({ error: 'Not allowed.' })
+
+  // Take the next songs (the most asked first) and mark them as taken, so 2 calls don't search the same song
+  const { data: todo, error } = await db.from('song_requests').select('key, title, artist, isrc')
+    .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who])
+  if (error) return res.status(500).json({ error: error.message })
+  if (todo.length) await db.from('song_requests').update({ searched: true }).in('key', todo.map((s) => s.key))
+
+  const start = Date.now()
+  let found = 0
+  let tried = 0
+  let blocked = null
+  for (const song of todo) {
+    if (Date.now() - start > TIME_LIMIT[who]) break
+    try {
+      const hit = await findSong(song.title, song.artist)
+      tried++
+      if (!hit) continue
+      const { link, ...chords } = hit
+      const content = { ...chords, link: { site: link.site, url: link.url, matchedArtist: link.matchedArtist } }
+      const now = new Date().toISOString()
+      // Saved under all the names the app looks for: "title|artist", ISRC, cleaned name
+      const rows = matchKeys(song).map((k) => ({ key: k, content, updated_at: now }))
+      const { error: e } = await db.from('song_chords').upsert(rows)
+      if (e) throw e
+      found++
+    } catch (e) {
+      blocked = String(e.message || e) // e.g. Tab4u stopped answering → stop, try again later
+      break
+    }
+  }
+  // Songs we took but didn't get to (time limit / error) go back to the list
+  const left = todo.slice(tried).map((s) => s.key)
+  if (left.length) await db.from('song_requests').update({ searched: false }).in('key', left)
+
+  const { count } = await db.from('song_requests').select('key', { count: 'exact', head: true }).eq('searched', false)
+  res.status(200).json({ tried, found, left: count ?? 0, error: blocked })
+}

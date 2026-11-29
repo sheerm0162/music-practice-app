@@ -4,7 +4,7 @@ Songs tried before are skipped (tools/find-missing.work.json); --again tries the
 Medleys (#158): a Hebrew title like "לבחור נכון & פוליטיקה וסקס" is 2 songs → each part is searched, chords are joined.
 Covers (#159): a Hebrew song not found by its artist (Eden Hason's "ציפור מדבר" is Atniks' song) → if every Tab4u
 song with exactly that name is by ONE artist, that's the original: its chords are used, marked "cover".
---retry-hebrew (or --medleys): try again the Hebrew songs searched before without these 2 rules.
+--retry-hebrew (or --medleys): try again the Hebrew songs (+ English remixes) searched before without these rules (#158-#160).
 Run: python3 tools/find_missing.py "<tunemymusic.csv>"
 --app: run from the app's "Find chords for new songs" button (#136): progress lines, the data file is written only at the end
 (writing it after every song would reload the app in the browser).
@@ -92,7 +92,8 @@ def main():
     tried = set(json.loads(WORK.read_text())) if WORK.exists() and "--again" not in sys.argv else set()
     def wanted(s):
         done = s["title"] + "|" + s["artist"] in tried
-        return (done and bool(re.search(r"[\u0590-\u05FF]", s["title"] + s["artist"]))) if MEDLEYS else not done
+        retry = re.search(r"[\u0590-\u05FF]", s["title"] + s["artist"]) or re.search(r"remix|rmx|edit|sped|slowed|prod", s["title"], re.I)
+        return (done and bool(retry)) if MEDLEYS else not done
     todo = [s for s in json.loads(r.stdout) if wanted(s)]
     print(len(todo), "songs to search", flush=True)
     errors = 0

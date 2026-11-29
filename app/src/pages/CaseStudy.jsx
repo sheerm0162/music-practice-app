@@ -27,7 +27,7 @@ const VERSIONS = [
   { v: 'v0.7', what: 'Practice: daily 5-step plan, quizzes, chord changes, strumming and picking patterns with real sound', goal: 'A full practice day inside the app', ok: true },
   { v: 'v0.8', what: 'Music map + easiest-first playlist + a "next chord" that weighs how hard the chord is', goal: 'Beginners get A or E before F', ok: true },
   { v: 'v0.9', what: 'Welcome setup for new users + a server that finds missing chords 24/7 + a library of Israel\'s 2,000 most-played songs', goal: 'A new user gets songs with chords on day one', ok: true },
-  { v: 'v1.0', what: 'Pick your music app: YouTube Music link, or a guided Spotify / Apple Music export + intro slides for friends', goal: 'Friends can join from their phone', ok: false },
+  { v: 'v1.0', what: 'Open sign-up with an Add-to-Home-Screen step · pick your music app: YouTube Music link, or a guided Spotify / Apple Music export + intro slides for friends', goal: 'Friends can join from their phone', ok: false },
 ]
 
 const DECISIONS = [
@@ -164,7 +164,7 @@ export default function CaseStudy({ onDemo }) {
         <h2>How it works</h2>
         <ul className="cs-list">
           <li><b>Playlist in:</b> a YouTube Music link (official YouTube API) or a Spotify / Apple Music export file.</li>
-          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page and saves the chord names only – while the user explores, plus once a day. Popular songs are ready ahead of time. Hebrew songs are also found by their English spelling ("Malkat Hador" = מלכת הדור) with a sound-alike key.</li>
+          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page and saves the chord names only – while the user explores, and every 30 minutes even when the app is closed (a free GitHub timer). Popular songs are ready ahead of time. Hebrew songs are also found by their English spelling ("Malkat Hador" = מלכת הדור) with a sound-alike key.</li>
           <li><b>Sound:</b> metronome, strumming and picking patterns with the Web Audio API.</li>
           <li><b>App:</b> React + Vite, installable on the iPhone home screen (PWA), hosted on Vercel.</li>
           <li><b>Accounts:</b> Supabase – email code login, data synced between devices.</li>

@@ -20,6 +20,7 @@ import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Login from './pages/Login.jsx'
 import Intro from './pages/Intro.jsx'
+import AddToHome, { isStandalone, guessPhone } from './pages/AddToHome.jsx'
 import Welcome from './pages/Welcome.jsx'
 import MyProfile from './pages/MyProfile.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
@@ -526,7 +527,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         <div className="note-backdrop" onClick={() => setFindNote(0)}>
           <div className="note-box" role="dialog" aria-modal="true" aria-labelledby="find-note-title" onClick={(e) => e.stopPropagation()}>
             <h3 id="find-note-title">Finding your chords</h3>
-            <p>{findNote} of your songs don't have chords yet. We're searching for them now – <b>it takes a few minutes</b>.</p>
+            <p>{findNote} of your songs don't have chords yet. We're searching for them now. <b>Most show up within a few hours</b> – the search goes on even when the app is closed.</p>
             <p className="muted">Keep using the app – new chords show up by themselves.</p>
             <button className="primary" autoFocus onClick={() => setFindNote(0)}>Got it</button>
           </div>
@@ -553,13 +554,14 @@ function savedSession() {
   }
 }
 
-// Sign-up open? Today only on my computer (the /join lock, #62). Set to true when ready for friends.
-const JOIN_OPEN = import.meta.env.DEV
+// Sign-up open? (the /join lock, #62) – opened for friends 2026-11-29 (#161)
+const JOIN_OPEN = true
 
 // The "gate": shows the Login page until you're logged in, then gets my data from the cloud, then the app.
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
-  const [joinForm, setJoinForm] = useState(false) // /join: past the intro page
+  // /join: 'intro' slides → 'home' (phone: add to Home Screen first, #161) → 'form'. In the home-screen app: the form at once.
+  const [joinStep, setJoinStep] = useState(() => (isStandalone() ? 'form' : 'intro'))
   const [ready, setReady] = useState(false) // cloud data copied to this device?
   const [data, setData] = useState(null) // song data – loaded only after login (#45)
   const [dataError, setDataError] = useState(false)
@@ -644,8 +646,10 @@ function App() {
   if (!session) {
     // /join = the link for friends: the intro page first, then the sign-up form (#148). Sign-up only on my computer for now (#62).
     const onJoin = window.location.pathname.replace(/\/$/, '') === '/join'
-    if (onJoin && !joinForm) return <Intro open={JOIN_OPEN} onStart={() => { setJoinForm(true); window.scrollTo(0, 0) }} onDemo={tryDemo} />
-    return <Login onDemo={tryDemo} join={JOIN_OPEN && onJoin} />
+    const next = (step) => { setJoinStep(step); window.scrollTo(0, 0) }
+    if (onJoin && joinStep === 'intro') return <Intro open={JOIN_OPEN} onStart={() => next(guessPhone() ? 'home' : 'form')} onDemo={tryDemo} />
+    if (onJoin && joinStep === 'home') return <AddToHome onSkip={() => next('form')} />
+    return <Login onDemo={tryDemo} join={JOIN_OPEN && onJoin} canJoin={JOIN_OPEN} />
   }
   if (dataError && !data) {
     return (

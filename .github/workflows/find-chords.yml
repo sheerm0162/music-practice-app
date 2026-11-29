@@ -1,0 +1,20 @@
+# Searches chords for friends' missing songs every 30 minutes, even when nobody has the app open (#162).
+# Vercel's free plan runs its own timer only once a day, so GitHub (free for public repos) calls the same
+# server function. No Mac needed. Needs the CRON_SECRET (the same text as in Vercel) in GitHub:
+# repo → Settings → Secrets and variables → Actions → New repository secret → name CRON_SECRET. Added by Sheer, never in code.
+name: Find chords
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call the chord search
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET not set in GitHub yet"; exit 0; fi
+          curl -sS --max-time 300 -H "Authorization: Bearer $CRON_SECRET" https://guitar-kjdlmuuxl4jg.vercel.app/api/find-chords

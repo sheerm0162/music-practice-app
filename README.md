@@ -62,7 +62,7 @@ Small versions, each with one success goal tested on my own phone:
 | v0.7 | Daily 5-step practice, quizzes, chord changes, strumming & picking with real sound | A full practice day in the app ✅ |
 | v0.8 | Music map, easiest-first playlist, difficulty-weighted next chord | Beginners get A or E before F ✅ |
 | v0.9 | Welcome setup, 24/7 chord search server, 2,000-song library | Songs with chords on day one ✅ |
-| v1.0 | Pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
+| v1.0 | Open sign-up with an Add-to-Home-Screen step · pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
 
 ## How it works
 
@@ -70,7 +70,7 @@ Small versions, each with one success goal tested on my own phone:
 |---|---|
 | App | React 19 + Vite, installable on the phone's home screen |
 | Login & data | Supabase (email code login, Postgres with row-level security – users only see their own data) |
-| Server | Vercel functions (free plan): chord search for missing songs (on demand + a daily cron), YouTube playlist import |
+| Server | Vercel functions (free plan): chord search for missing songs (on demand + every 30 min through a GitHub Actions timer), YouTube playlist import |
 | Sound | Web Audio API – metronome and strumming/picking patterns with a lookahead scheduler |
 | Playlist import | YouTube Data API (official) · Spotify / Apple Music through a guided TuneMyMusic export |
 

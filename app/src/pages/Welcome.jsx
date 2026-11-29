@@ -182,7 +182,7 @@ function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, 
       {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
       {/* Honest (#136): songs without chords are searched for later – they show up by themselves */}
       {!checking && !check?.failed && songs.length - withChords > 0 && (
-        <p className="muted welcome-missing">{songs.length - withChords} of your songs don't have chords yet. We're looking for them now – the ones we find show up in the app by themselves in the next minutes. Meanwhile, explore the app.</p>
+        <p className="muted welcome-missing">{songs.length - withChords} of your songs don't have chords yet. We're looking for them now – the ones we find show up in the app by themselves. Most show up within a few hours, even if you close the app. Meanwhile, explore the app.</p>
       )}
       {!checking && !check?.failed && withChords < FEW && (
         <section className="panel">

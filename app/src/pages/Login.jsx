@@ -5,7 +5,7 @@ import { supabase } from '../supabase.js'
 // Login page (decision #22): email → we email you a code → type the code here.
 // The code is typed INSIDE the app, so it works in the iPhone home-screen app too.
 // join = the sign-up page (/join, #62): the same form, but a new email creates an account.
-export default function Login({ onDemo, join = false }) {
+export default function Login({ onDemo, join = false, canJoin = false }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState('email') // 'email' → 'code'
@@ -68,6 +68,7 @@ export default function Login({ onDemo, join = false }) {
             </p>
           )}
           {join && <a href="/">Already have an account? Log in</a>}
+          {!join && canJoin && <a href="/join">New here? Create an account</a>}
         </form>
       ) : (
         <form className="login-form" onSubmit={checkCode}>

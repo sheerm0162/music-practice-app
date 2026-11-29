@@ -155,16 +155,6 @@ export default function CaseStudy({ onDemo }) {
       </section>
 
       <section className="cs-section">
-        <h2>Results & what I learned</h2>
-        <ul className="cs-list">
-          <li><b>From one user to many:</b> it started as my own tool. Now friends use it too, each with their own playlist.</li>
-          <li><b>Data beats guessing:</b> tracking found vs. not-found songs showed that English songs were the biggest gap (about 1 in 3 found). That set the next priority: a second, legal chord source.</li>
-          <li><b>Small, testable steps:</b> one goal per release kept the scope tight and made it clear when something was done.</li>
-          <li><b>Working with AI:</b> clear problem statements, acceptance criteria and a decision log made an AI engineer fast and reliable.</li>
-        </ul>
-      </section>
-
-      <section className="cs-section">
         <h2>How it works</h2>
         <ul className="cs-list">
           <li><b>Playlist in:</b> a YouTube Music link (official YouTube API) or a Spotify / Apple Music export file.</li>

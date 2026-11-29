@@ -4,6 +4,8 @@
 
 Most guitar apps teach you *their* songs. Play Your List starts from the songs you already love: it finds their chords, shows which ones you can play today, and tells you the one chord that unlocks the most new songs.
 
+I started it as a tool for myself; now my friends use it too, each with their own playlist.
+
 **Live app:** https://guitar-kjdlmuuxl4jg.vercel.app · **Case study:** [/case-study](https://guitar-kjdlmuuxl4jg.vercel.app/case-study) (no login)
 
 <p>

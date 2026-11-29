@@ -107,10 +107,11 @@ export default function CaseStudy({ onDemo }) {
       </section>
 
       <section className="cs-section">
-        <h2>The user – me</h2>
+        <h2>The user – me, then my friends</h2>
         <p>I play for fun and know a few chords. Music I love motivates me – exercises don't. What I wanted was one sentence:</p>
         <blockquote className="cs-quote">"Learn chord X and you can play 7 more songs from your playlist."</blockquote>
         <p><b>Insight:</b> the user's own music is the motivation. "Learn this chord, unlock these songs" turns practice into a goal you care about.</p>
+        <p><b>From me to friends:</b> I started it as a tool for myself. Now my friends use it too, each with their own playlist – so it grew from one user's need into a product for other people, with sign-up, their own music apps and a shared chord library.</p>
       </section>
 
       {HAS_VIDEO && (

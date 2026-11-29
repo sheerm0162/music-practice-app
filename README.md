@@ -6,7 +6,7 @@ Most guitar apps teach you *their* songs. Play Your List starts from the songs y
 
 I started it as a tool for myself; now my friends use it too, each with their own playlist.
 
-**Live app:** https://guitar-kjdlmuuxl4jg.vercel.app · **Case study:** [/case-study](https://guitar-kjdlmuuxl4jg.vercel.app/case-study) (no login)
+**Try the demo (no sign-up):** https://guitar-kjdlmuuxl4jg.vercel.app/demo · **Case study:** [/case-study](https://guitar-kjdlmuuxl4jg.vercel.app/case-study) (no login)
 
 <p>
   <img src="app/public/case-study/home.png" width="160" alt="Home – my week, streak, today's practice, next chord" />

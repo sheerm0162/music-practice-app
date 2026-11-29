@@ -567,6 +567,11 @@ function App() {
   const [dataError, setDataError] = useState(false)
   // Demo mode (#46): no login, sample songs, saved under "demo:..." on this device only.
   const [demo, setDemo] = useState(() => {
+    // /demo (#165): a direct link to the demo for the CV / GitHub – no login screen, even if someone is logged in here
+    if (window.location.pathname === '/demo') {
+      if (!isDemo()) startDemo()
+      window.history.replaceState(null, '', '/')
+    }
     const on = isDemo()
     setStoragePrefix(on ? DEMO_PREFIX : '')
     return on

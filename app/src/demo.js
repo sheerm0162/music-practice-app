@@ -39,7 +39,7 @@ function startState() {
   return {
     knownChords: ['G', 'C', 'D', 'Em', 'Am'],
     songMarks: {
-      'As It Was|Harry Styles': { known: true },
+      'Brown Eyed Girl|Van Morrison': { known: true },
       'Riptide|Vance Joy': { wish: true },
       'Let It Be|The Beatles': { wish: true },
       'Creep|Radiohead': { wish: true },

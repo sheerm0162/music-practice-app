@@ -11,18 +11,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "app", "src", "demo", "demo-data.json")
 
+# Only Tab4u songs, so every demo song opens its chord page inside the app (#163).
 # Picked for a good demo with the starter chords G C D Em Am:
 # some playable now, many 1 chord away (→ "next chord to learn"), some harder.
 DEMO = [
     # playable now
-    "Shake It Off|Taylor Swift", "As It Was|Harry Styles", "When I Come Around|Green Day", "Applause|Lady Gaga",
+    "Shake It Off|Taylor Swift", "Brown Eyed Girl|Van Morrison", "When I Come Around|Green Day", "Where Is The Love?|Black Eyed Peas",
     # 1 chord away
     "Nagha Bashamaim (נגעה בשמים)|Mashina", "Riptide|Vance Joy", "Wish You Were Here|Pink Floyd",
     "Good Riddance (Time of Your Life)|Green Day", "Otherside|Red Hot Chili Peppers", "Live Forever (Remastered)|Oasis",
-    "היא לא יודעת מה עובר עליי|Shlomo Artzi", "Girls Like You|Maroon 5", "Treasure|Bruno Mars",
-    "על סבון וחיסכון|Jane Bordeaux", "Don't|Ed Sheeran",
+    "מה את מרגישה|Idan Amedi", "Girls Like You|Maroon 5", "Paparazzi|Lady Gaga",
+    "על סבון וחיסכון|Jane Bordeaux", "Centuries|Fall Out Boy",
     # 2 chords away
-    "Creep|Radiohead", "Dreams|Fleetwood Mac", "Im Telech|The Idan Raichel Project", "Let It Be|The Beatles",
+    "Creep|Radiohead", "Dreams|Fleetwood Mac", "מתי נתנשק|Eviatar Banai", "Let It Be|The Beatles",
     "Paint It, Black|The Rolling Stones", "Eleanor Rigby|The Beatles", "Blank Space|Taylor Swift",
     "Let Her Go|Passenger", "Twist and Shout|The Beatles", "אוהב להיות בבית|Arik Einstein & Miki Gavrielov",
     # harder

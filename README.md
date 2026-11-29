@@ -4,12 +4,13 @@
 
 Most guitar apps teach you *their* songs. Play Your List starts from the songs you already love: it finds their chords, shows which ones you can play today, and tells you the one chord that unlocks the most new songs.
 
-**Live app:** https://guitar-kjdlmuuxl4jg.vercel.app · **Case study:** [/case-study](https://guitar-kjdlmuuxl4jg.vercel.app/case-study) (no login)
+I started it as a tool for myself; now my friends use it too, each with their own playlist.
+
+**Try the demo (no sign-up):** https://guitar-kjdlmuuxl4jg.vercel.app/demo · **Case study:** [/case-study](https://guitar-kjdlmuuxl4jg.vercel.app/case-study) (no login)
 
 <p>
   <img src="app/public/case-study/home.png" width="160" alt="Home – my week, streak, today's practice, next chord" />
   <img src="app/public/case-study/playlist.png" width="160" alt="My playlist – easiest first" />
-  <img src="app/public/case-study/map.png" width="160" alt="Music map – play now, 1 chord away" />
   <img src="app/public/case-study/bychord.png" width="160" alt="Learn a chord – diagram, sound, easier versions" />
   <img src="app/public/case-study/practice.png" width="160" alt="Today's practice – 5 short steps" />
   <img src="app/public/case-study/rhythm.png" width="160" alt="Rhythm – chord changes, strumming, picking" />
@@ -24,7 +25,7 @@ This is a learning project in **product building**: I built it step by step with
 
 | Document | What you'll find |
 |---|---|
-| **[Decisions log](docs/01-decisions.md)** | 150+ product & technical decisions, each with the date and *why* – the best single view of how the product evolved |
+| **[Decisions log](docs/01-decisions.md)** | 160+ product & technical decisions, each with the date and *why* – the best single view of how the product evolved |
 | [Project brief](docs/00-project-brief.md) | The original idea, differentiator and 3-phase roadmap |
 | [Problem & user](docs/02-problem-and-user.md) · [MVP scope](docs/03-mvp-scope.md) | Who it's for and what v0.1 had to prove |
 | [Progress](docs/00-progress.md) | The running "where we stopped" log, phase by phase |
@@ -38,7 +39,7 @@ A few entries from the [decisions log](docs/01-decisions.md) that show the trade
 - **#133 – Easiest first.** The playlist is sorted by how far each song is from playable.
 - **#137, #144 – A 24/7 chord search on a free server**, and the bug found in production logs (song names with brackets made it search the same 6 songs in a loop).
 - **#141 – Checking the rules before building.** Every candidate chord site was checked for frame blocking, terms and robots.txt; none allowed it, so the feature wasn't built.
-- **#146 – Solving cold start.** Pre-loading chords for Israel's 2,000 most-streamed songs, so new users get value on day one.
+- **#146 – Solving cold start.** Pre-loading chords for Israel's ~6,000 most-streamed songs, so new users get value on day one.
 - **#155 – Hebrew songs in English letters.** A "sound key" (consonants only) makes "Malkat Hador – Omer Adam" find מלכת הדור; keys that fit two different songs are dropped.
 - **#147, #149 – Official APIs only.** YouTube playlists through the official API; Spotify and Apple through a guided export, not scraping.
 
@@ -61,8 +62,8 @@ Small versions, each with one success goal tested on my own phone:
 | v0.6 | New design – a colorful card on every page, own drawings | Feels like an app ✅ |
 | v0.7 | Daily 5-step practice, quizzes, chord changes, strumming & picking with real sound | A full practice day in the app ✅ |
 | v0.8 | Music map, easiest-first playlist, difficulty-weighted next chord | Beginners get A or E before F ✅ |
-| v0.9 | Welcome setup, 24/7 chord search server, 2,000-song library | Songs with chords on day one ✅ |
-| v1.0 | Pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
+| v0.9 | Welcome setup, 24/7 chord search server, ~6,000-song library | Songs with chords on day one ✅ |
+| v1.0 | Open sign-up with an Add-to-Home-Screen step · pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
 
 ## How it works
 
@@ -70,7 +71,7 @@ Small versions, each with one success goal tested on my own phone:
 |---|---|
 | App | React 19 + Vite, installable on the phone's home screen |
 | Login & data | Supabase (email code login, Postgres with row-level security – users only see their own data) |
-| Server | Vercel functions (free plan): chord search for missing songs (on demand + a daily cron), YouTube playlist import |
+| Server | Vercel functions (free plan): chord search for missing songs (on demand + every 30 min through a GitHub Actions timer), YouTube playlist import |
 | Sound | Web Audio API – metronome and strumming/picking patterns with a lookahead scheduler |
 | Playlist import | YouTube Data API (official) · Spotify / Apple Music through a guided TuneMyMusic export |
 

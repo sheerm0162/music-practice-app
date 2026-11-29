@@ -57,6 +57,10 @@ def clean_title(title):
     t = re.sub(r"הופעה חיה|בהופעה חיה|לייב", " ", t)
     t = re.sub(r"[()\[\]]", " ", t)          # leftover single brackets
     t = re.sub(r"\s-\s.*$", "", t)            # 'Song - Live at ...'
+    # (#160) words with no brackets: 'Savage Remix', 'X Prod. By Triangle', 'שלמים מתוך חזרות למופע'
+    t = re.sub(r"\bprod\.?\s+by\b.*$", " ", t, flags=re.I)
+    t = re.sub(r"\b(?:remix|rmx|edit|sped up|slowed(?: down)?|reverb)\s*$", " ", t, flags=re.I)
+    t = re.sub(r"(?<![\u0590-\u05FF])מתוך\s+(?:חזרות|המופע|ההופעה|הסדרה|הסרט).*$", " ", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -175,6 +179,10 @@ def artist_score(playlist_artist, site_artist):
             if (norm(a) and norm(a) == norm(b)) or words_match(a, b):
                 return 1.0
             best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(b)).ratio())
+            # (#160) a one-word stage name = the site's first name: 'Akiva' = "עקיבא תורג'מן", 'Eliad' = 'אליעד נחום'
+            one, words_b = a.split(), b.split()
+            if len(one) == 1 and len(words_b) >= 2 and len(skeleton(one[0])) >= 2 and skeleton(one[0]) == skeleton(words_b[0]):
+                best = max(best, 0.85)
     return best
 
 

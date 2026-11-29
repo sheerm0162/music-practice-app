@@ -10,7 +10,6 @@ const HAS_VIDEO = false
 const SHOTS = [
   { src: 'home.png', caption: 'Home – my week, my streak, today\'s practice, the next chord to learn' },
   { src: 'playlist.png', caption: 'My playlist – easiest first, what I can play now' },
-  { src: 'map.png', caption: 'Music map – play now, 1 chord away, 2 chords away' },
   { src: 'bychord.png', caption: 'Learn a chord – diagram, sound, easier versions' },
   { src: 'practice.png', caption: 'Today\'s practice – 5 short steps' },
   { src: 'rhythm.png', caption: 'Rhythm – chord changes, strumming and picking with sound' },

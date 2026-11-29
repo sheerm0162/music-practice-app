@@ -11,7 +11,6 @@ I started it as a tool for myself; now my friends use it too, each with their ow
 <p>
   <img src="app/public/case-study/home.png" width="160" alt="Home – my week, streak, today's practice, next chord" />
   <img src="app/public/case-study/playlist.png" width="160" alt="My playlist – easiest first" />
-  <img src="app/public/case-study/map.png" width="160" alt="Music map – play now, 1 chord away" />
   <img src="app/public/case-study/bychord.png" width="160" alt="Learn a chord – diagram, sound, easier versions" />
   <img src="app/public/case-study/practice.png" width="160" alt="Today's practice – 5 short steps" />
   <img src="app/public/case-study/rhythm.png" width="160" alt="Rhythm – chord changes, strumming, picking" />

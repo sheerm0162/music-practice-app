@@ -97,7 +97,7 @@ export default function CaseStudy({ onDemo }) {
       <section className="cs-numbers">
         <div className="stat"><span className="stat-num">1,217</span><span className="stat-label">songs in my playlist</span></div>
         <div className="stat"><span className="stat-num">94%</span><span className="stat-label">matched with chords</span></div>
-        <div className="stat"><span className="stat-num">14</span><span className="stat-label">days from idea to live app</span></div>
+        <div className="stat"><span className="stat-num">14</span><span className="stat-label">days from idea to live web app</span></div>
         <div className="stat"><span className="stat-num">150+</span><span className="stat-label">product decisions logged</span></div>
       </section>
 

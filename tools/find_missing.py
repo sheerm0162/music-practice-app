@@ -1,11 +1,14 @@
 """Find chords for a friend's songs we don't have yet (Friends step 3): Tab4u only (#55, #65).
 Adds chord NAMES + link to data/shared-chords.json. Nothing says whose playlist a song came from.
 Songs tried before are skipped (tools/find-missing.work.json); --again tries them again.
+Medleys (#158): a Hebrew title like "לבחור נכון & פוליטיקה וסקס" is 2 songs → each part is searched, chords are joined.
+--medleys: try again only the medleys that were searched before without this rule.
 Run: python3 tools/find_missing.py "<tunemymusic.csv>"
 --app: run from the app's "Find chords for new songs" button (#136): progress lines, the data file is written only at the end
 (writing it after every song would reload the app in the browser).
 """
 import json
+import re
 import subprocess
 import sys
 import time
@@ -28,6 +31,35 @@ for m in (find_links, fetch_chords):
 
 
 APP = "--app" in sys.argv
+MEDLEYS = "--medleys" in sys.argv
+SPLIT = re.compile(r"\s(?:&|\+|/)\s")
+
+
+def parts(title):
+    """Hebrew medley "A & B" / "A + B" / "A / B" → ["A", "B"]. English titles keep "&" ("Head & Heart" is one song)."""
+    if not re.search(r"[\u0590-\u05FF]", title):
+        return []
+    p = [x.strip() for x in SPLIT.split(title) if x.strip()]
+    return p if len(p) > 1 else []
+
+
+def find(title, artist):
+    """→ (chords, capo, url, matched artist) or None. A medley: every part found adds its chords (first part's link)."""
+    found = None
+    for t in parts(title) or [title]:
+        link = find_links.search_tab4u(t, artist)
+        time.sleep(PAUSE)
+        if not link:
+            continue
+        chords, capo = fetch_chords.chords_from_tab4u(fetch_chords.fetch(link["url"]))
+        time.sleep(PAUSE)
+        if not chords:
+            continue
+        if not found:
+            found = (list(chords), capo, link["url"], link["matchedArtist"])
+        else:
+            found[0].extend(c for c in chords if c not in found[0])
+    return found
 
 
 def save(songs, tried, final=False):
@@ -42,7 +74,10 @@ def main():
     print(r.stderr.strip(), flush=True)
     songs = json.loads(OUT.read_text())["songs"] if OUT.exists() else []
     tried = set(json.loads(WORK.read_text())) if WORK.exists() and "--again" not in sys.argv else set()
-    todo = [s for s in json.loads(r.stdout) if s["title"] + "|" + s["artist"] not in tried]
+    def wanted(s):
+        done = s["title"] + "|" + s["artist"] in tried
+        return (done and bool(parts(s["title"]))) if MEDLEYS else not done
+    todo = [s for s in json.loads(r.stdout) if wanted(s)]
     print(len(todo), "songs to search", flush=True)
     errors = 0
     found = 0
@@ -52,16 +87,13 @@ def main():
         if APP:
             print(f"PROGRESS: {i - 1}/{len(todo)} found {found}", flush=True)
         try:
-            link = find_links.search_tab4u(s["title"], s["artist"])
-            time.sleep(PAUSE)
-            if link:
-                chords, capo = fetch_chords.chords_from_tab4u(fetch_chords.fetch(link["url"]))
-                time.sleep(PAUSE)
-                if chords:
-                    songs.append({**s, "chords": chords, "capo": capo, "difficulty": fetch_chords.difficulty(chords),
-                                  "url": link["url"], "site": "Tab4u", "source": "auto"})
-                    found += 1
-                    print(f"[{i}/{len(todo)}] {s['title']} – {s['artist']} -> {link['matchedArtist']}: {' '.join(chords[:8])}", flush=True)
+            hit = find(s["title"], s["artist"])
+            if hit:
+                chords, capo, url, matched = hit
+                songs.append({**s, "chords": chords, "capo": capo, "difficulty": fetch_chords.difficulty(chords),
+                              "url": url, "site": "Tab4u", "source": "auto"})
+                found += 1
+                print(f"[{i}/{len(todo)}] {s['title']} – {s['artist']} -> {matched}: {' '.join(chords[:8])}", flush=True)
             tried.add(s["title"] + "|" + s["artist"])
             errors = 0
         except Exception as e:

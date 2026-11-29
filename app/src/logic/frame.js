@@ -1,9 +1,8 @@
 // Can this song's chord page be shown inside the app (#67)? Only exact Tab4u song pages:
-// Ultimate Guitar blocks frames. Not in the public demo – only for logged-in users.
-import { isDemo } from '../demo.js'
-
+// Ultimate Guitar blocks frames. Since #163 also in the public demo + case study (Sheer's choice,
+// knowing Tab4u's terms §6 risk). Undo for the demo: return false when isDemo().
 export function canFrame(song) {
-  return !isDemo() && /^https:\/\/www\.tab4u\.com\/tabs\//.test(song.url || '')
+  return /^https:\/\/www\.tab4u\.com\/tabs\//.test(song.url || '')
 }
 
 // Hebrew letters in the link = right-to-left lyrics (the frame is cropped differently)

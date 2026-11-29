@@ -1,5 +1,5 @@
 {
- "playlist": "Name\tArtist\tGenre\nShake It Off\tTaylor Swift\tPop\nAs It Was\tHarry Styles\tPop\nWhen I Come Around\tGreen Day\tAlternative\nApplause\tLady Gaga\tPop\nNagha Bashamaim (נגעה בשמים)\tMashina\tRock\nRiptide\tVance Joy\tAlternative\nWish You Were Here\tPink Floyd\tRock\nGood Riddance (Time of Your Life)\tGreen Day\tAlternative\nOtherside\tRed Hot Chili Peppers\tAlternative\nLive Forever (Remastered)\tOasis\tRock\nהיא לא יודעת מה עובר עליי\tShlomo Artzi\tRock\nGirls Like You\tMaroon 5\tPop\nTreasure\tBruno Mars\tPop\nעל סבון וחיסכון\tJane Bordeaux\tPop\nDon't\tEd Sheeran\tPop\nCreep\tRadiohead\tAlternative\nDreams\tFleetwood Mac\tRock\nIm Telech\tThe Idan Raichel Project\tWorldwide\nLet It Be\tThe Beatles\tRock\nPaint It, Black\tThe Rolling Stones\tRock\nEleanor Rigby\tThe Beatles\tRock\nBlank Space\tTaylor Swift\tPop\nLet Her Go\tPassenger\tPop\nTwist and Shout\tThe Beatles\tRock\nאוהב להיות בבית\tArik Einstein & Miki Gavrielov\tRock\nChasing Cars\tSnow Patrol\tAlternative\nJust the Way You Are\tBruno Mars\tPop\nEasy On Me\tAdele\tPop\nSex On Fire\tKings of Leon\tAlternative\nBeliever\tImagine Dragons\tAlternative\nMemories\tMaroon 5\tPop",
+ "playlist": "Name\tArtist\tGenre\nShake It Off\tTaylor Swift\tPop\nBrown Eyed Girl\tVan Morrison\tRock\nWhen I Come Around\tGreen Day\tAlternative\nWhere Is The Love?\tBlack Eyed Peas\tR&B/Soul\nNagha Bashamaim (נגעה בשמים)\tMashina\tRock\nRiptide\tVance Joy\tAlternative\nWish You Were Here\tPink Floyd\tRock\nGood Riddance (Time of Your Life)\tGreen Day\tAlternative\nOtherside\tRed Hot Chili Peppers\tAlternative\nLive Forever (Remastered)\tOasis\tRock\nמה את מרגישה\tIdan Amedi\tIsraeli\nGirls Like You\tMaroon 5\tPop\nPaparazzi\tLady Gaga\tPop\nעל סבון וחיסכון\tJane Bordeaux\tPop\nCenturies\tFall Out Boy\tAlternative\nCreep\tRadiohead\tAlternative\nDreams\tFleetwood Mac\tRock\nמתי נתנשק\tEviatar Banai\tRock\nLet It Be\tThe Beatles\tRock\nPaint It, Black\tThe Rolling Stones\tRock\nEleanor Rigby\tThe Beatles\tRock\nBlank Space\tTaylor Swift\tPop\nLet Her Go\tPassenger\tPop\nTwist and Shout\tThe Beatles\tRock\nאוהב להיות בבית\tArik Einstein & Miki Gavrielov\tRock\nChasing Cars\tSnow Patrol\tAlternative\nJust the Way You Are\tBruno Mars\tPop\nEasy On Me\tAdele\tPop\nSex On Fire\tKings of Leon\tAlternative\nBeliever\tImagine Dragons\tAlternative\nMemories\tMaroon 5\tPop",
  "manualChords": {
   "songs": []
  },
@@ -19,18 +19,18 @@
     "site": "Tab4u"
    },
    {
-    "title": "As It Was",
-    "artist": "Harry Styles",
+    "title": "Brown Eyed Girl",
+    "artist": "Van Morrison",
     "chords": [
-     "Am",
-     "D",
      "G",
-     "C"
+     "C",
+     "D",
+     "Em"
     ],
-    "capo": 2,
+    "capo": 0,
     "difficulty": "easy",
-    "url": "https://tabs.ultimate-guitar.com/tab/harry-styles/as-it-was-chords-4134073",
-    "site": "Ultimate Guitar"
+    "url": "https://www.tab4u.com/tabs/songs/76267_Van_Morrison_-_Brown_Eyed_Girl.html",
+    "site": null
    },
    {
     "title": "When I Come Around",
@@ -48,18 +48,18 @@
     "site": "Tab4u"
    },
    {
-    "title": "Applause",
-    "artist": "Lady Gaga",
+    "title": "Where Is The Love?",
+    "artist": "Black Eyed Peas",
     "chords": [
-     "Em",
+     "G",
      "D",
-     "C",
-     "Am"
+     "Em",
+     "C"
     ],
-    "capo": 3,
+    "capo": 0,
     "difficulty": "easy",
-    "url": "https://tabs.ultimate-guitar.com/tab/lady-gaga/applause-chords-1411569",
-    "site": "Ultimate Guitar"
+    "url": "https://www.tab4u.com/tabs/songs/2857_Black_Eyed_Peas_-_Where_Is_The_Love.html",
+    "site": "Tab4u"
    },
    {
     "title": "Nagha Bashamaim (נגעה בשמים)",
@@ -149,20 +149,19 @@
     "site": "Tab4u"
    },
    {
-    "title": "היא לא יודעת מה עובר עליי",
-    "artist": "Shlomo Artzi",
+    "title": "מה את מרגישה",
+    "artist": "Idan Amedi",
     "chords": [
-     "Am",
      "Em",
+     "Bm",
+     "D",
      "C",
-     "B",
-     "G",
-     "D"
+     "Am"
     ],
     "capo": 0,
     "difficulty": "medium",
-    "url": "https://tabs.ultimate-guitar.com/tab/4223563",
-    "site": "Ultimate Guitar"
+    "url": "https://www.tab4u.com/tabs/songs/66791_%D7%A2%D7%99%D7%93%D7%9F_%D7%A2%D7%9E%D7%93%D7%99_-_%D7%9E%D7%94_%D7%90%D7%AA_%D7%9E%D7%A8%D7%92%D7%99%D7%A9%D7%94.html",
+    "site": "Tab4u"
    },
    {
     "title": "Girls Like You",
@@ -179,18 +178,19 @@
     "site": "Tab4u"
    },
    {
-    "title": "Treasure",
-    "artist": "Bruno Mars",
+    "title": "Paparazzi",
+    "artist": "Lady Gaga",
     "chords": [
+     "Bm",
      "G",
      "Em",
-     "A",
-     "D"
+     "D",
+     "C"
     ],
-    "capo": 1,
-    "difficulty": "easy",
-    "url": "https://tabs.ultimate-guitar.com/tab/bruno-mars/treasure-chords-1227600",
-    "site": "Ultimate Guitar"
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/7822_Lady_Gaga_-_Paparazzi.html",
+    "site": "Tab4u"
    },
    {
     "title": "על סבון וחיסכון",
@@ -207,18 +207,20 @@
     "site": "Tab4u"
    },
    {
-    "title": "Don't",
-    "artist": "Ed Sheeran",
+    "title": "Centuries",
+    "artist": "Fall Out Boy",
     "chords": [
+     "B",
      "Em",
-     "Bm",
+     "G",
      "C",
+     "Am",
      "D"
     ],
-    "capo": 1,
+    "capo": 0,
     "difficulty": "medium",
-    "url": "https://tabs.ultimate-guitar.com/tab/ed-sheeran/dont-chords-1476461",
-    "site": "Ultimate Guitar"
+    "url": "https://www.tab4u.com/tabs/songs/79193_Fall_Out_Boy_-_Centuries.html",
+    "site": "Tab4u"
    },
    {
     "title": "Creep",
@@ -249,18 +251,20 @@
     "site": null
    },
    {
-    "title": "Im Telech",
-    "artist": "The Idan Raichel Project",
+    "title": "מתי נתנשק",
+    "artist": "Eviatar Banai",
     "chords": [
-     "Am",
-     "F",
-     "Dm",
-     "G"
+     "G",
+     "D",
+     "Cmaj7",
+     "Bm",
+     "C",
+     "Em"
     ],
-    "capo": 1,
+    "capo": 0,
     "difficulty": "medium",
-    "url": "https://tabs.ultimate-guitar.com/tab/the-idan-raichel-project/im-telech-chords-1158294",
-    "site": "Ultimate Guitar"
+    "url": "https://www.tab4u.com/tabs/songs/235_%D7%90%D7%91%D7%99%D7%AA%D7%A8_%D7%91%D7%A0%D7%90%D7%99_-_%D7%9E%D7%AA%D7%99_%D7%A0%D7%AA%D7%A0%D7%A9%D7%A7.html",
+    "site": "Tab4u"
    },
    {
     "title": "Let It Be",
@@ -454,17 +458,17 @@
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/77670_Taylor_Swift_-_Shake_It_Off.html"
   },
-  "As It Was|Harry Styles": {
-   "site": "Ultimate Guitar",
-   "url": "https://tabs.ultimate-guitar.com/tab/harry-styles/as-it-was-chords-4134073"
+  "Brown Eyed Girl|Van Morrison": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/76267_Van_Morrison_-_Brown_Eyed_Girl.html"
   },
   "When I Come Around|Green Day": {
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/75132_Green_day_-_When_I_Come_Around.html"
   },
-  "Applause|Lady Gaga": {
-   "site": "Ultimate Guitar",
-   "url": "https://tabs.ultimate-guitar.com/tab/lady-gaga/applause-chords-1411569"
+  "Where Is The Love?|Black Eyed Peas": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/2857_Black_Eyed_Peas_-_Where_Is_The_Love.html"
   },
   "Nagha Bashamaim (נגעה בשמים)|Mashina": {
    "site": "Tab4u",
@@ -490,25 +494,25 @@
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/7470_Oasis_-_Live_Forever.html"
   },
-  "היא לא יודעת מה עובר עליי|Shlomo Artzi": {
-   "site": "Ultimate Guitar",
-   "url": "https://tabs.ultimate-guitar.com/tab/4223563"
+  "מה את מרגישה|Idan Amedi": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/66791_%D7%A2%D7%99%D7%93%D7%9F_%D7%A2%D7%9E%D7%93%D7%99_-_%D7%9E%D7%94_%D7%90%D7%AA_%D7%9E%D7%A8%D7%92%D7%99%D7%A9%D7%94.html"
   },
   "Girls Like You|Maroon 5": {
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/66542_Maroon_5_-_Girls_like_you.html"
   },
-  "Treasure|Bruno Mars": {
-   "site": "Ultimate Guitar",
-   "url": "https://tabs.ultimate-guitar.com/tab/bruno-mars/treasure-chords-1227600"
+  "Paparazzi|Lady Gaga": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/7822_Lady_Gaga_-_Paparazzi.html"
   },
   "על סבון וחיסכון|Jane Bordeaux": {
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/6252_%D7%92%26%2339%3B%D7%99%D7%99%D7%9F_%D7%91%D7%95%D7%A8%D7%93%D7%95_-_%D7%A2%D7%9C_%D7%A1%D7%91%D7%95%D7%9F_%D7%95%D7%97%D7%99%D7%A1%D7%9B%D7%95%D7%9F.html"
   },
-  "Don't|Ed Sheeran": {
-   "site": "Ultimate Guitar",
-   "url": "https://tabs.ultimate-guitar.com/tab/ed-sheeran/dont-chords-1476461"
+  "Centuries|Fall Out Boy": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/79193_Fall_Out_Boy_-_Centuries.html"
   },
   "Creep|Radiohead": {
    "site": "Tab4u",
@@ -518,9 +522,9 @@
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/76375_Fleetwood_Mac_-_Dreams.html"
   },
-  "Im Telech|The Idan Raichel Project": {
-   "site": "Ultimate Guitar",
-   "url": "https://tabs.ultimate-guitar.com/tab/the-idan-raichel-project/im-telech-chords-1158294"
+  "מתי נתנשק|Eviatar Banai": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/235_%D7%90%D7%91%D7%99%D7%AA%D7%A8_%D7%91%D7%A0%D7%90%D7%99_-_%D7%9E%D7%AA%D7%99_%D7%A0%D7%AA%D7%A0%D7%A9%D7%A7.html"
   },
   "Let It Be|The Beatles": {
    "site": "Tab4u",
@@ -589,6 +593,11 @@
    "type": "electric",
    "why": "the original recording"
   },
+  "Centuries|Fall Out Boy": {
+   "type": "electric",
+   "why": "the original recording + artist style: pop punk",
+   "soft": true
+  },
   "Paint It, Black|The Rolling Stones": {
    "type": "electric",
    "why": "the original recording + artist style: rock",
@@ -605,6 +614,11 @@
    "soft": true
   },
   "Twist and Shout|The Beatles": {
+   "type": "electric",
+   "why": "the original recording + artist style: rock",
+   "soft": true
+  },
+  "Brown Eyed Girl|Van Morrison": {
    "type": "electric",
    "why": "the original recording + artist style: rock",
    "soft": true

@@ -255,6 +255,7 @@ h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
 .cs-hero .card-kicker { color: var(--accent); }
 .cs-hero h1 { font-size: 40px; margin: 0; line-height: 1.05; }
 .cs-lead { font-size: 19px; line-height: 1.5; margin: 0; }
+.cs-role { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
 .cs-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .cs-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .cs-numbers .stat { cursor: default; }
@@ -268,7 +269,8 @@ h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
 .cs-video { width: 100%; max-width: 360px; border-radius: 22px; display: block; }
 .cs-versions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .cs-versions li { display: flex; gap: 12px; align-items: flex-start; }
-.cs-v { flex: none; background: var(--soft); color: var(--accent); font-weight: 800; border-radius: 10px; padding: 4px 8px; font-size: 14px; }
+.cs-v { flex: none; width: 112px; text-align: center; background: var(--soft); color: var(--accent); font-weight: 800; border-radius: 10px; padding: 4px 8px; font-size: 14px; }
+@media (max-width: 480px) { .cs-versions li { flex-direction: column; gap: 4px; } .cs-v { width: auto; align-self: flex-start; font-size: 13px; } }
 .cs-decisions { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .cs-card { background: var(--soft); border-radius: 18px; padding: 14px 16px; }
 .cs-card p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }

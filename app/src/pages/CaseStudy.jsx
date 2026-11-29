@@ -17,59 +17,52 @@ const SHOTS = [
   { src: 'song.png', caption: 'Song page – chords, finger shapes, the chord page' },
 ]
 
+// Milestones, each with one testable success goal (the full version history is in docs/01-decisions.md)
 const VERSIONS = [
-  { v: 'v0.1', what: 'My playlist + chords I know → songs I can play, next chord to learn, streak', goal: 'Find 5 songs I can play from my own playlist', ok: true },
-  { v: 'v0.2', what: 'Login with an email code + sync between phone and computer', goal: 'Mark a chord on the iPhone, see it on the computer', ok: true },
-  { v: 'v0.3', what: 'Chord diagrams with easier versions, explained in plain words', goal: 'Learn a new chord without leaving the app', ok: true },
-  { v: 'v0.4', what: '"Easier with a capo" – same song, chords I already know', goal: 'More playable songs without learning new chords', ok: true },
-  { v: 'v0.5', what: 'Recommended guitar per song (electric / classical)', goal: 'A mark only – never hide a song', ok: true },
-  { v: 'v0.6', what: 'New design – a colorful card on top of every page, own drawings', goal: 'Feels like an app, not a spreadsheet', ok: true },
-  { v: 'v0.7', what: 'Practice: daily 5-step plan, quizzes, chord changes, strumming and picking patterns with real sound', goal: 'A full practice day inside the app', ok: true },
-  { v: 'v0.8', what: 'Music map + easiest-first playlist + a "next chord" that weighs how hard the chord is', goal: 'Beginners get A or E before F', ok: true },
-  { v: 'v0.9', what: 'Welcome setup for new users + a server that finds missing chords 24/7 + a library of Israel\'s 2,000 most-played songs', goal: 'A new user gets songs with chords on day one', ok: true },
-  { v: 'v1.0', what: 'Open sign-up with an Add-to-Home-Screen step · pick your music app: YouTube Music link, or a guided Spotify / Apple Music export + intro slides for friends', goal: 'Friends can join from their phone', ok: false },
+  { v: 'MVP', what: 'The core value: my playlist + the chords I know → the songs I can play now and the next chord to learn', goal: 'Find 5 songs I can play from my own 1,217-song playlist', ok: true },
+  { v: 'Retention', what: 'Email-code login, sync between phone and computer, and a daily 5-step practice plan with streaks, quizzes and real sound', goal: 'I practice from my phone every day, without other apps', ok: true },
+  { v: 'Learning path', what: 'A "next chord" ranked by songs unlocked × how easy the chord is, capo suggestions, and an easiest-first playlist', goal: 'Beginners get A or E before the hard F chord', ok: true },
+  { v: 'Scale', what: 'Onboarding for new users, a background service that finds missing chords, and a shared library of Israel\'s most-streamed songs', goal: 'A new user gets playable songs on day one', ok: true },
+  { v: 'Launch', what: 'Open sign-up from the phone: YouTube Music import through the official API, a guided Spotify / Apple Music export, and an Add-to-Home-Screen step', goal: 'Friends join and start playing from their phone', ok: false },
 ]
 
+// Decision → why → result. Product thinking first, technology second.
 const DECISIONS = [
   {
-    title: 'Exact chords, not "close enough"',
-    text: 'I first matched C9 as C. Testing it myself, songs marked "you can play" weren\'t really playable. Changed to exact chords – fewer songs, but the list can be trusted.',
+    title: 'Trust over reach',
+    text: 'At first C9 counted as C, so songs marked "you can play" weren\'t really playable. I switched to exact chord matching: fewer songs, but a list users can trust.',
   },
   {
-    title: 'Links, not lyrics',
-    text: 'Chord sites don\'t allow copying their sheets. The app keeps only chord names and opens the original page. Diagrams come from an open (MIT) library.',
-  },
-  {
-    title: 'Prototype by hand, then automate',
-    text: 'For the songs the search missed, I first searched by hand to learn what works (other spellings, composers, covers). Then I turned those steps into one "smart search" for every new playlist.',
-  },
-  {
-    title: 'Never hide a song',
-    text: 'Guitar type and capo help, but any song can be played on any guitar. So they are marks and options – off by default – not filters that make songs disappear.',
-  },
-  {
-    title: 'Buy the boring parts',
-    text: 'Login and the database use Supabase instead of my own server: ready in a day, free, and every user sees only their own data (row-level security).',
-  },
-  {
-    title: 'Weigh difficulty, not just count',
-    text: 'The "next chord" first picked the chord that unlocked the most songs – often F, a hard barre chord. Now it\'s songs unlocked × how easy the chord is, so beginners start with A or E.',
-  },
-  {
-    title: 'Check the rules before building',
-    text: 'English songs can\'t open inside the app. Before adding another chord site I checked every option – frame blocking, terms, robots.txt. None allowed it, so I didn\'t build it, and improved the outside link instead.',
+    title: 'Optimize for the beginner',
+    text: 'The "next chord" first picked the chord that unlocked the most songs – often F, the hardest beginner chord. I changed the formula to weigh difficulty, so the first steps feel achievable.',
   },
   {
     title: 'Solve the cold start',
-    text: 'A new user waited minutes for chords to be found. So the app searches Israel\'s 2,000 most-streamed songs ahead of time – most new playlists find chords at once.',
+    text: 'New users waited minutes for chords to be found. I pre-searched Israel\'s ~6,000 most-streamed songs, so most new playlists show playable songs at once.',
   },
   {
-    title: 'Official APIs only',
-    text: 'YouTube playlists come in through the official YouTube API. Spotify and Apple don\'t allow it for free, so the app guides users through an export instead of scraping.',
+    title: 'Manual first, then automate',
+    text: 'For songs the search missed, I first searched by hand to learn the patterns (other spellings, covers, medleys). Then I turned them into rules in the automatic search.',
   },
   {
-    title: 'Data behind the login',
-    text: 'The chord data first shipped inside the app\'s code – readable by anyone. It now lives in a private table only logged-in users can read. Visitors get a small demo instead.',
+    title: 'Buy, don\'t build, the commodity parts',
+    text: 'Login, database and hosting use Supabase and Vercel free plans: live in days, at $0, with row-level security so each user sees only their own data.',
+  },
+  {
+    title: 'Respect content owners',
+    text: 'The app stores only chord names and shows each song on the original chord site. Playlists come in through official APIs or the user\'s own export – no scraping.',
+  },
+  {
+    title: 'Check the rules before building',
+    text: 'Before adding a second chord site I checked each option for frame blocking, terms and robots.txt. None allowed it, so I didn\'t build it and improved the outside link instead.',
+  },
+  {
+    title: 'Protect the data',
+    text: 'The chord library first shipped inside the app\'s code, readable by anyone. I moved it to a private database table that only logged-in users can read. Visitors get a small demo instead.',
+  },
+  {
+    title: 'Design for real phone behavior',
+    text: 'On iPhone a Home Screen app has its own login, separate from Safari, so friends had to log in twice. Onboarding now starts with "Add to Home Screen", so they log in only once.',
   },
 ]
 
@@ -85,9 +78,10 @@ export default function CaseStudy({ onDemo }) {
     <article className="cs">
       <header className="cs-hero">
         <Mascot mood="happy" color="orange" size={84} />
-        <span className="card-kicker">Case study · side project</span>
+        <span className="card-kicker">Product case study · side project</span>
         <h1>Play Your List</h1>
-        <p className="cs-lead">An app that turns <b>my own playlist</b> into a practice plan: which songs I can already play, and which chord to learn next to unlock more.</p>
+        <p className="cs-lead">A web app that turns <b>your own playlist</b> into a guitar practice plan: which songs you can already play, and which chord to learn next to unlock more.</p>
+        <p className="cs-role"><b>My role:</b> product owner from idea to launch – discovery, scope, priorities, UX, testing and data. Built with Claude Code as my engineer.</p>
         <div className="cs-actions">
           <button className="primary demo-btn" onClick={onDemo}>Try the demo</button>
           <span className="muted small">No sign-up · 31 sample songs</span>
@@ -95,10 +89,10 @@ export default function CaseStudy({ onDemo }) {
       </header>
 
       <section className="cs-numbers">
-        <div className="stat"><span className="stat-num">1,217</span><span className="stat-label">songs in my playlist</span></div>
-        <div className="stat"><span className="stat-num">94%</span><span className="stat-label">matched with chords</span></div>
+        <div className="stat"><span className="stat-num">94%</span><span className="stat-label">of my 1,217-song playlist matched with chords</span></div>
+        <div className="stat"><span className="stat-num">~6,000</span><span className="stat-label">popular songs pre-searched for new users</span></div>
         <div className="stat"><span className="stat-num">14</span><span className="stat-label">days from idea to live web app</span></div>
-        <div className="stat"><span className="stat-num">150+</span><span className="stat-label">product decisions logged</span></div>
+        <div className="stat"><span className="stat-num">160+</span><span className="stat-label">product decisions logged</span></div>
       </section>
 
       <section className="cs-section">
@@ -135,14 +129,14 @@ export default function CaseStudy({ onDemo }) {
 
       <section className="cs-section">
         <h2>How I worked</h2>
-        <p>Small versions, each with one success goal I tested on my own phone before moving on.</p>
+        <p>Small releases, each with one clear success goal. I tested every goal on a real phone before moving on.</p>
         <ol className="cs-versions">
           {VERSIONS.map((x) => (
             <li key={x.v}>
               <span className="cs-v">{x.v}</span>
               <span className="card-col">
                 <b>{x.what}</b>
-                <span className="muted small">Goal: {x.goal} {x.ok && '· passed'}</span>
+                <span className="muted small">Goal: {x.goal} · {x.ok ? '✓ met' : 'in progress'}</span>
               </span>
             </li>
           ))}
@@ -159,6 +153,16 @@ export default function CaseStudy({ onDemo }) {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="cs-section">
+        <h2>Results & what I learned</h2>
+        <ul className="cs-list">
+          <li><b>From one user to many:</b> it started as my own tool. Now friends use it too, each with their own playlist.</li>
+          <li><b>Data beats guessing:</b> tracking found vs. not-found songs showed that English songs were the biggest gap (about 1 in 3 found). That set the next priority: a second, legal chord source.</li>
+          <li><b>Small, testable steps:</b> one goal per release kept the scope tight and made it clear when something was done.</li>
+          <li><b>Working with AI:</b> clear problem statements, acceptance criteria and a decision log made an AI engineer fast and reliable.</li>
+        </ul>
       </section>
 
       <section className="cs-section">

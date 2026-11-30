@@ -142,3 +142,9 @@
 - `03-mvp-scope.md` – v0.1 scope
 - `04-screens.md` – screen sketches (7 screens)
 - `05-to-check.md` – links Sheer should check / fix
+
+## 2026-12-01 – evening
+- Site test: 7/20 (Chords-and-tabs 6, Chordie 1). `tools/find_more.py` running at night (3,174 songs, ~10 s/request, log `data/imports/find-more.log`). Then `tools/night_lists4.sh` runs lists 4 by itself (Tab4u, then the 2 sites; log `data/imports/night-lists4.log`).
+- Lists 4: English 551 (`popular-all-4.csv`), Hebrew 2,006 from Wikipedia yearly charts (`popular-hebrew-4.csv`).
+- #171–#176 built and pushed on design-2 (3-day songs, day-count setting, app pop-ups, online search + 2 sites, sample offer <50, Profile chip fix). NOT published yet.
+- Resume: check the 2 logs; Sheer publishes; then "Upload data to cloud".

@@ -151,7 +151,9 @@
 
 ## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
 #167–#176 are LIVE (published 1 Dec night).
-1. Check the night logs: `data/imports/find-more.log` (2 sites, lists 1–3) and `data/imports/night-lists4.log` (lists 4: Tab4u, then the 2 sites). Report found counts + songs status.
+1. Check the night logs: `data/imports/find-more.log` (run 1: 2 sites, lists 1–3, ~1 day) and `data/imports/night-lists4.log` (run 2, same time: lists 4 → own file data/shared-chords-4.json, merged by tools/merge_chords.py when both end). Report found counts + songs status.
+   Employer wants the REAL app (not the demo) → upload data to cloud BEFORE he signs up.
+   Tests 1 Dec: top-20 English 19/20 with chords; Hebrew classics 3/7 (rest in list 4). Real sign-up not tested (needs email code).
 2. Upload data to cloud (localhost → Profile → Developer) so the new chords reach everyone (can repeat when the searches end).
 3. Sheer: Supabase → Authentication → Rate Limits → emails per hour 30 → 100.
 4. Sheer: test on their phone – sign up with a 2nd email, import a playlist, one practice step.

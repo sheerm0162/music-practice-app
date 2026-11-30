@@ -28,6 +28,9 @@ def flag(name, default):
     return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 LIMIT = flag("--limit", 0)
 PAUSE = flag("--pause", PAUSE)
+# Separate files for a 2nd run at the same time (#170): --out data/x.json --work tools/x.work.json
+OUT = ROOT / flag("--out", "") if "--out" in sys.argv else OUT
+WORK = ROOT / flag("--work", "") if "--work" in sys.argv else WORK
 for m in (find_links, fetch_chords):
     m.HEADERS = {"User-Agent": "GuitarPracticeTool/0.6 (personal learning project)"}
 

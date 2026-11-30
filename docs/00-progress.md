@@ -148,3 +148,15 @@
 - Lists 4: English 551 (`popular-all-4.csv`), Hebrew 2,006 from Wikipedia yearly charts (`popular-hebrew-4.csv`).
 - #171–#176 built and pushed on design-2 (3-day songs, day-count setting, app pop-ups, online search + 2 sites, sample offer <50, Profile chip fix). NOT published yet.
 - Resume: check the 2 logs; Sheer publishes; then "Upload data to cloud".
+
+## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
+#167–#176 are LIVE (published 1 Dec night).
+1. Check the night logs: `data/imports/find-more.log` (2 sites, lists 1–3) and `data/imports/night-lists4.log` (lists 4: Tab4u, then the 2 sites). Report found counts + songs status.
+2. Upload data to cloud (localhost → Profile → Developer) so the new chords reach everyone (can repeat when the searches end).
+3. Sheer: Supabase → Authentication → Rate Limits → emails per hour 30 → 100.
+4. Sheer: test on their phone – sign up with a 2nd email, import a playlist, one practice step.
+5. Sheer (optional): YouTube key (Vercel + .env.local via pbpaste), then publish.
+6. Open review item: a song page wasn't checked in the 1 Dec review – check it (phone size).
+7. Decide: remove tools/find_ug.py from the public repo? (asked, no answer yet)
+8. Case study + README: add #171–#176 (3-day songs, day-count setting, 2 more chord sites).
+9. For the employer: send /demo + /case-study.

@@ -19,6 +19,13 @@ const LEVELS = [
   { id: 'intermediate', label: 'Beginner' },
   { id: 'advanced', label: 'Not a beginner' },
 ]
+// Steps of today's practice that count the day (#172). Default: all of them.
+const DAY_COUNT = [
+  { id: 'all', label: 'All steps' },
+  { id: 1, label: '1 step' },
+  { id: 2, label: '2 steps' },
+  { id: 3, label: '3 steps' },
+]
 const GUITARS = [
   { id: 'classical', label: 'Classical' },
   { id: 'acoustic', label: 'Acoustic' },
@@ -104,7 +111,7 @@ function DevUpload() {
   )
 }
 
-export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal }) {
+export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount }) {
   const { useCapo, setUseCapo } = useCapoSetting()
   const { easy, setEasy } = useEasySetting()
 
@@ -146,6 +153,10 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
       <h3>My goal</h3>
       <p className="muted">Practice days a week</p>
       <GoalDays value={weekGoal} onChange={setWeekGoal} />
+      {setDayCount && <>
+        <p className="muted">A day counts after</p>
+        <Choice options={DAY_COUNT} value={dayCount || 'all'} onChange={(v) => setDayCount(v ?? 'all')} />
+      </>}
       </section>
 
       {onImport && (
@@ -186,7 +197,7 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
       <p className="muted small">
         Play Your List v{APP_VERSION} · Chord diagrams:{' '}
         <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
-        Chord pages: Tab4u (shown in the app) / Ultimate Guitar (links)
+        Chord pages: Tab4u (shown in the app) / Chordie, Chords-and-tabs, Ultimate Guitar (links)
       </p>
     </div>
   )

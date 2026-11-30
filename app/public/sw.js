@@ -3,7 +3,7 @@
 // - App files (/assets/… have a unique name per version) and fonts: the saved copy first.
 // - Other own files (pictures, icons – same name when they change): internet first, saved copy offline.
 // - Supabase (login, my data) is NEVER saved here – the app handles that itself.
-const CACHE = 'guitar-v3' // v2: also saves the app's code files at install (#51); v3: clears old case-study pictures (#166)
+const CACHE = 'guitar-v4' // v2: also saves the app's code files at install (#51); v3: clears old case-study pictures (#166); v4: + the main app file (#167)
 const START = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png', '/favicon.svg']
 
 // Install: save the start files AND the app's code (JS/CSS in /assets/, fonts) that the page needs.
@@ -14,6 +14,13 @@ async function saveAppFiles() {
   const html = await (await c.match('/')).text()
   const files = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) || [])]
   await c.addAll(files)
+  // The main app is a separate file (#167), named inside the first JS file – save it too, so the app opens offline
+  for (const f of files.filter((f) => f.endsWith('.js'))) {
+    const code = await (await c.match(f)).text()
+    // Vite names it relative to the JS file: import(`./MainApp-abc123.js`) → /assets/MainApp-abc123.js
+    const more = [...new Set([...code.matchAll(/\.\/([\w-]+\.(?:js|css))/g)].map((m) => '/assets/' + m[1]))].filter((m) => !files.includes(m))
+    await c.addAll(more)
+  }
   // Google Fonts stylesheet (another site → saved as-is, "opaque")
   for (const url of html.match(/https:\/\/fonts\.googleapis\.com\/css2[^"']+/g) || []) {
     const href = url.replace(/&amp;/g, '&')

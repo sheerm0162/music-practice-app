@@ -690,7 +690,7 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 .welcome .white-btn.welcome-add { background: var(--accent); color: #fff; }
 .sample-tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 12px; font-weight: 800; }
-.welcome .filters { flex-wrap: wrap; overflow: visible; }
+.welcome .filters, .panel .filters { flex-wrap: wrap; overflow: visible; } /* Profile: "Not a beginner" was cut off (#176) */
 
 /* Quiz score fills the screen + chords to practice (#113) */
 .score-page { min-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }

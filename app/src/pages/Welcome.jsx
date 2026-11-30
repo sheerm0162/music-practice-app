@@ -12,6 +12,7 @@ import { supabase } from '../supabase.js'
 // step = which screen (saved in the account).
 const SCREENS = 7
 const FEW = 10 // fewer songs with chords than this → offer the sample songs
+const SHORT = 50 // a short playlist → offer them too (#175)
 const SYNC_MS = 12000 // time for the 3 "how it works" cards (#136)
 const HOW = [
   { title: 'Your songs → your chords', text: 'We find the chords of the songs in your playlist and show which ones you can play now.' },
@@ -184,10 +185,10 @@ function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, 
       {!checking && !check?.failed && songs.length - withChords > 0 && (
         <p className="muted welcome-missing">{songs.length - withChords} of your songs don't have chords yet. We're looking for them now – the ones we find show up in the app by themselves. Most show up within a few hours, even if you close the app. Meanwhile, explore the app.</p>
       )}
-      {!checking && !check?.failed && withChords < FEW && (
+      {!checking && !check?.failed && (withChords < FEW || songs.length < SHORT) && (
         <section className="panel">
           <h3>Sample songs</h3>
-          <p className="muted">{withChords === 0 ? "We don't have chords for your songs yet." : 'Only a few of your songs have chords.'} Want some well-known songs to start with? You can remove them in My Profile.</p>
+          <p className="muted">{withChords === 0 ? "We don't have chords for your songs yet." : withChords < FEW ? 'Only a few of your songs have chords.' : 'Your playlist is short.'} Want some well-known songs to start with? You can remove them in My Profile.</p>
           <button className={samples ? 'link-btn' : 'white-btn welcome-add'} aria-pressed={samples} onClick={() => setSamples(!samples)}>{samples ? 'Remove the sample songs' : 'Add the sample songs'}</button>
         </section>
       )}

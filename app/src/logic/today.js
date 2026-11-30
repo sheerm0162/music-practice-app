@@ -32,9 +32,25 @@ export function weekQueue(picked, library, knownChords, marks, chord) {
   return [...[...picked].sort(byEase), ...more.slice(0, Math.max(0, MAX_WEEK_SONGS - picked.length)).sort(byEase)]
 }
 
-// Which song of the queue today: the week moves from the first (easiest) to the last.
-export function weekSongToday(queue, learn, date) {
+// A song stays in the practice until I marked it done on this many different days (#171)
+export const SONG_DAYS = 3
+
+// Days each song was done before today: last plan's counts + its songs I marked done (once a day).
+export function songDaysFrom(last, date) {
+  if (!last) return {}
+  if (last.date === date) return last.songDays || {}
+  const days = { ...(last.songDays || {}) }
+  for (const k of last.songs || []) if (last.done?.includes('song:' + k)) days[k] = (days[k] || 0) + 1
+  return days
+}
+
+// Which song of the queue today: the first one not done on 3 days yet (then the old day-by-day order).
+export function weekSongToday(queue, learn, date, songDays = null) {
   if (queue.length === 0) return null
+  if (songDays) {
+    const next = queue.find((k) => (songDays[k] || 0) < SONG_DAYS)
+    if (next) return next
+  }
   const day = learn ? Math.max(0, Math.round((Date.parse(date) - Date.parse(learn.date)) / 86400000)) % DAYS_PER_CHORD : 0
   return queue[Math.min(queue.length - 1, Math.floor((day * queue.length) / DAYS_PER_CHORD))]
 }
@@ -90,9 +106,18 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
   const weekPicked = same && !!last.weekPicked && kept.length > 0
   const weekSongs = weekPicked ? kept : []
   const songs = weekChord && choices.length ? [] : null // null = no week songs → new songs every day (as before)
-  const today = weekSongToday(weekSongs, learn, date)
+  const songDays = songDaysFrom(last, date)
+  const today = weekSongToday(weekSongs, learn, date, songDays)
   if (songs && today) songs.push(library.find((s) => songKey(s) === today))
   const daily = songs || []
+  // Yesterday's new songs stay until done on 3 days (#171) – if I can still play them and don't know them yet
+  if (!songs) {
+    for (const k of last?.songs || []) {
+      const s = library.find((x) => songKey(x) === k)
+      if (s?.chords && (songDays[k] || 0) < SONG_DAYS && stageOf(marks[k]) !== 'known' &&
+          playableSongs([s], weekChord ? [...knownChords, weekChord] : knownChords).length && daily.length < (chord ? 1 : 2)) daily.push(s)
+    }
+  }
   while (!songs && daily.length < (chord ? 1 : 2)) {
     const left = ready.filter((s) => !daily.includes(s))
     const best = Math.max(...left.map(score))
@@ -115,6 +140,7 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
     canPick: !!songs, // there are songs to choose for this week
     change: changePair(library, knownChords, weekChord),
     used,
+    songDays,
     quiz: keepQuiz || makeDaily(knownChords, date, last?.v === PLAN_VERSION ? last.quiz : null),
     picks: (keepQuiz && last.picks) || {}, // my quiz guesses: { see: ['G', 'C'], hear: [] }
     done: [],
@@ -145,7 +171,9 @@ export function planSteps(plan, library) {
   if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: "This week's goal", title: `Play a song with ${plan.weekChord}` })
   for (const key of plan.songs) {
     const s = song(key)
-    if (s) steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: plan.weekSongs?.includes(key) ? `This week's goal · song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length}` : s.chords?.includes(weekChord) ? `New song with ${weekChord}` : 'New song' })
+    if (!s) continue
+    const day = ` · day ${Math.min(SONG_DAYS, (plan.songDays?.[key] || 0) + 1)} of ${SONG_DAYS}`
+    steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: (plan.weekSongs?.includes(key) ? `This week's goal · song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length}` : s.chords?.includes(weekChord) ? `Song with ${weekChord}` : 'Song') + day })
   }
   return steps
 }

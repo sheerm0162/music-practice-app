@@ -22,6 +22,7 @@ import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
 import Welcome from './pages/Welcome.jsx'
 import MyProfile from './pages/MyProfile.jsx'
+import DialogHost, { askUser } from './components/AppDialog.jsx'
 import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { CapoContext, GuitarContext, EasyContext } from './settings.js'
@@ -82,6 +83,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [chosenChord, setChosenChord] = useState(null) // chord picked on Play by Chord
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', data.personal ? 3 : 4) // days per week
+  const [dayCount, setDayCount] = usePersistentState('dayCountSteps', 'all') // steps that count a practice day: 'all' or 1–3 (#172)
   const [plan, setPlan] = usePersistentState('todayPlan', null) // today's practice (#74)
   const [firstName, setFirstName] = usePersistentState('firstName', '') // for "Hi …!" in My Profile (#92)
   // The name comes from the welcome setup (#106). Sheer's account is older: set once from their computer.
@@ -246,7 +248,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   // I chose this week's songs (#117): today's song steps follow, what's done stays done
   function pickWeekSongs(picked) {
     const weekSongs = weekQueue(picked, library, knownChords, marks, plan.weekChord)
-    const today = weekSongToday(weekSongs, plan.learn, plan.date)
+    const today = weekSongToday(weekSongs, plan.learn, plan.date, plan.songDays || {})
     const songs = today ? [today] : []
     setPlan({ ...plan, weekSongs, weekPicked: true, songs, done: plan.done.filter((id) => id !== 'pick-song' && (!id.startsWith('song:') || songs.includes(id.slice(5)))) })
     goTo('practice')
@@ -257,11 +259,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (id === 'chord' && done.includes('chord') && !knownChords.includes(plan.chord)) setChordStage(plan.chord, 'learning')
     if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today } : null }
     setPlan({ ...plan, ...changes, done })
-    // Everything done → confetti, and today counts as a practice day.
-    if (steps.every((s) => done.includes(s.id))) {
-      confetti(180)
-      setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
-    }
+    // Everything done → confetti. Today counts as a practice day after all steps, or after the number I chose (#172).
+    const doneSteps = steps.filter((s) => done.includes(s.id)).length
+    const all = steps.every((s) => done.includes(s.id))
+    if (all) confetti(180)
+    if (all || (dayCount !== 'all' && doneSteps >= dayCount)) setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
   }
 
   async function importPlaylist(text, mode = 'replace') {
@@ -270,7 +272,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       songs = parsePlaylist(text)
       if (songs.length === 0) throw new Error('empty')
     } catch {
-      alert('This file does not look like a playlist. Use a TuneMyMusic .csv file or an Apple Music .txt export.')
+      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from TuneMyMusic, or paste your Spotify / YouTube Music playlist link.', ok: 'Got it' })
       return
     }
     const adding = mode === 'add' && !noPlaylist
@@ -279,7 +281,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       const mine = parsePlaylist(playlistText || defaultPlaylistText).map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
       const merged = mergePlaylists(mine, songs)
       if (merged.fresh.length === 0) {
-        alert(`You already have all ${inFile} songs in this file.`)
+        await askUser({ title: 'Nothing new', text: `You already have all ${inFile} songs in this file.`, ok: 'Got it' })
         return
       }
       songs = merged.songs
@@ -290,14 +292,14 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       try {
         info = await lookupSongs(songs)
       } catch {
-        alert("Couldn't check the chords – check your internet connection and try again.")
+        await askUser({ title: "Couldn't check the chords", text: 'Check your internet connection and try again.', ok: 'Got it' })
         return
       }
     }
     const ready = buildLibrary(songs, info.chordData, info.songLinks, info.aliases).filter((s) => s.chords).length
     if (adding) {
       const now = ownLibrary.length
-      if (!confirm(`Found ${inFile} songs, ${songs.length - now} are new.\nAdd them? You'll have ${songs.length} songs, ${ready} with chords.`)) return
+      if (!(await askUser({ title: `${songs.length - now} new songs`, text: `Found ${inFile} songs in the file. Add the new ones?\nYou'll have ${songs.length} songs, ${ready} with chords.`, ok: 'Add them', cancel: 'Cancel' }))) return
       setPlaylistText(toCsv(songs))
       setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
       return
@@ -308,10 +310,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     const old = ownLibrary.map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
     const { renames, gone } = planRenames(saved, old, songs)
     const list = Object.entries(renames)
-    let more = ''
-    if (list.length) more += `\n\n${list.length} of your marked songs have a new name – their marks will move:\n` + list.slice(0, 8).map(([f, t]) => `• ${f.replace('|', ' – ')} → ${t.replace('|', ' – ')}`).join('\n') + (list.length > 8 ? '\n…' : '')
-    if (gone.length) more += `\n\n${gone.length} marked songs aren't in this file (their marks are kept).`
-    if (!confirm(`Found ${songs.length} songs, ${ready} with chords.\n${question}${more}`)) return
+    const notes = []
+    if (list.length) notes.push(`${list.length} of your marked songs have a new name – their marks will move with them.`)
+    if (gone.length) notes.push(`${gone.length} marked songs aren't in this file – their marks are kept.`)
+    if (!(await askUser({ title: `Found ${songs.length} songs`, text: `${ready} of them have chords.\n${question}`, list: notes,
+      ok: noPlaylist ? 'Add them' : 'Replace', cancel: 'Cancel' }))) return
     if (list.length) {
       setMarks(applyRenames(marks, renames))
       setSheets(applyRenames(sheets, renames))
@@ -380,7 +383,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} />
+      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} />
     }
 
     if (page === 'chords') {
@@ -531,6 +534,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         </div>
       )}
       <TabBar tab={tab} goTo={goTo} />
+      <DialogHost />
     </div>
   )
 }

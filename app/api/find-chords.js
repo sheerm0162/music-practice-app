@@ -1,5 +1,5 @@
 // Online search for songs without chords (#137) – a Vercel function, runs on Vercel's server (free plan).
-// Takes songs from the "to search" list (song_requests, filled by the app), searches Tab4u (chord NAMES only, no lyrics),
+// Takes songs from the "to search" list (song_requests, filled by the app), searches Tab4u (+ Chordie / Chords-and-tabs for English, #174) (chord NAMES only, no lyrics),
 // and saves what it finds in the shared chord list (song_chords). The app then shows them by itself.
 //
 // Who can start it:
@@ -9,10 +9,11 @@
 //   SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API keys → secret key) · CRON_SECRET (any long random text)
 import { createClient } from '@supabase/supabase-js'
 import { findSong } from './_tab4u.js'
+import { findMore } from './_more.js'
 import { saveKeys, soundKeyToSave } from '../src/logic/match.js'
 
 const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
-const PER_CALL = { app: 6, cron: 45 } // songs per call (~4 s a song)
+const PER_CALL = { app: 6, cron: 35 } // songs per call (~4 s a song, ~15 s for an English song on the 2 other sites)
 const TIME_LIMIT = { app: 45000, cron: 240000 } // ms – stop early, Vercel allows 300 s
 
 // One song at a time: names with ( ) , " broke the ".in(…)" list filter, so the songs were never marked
@@ -52,7 +53,8 @@ export default async function handler(req, res) {
   for (const song of todo) {
     if (Date.now() - start > TIME_LIMIT[who]) break
     try {
-      const hit = await findSong(song.title, song.artist)
+      // Tab4u first; English songs it doesn't have → Chordie / Chords-and-tabs (#174)
+      const hit = (await findSong(song.title, song.artist)) || (await findMore(song.title, song.artist))
       tried++
       if (!hit) continue
       const { link, ...chords } = hit

@@ -5,7 +5,7 @@ import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti, buzz, toast } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
-import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
+import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache, searchedKeys, rememberSearched, onScreen } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary, songKey } from './logic/songs.js'
 import NextStep from './components/NextStep.jsx'
 import { PointsToast, LevelUp } from './components/Points.jsx'
@@ -135,39 +135,63 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [finding, setFinding] = useState(null) // { found } while it runs · { error } when it couldn't search
   const [findNote, setFindNote] = useState(0) // pop-up: "N songs – this takes a few minutes" (Sheer, #139)
   const searching = useRef(false)
+  const lastRows = useRef(null) // (#207) the last lookup – to go on searching when the app comes back
+  // (#207) One failed call no longer stops the search: the phone pauses the app (switching apps, locking) and the call
+  // in the air fails. Now: wait until the app is back on screen, get a fresh login, try again (3 times) – only then a message.
+  // Songs the server already searched are remembered on this device, so opening the app again doesn't show
+  // "searching" for songs that were searched before and not found.
   async function findMissing(text, rows) {
     if (searching.current || !import.meta.env.PROD) return // localhost: Profile → "Find chords for new songs"
+    lastRows.current = { text, rows }
     // Only MY songs without chords (#180) – the same names the search list got (requestMissing). Stops when they're done.
-    let mine = missingKeys(parsePlaylist(text), rows)
+    const searched = searchedKeys()
+    let mine = missingKeys(parsePlaylist(text), rows).filter((k) => !searched.has(k))
     if (!mine.length) return
     searching.current = true
     let total = 0
     const all = mine.length
     const start = Date.now()
     setFinding({ found: 0, total: all, left: all, start }) // (#200) total / left / start → the progress bar + time left
-    for (let call = 0; call < 80 && mine.length; call++) {
-      const token = (await supabase.auth.getSession()).data.session?.access_token
-      if (!token) break
-      const r = await fetch('/api/find-chords', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: mine.slice(0, 40) }) }).then((x) => x.json()).catch(() => null)
-      if (!r || (r.error && !r.tried)) { // not set up / site not answering → the daily run tries again
-        console.warn('find-chords stopped', r)
-        setFinding({ error: true })
-        await new Promise((ok) => setTimeout(ok, 6000))
-        break
+    let fails = 0
+    for (let call = 0; call < 200 && mine.length; call++) {
+      await onScreen() // the phone paused the app → wait until it's back
+      const session = (await supabase.auth.getSession()).data.session
+      if (!session) break
+      const r = await fetch('/api/find-chords', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: mine.slice(0, 40) }) })
+        .then((x) => x.json().catch(() => ({ error: 'HTTP ' + x.status }))).catch((e) => ({ error: 'network: ' + (e?.message || e) }))
+      if (r.error && !r.tried) {
+        console.warn('find-chords failed', r.error, document.hidden ? '(app was hidden)' : '')
+        if (document.hidden) continue // failed because the app was paused → not a real failure
+        if (++fails >= 3) { // 3 real failures in a row → tell the user; the next open / the timer goes on
+          setFinding({ error: true })
+          await new Promise((ok) => setTimeout(ok, 6000))
+          break
+        }
+        if (/log in/i.test(r.error)) await supabase.auth.refreshSession().catch(() => null)
+        await new Promise((ok) => setTimeout(ok, fails * 4000))
+        continue
       }
+      fails = 0
       total += r.found
       const done = new Set(r.done || [])
+      rememberSearched(done)
       mine = mine.filter((k) => !done.has(k))
       setFinding({ found: total, total: all, left: mine.length, start })
       if (r.found) {
         const d = await lookupSongs(parsePlaylist(text)).catch(() => null)
-        if (d) { setFound(d); saveLookup(d.rows) }
+        if (d) { setFound(d); saveLookup(d.rows); lastRows.current = { text, rows: d.rows } }
       }
       if (!done.size) break // nothing moved (e.g. an old server) → the timer goes on
     }
     setFinding(null)
     searching.current = false
   }
+  // (#207) Back to the app with songs still waiting → go on searching
+  useEffect(() => {
+    const back = () => { if (!document.hidden && lastRows.current && !searching.current) findMissing(lastRows.current.text, lastRows.current.rows) }
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [tryNo, setTryNo] = useState(0)
   useEffect(() => {
     if (!data.personal || !playlistText) return
@@ -620,7 +644,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   })()
 
   return (
-    <div className={nextBar ? 'with-tabs has-next' : 'with-tabs'}>
+    <div className={'with-tabs' + (nextBar ? ' has-next' : '') + ((check || finding) && !inSetup ? ' has-pill' : '')}>
       {demo && (
         <div className="demo-banner">
           <span>Demo · sample songs</span>

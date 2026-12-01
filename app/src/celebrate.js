@@ -6,18 +6,16 @@ const COLORS = ['#7b4ae2', '#f06a9a', '#ff8a3d', '#ffc23d', '#22b8b0', '#5b7cf0'
 // Android: navigator.vibrate. iPhone Safari has no vibrate() – but on iOS 18+ tapping a "switch" checkbox gives
 // a light tap, so we tap a hidden one (taps only, no patterns). Older iPhones / computers: nothing happens.
 const BUZZ = { step: 30, right: 40, wrong: [60, 60, 60], day: [80, 60, 80, 60, 160] }
-const TAPS = { step: 1, right: 1, wrong: 2, day: 3 }
 export function buzz(kind) {
   try {
-    if (navigator.vibrate) return void navigator.vibrate(BUZZ[kind])
-    if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return
-    iosTap() // the 1st tap right away, inside the user's tap – iOS ignores it from a timer (Sheer's phone test)
-    for (let i = 1; i < TAPS[kind]; i++) setTimeout(iosTap, i * 130)
+    // (#206) Android only. The iPhone switch trick (iosTap) gave no tap on Sheer's iPhone and took over the
+    // quiz chord sound – so it's off. Kept below in case Safari gets a real vibration later.
+    if (navigator.vibrate) navigator.vibrate(BUZZ[kind])
   } catch {
     // vibration is a bonus – never break the app for it
   }
 }
-function iosTap() {
+export function iosTap() { // not used (#206)
   const label = document.createElement('label')
   label.ariaHidden = 'true'
   // (#203) in the page but out of sight (not display:none / not in <head>) – some iPhones skip the tap of a hidden switch

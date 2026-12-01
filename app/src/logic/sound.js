@@ -45,18 +45,21 @@ export function audio() {
   const Ctx = window.AudioContext || window.webkitAudioContext
   if (!Ctx) return null
   if (navigator.audioSession) navigator.audioSession.type = 'playback' // iPhone: also in silent mode (newer iOS)
+  // (#207) iPhone: after the app was paused, a call or another app's sound, the engine can be "interrupted" (or closed)
+  // and resume() does nothing – every tap was silent. Then we start a new one, inside this tap.
+  if (ctx && (ctx.state === 'interrupted' || ctx.state === 'closed')) { try { ctx.close() } catch { /* already closed */ } ctx = null; playing = null }
   ctx ||= new Ctx()
-  if (ctx.state !== 'running') ctx.resume()
+  if (ctx.state !== 'running') ctx.resume().catch(() => {})
   return ctx
 }
+// (#207) Back to the app with a sleeping engine → drop it; the next tap makes a fresh one
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.close() } catch { /* fine */ } ctx = null; playing = null }
+})
 let playing = null // a new chord stops the old one
 
 export function playShape(shape, gap = 0.035) {
-  const Ctx = window.AudioContext || window.webkitAudioContext
-  if (!Ctx) return 0
-  if (navigator.audioSession) navigator.audioSession.type = 'playback' // iPhone: also in silent mode (newer iOS)
-  ctx ||= new Ctx()
-  if (ctx.state !== 'running') ctx.resume() // no waiting: phones want the sound to start inside the tap
+  if (!audio()) return 0 // no waiting: phones want the sound to start inside the tap
   stopSound()
   const out = ctx.createGain()
   out.gain.value = 0.35

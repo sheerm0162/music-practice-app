@@ -175,6 +175,25 @@ export function missingKeys(songs, rows) {
   return noChords(songs, rows).map((s) => [...s.title].slice(0, 200).join('') + '|' + [...s.artist].slice(0, 200).join(''))
 }
 
+// (#207) Songs the online search already finished (found or not) – remembered on this device so the app doesn't
+// search them again on every open. Found ones come back with chords from the shared list anyway.
+const SEARCHED = 'searchedKeys'
+export function searchedKeys() {
+  try { return new Set(JSON.parse(localStorage.getItem(SEARCHED) || '[]')) } catch { return new Set() }
+}
+export function rememberSearched(keys) {
+  if (!keys.size) return
+  try { localStorage.setItem(SEARCHED, JSON.stringify([...new Set([...searchedKeys(), ...keys])].slice(-5000))) } catch { /* full – fine */ }
+}
+// (#207) Resolves when the app is on screen (right away if it is)
+export function onScreen() {
+  if (!document.hidden) return Promise.resolve()
+  return new Promise((ok) => {
+    const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); ok() } }
+    document.addEventListener('visibilitychange', go)
+  })
+}
+
 export async function requestMissing(songs, rows) {
   const missing = noChords(songs, rows).map(({ title, artist, isrc }) => ({ title, artist, isrc: isrc || null }))
   if (!missing.length) return 0

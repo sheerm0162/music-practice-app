@@ -158,6 +158,7 @@
 - Sheer feedback 14:55: Tab4u song page on phone = fine (checked). To-do Sheer: check quiz/metronome sound on iPhone with the silent switch ON. Ideas asked: YouTube artist search instead of guessing; vibrations for some actions.
 - Afternoon 1 Dec: Sheer uploaded data (15,684 shared songs) + published #182; Supabase emails 30 → 100 ✓; YOUTUBE_API_KEY added to Vercel (Secret, Production) + app/.env.local (checked: Google accepts it) ✓.
 - PUBLISHED 1 Dec ~15:35 (verified live: slide 3 text, back-from-demo, YouTube API answers 'Log in first' = key set): #183 YouTube 'A - B' artist order, #184 vibrations, #185 online search = night checks (other names + artist pages for English-letter Hebrew titles, api/_artist-names.js from tools/artist_names.py – rerun after night runs), #186 intro slide 3 + back from demo to the last slide, #187 Add to Home Screen asked inside the app after the first step / 3 min.
+- 16:18 run 3 done: 1,084 top guitar songs with chords, merged → library 5,653 (was 4,569). Run 4 (artist pages) started 16:18. → Upload data to cloud again (Sheer).
 - Next: step 5 phone test from /join (YouTube Music link, vibration, Save-it-like-an-app page after the first step) → step 6 employer link + case study (Wed) → step 7 invite 3–5 friends → step 8 decide tools/find_ug.py. Run 3 ends ~16:20 → upload data again; run 4 tonight → spot-check + rerun tools/artist_names.py.
 - Status page (Gmail account): https://claude.ai/artifact/NWz3ujZKhCwDBNuoKeSP2S (map sketches + open list).
 

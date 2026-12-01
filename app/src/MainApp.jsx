@@ -6,7 +6,8 @@ import { quizState } from './logic/quiz.js'
 import { confetti, buzz, toast } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
-import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
+import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary, songKey } from './logic/songs.js'
+import NextStep from './components/NextStep.jsx'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState } from './storage.js'
 import { demoData } from './demo.js'
@@ -398,6 +399,25 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const parent = { song: backTo, byChord: 'practice', rhythm: 'practice', weekSongs: 'practice', progress: 'home', quiz: quizFrom }
   const tab = (parent[page] || page) === 'byChord' ? 'practice' : parent[page] || page
 
+  // (#198) Is this page one of today's steps? Then a bar offers the next step (components/NextStep.jsx).
+  const steps = todayPlan && !inSetup ? planSteps(todayPlan, library) : []
+  const stepHere = steps.find((s) =>
+    (page === 'quiz' && s.id === 'quiz-' + dailyQuiz) ||
+    (page === 'rhythm' && s.kind === 'changes' && !!rhythmTab.pair) ||
+    (page === 'byChord' && s.kind === 'chord' && s.title === chosenChord) ||
+    (page === 'song' && s.kind === 'song' && openSong && songKey(s.song) === songKey(openSong)))
+  function openStep(s) {
+    if (s.kind === 'pick') goTo('weekSongs')
+    else if (s.kind === 'changes') goTo('rhythm', { tab: 'changes', pair: s.pair })
+    else if (s.kind === 'chord') goTo('byChord', s.title)
+    else if (s.kind === 'quiz') goTo('quiz', s.mode)
+    else { showSong({ ...s.song, play: true }, 'practice'); window.scrollTo(0, 0) }
+  }
+  const nextBar = stepHere && (
+    <NextStep step={stepHere} steps={steps} done={todayPlan.done} onOpen={openStep}
+      onMarkDone={() => toggleStep(stepHere.id, steps)} onAllDone={() => goTo('practice')} />
+  )
+
   const screen = (() => {
     if (page === 'home') {
       return (
@@ -550,7 +570,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   })()
 
   return (
-    <div className="with-tabs">
+    <div className={nextBar ? 'with-tabs has-next' : 'with-tabs'}>
       {demo && (
         <div className="demo-banner">
           <span>Demo · sample songs</span>
@@ -558,6 +578,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         </div>
       )}
       {screen}
+      {nextBar}
       {check && (
         <div className="check-pill" role="status">{check.failed ? "Couldn't check the chords" : check.percent < 100 ? `Checking songs ${check.percent}%` : `${check.ready} songs with chords`}</div>
       )}

@@ -46,7 +46,7 @@ function DailyQuiz({ mode, plan, onPick, goBack, goTo }) {
 
       <Question key={over ? count - 1 : count} q={question} mode={mode} picks={over ? [last] : []} over={over} onPick={pick}>
         {!solved && <button className="primary" onClick={() => setAgain(true)}>Second chance</button>}
-        {solved && otherLeft && <button className="primary" onClick={() => goTo('quiz', other)}>{other === 'hear' ? 'Listen quiz' : 'See quiz'}</button>}
+        {/* solved → the "Next" bar above the tabs opens the next step of today (#198, MainApp) */}
       </Question>
 
       {solved && !otherLeft && (

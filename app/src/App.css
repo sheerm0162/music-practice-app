@@ -972,3 +972,12 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .a2h-icon { display: inline-block; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 3px; font-size: 0.8em; }
 .a2h .link-btn { align-self: center; }
 
+/* Library suggestions (#196) */
+.suggest { display: flex; flex-direction: column; gap: 10px; }
+.suggest-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.suggest-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card); }
+.suggest-name { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; } /* Hebrew names too – one straight left edge */
+.suggest-name b, .suggest-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-need { color: var(--accent); font-weight: 700; }
+.suggest-list .primary, .suggest-list .link-btn { flex: none; align-self: center; }
+.more-songs { display: flex; flex-direction: column; gap: 10px; }

@@ -241,3 +241,31 @@ export async function uploadData() {
   }
   return { files: rows.length, songs: shared.length + more.length }
 }
+
+// Songs from the shared library I can play now, or with 1 more chord (#196, supabase/07-suggest-songs.sql).
+// The server sends up to 40 (my artists first); here: same rules as the app (missingChords), no songs I already have.
+export async function suggestSongs({ knownChords, library, missingChords }) {
+  const maxMissing = knownChords.length >= 3 ? 1 : 3
+  const mine = new Set(library.map((s) => (s.title + '|' + s.artist).toLowerCase()))
+  const myLinks = new Set(library.map((s) => s.url || s.link?.url).filter(Boolean))
+  const artists = [...new Set(library.map((s) => s.artist.toLowerCase()))].slice(0, 500)
+  const { data, error } = await supabase.rpc('suggest_songs', { known: knownChords.slice(0, 200), artists, max_missing: maxMissing })
+  if (error) throw error
+  const seen = new Set()
+  const out = []
+  for (const row of data || []) {
+    const cut = row.key.lastIndexOf('|')
+    const song = { ...row.content, title: row.key.slice(0, cut), artist: row.key.slice(cut + 1) }
+    const id = (song.title + '|' + song.artist).toLowerCase()
+    const link = song.url || song.link?.url
+    if (mine.has(id) || seen.has(id) || (link && (myLinks.has(link) || seen.has(link)))) continue
+    seen.add(id)
+    if (link) seen.add(link)
+    const missing = missingChords(song, knownChords)
+    if (!missing || missing.length > maxMissing) continue
+    out.push({ ...song, missing, mineArtist: artists.includes(song.artist.toLowerCase()) })
+  }
+  const EASY = ['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm'] // the same order as the SQL: easy chords to learn first
+  const hard = (s) => s.missing.filter((c) => !EASY.includes(c)).length
+  return out.sort((a, b) => hard(a) - hard(b) || b.mineArtist - a.mineArtist || a.missing.length - b.missing.length)
+}

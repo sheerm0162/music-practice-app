@@ -3,7 +3,7 @@
 import { makePlan, planFits, planSteps, weekQueue, weekSongToday } from './logic/today.js'
 import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
-import { confetti, buzz } from './celebrate.js'
+import { confetti, buzz, toast } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
@@ -352,6 +352,15 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
   }
 
+  // Add one library song to my playlist (#196): its chords are already in the shared list, so a quiet check shows them
+  function addSong(song) {
+    const mine = parsePlaylist(playlistText || defaultPlaylistText)
+    if (mine.some((s) => s.title === song.title && s.artist === song.artist)) return
+    firstCheck.current = true // quiet: no "Checking songs" pill, no "Finding your chords" pop-up
+    setPlaylistText(toCsv([...mine, { title: song.title, artist: song.artist }]))
+    toast(`Added ${song.title}`)
+  }
+
   const goHome = () => setPage('home')
 
   // New user → the welcome setup, without the tabs (#106)
@@ -434,6 +443,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         <MyPlaylist
           searching={!!finding && !finding.error}
           addSamples={!samples && data.personal && !noPlaylist ? () => setSamples(true) : null}
+          onAddSong={data.personal && !noPlaylist && !data.preview ? addSong : null}
           key={playlistFilter}
           startFilter={playlistFilter}
           goTo={goTo}

@@ -7,6 +7,7 @@ import Hero from '../components/Hero.jsx'
 import { Record } from '../components/Art.jsx'
 import MusicMap from '../components/MusicMap.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
+import LibrarySuggestions from '../components/LibrarySuggestions.jsx'
 
 // More filters (all songs / can play / not yet / no chords = the colored numbers on top, #84).
 const FILTERS = [
@@ -17,10 +18,11 @@ const FILTERS = [
   { id: 'known', label: 'Learned' },
 ]
 
-export default function MyPlaylist({ addSamples = null, searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
+export default function MyPlaylist({ onAddSong = null, addSamples = null, searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
   const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
   const [view, setView] = useState('list') // 'list' or 'map' (#116)
+  const [more, setMore] = useState(false) // library suggestions open (#196)
   const { useCapo } = useCapoSetting()
   const { easy, setEasy } = useEasySetting()
 
@@ -92,14 +94,24 @@ export default function MyPlaylist({ addSamples = null, searching = false, start
         return (
           <section className="panel play-first">
             <h3>Learn {list} to play your {one && pick.songs.length > 1 ? 'first songs' : 'first song'}</h3>
-            <p className="muted">{one ? unlockText(pick) : `${first.song.title} – ${first.song.artist}`}.{addSamples && ' Or add some easy, well-known songs.'}</p>
+            <p className="muted">{one ? unlockText(pick) : `${first.song.title} – ${first.song.artist}`}.{onAddSong && ' Or add songs from our library that you can play soon.'}</p>
             <div className="row">
               <button className="primary" onClick={() => goTo('byChord', need[0])}>{one ? `Learn ${need[0]}` : `Start with ${need[0]}`}</button>
-              {addSamples && <button className="link-btn" onClick={addSamples}>Add easy songs</button>}
+              {onAddSong ? !more && <button className="link-btn" onClick={() => setMore(true)}>Songs you can play soon</button>
+                : addSamples && <button className="link-btn" onClick={addSamples}>Add easy songs</button>}
             </div>
+            {more && onAddSong && <LibrarySuggestions knownChords={knownChords} library={library} onAdd={onAddSong} />}
           </section>
         )
       })()}
+
+      {/* (#196) More songs from the library – for everyone who can already play something */}
+      {can > 0 && onAddSong && (
+        <section className="panel more-songs">
+          {more ? <><h3>Songs you can play</h3><LibrarySuggestions knownChords={knownChords} library={library} onAdd={onAddSong} /></>
+            : <button className="link-btn" onClick={() => setMore(true)}>＋ Find more songs you can play</button>}
+        </section>
+      )}
 
       <div className="view-switch" role="group" aria-label="View">
         <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>

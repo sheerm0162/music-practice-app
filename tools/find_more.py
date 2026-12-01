@@ -16,6 +16,7 @@ Songs already tried are skipped (tools/find-more.work.json) → safe to stop and
 import html
 import json
 import re
+import unicodedata
 import subprocess
 import sys
 import time
@@ -102,6 +103,8 @@ def chordie(title, artist):
 
 
 def slug(s):
+    # (#209) accents → plain letters first: "Beyoncé" was "beyonc", so beyonce-halo never matched
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 

@@ -25,7 +25,7 @@ This is a learning project in **product building**: I built it step by step with
 
 | Document | What you'll find |
 |---|---|
-| **[Decisions log](docs/01-decisions.md)** | 160+ product & technical decisions, each with the date and *why* – the best single view of how the product evolved |
+| **[Decisions log](docs/01-decisions.md)** | 175+ product & technical decisions, each with the date and *why* – the best single view of how the product evolved |
 | [Project brief](docs/00-project-brief.md) | The original idea, differentiator and 3-phase roadmap |
 | [Problem & user](docs/02-problem-and-user.md) · [MVP scope](docs/03-mvp-scope.md) | Who it's for and what v0.1 had to prove |
 | [Progress](docs/00-progress.md) | The running "where we stopped" log, phase by phase |
@@ -38,8 +38,11 @@ A few entries from the [decisions log](docs/01-decisions.md) that show the trade
 - **#135 – "Next chord to learn" weighs difficulty.** Ranked by songs unlocked × how easy the chord is, so beginners get A or E before F.
 - **#133 – Easiest first.** The playlist is sorted by how far each song is from playable.
 - **#137, #144 – A 24/7 chord search on a free server**, and the bug found in production logs (song names with brackets made it search the same 6 songs in a loop).
-- **#141 – Checking the rules before building.** Every candidate chord site was checked for frame blocking, terms and robots.txt; none allowed it, so the feature wasn't built.
+- **#141 – Checking the rules before building.** Every candidate chord site was checked for frame blocking, terms and robots.txt; none allowed showing its pages inside the app, so the feature wasn't built.
+- **#168, #169, #174 – Measure the gap, then pick the source.** The main chord site had only 36% of top English songs. The biggest alternative answered with a bot check, so it was dropped; two sites that allow programs were added. English songs with chords: 563 → 1,098.
+- **#171, #172 – Make the habit achievable.** A song stays in the daily practice until it's done on 3 different days, and users choose how many steps count the day.
 - **#146 – Solving cold start.** Pre-loading chords for Israel's ~6,000 most-streamed songs, so new users get value on day one.
+- **#178 – Look past your own data source.** The library came from streaming charts; comparing it with a chord site's most-viewed songs found ~1,000 Hebrew guitar classics that were missing.
 - **#155 – Hebrew songs in English letters.** A "sound key" (consonants only) makes "Malkat Hador – Omer Adam" find מלכת הדור; keys that fit two different songs are dropped.
 - **#147, #149 – Official APIs only.** YouTube playlists through the official API; Spotify and Apple through a guided export, not scraping.
 
@@ -63,6 +66,7 @@ Small versions, each with one success goal tested on my own phone:
 | v0.7 | Daily 5-step practice, quizzes, chord changes, strumming & picking with real sound | A full practice day in the app ✅ |
 | v0.8 | Music map, easiest-first playlist, difficulty-weighted next chord | Beginners get A or E before F ✅ |
 | v0.9 | Welcome setup, 24/7 chord search server, ~6,000-song library | Songs with chords on day one ✅ |
+| v0.10 | 3-day songs, day-count setting, 2 more chord sources, most-played guitar songs (~9,600-song library) | English songs with chords 563 → 1,098 ✅ |
 | v1.0 | Open sign-up with an Add-to-Home-Screen step · pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
 
 ## How it works
@@ -71,7 +75,7 @@ Small versions, each with one success goal tested on my own phone:
 |---|---|
 | App | React 19 + Vite, installable on the phone's home screen |
 | Login & data | Supabase (email code login, Postgres with row-level security – users only see their own data) |
-| Server | Vercel functions (free plan): chord search for missing songs (on demand + every 30 min through a GitHub Actions timer), YouTube playlist import |
+| Server | Vercel functions (free plan): chord search for missing songs (Tab4u, then Chordie / Chords-and-tabs for English) (on demand + every 30 min through a GitHub Actions timer), YouTube playlist import |
 | Sound | Web Audio API – metronome and strumming/picking patterns with a lookahead scheduler |
 | Playlist import | YouTube Data API (official) · Spotify / Apple Music through a guided TuneMyMusic export |
 

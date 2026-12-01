@@ -159,7 +159,7 @@
 3. Sheer: Supabase → Authentication → Rate Limits → emails per hour 30 → 100.
 4. Sheer: test on their phone – sign up with a 2nd email, import a playlist, one practice step.
 5. Sheer (optional): YouTube key (Vercel + .env.local via pbpaste), then publish.
-6. Open review item: a song page wasn't checked in the 1 Dec review – check it (phone size).
+6. ✅ Song page – Sheer checked it, good.
 7. Decide: remove tools/find_ug.py from the public repo? (asked, no answer yet)
-8. Case study + README: add #171–#176 (3-day songs, day-count setting, 2 more chord sites).
+8. ✅ Case study + README updated for #168–#178 (on design-2 – live after Sheer publishes). Send the employer the /join link (intro slides → sign-up), not the home page.
 9. For the employer: send /demo + /case-study.

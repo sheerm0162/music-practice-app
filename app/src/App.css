@@ -682,6 +682,7 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .welcome-option.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--soft)); }
 .welcome-sync { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 12vh; text-align: center; }
 .welcome-sync h2, .welcome-sync p { margin: 0; }
+.welcome-sync .sync-note { max-width: 32ch; font-size: 15px; }
 .welcome-count { font-size: 18px; }
 .welcome-count b { font-size: 34px; font-weight: 900; color: var(--accent); }
 .spin { animation: spin 3s linear infinite; }

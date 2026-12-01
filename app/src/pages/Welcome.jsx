@@ -152,6 +152,10 @@ function SyncScreen({ songs, library, knownChords, check, next }) {
     <div className="welcome-sync" role="status">
       <span className="spin"><Record size={150} /></span>
       <h2>Syncing your playlist…</h2>
+      {/* (#191) Sheer's phone test: say up front that finding all the chords takes a while */}
+      {!check?.failed && songs.length > songs.filter((s) => s.chords).length && (
+        <p className="muted sync-note">Getting chords for all your songs takes a few minutes. You can start meanwhile – new songs show up by themselves.</p>
+      )}
       {check?.failed ? <p className="muted">We couldn't check the chords now. We'll try again when you're online.</p> : (
         <div className="sync-steps">
           <p className={first < 1 ? 'on' : 'done'}><b>{Math.round(withChords * first)}</b> of your {songs.length} songs have chords</p>

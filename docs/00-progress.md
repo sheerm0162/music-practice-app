@@ -181,7 +181,7 @@ Open: profile page bottom part – 3 options at claude.ai/artifact/FLYStU1B2AMuq
    Employer wants the REAL app (not the demo) → upload data to cloud BEFORE he signs up.
    Tests 1 Dec: top-20 English 19/20 with chords; Hebrew classics 3/7 (rest in list 4). Real sign-up not tested (needs email code).
 2. Upload data to cloud (localhost → Profile → Developer) so the new chords reach everyone (can repeat when the searches end).
-3. Sheer: Supabase → Authentication → Rate Limits → emails per hour 30 → 100.
+3. ✅ Supabase emails per hour 30 → 100 (done 1 Dec).
 4. Sheer: test on their phone – sign up with a 2nd email, import a playlist, one practice step.
 5. ✅ YouTube key added (checked 2 Dec 01:00).
 6. ✅ Song page – Sheer checked it, good.

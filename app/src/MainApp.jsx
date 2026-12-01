@@ -432,6 +432,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (page === 'playlist') {
       return (
         <MyPlaylist
+          searching={!!finding && !finding.error}
           key={playlistFilter}
           startFilter={playlistFilter}
           goTo={goTo}

@@ -17,7 +17,7 @@ const FILTERS = [
   { id: 'known', label: 'Learned' },
 ]
 
-export default function MyPlaylist({ startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
+export default function MyPlaylist({ searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
   const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
   const [view, setView] = useState('list') // 'list' or 'map' (#116)
@@ -41,7 +41,8 @@ export default function MyPlaylist({ startFilter = 'chords', goTo, library, know
     { id: 'all', n: library.length, label: 'songs', tone: 'total' },
     { id: 'canPlay', n: can, label: 'can play', tone: 'can' },
     { id: 'notYet', n: count.notYet, label: 'not yet', tone: 'cant' },
-    { id: 'none', n: count.none, label: 'no chords', tone: 'none' },
+    // (#193) while the online search runs, these songs aren't "no chords" yet – they're still being searched
+    { id: 'none', n: count.none, label: searching ? 'searching…' : 'no chords', tone: 'none' },
   ]
 
   const shown = library.filter((song) => {

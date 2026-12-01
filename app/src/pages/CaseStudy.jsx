@@ -22,6 +22,7 @@ const VERSIONS = [
   { v: 'Retention', what: 'Email-code login, sync between phone and computer, and a daily 5-step practice plan with streaks, quizzes and real sound', goal: 'I practice from my phone every day, without other apps', ok: true },
   { v: 'Learning path', what: 'A "next chord" ranked by songs unlocked × how easy the chord is, capo suggestions, and an easiest-first playlist', goal: 'Beginners get A or E before the hard F chord', ok: true },
   { v: 'Scale', what: 'Onboarding for new users, a background service that finds missing chords, and a shared library of Israel\'s most-streamed songs', goal: 'A new user gets playable songs on day one', ok: true },
+  { v: 'Coverage', what: 'Two more chord sources for English songs, and the most-played guitar songs added to the library', goal: 'Double the English songs with chords (563 → 1,098)', ok: true },
   { v: 'Launch', what: 'Open sign-up from the phone: YouTube Music import through the official API, a guided Spotify / Apple Music export, and an Add-to-Home-Screen step', goal: 'Friends join and start playing from their phone', ok: false },
 ]
 
@@ -37,7 +38,7 @@ const DECISIONS = [
   },
   {
     title: 'Solve the cold start',
-    text: 'New users waited minutes for chords to be found. I pre-searched Israel\'s ~6,000 most-streamed songs, so most new playlists show playable songs at once.',
+    text: 'New users waited minutes for chords to be found. I pre-searched Israel\'s most-streamed songs – and later the most-played songs on guitar (~9,600 in all), so most new playlists show playable songs at once.',
   },
   {
     title: 'Manual first, then automate',
@@ -53,7 +54,19 @@ const DECISIONS = [
   },
   {
     title: 'Check the rules before building',
-    text: 'Before adding a second chord site I checked each option for frame blocking, terms and robots.txt. None allowed it, so I didn\'t build it and improved the outside link instead.',
+    text: 'Before adding a second chord site I checked each option for frame blocking, terms and robots.txt. None allowed showing their pages inside the app, so I didn\'t build it and improved the outside link instead.',
+  },
+  {
+    title: 'Measure the gap, then pick the source',
+    text: 'Data showed the main chord site had only 36% of the top English songs. I checked which other sites allow programs to search them; the biggest one answered with a bot check, so I stopped and used two that allow it. English songs with chords went from 563 to 1,098.',
+  },
+  {
+    title: 'Make the habit achievable',
+    text: 'Learning a new song every day felt like too much. Now a song stays in the daily practice until it\'s done on 3 different days, and each user chooses how many steps count the day (all steps by default).',
+  },
+  {
+    title: 'Look past your own data source',
+    text: 'The library came from streaming charts, so it missed songs people actually play on guitar. Comparing it with the most-viewed songs on a chord site found ~1,000 Hebrew guitar classics that weren\'t in it.',
   },
   {
     title: 'Protect the data',
@@ -89,9 +102,9 @@ export default function CaseStudy({ onDemo }) {
 
       <section className="cs-numbers">
         <div className="stat"><span className="stat-num">94%</span><span className="stat-label">of my 1,217-song playlist matched with chords</span></div>
-        <div className="stat"><span className="stat-num">~6,000</span><span className="stat-label">popular songs pre-searched for new users</span></div>
+        <div className="stat"><span className="stat-num">~9,600</span><span className="stat-label">popular songs pre-searched for new users</span></div>
         <div className="stat"><span className="stat-num">14</span><span className="stat-label">days from idea to live web app</span></div>
-        <div className="stat"><span className="stat-num">160+</span><span className="stat-label">product decisions logged</span></div>
+        <div className="stat"><span className="stat-num">175+</span><span className="stat-label">product decisions logged</span></div>
       </section>
 
       <section className="cs-section">
@@ -158,7 +171,7 @@ export default function CaseStudy({ onDemo }) {
         <h2>How it works</h2>
         <ul className="cs-list">
           <li><b>Playlist in:</b> a YouTube Music link (official YouTube API) or a Spotify / Apple Music export file.</li>
-          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page and saves the chord names only – while the user explores, and every 30 minutes even when the app is closed (a free GitHub timer). Popular songs are ready ahead of time. Hebrew songs are also found by their English spelling ("Malkat Hador" = מלכת הדור) with a sound-alike key.</li>
+          <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page (Tab4u first, then Chordie and Chords-and-tabs for English songs) and saves the chord names only – while the user explores, and every 30 minutes even when the app is closed (a free GitHub timer). Popular songs are ready ahead of time. Hebrew songs are also found by their English spelling ("Malkat Hador" = מלכת הדור) with a sound-alike key.</li>
           <li><b>Sound:</b> metronome, strumming and picking patterns with the Web Audio API.</li>
           <li><b>App:</b> React + Vite, installable on the iPhone home screen (PWA), hosted on Vercel.</li>
           <li><b>Accounts:</b> Supabase – email code login, data synced between devices.</li>

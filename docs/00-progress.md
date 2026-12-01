@@ -148,3 +148,18 @@
 - Lists 4: English 551 (`popular-all-4.csv`), Hebrew 2,006 from Wikipedia yearly charts (`popular-hebrew-4.csv`).
 - #171–#176 built and pushed on design-2 (3-day songs, day-count setting, app pop-ups, online search + 2 sites, sample offer <50, Profile chip fix). NOT published yet.
 - Resume: check the 2 logs; Sheer publishes; then "Upload data to cloud".
+
+## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
+#167–#176 are LIVE (published 1 Dec night).
+0. Late night 1 Dec: songs now 4,450/8,492 with chords (Hebrew 3,352/4,884, English 1,098/3,608 – was 563). English fix found ~725 (run 1: 591 at 2,511/3,174; lists 4: 135, done). Queue after run 1: `tools/night_artists.sh` (log `data/imports/night-artists.log`) = run 3: top guitar songs missing from our lists (#178, `data/imports/top-guitar-{hebrew,english}-new.csv`: 993 Hebrew + 119 English, Tab4u, own file shared-chords-top.json) → run 4: Tab4u artist pages (#177, shared-chords-artist.json). Each merges at the end. Then update the plan page numbers (Sheer asked: final song count on the plan page) + upload data to cloud again.
+1. Check the night logs: `data/imports/find-more.log` (run 1: 2 sites, lists 1–3, ~1 day) and `data/imports/night-lists4.log` (run 2, same time: lists 4 → own file data/shared-chords-4.json, merged by tools/merge_chords.py when both end). Report found counts + songs status.
+   Employer wants the REAL app (not the demo) → upload data to cloud BEFORE he signs up.
+   Tests 1 Dec: top-20 English 19/20 with chords; Hebrew classics 3/7 (rest in list 4). Real sign-up not tested (needs email code).
+2. Upload data to cloud (localhost → Profile → Developer) so the new chords reach everyone (can repeat when the searches end).
+3. Sheer: Supabase → Authentication → Rate Limits → emails per hour 30 → 100.
+4. Sheer: test on their phone – sign up with a 2nd email, import a playlist, one practice step.
+5. Sheer (optional): YouTube key (Vercel + .env.local via pbpaste), then publish.
+6. ✅ Song page – Sheer checked it, good.
+7. Decide: remove tools/find_ug.py from the public repo? (asked, no answer yet)
+8. ✅ Case study + README updated for #168–#178 (on design-2 – live after Sheer publishes). Send the employer the /join link (intro slides → sign-up), not the home page.
+9. For the employer: send /demo + /case-study.

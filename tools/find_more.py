@@ -40,8 +40,11 @@ def flag(name, default):
 
 PAUSE = flag("--pause", 10.0)
 LIMIT = flag("--limit", 0)
-FILES = [Path(a) for a in sys.argv[1:] if a.endswith(".csv")] or LISTS
+FILES = [Path(a) for a in sys.argv[1:] if a.endswith(".csv") and not a.startswith("tools/")] or LISTS
 MIN_CHORDS = 3
+# Separate files for a 2nd run at the same time (#170): --out data/x.json --work tools/x.work.json
+OUT = ROOT / flag("--out", "") if "--out" in sys.argv else OUT
+WORK = ROOT / flag("--work", "") if "--work" in sys.argv else WORK
 
 # Rap / hip-hop artists – songs without a guitar part, not worth a request
 RAP = {"drake", "kanye west", "ye", "eminem", "travis scott", "kendrick lamar", "juice wrld", "j. cole", "tyler, the creator",

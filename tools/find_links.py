@@ -179,7 +179,10 @@ def artist_score(playlist_artist, site_artist):
             if (norm(a) and norm(a) == norm(b)) or words_match(a, b):
                 return 1.0
             # (#181) very short names in the same alphabet must match exactly: 'BTS' and 'Bush' both become 'vs'
-            if min(len(skeleton(a)), len(skeleton(b))) >= 3 or bool(re.search(r"[֐-׿]", a)) != bool(re.search(r"[֐-׿]", b)):
+            # (#182) same alphabet: the spelling must also be close (>= 0.6), or 'Claude' = 'Khaled' (both 'kld')
+            other_abc = bool(re.search(r"[֐-׿]", a)) != bool(re.search(r"[֐-׿]", b))
+            if other_abc or (min(len(skeleton(a)), len(skeleton(b))) >= 3
+                             and difflib.SequenceMatcher(None, norm(a), norm(b)).ratio() >= 0.6):
                 best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(b)).ratio())
             # (#160) a one-word stage name = the site's first name: 'Akiva' = "עקיבא תורג'מן", 'Eliad' = 'אליעד נחום'
             one, words_b = a.split(), b.split()

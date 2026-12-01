@@ -109,7 +109,9 @@ export function artistScore(mine, site) {
       if ((norm(a) && norm(a) === norm(b)) || wordsMatch(a, b)) return 1
       // (#181) very short names in the same alphabet must match exactly: 'BTS' and 'Bush' both become 'vs'
       const heb = (x) => /[\u0590-\u05FF]/.test(x)
-      if (Math.min(skeleton(a).length, skeleton(b).length) >= 3 || heb(a) !== heb(b)) best = Math.max(best, ratio(skeleton(a), skeleton(b)))
+      // (#182) same alphabet: the spelling must also be close (>= 0.6), or 'Claude' = 'Khaled' (both 'kld')
+      const ok = heb(a) !== heb(b) || (Math.min(skeleton(a).length, skeleton(b).length) >= 3 && ratio(norm(a), norm(b)) >= 0.6)
+      if (ok) best = Math.max(best, ratio(skeleton(a), skeleton(b)))
     }
   }
   return best

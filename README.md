@@ -66,7 +66,8 @@ Small versions, each with one success goal tested on my own phone:
 | v0.7 | Daily 5-step practice, quizzes, chord changes, strumming & picking with real sound | A full practice day in the app ✅ |
 | v0.8 | Music map, easiest-first playlist, difficulty-weighted next chord | Beginners get A or E before F ✅ |
 | v0.9 | Welcome setup, 24/7 chord search server, ~6,000-song library | Songs with chords on day one ✅ |
-| v0.10 | 3-day songs, day-count setting, 2 more chord sources, most-played guitar songs (~9,600-song library) | English songs with chords 563 → 1,098 ✅ |
+| v0.10 | 3-day songs, day-count setting, 2 more chord sources, most-played guitar songs (~9,600-song library) | English songs with chords 563 → 1,196 ✅ |
+| v0.11 | Ready for 25 friends: each user searches only their own songs, stricter artist matching, YouTube "Song - Artist" titles, Hebrew songs in English letters found through Tab4u artist pages, vibrations | 25 friends can import at once ✅ |
 | v1.0 | Open sign-up with an Add-to-Home-Screen step · pick your music app (YouTube link / guided Spotify & Apple export), intro slides | Friends can join from their phone – in progress |
 
 ## How it works

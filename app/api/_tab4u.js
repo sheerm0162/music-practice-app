@@ -137,14 +137,29 @@ export async function tab4uResults(query) {
   }
   return out
 }
+// Other names to search with (#185), like tools/find_links.py hebrew_alternatives + search_variants:
+// 'Hakina (הקנאה)' → 'הקנאה' · 'Tel Aviv תל אביב' → 'תל אביב' · "I Want You (She's So Heavy)" → the bracket words kept
+export function otherQueries(title) {
+  const base = cleanTitle(title)
+  const out = [...title.matchAll(/[([]([^)\]]*[֐-׿][^)\]]*)[)\]]/g)].map((m) => m[1].trim())
+  const heb = (base.match(/[֐-׿][֐-׿'"׳״\- ]*/g) || []).join(' ').trim()
+  if (heb && /[a-zA-Z]/.test(base)) out.push(heb)
+  out.push(plainTitle(title))
+  return [...new Set(out)].filter((q) => q && q !== base)
+}
 export async function searchTab4u(title, artist) {
-  let best = null
-  for (const r of await tab4uResults(cleanTitle(title))) {
-    if (!titlesMatch(title, r.song)) continue
-    const score = artistScore(artist, r.artist)
-    if (score >= ARTIST_MIN && (!best || score > best.score)) best = { score, url: r.url, matchedArtist: r.artist }
+  const queries = [cleanTitle(title), ...otherQueries(title)]
+  for (const [i, q] of queries.entries()) {
+    if (i) await sleep(PAUSE_MS)
+    let best = null
+    for (const r of await tab4uResults(q)) {
+      if (!titlesMatch(title, r.song) && !titlesMatch(q, r.song)) continue
+      const score = artistScore(artist, r.artist)
+      if (score >= ARTIST_MIN && (!best || score > best.score)) best = { score, url: r.url, matchedArtist: r.artist }
+    }
+    if (best) return { site: 'Tab4u', url: best.url, matchedArtist: best.matchedArtist }
   }
-  return best && { site: 'Tab4u', url: best.url, matchedArtist: best.matchedArtist }
+  return null
 }
 
 // ---------- Chord names ----------
@@ -171,7 +186,10 @@ export function difficulty(chords) {
 export async function findSong(title, artist) {
   const link = await searchTab4u(title, artist)
   await sleep(PAUSE_MS)
-  if (!link) return null
+  return link ? readSong(link) : null
+}
+// A Tab4u song link → its chord names (also used by the artist-page search, #185)
+export async function readSong(link) {
   const { chords, capo } = chordsFromTab4u(await fetchPage(link.url))
   await sleep(PAUSE_MS)
   return chords.length ? { chords, capo, difficulty: difficulty(chords), url: link.url, site: 'Tab4u', link } : null

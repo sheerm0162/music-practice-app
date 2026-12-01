@@ -22,7 +22,8 @@ const VERSIONS = [
   { v: 'Retention', what: 'Email-code login, sync between phone and computer, and a daily 5-step practice plan with streaks, quizzes and real sound', goal: 'I practice from my phone every day, without other apps', ok: true },
   { v: 'Learning path', what: 'A "next chord" ranked by songs unlocked × how easy the chord is, capo suggestions, and an easiest-first playlist', goal: 'Beginners get A or E before the hard F chord', ok: true },
   { v: 'Scale', what: 'Onboarding for new users, a background service that finds missing chords, and a shared library of Israel\'s most-streamed songs', goal: 'A new user gets playable songs on day one', ok: true },
-  { v: 'Coverage', what: 'Two more chord sources for English songs, and the most-played guitar songs added to the library', goal: 'Double the English songs with chords (563 → 1,098)', ok: true },
+  { v: 'Coverage', what: 'Two more chord sources for English songs, and the most-played guitar songs added to the library', goal: 'Double the English songs with chords (563 → 1,196)', ok: true },
+  { v: 'Friends', what: 'Each user searches only their own songs, stricter artist matching, smarter YouTube and Hebrew-name search, vibrations', goal: '25 friends can sign up and import at the same time', ok: true },
   { v: 'Launch', what: 'Open sign-up from the phone: YouTube Music import through the official API, a guided Spotify / Apple Music export, and an Add-to-Home-Screen step', goal: 'Friends join and start playing from their phone', ok: false },
 ]
 

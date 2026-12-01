@@ -5,7 +5,6 @@ import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
 import { Record } from '../components/Art.jsx'
-import MusicMap from '../components/MusicMap.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 import LibrarySuggestions from '../components/LibrarySuggestions.jsx'
 
@@ -21,7 +20,6 @@ const FILTERS = [
 export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addSamples = null, searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
   const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
-  const [view, setView] = useState('list') // 'list' or 'map' (#116)
   const [more, setMore] = useState(false) // library suggestions open (#196)
   const { useCapo } = useCapoSetting()
 
@@ -112,12 +110,7 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
         </section>
       )}
 
-      <div className="view-switch" role="group" aria-label="View">
-        <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
-        <button className={view === 'map' ? 'on' : ''} aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
-      </div>
-
-      {view === 'map' ? <MusicMap library={library} knownChords={knownChords} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} /> : <>
+      {/* (#201) the Map view is hidden for now (Sheer) – components/MusicMap.jsx stays for later */}
       <div className="filters wrap">
         {FILTERS.filter((f) => f.id !== 'capo' || useCapo).map((f) => (
           <button
@@ -153,7 +146,6 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
         ))}
       </ul>
       {shown.length > 200 && <p className="muted">Showing first 200 – use search to find more.</p>}
-      </>}
     </div>
   )
 }

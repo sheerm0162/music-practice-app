@@ -17,6 +17,14 @@ const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
 const PER_CALL = { app: 6, cron: 35 } // songs per call (~4 s a song, ~15 s for an English song on the 2 other sites)
 const TIME_LIMIT = { app: 45000, cron: 240000 } // ms – stop early, Vercel allows 300 s
 const CHECK_KEYS = 40 // the app's songs checked per call
+// (#210) The album column comes with supabase/08-search-timer.sql. Until Sheer runs it, ask without it –
+// otherwise every read fails and the search would stop.
+let COLS = 'key, title, artist, isrc, album'
+async function read(query) {
+  let r = await query(COLS)
+  if (r.error && /album/i.test(r.error.message || '') && COLS.includes('album')) { COLS = 'key, title, artist, isrc'; r = await query(COLS) }
+  return r
+}
 
 // One song at a time: names with ( ) , " broke the ".in(…)" list filter, so the songs were never marked
 // and the same 6 were searched again and again (#144)
@@ -51,14 +59,14 @@ export default async function handler(req, res) {
     const asked = Array.isArray(req.body?.keys) ? req.body.keys.filter((k) => typeof k === 'string').slice(0, CHECK_KEYS) : []
     for (const k of asked) {
       if (todo.length >= PER_CALL.app) break
-      const { data: row } = await db.from('song_requests').select('key, title, artist, isrc, searched').eq('key', k).maybeSingle()
+      const { data: row } = await read((c) => db.from('song_requests').select(c + ', searched').eq('key', k).maybeSingle())
       if (row && !row.searched) todo.push(row)
       else done.push(k)
     }
   } else {
     // The timer: the next songs of everyone's list (the most asked first)
-    const { data, error } = await db.from('song_requests').select('key, title, artist, isrc')
-      .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who])
+    const { data, error } = await read((c) => db.from('song_requests').select(c)
+      .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who]))
     if (error) { console.error('find-chords: list failed', error); return res.status(500).json({ error: error.message }) }
     todo = data
   }
@@ -75,7 +83,7 @@ export default async function handler(req, res) {
       // Tab4u first (+ other names, #185); Hebrew songs in English letters → the artist's Tab4u page (#185);
       // English songs Tab4u doesn't have → Chordie / Chords-and-tabs (#174)
       const hit = (await findSong(song.title, song.artist)) || (await findByArtistPage(song.title, song.artist)) ||
-        (await findMore(song.title, song.artist))
+        (await findMore(song.title, song.artist, song.album || ''))
       tried++
       if (!hit) continue
       const { link, ...chords } = hit

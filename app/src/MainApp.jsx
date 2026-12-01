@@ -623,6 +623,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (page === 'song' && openSong) {
       return (
         <SongPage
+          demo={demo}
           key={openSong.title + openSong.artist}
           // the latest version from the library (so a fixed link shows its new chords right away)
           song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}

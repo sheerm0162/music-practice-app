@@ -12,6 +12,7 @@ import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame, isHebrewPage } from '../logic/frame.js'
 import { recommendedGuitar } from '../logic/guitar.js'
+import WrongChords from '../components/WrongChords.jsx'
 
 // The line under the artist (#81): level, guitar (only when we're sure) and capo, each with a small symbol.
 const LEVELS = { easy: 1, medium: 2, hard: 3 }
@@ -37,7 +38,7 @@ function LevelBars({ level }) {
 }
 
 // Song page: chords and the chord page.
-export default function SongPage({ song, knownChords, marks, setMarks, goBack }) {
+export default function SongPage({ song, knownChords, marks, setMarks, goBack, demo }) {
   const key = songKey(song)
   const stage = stageOf(marks[key])
   const { overrides } = useGuitarSetting()
@@ -156,8 +157,11 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack })
       )}
 
       {song.cover && (
-        <p className="cover-note">Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song. Wrong? Use Fix link.</p>
+        <p className="cover-note">Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song.</p>
       )}
+
+      {/* (#211) a friend can tell us about wrong / missing chords */}
+      {!demo && <WrongChords key={key} song={song} />}
 
       <MetronomeToggle />
 

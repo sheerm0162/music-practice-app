@@ -1102,3 +1102,8 @@ div.set-row { cursor: default; }
 .next-step .next-kicker { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .next-step b { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .next-step .next-icon { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+
+/* (#211) Wrong chords? box on the song page */
+.wrong-box { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.wrong-box .search { margin: 0; }
+.wrong-box .chip.on { background: var(--accent, #7b4ae2); color: #fff; }

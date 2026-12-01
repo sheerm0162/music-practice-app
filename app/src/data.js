@@ -195,7 +195,7 @@ export function onScreen() {
 }
 
 export async function requestMissing(songs, rows) {
-  const missing = noChords(songs, rows).map(({ title, artist, isrc }) => ({ title, artist, isrc: isrc || null }))
+  const missing = noChords(songs, rows).map(({ title, artist, isrc, album }) => ({ title, artist, isrc: isrc || null, album: album || null }))
   if (!missing.length) return 0
   const { error } = await supabase.rpc('request_songs', { songs: missing })
   if (error) console.warn('request_songs failed', error)

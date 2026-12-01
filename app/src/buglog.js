@@ -1,7 +1,7 @@
 // What a bug report needs (#110): the last pages + the last errors. Kept in memory only, sent only with a report.
 const errors = []
 const pages = []
-export const APP_VERSION = '0.6'
+export const APP_VERSION = '0.11'
 
 function add(list, item, max) {
   list.push(item)

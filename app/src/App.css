@@ -1053,3 +1053,41 @@ section.stage-card .stage-sub { margin: 0; font-size: 14.5px; color: #d9d2f0; li
 .stage-card .suggest-mine { color: #ffc23d; font-weight: 700; }
 .stage-card .link-btn { color: #ffc23d; }
 .suggest-mine { color: var(--accent); font-weight: 700; }
+
+/* (#205) Profile settings list – option A, purple only */
+.set-sec { display: flex; flex-direction: column; gap: 6px; }
+h3.set-label { margin: 6px 0 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 6px; }
+.set-list { background: var(--soft); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+.set-list.set-list > * + * { border-top: 1px solid var(--border); } /* doubled class: wins over .set-row's border: none */
+.set-row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; width: 100%; box-sizing: border-box; background: none; border: none; font: inherit; color: inherit; text-align: start; cursor: pointer; border-radius: 0; }
+div.set-row { cursor: default; }
+.set-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.set-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.set-t b { font-size: 16px; font-weight: 800; }
+.set-t span { font-size: 13px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+.set-chev { color: var(--muted); font-weight: 800; font-size: 20px; flex: none; }
+.set-ic { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; background: #7b4ae2; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .16); }
+.set-ic-2 { background: #9d6cff; }
+.set-ic-3 { background: #5a2fc2; }
+.set-out b { color: var(--accent); }
+.set-out .set-ic { background: transparent; color: var(--accent); box-shadow: none; }
+.set-stack { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.set-head { display: flex; gap: 12px; align-items: center; }
+/* iPhone-style switch from a real checkbox */
+.set-switch { appearance: none; -webkit-appearance: none; margin: 0; width: 50px; height: 30px; border-radius: 999px; background: rgba(123, 74, 226, .18); position: relative; flex: none; cursor: pointer; transition: background .2s; }
+.set-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .2s; }
+.set-switch:checked { background: #7b4ae2; }
+.set-switch:checked::after { left: 23px; }
+.set-switch:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.set-seg { display: flex; background: rgba(123, 74, 226, .12); border-radius: 14px; padding: 3px; gap: 3px; }
+.set-seg button { flex: 1 1 auto; min-width: 0; padding: 8px 4px; border-radius: 11px; border: none; background: none; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-seg button.on { background: #7b4ae2; color: #fff; box-shadow: 0 1px 4px rgba(40, 20, 90, .2); }
+.set-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.set-days button { aspect-ratio: 1; max-width: 100%; border-radius: 50%; border: none; font: inherit; font-weight: 900; font-size: 15px; background: rgba(123, 74, 226, .12); color: var(--muted); cursor: pointer; padding: 0; }
+.set-days button.on { background: #7b4ae2; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); }
+.set-foot { margin: 0; font-size: 12.5px; color: var(--muted); padding: 0 6px; line-height: 1.4; }
+.set-block { padding: 12px 14px 14px; }
+.set-about { text-align: center; font-size: 13px; color: var(--muted); }
+.set-about summary { cursor: pointer; list-style: none; }
+.set-about summary::-webkit-details-marker { display: none; }
+.set-about summary span { color: var(--accent); font-weight: 800; }

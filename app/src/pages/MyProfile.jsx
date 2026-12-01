@@ -1,11 +1,10 @@
-import Choice from '../components/Choice.jsx'
+import Icon from '../components/Icon.jsx'
 import { LevelCard, SongProgress } from '../components/MyLevel.jsx'
 import BugReport from '../components/BugReport.jsx'
 import { APP_VERSION } from '../buglog.js'
 import { supabase } from '../supabase.js'
 import { useState } from 'react'
 import Hero from '../components/Hero.jsx'
-import GoalDays from '../components/GoalDays.jsx'
 import Mascot from '../components/Mascot.jsx'
 import SearchProgress from '../components/SearchProgress.jsx'
 import PlaylistImport from '../components/PlaylistImport.jsx'
@@ -16,15 +15,15 @@ import { uploadData, clearDataCache } from '../data.js'
 // My Profile: how I play (capo, level, guitar) + account + about.
 // Level and guitar are saved now and used later (recommendations, songs per guitar type).
 const LEVELS = [
-  { id: 'beginner', label: 'New to guitar' },
+  { id: 'beginner', label: 'New to guitar', short: 'New' },
   { id: 'intermediate', label: 'Beginner' },
   { id: 'advanced', label: 'Not a beginner' },
 ]
 // Steps of today's practice that count the day (#172). Default: all of them.
 const DAY_COUNT = [
   { id: 'all', label: 'All steps' },
-  { id: 1, label: '1 step' },
-  { id: 2, label: '2 steps' },
+  { id: 1, label: '1 step', short: '1' },
+  { id: 2, label: '2 steps', short: '2' },
   { id: 3, label: '3 steps' },
 ]
 const GUITARS = [
@@ -128,81 +127,99 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
       <LevelCard library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
       <SongProgress library={library} marks={marks} knownChords={knownChords} onOpenSong={onOpenSong} />
 
-      <section className="panel">
-      <h3>How I play</h3>
-      <label className="switch-row">
-        <input type="checkbox" checked={useCapo} onChange={(e) => setUseCapo(e.target.checked)} />
-        <span>
-          I play with a capo
-          <span className="muted small"> – shows songs you can play with easier chords + a capo</span>
-        </span>
-      </label>
-      <label className="switch-row">
-        <input type="checkbox" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
-        <span>
-          Easy chords
-          <span className="muted small"> – plays hard chords as the basic one (E7/G# → E, Fm6 → Fm), so more songs are playable</span>
-        </span>
-      </label>
-
-      <p className="muted">My level</p>
-      <Choice options={LEVELS} value={level} onChange={setLevel} />
-
-      <p className="muted">My guitar</p>
-      <Choice options={GUITARS} value={guitar} onChange={setGuitar} />
-
+      {/* (#205) Settings list (Sheer approved option A, purple only): rows with an icon, switches and small pickers */}
+      <section className="set-sec" aria-labelledby="set-play">
+        <h3 className="set-label" id="set-play">How I play</h3>
+        <div className="set-list">
+          <label className="set-row">
+            <span className="set-ic"><Icon name="capo" /></span>
+            <span className="set-t"><b>I play with a capo</b><span>Shows songs with easier chords + a capo</span></span>
+            <input type="checkbox" role="switch" className="set-switch" checked={useCapo} onChange={(e) => setUseCapo(e.target.checked)} />
+          </label>
+          <label className="set-row">
+            <span className="set-ic set-ic-2"><Icon name="check" /></span>
+            <span className="set-t"><b>Easy chords</b><span>E7/G# → E, so more songs are playable</span></span>
+            <input type="checkbox" role="switch" className="set-switch" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
+          </label>
+          <div className="set-stack">
+            <div className="set-head"><span className="set-ic"><Icon name="bars" /></span><span className="set-t"><b id="set-level">My level</b></span></div>
+            <Seg label="set-level" options={LEVELS} value={level} onChange={setLevel} />
+          </div>
+          <div className="set-stack">
+            <div className="set-head"><span className="set-ic set-ic-3"><Icon name="guitar" /></span><span className="set-t"><b id="set-guitar">My guitar</b></span></div>
+            <Seg label="set-guitar" options={GUITARS} value={guitar} onChange={setGuitar} />
+          </div>
+        </div>
       </section>
 
-      <section className="panel">
-      <h3>My goal</h3>
-      <p className="muted">Practice days a week</p>
-      <GoalDays value={weekGoal} onChange={setWeekGoal} />
-      {setDayCount && <>
-        <p className="muted">A day counts after</p>
-        <Choice options={DAY_COUNT} value={dayCount || 'all'} onChange={(v) => setDayCount(v ?? 'all')} />
-      </>}
+      <section className="set-sec" aria-labelledby="set-goal">
+        <h3 className="set-label" id="set-goal">My goal</h3>
+        <div className="set-list">
+          <div className="set-stack">
+            <div className="set-head"><span className="set-ic set-ic-2"><Icon name="calendar" /></span><span className="set-t"><b id="set-days">Practice days a week</b><span>{weekGoal} {weekGoal === 1 ? 'day' : 'days'} · your streak counts these</span></span></div>
+            <div className="set-days" role="radiogroup" aria-labelledby="set-days">
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <button key={n} role="radio" aria-checked={weekGoal === n} className={weekGoal === n ? 'on' : ''} onClick={() => setWeekGoal(n)}>{n}</button>
+              ))}
+            </div>
+          </div>
+          {setDayCount && (
+            <div className="set-stack">
+              <div className="set-head"><span className="set-ic"><Icon name="steps" /></span><span className="set-t"><b id="set-count">A day counts after</b></span></div>
+              <Seg label="set-count" options={DAY_COUNT} value={dayCount || 'all'} onChange={(v) => setDayCount(v ?? 'all')} />
+            </div>
+          )}
+        </div>
       </section>
 
       {onImport && (
-        <section className="panel">
-          <h3>My songs</h3>
-          <PlaylistImport onImport={onImport} />
+        <section className="set-sec" aria-labelledby="set-songs">
+          <h3 className="set-label" id="set-songs">My playlist</h3>
+          <PlaylistImport rows onImport={onImport} />
           {removeSamples && <button className="link-btn" onClick={removeSamples}>Remove the sample songs</button>}
         </section>
       )}
 
-      <section className="panel">
-      <h3>Account</h3>
-      {demo ? (
-        <div className="row">
-          <span className="muted">Demo – nothing is saved to an account</span>
-          <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+      <section className="set-sec" aria-labelledby="set-account">
+        <h3 className="set-label" id="set-account">Account</h3>
+        <div className="set-list">
+          {demo ? (
+            <>
+              <div className="set-row"><span className="set-ic"><Icon name="user" /></span><span className="set-t"><b>Demo</b><span>Nothing is saved to an account</span></span></div>
+              <button className="set-row set-out" onClick={onExitDemo}><span className="set-ic"><Icon name="logout" /></span><span className="set-t"><b>Exit demo</b></span></button>
+            </>
+          ) : (
+            <>
+              <div className="set-row"><span className="set-ic"><Icon name="mail" /></span><span className="set-t"><b>Email</b><span>{email}</span></span></div>
+              <button className="set-row" onClick={downloadMyData}><span className="set-ic set-ic-2"><Icon name="down" /></span><span className="set-t"><b>Download my data</b></span><span className="set-chev" aria-hidden="true">›</span></button>
+              <BugReport row />
+              <button className="set-row set-out" onClick={() => { clearDataCache(); supabase.auth.signOut() }}><span className="set-ic"><Icon name="logout" /></span><span className="set-t"><b>Log out</b></span></button>
+            </>
+          )}
         </div>
-      ) : (
-        <div className="row">
-          <span className="muted">{email}</span>
-          <button className="link-btn" onClick={() => { clearDataCache(); supabase.auth.signOut() }}>Log out</button>
-          <button className="link-btn" onClick={downloadMyData}>Download my data</button>
-        </div>
-      )}
-
       </section>
-
-      {!demo && (
-        <section className="panel">
-          <h3>Found a bug?</h3>
-          <BugReport />
-        </section>
-      )}
 
       {import.meta.env.DEV && <section className="panel"><DevUpload /></section>}
 
-      <h3>About</h3>
-      <p className="muted small">
-        Play Your List v{APP_VERSION} · Chord diagrams:{' '}
-        <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
-        Chord pages: Tab4u (shown in the app) / Chordie, Chords-and-tabs, Ultimate Guitar (links)
-      </p>
+      <details className="set-about">
+        <summary>Play Your List v{APP_VERSION} · <span>Credits</span></summary>
+        <p className="muted small">
+          Chord diagrams:{' '}
+          <a href="https://github.com/tombatossals/chords-db" target="_blank" rel="noreferrer">chords-db</a> (MIT license) ·
+          Chord pages: Tab4u (shown in the app) / Chordie, Chords-and-tabs, Ultimate Guitar (links)
+        </p>
+      </details>
+    </div>
+  )
+}
+
+// (#205) A small picker: one row of options, the chosen one in purple
+function Seg({ label, options, value, onChange }) {
+  return (
+    <div className="set-seg" role="radiogroup" aria-labelledby={label}>
+      {options.map((o) => (
+        <button key={o.id} role="radio" aria-checked={value === o.id} className={value === o.id ? 'on' : ''} onClick={() => onChange(o.id)}>{o.short || o.label}</button>
+      ))}
     </div>
   )
 }

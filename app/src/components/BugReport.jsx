@@ -34,7 +34,7 @@ async function smallJpeg(file) {
 }
 
 // Report a bug (#110): a screenshot and/or a text, then Submit. Goes to the private table "bug_reports".
-export default function BugReport() {
+export default function BugReport({ row = false }) {
   const [open, setOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [shot, setShot] = useState(null)
@@ -73,15 +73,25 @@ export default function BugReport() {
 
   if (state === 'sent') {
     return (
-      <div className="bug-sent" role="status">
+      <div className={row ? 'bug-sent set-block' : 'bug-sent'} role="status">
         <p><b>Thank you!</b> Your report was sent.</p>
         <button className="link-btn" onClick={() => { setState('idle'); setOpen(true) }}>Report another bug</button>
       </div>
     )
   }
+  // (#205) Profile: a settings row; the form opens under it
+  if (!open && row) {
+    return (
+      <button className="set-row" onClick={() => setOpen(true)}>
+        <span className="set-ic"><Icon name="bug" /></span>
+        <span className="set-t"><b>Report a bug</b></span>
+        <span className="set-chev" aria-hidden="true">›</span>
+      </button>
+    )
+  }
   if (!open) return <button className="link-btn" onClick={() => setOpen(true)}>Report a bug</button>
   return (
-    <form className="bug-form" onSubmit={submit}>
+    <form className={row ? 'bug-form set-block' : 'bug-form'} onSubmit={submit}>
       <textarea className="search" dir="auto" rows={4} maxLength={2000} placeholder="What happened?" aria-label="What happened?"
         value={message} onChange={(e) => setMessage(e.target.value)} />
       {shot ? (

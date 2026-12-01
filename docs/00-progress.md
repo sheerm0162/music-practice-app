@@ -149,6 +149,12 @@
 - #171–#176 built and pushed on design-2 (3-day songs, day-count setting, app pop-ups, online search + 2 sites, sample offer <50, Profile chip fix). NOT published yet.
 - Resume: check the 2 logs; Sheer publishes; then "Upload data to cloud".
 
+## 2026-12-02 morning – status + 25-friend check
+- Run 1 at ~2,600/3,174 (≈8 songs/min, the 2 sites are slow). Lists 4 done (135). night_artists.sh: run 3 top guitar songs (~3–4 h) → run 4 artist pages (~6–10 h). Upload data to cloud after run 3 (~16:00).
+- 25 friends check: Supabase/Vercel free plans OK. **Missing: YOUTUBE_API_KEY in Vercel** (only CRON_SECRET + SUPABASE_SERVICE_ROLE_KEY there) → YouTube Music import fails; emails/hour 30 → 100; upload data first. Fixed #180 (own songs only) + #181 (BTS ≠ Bush). Invite 3–5 friends first, the rest a day later.
+- No chords expected: ~1,000 of 4,034 missing (976 rap, 51 other languages) → `data/imports/no-chords-expected.csv`.
+- Pending: remove bad matches (Chordie recheck → scratchpad chordie-check.txt; פרפר – דוד ד'אור) AFTER run 1 ends (it rewrites shared-chords.json). Publish #179–#181.
+
 ## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
 #167–#176 are LIVE (published 1 Dec night).
 0. Late night 1 Dec: songs now 4,450/8,492 with chords (Hebrew 3,352/4,884, English 1,098/3,608 – was 563). English fix found ~725 (run 1: 591 at 2,511/3,174; lists 4: 135, done). Queue after run 1: `tools/night_artists.sh` (log `data/imports/night-artists.log`) = run 3: top guitar songs missing from our lists (#178, `data/imports/top-guitar-{hebrew,english}-new.csv`: 993 Hebrew + 119 English, Tab4u, own file shared-chords-top.json) → run 4: Tab4u artist pages (#177, shared-chords-artist.json). Each merges at the end. Then update the plan page numbers (Sheer asked: final song count on the plan page) + upload data to cloud again.

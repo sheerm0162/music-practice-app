@@ -178,7 +178,9 @@ def artist_score(playlist_artist, site_artist):
         for b in artist_parts(site_artist) + [site_artist]:
             if (norm(a) and norm(a) == norm(b)) or words_match(a, b):
                 return 1.0
-            best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(b)).ratio())
+            # (#181) very short names in the same alphabet must match exactly: 'BTS' and 'Bush' both become 'vs'
+            if min(len(skeleton(a)), len(skeleton(b))) >= 3 or bool(re.search(r"[֐-׿]", a)) != bool(re.search(r"[֐-׿]", b)):
+                best = max(best, difflib.SequenceMatcher(None, skeleton(a), skeleton(b)).ratio())
             # (#160) a one-word stage name = the site's first name: 'Akiva' = "עקיבא תורג'מן", 'Eliad' = 'אליעד נחום'
             one, words_b = a.split(), b.split()
             if len(one) == 1 and len(words_b) >= 2 and len(skeleton(one[0])) >= 2 and skeleton(one[0]) == skeleton(words_b[0]):

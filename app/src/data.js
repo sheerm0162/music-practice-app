@@ -168,10 +168,17 @@ export async function lookupSongs(songs, onPart) {
 
 // Songs that came back without chords → the search list (#136, supabase/05-song-requests.sql).
 // Only the song name goes there – not who asked. Fails quietly (e.g. the SQL wasn't run yet).
+const noChords = (songs, rows) => songs.filter((s) => !rows[s.title + '|' + s.artist]?.chords && s.title && s.artist).slice(0, 1000)
+
+// The search list's names for my songs without chords (key = title|artist, each cut to 200 letters like the SQL) (#180)
+export function missingKeys(songs, rows) {
+  return noChords(songs, rows).map((s) => [...s.title].slice(0, 200).join('') + '|' + [...s.artist].slice(0, 200).join(''))
+}
+
 export async function requestMissing(songs, rows) {
-  const missing = songs.filter((s) => !rows[s.title + '|' + s.artist]?.chords).map(({ title, artist, isrc }) => ({ title, artist, isrc: isrc || null }))
+  const missing = noChords(songs, rows).map(({ title, artist, isrc }) => ({ title, artist, isrc: isrc || null }))
   if (!missing.length) return 0
-  const { error } = await supabase.rpc('request_songs', { songs: missing.slice(0, 1000) })
+  const { error } = await supabase.rpc('request_songs', { songs: missing })
   if (error) console.warn('request_songs failed', error)
   return missing.length
 }

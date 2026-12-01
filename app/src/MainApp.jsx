@@ -5,7 +5,7 @@ import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
-import { lookupSongs, requestMissing, saveLookup, clearDataCache } from './data.js'
+import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState } from './storage.js'
@@ -127,15 +127,18 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [finding, setFinding] = useState(null) // { found } while it runs · { error } when it couldn't search
   const [findNote, setFindNote] = useState(0) // pop-up: "N songs – this takes a few minutes" (Sheer, #139)
   const searching = useRef(false)
-  async function findMissing(text) {
+  async function findMissing(text, rows) {
     if (searching.current || !import.meta.env.PROD) return // localhost: Profile → "Find chords for new songs"
+    // Only MY songs without chords (#180) – the same names the search list got (requestMissing). Stops when they're done.
+    let mine = missingKeys(parsePlaylist(text), rows)
+    if (!mine.length) return
     searching.current = true
     let total = 0
     setFinding({ found: 0 })
-    for (let call = 0; call < 80; call++) {
+    for (let call = 0; call < 80 && mine.length; call++) {
       const token = (await supabase.auth.getSession()).data.session?.access_token
       if (!token) break
-      const r = await fetch('/api/find-chords', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).then((x) => x.json()).catch(() => null)
+      const r = await fetch('/api/find-chords', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: mine.slice(0, 40) }) }).then((x) => x.json()).catch(() => null)
       if (!r || (r.error && !r.tried)) { // not set up / site not answering → the daily run tries again
         console.warn('find-chords stopped', r)
         setFinding({ error: true })
@@ -148,7 +151,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         const d = await lookupSongs(parsePlaylist(text)).catch(() => null)
         if (d) { setFound(d); saveLookup(d.rows) }
       }
-      if (!r.left) break
+      const done = new Set(r.done || [])
+      if (!done.size) break // nothing moved (e.g. an old server) → the timer goes on
+      mine = mine.filter((k) => !done.has(k))
     }
     setFinding(null)
     searching.current = false
@@ -177,7 +182,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       // New playlist → add its missing songs to the search list; every open → go on searching what's left (#136, #137)
       if (!data.preview) (quiet ? Promise.resolve(0) : requestMissing(parsePlaylist(playlistText), d.rows)).then((n) => {
         if (n && import.meta.env.PROD) setFindNote(n)
-        findMissing(playlistText)
+        findMissing(playlistText, d.rows)
       })
       show(d)
       hide = setTimeout(() => setCheck(null), 1500)

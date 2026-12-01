@@ -22,6 +22,7 @@ export default function NextStep({ step, steps, done, onOpen, onMarkDone, onAllD
 function nextText(s) {
   if (s.kind === 'chord') return `Learn ${s.title}`
   if (s.kind === 'quiz') return s.label
+  if (s.kind === 'challenge') return s.label.replace('Bonus · ', 'Bonus: ') + ' · 10 in a row'
   if (s.kind === 'changes') return `Chord changes · ${s.title}`
   if (s.kind === 'rhythm') return `${s.label.split(' · ')[0]} · ${s.title}`
   return s.title

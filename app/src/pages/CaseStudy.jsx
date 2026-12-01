@@ -11,7 +11,7 @@ const SHOTS = [
   { src: 'home.png', caption: 'Home – my week, my streak, today\'s practice, the next chord to learn' },
   { src: 'playlist.png', caption: 'My playlist – easiest first, what I can play now' },
   { src: 'bychord.png', caption: 'Learn a chord – diagram, sound, easier versions' },
-  { src: 'practice.png', caption: 'Today\'s practice – 5 short steps' },
+  { src: 'practice.png', caption: 'Today\'s practice – 4 short steps + a bonus' },
   { src: 'rhythm.png', caption: 'Rhythm – chord changes, strumming and picking with sound' },
   { src: 'song.png', caption: 'Song page – its chords, and the full chord sheet inside the app' },
 ]
@@ -23,7 +23,7 @@ const VERSIONS = [
   { v: 'Learning path', what: 'A "next chord" ranked by songs unlocked × how easy the chord is, capo suggestions, and an easiest-first playlist', goal: 'Beginners get A or E before the hard F chord', ok: true },
   { v: 'Scale', what: 'Onboarding for new users, a background service that finds missing chords, and a shared library of Israel\'s most-streamed songs', goal: 'A new user gets playable songs on day one', ok: true },
   { v: 'Coverage', what: 'Two more chord sources for English songs, and the most-played guitar songs added to the library', goal: 'Double the English songs with chords (563 → 1,196)', ok: true },
-  { v: 'Friends', what: 'Each user searches only their own songs, stricter artist matching, smarter YouTube and Hebrew-name search, vibrations on Android, a personal Home greeting, song suggestions from the shared library, a "Next step" bar between practice steps, points for every step with a level-up screen, a daily strumming or picking step, and a "stage is ready" card that offers songs you can play now, a cleaner settings-list profile, and a chord search that keeps going when you switch apps, a server search every 10 minutes even with the app closed, musical songs found by their show name, a "Not the right chords? Tell us" button, and fixes from the first phone test', goal: '25 friends can sign up and import at the same time', ok: true },
+  { v: 'Friends', what: 'Each user searches only their own songs, stricter artist matching, smarter YouTube and Hebrew-name search, vibrations on Android, a personal Home greeting, song suggestions from the shared library, a "Next step" bar between practice steps, points for every step with a level-up screen, a daily strumming or picking step, and a "stage is ready" card that offers songs you can play now, a cleaner settings-list profile, and a chord search that keeps going when you switch apps, a server search every 10 minutes even with the app closed, musical songs found by their show name, a "Not the right chords? Tell us" button, a 4-step daily practice (2 quizzes, one practice with the chord you learn, your song over 3 days) with a hidden bonus and weekly 10-in-a-row challenges, and fixes from the first phone test', goal: '25 friends can sign up and import at the same time', ok: true },
   { v: 'Launch', what: 'Open sign-up from the phone: YouTube Music import through the official API, a guided Spotify / Apple Music export, and an Add-to-Home-Screen offer after the first practice', goal: 'Friends join and start playing from their phone', ok: false },
 ]
 

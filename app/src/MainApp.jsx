@@ -1,6 +1,7 @@
 // The main app (#167): everything after login or in the demo. Its own file, loaded only when needed,
 // so the login / sign-up / case study pages open fast on a slow connection.
-import { makePlan, planFits, planSteps, weekQueue, weekSongToday, RHYTHM_ROUNDS } from './logic/today.js'
+import { makePlan, planFits, planSteps, RHYTHM_ROUNDS } from './logic/today.js'
+import { stageOf, withStage } from './logic/songbook.js'
 import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti, buzz, toast } from './celebrate.js'
@@ -92,6 +93,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [practiceDays, setPracticeDays] = usePersistentState('practiceDays', []) // ["2026-11-15", ...]
   const [weekGoal, setWeekGoal] = usePersistentState('weekGoalDays', data.personal ? 3 : 4) // days per week
   const [dayCount, setDayCount] = usePersistentState('dayCountSteps', 'all') // steps that count a practice day: 'all' or 1–3 (#172)
+  const [songGoal, setSongGoal] = usePersistentState('songDaysGoal', 3) // (#214) days to practice each song (Profile: 2–5)
   const [plan, setPlan] = usePersistentState('todayPlan', null) // today's practice (#74)
   const [firstName, setFirstName] = usePersistentState('firstName', '') // for "Hi …!" in My Profile (#92)
   // The name comes from the welcome setup (#106). Sheer's account is older: set once from their computer.
@@ -274,21 +276,26 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords || inSetup) return
-    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, plan, learningChords))
+    if (plan?.date !== today) setPlan(makePlan(library, knownChords, marks, today, plan, learningChords, { songGoal }))
     else if (!planFits(plan, library, knownChords)) {
       // Too hard now → new songs, but what I already did today stays done
-      const fresh = makePlan(library, knownChords, marks, today, plan, learningChords)
+      const fresh = makePlan(library, knownChords, marks, today, plan, learningChords, { songGoal })
       const ids = planSteps(fresh, library).map((s) => s.id)
       setPlan({ ...fresh, done: plan.done.filter((id) => ids.includes(id)) })
     }
     else if (planSteps(plan, library).length < 4 && !check) {
       // Made too early (songs / known chords came later, like in the welcome setup) → fill it, keep what's done
-      const fresh = makePlan(library, knownChords, marks, today, { ...plan, quiz: plan.quiz?.hear ? plan.quiz : null }, learningChords)
+      const fresh = makePlan(library, knownChords, marks, today, { ...plan, quiz: plan.quiz?.hear ? plan.quiz : null }, learningChords, { songGoal })
       const ids = planSteps(fresh, library).map((s) => s.id)
       if (ids.length > planSteps(plan, library).length && plan.done.every((id) => ids.includes(id))) setPlan({ ...fresh, done: plan.done })
     }
   }, [hasChords, library, knownChords, today, plan, check, inSetup]) // eslint-disable-line react-hooks/exhaustive-deps
   const todayPlan = plan?.date === today ? plan : null
+  // (#214) The song for a chord is learned → that chord is known now (the plan already treats it so)
+  useEffect(() => {
+    const f = todayPlan?.finished
+    if (f && !inSetup && !knownChords.includes(f)) setChordStage(f, 'known')
+  }, [todayPlan?.finished]) // eslint-disable-line react-hooks/exhaustive-deps
   // I marked the new chord as known (My Chords) → the step is done too
   const chordLearned = !inSetup && !!todayPlan?.chord && knownChords.includes(todayPlan.chord) && !todayPlan.done.includes('chord')
   useEffect(() => {
@@ -302,11 +309,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     else setPlan({ ...plan, picks })
   }
   // I chose this week's songs (#117): today's song steps follow, what's done stays done
+  // (#214) ONE song for the chord I'm learning – it stays until it's marked on songGoal days
   function pickWeekSongs(picked) {
-    const weekSongs = weekQueue(picked, library, knownChords, marks, plan.weekChord)
-    const today = weekSongToday(weekSongs, plan.learn, plan.date, plan.songDays || {})
-    const songs = today ? [today] : []
-    setPlan({ ...plan, weekSongs, weekPicked: true, songs, done: plan.done.filter((id) => id !== 'pick-song' && (!id.startsWith('song:') || songs.includes(id.slice(5)))) })
+    const key = picked[0]
+    if (!key) return
+    const learn = plan.learn ? { ...plan.learn, song: key } : plan.learn
+    setPlan({ ...plan, pickedSong: key, learn, canPick: false, songs: [key], done: plan.done.filter((id) => id !== 'pick-song' && !id.startsWith('song:')) })
     goTo('practice')
   }
   // ---- Points (#202): today's steps are saved per day; new points → a message with the level bar, a new level → a party ----
@@ -336,6 +344,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }, [todayPlan, library, inSetup]) // eslint-disable-line react-hooks/exhaustive-deps
   // For-fun quiz: 10/10 → 10 points, once a day per quiz type
   function perfectRound(mode) {
+    // (#214) today's "10 in a row" challenge (step 1/2 or the bonus) is done
+    const ch = todayPlan && planSteps(todayPlan, library).find((s) => s.kind === 'challenge' && s.mode === mode && !todayPlan.done.includes(s.id))
+    if (ch) { toggleStep(ch.id, planSteps(todayPlan, library)); return }
     const day = pointsLog[today] || {}
     if (day.fun?.includes(mode)) return
     award('Perfect round!')
@@ -349,11 +360,17 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     // The new chord is practiced → its week starts (unchecked → no week)
     if (id === 'chord' && done.includes('chord') && !knownChords.includes(plan.chord)) setChordStage(plan.chord, 'learning')
     if (!plan.done.includes(id)) award(`${steps.find((s) => s.id === id)?.label || 'Step'} done`) // after setChordStage's own reason
-    if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today } : null }
+    if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today, song: plan.pickedSong || null, days: 0 } : null }
+    // (#214) the song's last day is marked → the song is learned
+    const st = steps.find((s) => s.id === id)
+    if (st?.kind === 'song' && done.includes(id) && st.day >= st.of && stageOf(marks[songKey(st.song)]) !== 'known') {
+      setMarks((all) => withStage(all, songKey(st.song), 'known'))
+    }
     setPlan({ ...plan, ...changes, done })
     // Everything done → confetti. Today counts as a practice day after all steps, or after the number I chose (#172).
-    const doneSteps = steps.filter((s) => done.includes(s.id)).length
-    const all = steps.every((s) => done.includes(s.id))
+    const core = steps.filter((s) => !s.bonus) // (#214) the bonus doesn't count for the day
+    const doneSteps = core.filter((s) => done.includes(s.id)).length
+    const all = core.every((s) => done.includes(s.id)) && (!steps.some((s) => s.bonus) || steps.every((s) => done.includes(s.id)))
     if (all) confetti(180)
     else if (done.includes(id)) buzz('step') // a step checked (not unchecked) – #184
     if (done.includes(id)) askSave()
@@ -468,6 +485,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const steps = todayPlan && !inSetup ? planSteps(todayPlan, library) : []
   const stepHere = steps.find((s) =>
     (page === 'quiz' && s.id === 'quiz-' + dailyQuiz) ||
+    (page === 'quiz' && !dailyQuiz && s.kind === 'challenge' && s.mode === funQuiz) ||
     (page === 'rhythm' && s.kind === 'changes' && !!rhythmTab.pair) ||
     (page === 'rhythm' && s.kind === 'rhythm' && rhythmTab.pid === s.pid) ||
     (page === 'byChord' && s.kind === 'chord' && s.title === chosenChord) ||
@@ -477,14 +495,16 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     else if (s.kind === 'changes') goTo('rhythm', { tab: 'changes', pair: s.pair })
     else if (s.kind === 'rhythm') goTo('rhythm', { tab: s.tab, pid: s.pid })
     else if (s.kind === 'chord') goTo('byChord', s.title)
+    else if (s.kind === 'challenge') goTo('quiz', 'fun-' + s.mode, 'practice')
     else if (s.kind === 'quiz') goTo('quiz', s.mode)
     else { showSong({ ...s.song, play: true }, 'practice'); window.scrollTo(0, 0) }
   }
   // (#203) today's strumming / picking step on the Rhythm page
-  const rhythmStep = steps.find((s) => s.kind === 'rhythm')
-  const patternChallenge = rhythmStep && rhythmTab.pid === rhythmStep.pid
-    ? { kind: rhythmStep.tab === 'strumming' ? 'strum' : 'pick', pid: rhythmStep.pid, goal: RHYTHM_ROUNDS, done: todayPlan.done.includes('rhythm'), onDone: () => { if (!plan.done.includes('rhythm')) toggleStep('rhythm', steps) } }
+  const rhythmStep = steps.find((s) => s.kind === 'rhythm' && s.pid === rhythmTab.pid) // step 3 or the bonus (#214)
+  const patternChallenge = rhythmStep
+    ? { kind: rhythmStep.tab === 'strumming' ? 'strum' : 'pick', pid: rhythmStep.pid, chord: rhythmStep.chord, goal: RHYTHM_ROUNDS, done: todayPlan.done.includes(rhythmStep.id), onDone: () => { if (!plan.done.includes(rhythmStep.id)) toggleStep(rhythmStep.id, steps) } }
     : null
+  const changesStep = steps.find((s) => s.kind === 'changes' && !todayPlan.done.includes(s.id)) || steps.find((s) => s.kind === 'changes')
   const nextBar = stepHere && (
     <NextStep step={stepHere} steps={steps} done={todayPlan.done} onOpen={openStep}
       onMarkDone={() => toggleStep(stepHere.id, steps)} onAllDone={() => goTo('practice')} />
@@ -513,7 +533,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} finding={finding} />
+      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} songGoal={songGoal} setSongGoal={setSongGoal} finding={finding} />
     }
 
     if (page === 'chords') {
@@ -600,7 +620,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'rhythm') {
-      return <Rhythm key={JSON.stringify(rhythmTab)} start={rhythmTab.tab} patternChallenge={patternChallenge} challenge={rhythmTab.pair && todayPlan?.change ? { pair: todayPlan.change, done: todayPlan.done.includes('changes'), onDone: () => { if (!plan.done.includes('changes')) toggleStep('changes', planSteps(plan, library)) } } : null} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
+      return <Rhythm key={JSON.stringify(rhythmTab)} start={rhythmTab.tab} patternChallenge={patternChallenge} challenge={rhythmTab.pair && changesStep ? { pair: changesStep.pair, done: todayPlan.done.includes(changesStep.id), onDone: () => { if (!plan.done.includes(changesStep.id)) toggleStep(changesStep.id, planSteps(plan, library)) } } : null} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
     }
 
     if (page === 'byChord') {
@@ -624,6 +644,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return (
         <SongPage
           demo={demo}
+          songStep={steps.find((s) => s.kind === 'song' && openSong && songKey(s.song) === songKey(openSong))}
           key={openSong.title + openSong.artist}
           // the latest version from the library (so a fixed link shows its new chords right away)
           song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}

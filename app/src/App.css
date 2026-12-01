@@ -1107,3 +1107,9 @@ div.set-row { cursor: default; }
 .wrong-box { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
 .wrong-box .search { margin: 0; }
 .wrong-box .chip.on { background: var(--accent, #7b4ae2); color: #fff; }
+
+/* (#214) song day task on the song page + the bonus step */
+.song-day { gap: 6px; margin: 4px 0 8px; }
+.song-day .card-kicker { color: var(--accent, #7b4ae2); }
+.song-day p { margin: 0; }
+.today-step.bonus .today-label { color: #ffd75e; }

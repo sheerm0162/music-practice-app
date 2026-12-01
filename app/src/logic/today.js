@@ -5,7 +5,7 @@ import { makeDaily } from './quiz.js'
 import { stageOf } from './songbook.js'
 import { PICKING, STRUMMING } from './picking.js'
 
-const PLAN_VERSION = 6 // a plan made by older rules is made again
+const PLAN_VERSION = 7 // a plan made by older rules is made again (7 = Sheer's 4-step day, #214)
 const DAYS_PER_CHORD = 7
 export const CHANGE_GOAL = 20 // chord changes for the daily challenge
 export const RHYTHM_ROUNDS = 8 // (#203) rounds of today's strumming / picking pattern
@@ -18,7 +18,6 @@ export function rhythmFor(date, beginner) {
   const list = all.filter((p) => p.level === 'Easy' || (!beginner && p.level === 'Medium'))
   return { kind, id: pickByDay(list, date).id }
 }
-const BEGINNER = 4 // fewer chords than this: no week of songs, keep learning the chord until I know it (#111)
 
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
 export const MAX_WEEK_SONGS = 3
@@ -83,113 +82,176 @@ function pickByDay(list, date) {
   return list[n % list.length]
 }
 
-// learn = { chord, date }: my last new chord. Still its week?
-function inWeek(learn, date) {
-  if (!learn) return false
-  const days = Math.round((Date.parse(date) - Date.parse(learn.date)) / 86400000)
-  return days >= 0 && days < DAYS_PER_CHORD
+// ---------- Daily practice v7 (#214, Sheer's design) ----------
+// Always 4 steps: 1 See quiz · 2 Listen quiz · 3 new chord (its day) or ONE practice WITH the chord I'm learning
+// (chord changes / strumming / picking, never the same as the last 2 days) · 4 the song for that chord (chosen on the
+// new chord's day, then "day N of M" until it's marked on M days – any days, not in a row). The song is learned →
+// the next day brings the next new chord. 5 = a bonus, shown only after all 4 are done.
+// Once a week each quiz becomes a "10 in a row" challenge. Everything is in todayPlan (synced), so it's per user.
+export const SONG_GOAL = 3 // default days per song (Profile can set 2–5)
+const dayNum = (date) => Math.round(Date.parse(date) / 86400000)
+const PRACTICES = ['changes', 'strum', 'pick']
+const STEP3 = ['chord', 'changes', 'rhythm']
+export const CHALLENGE_POINTS = 30
+
+// See challenge on one weekday, listen challenge on another (once a week each)
+export function challengeToday(date) {
+  const d = ((dayNum(date) % 7) + 7) % 7
+  return d === 1 ? 'see' : d === 4 ? 'hear' : null
+}
+// Today's practice kind: not one of the last 2 days (a real rotation), only kinds that can run
+function pickPractice(options, recent) {
+  const fresh = options.filter((k) => !recent.includes(k))
+  if (fresh.length) return fresh[0]
+  return options.find((k) => k !== recent[0]) || options[0]
+}
+// A strumming / picking pattern (beginners: easy ones), not the same as last time
+function patternFor(kind, date, beginner, avoid) {
+  const all = kind === 'strum' ? STRUMMING : PICKING
+  const list = all.filter((p) => p.level === 'Easy' || (!beginner && p.level === 'Medium'))
+  return (pickByDay(list.filter((p) => p.id !== avoid), date + kind) || list[0])?.id
 }
 
-const weekNow = (learn, date, knownChords) => inWeek(learn, date) && (knownChords.length >= BEGINNER || learn.date === date)
-
-// Realistic (#76): every song uses only chords I know + this week's chord.
-// last = the plan before this one. Same day: the quiz, my guesses and a chord I already practiced stay.
-export function makePlan(library, knownChords, marks, date, last = null, learning = []) {
+// learn = { chord, date, song, days }: the chord I'm learning, its song, and how many days I practiced in this cycle
+export function makePlan(library, knownChords, marks, date, last = null, learning = [], opts = {}) {
+  const goal = Math.min(5, Math.max(2, Number(opts.songGoal) || SONG_GOAL))
   const sameDay = last?.date === date
-  // My last new chord (a plan from older rules: its chord, if I practiced it)
-  const learn = last?.learn || (last?.chord && last.done.includes('chord') ? { chord: last.chord, date: last.date } : null)
-  const week = weekNow(learn, date, knownChords)
-  // The chord to offer: one I'm still learning comes before a new one (#104)
+  const songDays = songDaysFrom(last, date)
+  const fits = (k, chord) => { const s = library.find((x) => songKey(x) === k); return !!s?.chords && playableSongs([s], chord ? [...knownChords, chord] : knownChords).length > 0 }
+
+  // 1. The learning cycle (old plans: the week's chord + its first unfinished week song)
+  let learn = last?.learn ? { ...last.learn } : (last?.chord && last.done?.includes('chord') ? { chord: last.chord, date: last.date } : null)
+  if (learn && learn.song === undefined) learn.song = (last?.weekPicked && (last.weekSongs || []).find((k) => (songDays[k] || 0) < goal)) || null
+  if (learn && !sameDay && last) {
+    const did = (last.done || []).some((id) => STEP3.includes(id) || id.startsWith('song:'))
+    learn.days = (learn.days || 0) + (did ? 1 : 0)
+  }
+  let finished = sameDay ? last.finished || null : null
+  const choicesFor = (chord) => weekChoices(library, knownChords, marks, chord).filter((s) => !isStarted(marks, s)).map(songKey)
+  if (learn && !sameDay) {
+    const songDone = learn.song && ((songDays[learn.song] || 0) >= goal || stageOf(marks[learn.song]) === 'known' || !fits(learn.song, learn.chord))
+    const noSong = !learn.song && (!choicesFor(learn.chord).length && (learn.days || 0) >= goal)
+    if (songDone || noSong) { finished = learn.chord; learn = null } // learned → today a new chord
+  }
+  // The finished chord counts as known from now on (MainApp saves it), so the next chord is a NEW one
+  if (finished && !knownChords.includes(finished)) knownChords = [...knownChords, finished]
+
+  // 2. Step 3: the new chord, or a practice with the chord I'm learning
   const unlocks = nextChordsToLearn(library, knownChords, marks)
   const offer = (unlocks.find((u) => learning.includes(u.chord)) || unlocks[0])?.chord || null
-  const chord = week ? (learn.date === date ? learn.chord : null) : sameDay && last.v === PLAN_VERSION && unlocks.some((u) => u.chord === last.chord) ? last.chord : offer
-  const weekChord = week ? learn.chord : chord
-  const ready = playableSongs(library, weekChord ? [...knownChords, weekChord] : knownChords).filter((s) => !isStarted(marks, s))
+  const learnedToday = learn && learn.date === date
+  const chord = learn ? (learnedToday ? learn.chord : null)
+    : sameDay && last.v === PLAN_VERSION && last.chord && unlocks.some((u) => u.chord === last.chord) ? last.chord : offer
+  const weekChord = learn ? learn.chord : chord
+  const change = changePair(library, knownChords, weekChord)
+  const recent = sameDay ? last.recent || [] : [last?.practice, ...(last?.recent || [])].filter(Boolean).slice(0, 2)
+  const beginner = knownChords.length < 5
+  let practice = null
+  let rhythm = null
+  if (!chord) {
+    practice = sameDay && last.v === PLAN_VERSION && last.practice ? last.practice : pickPractice(PRACTICES.filter((k) => k !== 'changes' || change), recent)
+    if (practice !== 'changes') rhythm = sameDay && last.v === PLAN_VERSION && last.rhythm?.kind === practice ? last.rhythm : { kind: practice, id: patternFor(practice, date, beginner, last?.rhythm?.id) }
+  }
 
-  // New songs only: this week's chord first, then not used lately, then my wishlist (#95).
-  const used = sameDay ? last.used || [] : [...(last?.used || []), ...(last?.songs || [])].slice(-14)
-  const score = (s) => (s.chords.includes(weekChord) ? 4 : 0) + (used.includes(songKey(s)) ? 0 : 2) + (stageOf(marks[songKey(s)]) === 'wish' ? 1 : 0)
-  // This week's songs (#117, #118): I choose 1–3, the app fills up to 3 and plays them easiest first, one at a time.
-  const choices = weekChoices(library, knownChords, marks, weekChord).filter((s) => !isStarted(marks, s)).map(songKey)
-  const fits = (k) => { const s = library.find((x) => songKey(x) === k); return !!s?.chords && playableSongs([s], [...knownChords, weekChord]).length > 0 }
-  const same = last?.weekChord === weekChord
-  const kept = same ? (last.weekSongs || []).filter(fits) : []
-  const weekPicked = same && !!last.weekPicked && kept.length > 0
-  const weekSongs = weekPicked ? kept : []
-  const songs = weekChord && choices.length ? [] : null // null = no week songs → new songs every day (as before)
-  const songDays = songDaysFrom(last, date)
-  const today = weekSongToday(weekSongs, learn, date, songDays)
-  if (songs && today) songs.push(library.find((s) => songKey(s) === today))
-  const daily = songs || []
-  // Yesterday's new songs stay until done on 3 days (#171) – if I can still play them and don't know them yet
-  if (!songs) {
-    for (const k of last?.songs || []) {
-      const s = library.find((x) => songKey(x) === k)
-      if (s?.chords && (songDays[k] || 0) < SONG_DAYS && stageOf(marks[k]) !== 'known' &&
-          playableSongs([s], weekChord ? [...knownChords, weekChord] : knownChords).length && daily.length < (chord ? 1 : 2)) daily.push(s)
-    }
+  // 3. Step 4: the cycle's song · choose it · or (no song with this chord) a song I can already play
+  const pickedSong = (sameDay || last?.weekChord === weekChord) ? last?.pickedSong || null : null
+  const song = learn?.song || (pickedSong && fits(pickedSong, weekChord) ? pickedSong : null)
+  const canPick = !song && !!weekChord && choicesFor(weekChord).length > 0
+  let songs = song ? [song] : []
+  if (!song && !canPick) {
+    const keep = (last?.songs || []).find((k) => fits(k, weekChord) && (songDays[k] || 0) < goal && stageOf(marks[k]) !== 'known')
+    const ready = playableSongs(library, weekChord ? [...knownChords, weekChord] : knownChords).filter((s) => !isStarted(marks, s))
+    const any = keep || songKey(pickByDay(ready, date) || {}) || null
+    songs = any && library.some((s) => songKey(s) === any) ? [any] : []
   }
-  while (!songs && daily.length < (chord ? 1 : 2)) {
-    const left = ready.filter((s) => !daily.includes(s))
-    const best = Math.max(...left.map(score))
-    const s = pickByDay(left.filter((x) => score(x) === best), date)
-    if (!s) break
-    daily.push(s)
-  }
+
   const keepQuiz = sameDay && last.v === PLAN_VERSION && last.quiz
   return {
     v: PLAN_VERSION,
     date,
+    goal,
     chord,
     learn,
+    finished, // the chord whose song I just learned → MainApp marks it known
     first: !!chord && knownChords.length === 0,
-    again: !!chord && learning.includes(chord) && !(sameDay && learn), // still learning it
-    songs: daily.map(songKey),
+    again: !!chord && learning.includes(chord) && !learnedToday,
     weekChord,
-    weekSongs,
-    weekPicked,
-    canPick: !!songs, // there are songs to choose for this week
-    change: changePair(library, knownChords, weekChord),
-    rhythm: rhythmFor(date, knownChords.length < 5),
-    used,
+    pickedSong,
+    canPick,
+    songs,
     songDays,
+    change,
+    practice,
+    rhythm,
+    recent,
+    challenge: challengeToday(date),
     quiz: keepQuiz || makeDaily(knownChords, date, last?.v === PLAN_VERSION ? last.quiz : null),
     picks: (keepQuiz && last.picks) || {}, // my quiz guesses: { see: ['G', 'C'], hear: [] }
-    done: [],
+    done: sameDay && last.v === PLAN_VERSION ? last.done : [],
   }
 }
 
 // Is a saved plan still right? (My chords can change after it was made, or arrive later from another device.)
 export function planFits(plan, library, knownChords) {
   if (plan.v !== PLAN_VERSION) return false
-  if (plan.weekSongs?.length && !plan.weekPicked) return false // made by the older rule (songs picked for me) → choose first (#120)
-  const week = weekNow(plan.learn, plan.date, knownChords)
-  if (week && plan.chord !== (plan.learn.date === plan.date ? plan.learn.chord : null)) return false
-  const extra = week ? plan.learn.chord : plan.chord
+  const extra = plan.weekChord
   const songs = library.filter((s) => plan.songs.includes(songKey(s)))
-  return playableSongs(songs, extra ? [...knownChords, extra] : knownChords).length === songs.length
+  return songs.length === plan.songs.length && playableSongs(songs, extra ? [...knownChords, extra] : knownChords).length === songs.length
 }
 
-// The steps to show. Songs that left the playlist are skipped.
+// The song's day task – shown only on the song's own page (Sheer: the practice list stays short)
+export function songDayTask(day, goal) {
+  if (day <= 1) return { name: 'Get the chords', task: "The song's chords one by one, then slow changes between them.", done: 'You switch between them without stopping.' }
+  if (day >= goal) return { name: 'Play it through', task: 'The whole song: the full chord sheet, or along with the recording.', done: 'Mark it, and the song is learned!' }
+  return { name: 'Get the rhythm', task: "The song's strumming with the metronome, slowly (about 70% of the song's speed).", done: '8 rounds on the beat.' }
+}
+
+function practiceStep(plan, kind, rhythm, id) {
+  const chord = plan.weekChord
+  if (kind === 'changes' && plan.change) return { id, kind: 'changes', pair: plan.change, title: plan.change.join(' ↔ '), label: `Chord changes · ${CHANGE_GOAL} changes` }
+  if (kind === 'strum' || kind === 'pick') {
+    const pattern = (kind === 'strum' ? STRUMMING : PICKING).find((p) => p.id === rhythm?.id)
+    if (pattern) return { id, kind: 'rhythm', chord, tab: kind === 'strum' ? 'strumming' : 'picking', pid: pattern.id, title: pattern.name + (chord ? ` · on ${chord}` : ''), label: `${kind === 'strum' ? 'Strumming' : 'Picking'} · ${RHYTHM_ROUNDS} rounds` }
+  }
+  return null
+}
+
+// The steps to show: 4 (fewer when something can't run yet), + the bonus once all of them are done.
 export function planSteps(plan, library) {
+  if (plan.v !== PLAN_VERSION) return []
   const song = (key) => library.find((s) => songKey(s) === key)
-  const weekChord = inWeek(plan.learn, plan.date) ? plan.learn.chord : plan.chord
   const steps = []
-  if (plan.quiz?.see) steps.push({ id: 'quiz-see', kind: 'quiz', mode: 'see', label: 'See quiz', title: 'Which chord is this?' })
-  if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
-  if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord this week' })
-  if (plan.change) steps.push({ id: 'changes', kind: 'changes', pair: plan.change, title: plan.change.join(' ↔ '), label: `Chord changes · ${CHANGE_GOAL} changes` })
-  // (#203) strumming / picking – plans made before #203 get one too (easy patterns)
-  const rhythm = plan.rhythm || rhythmFor(plan.date, true)
-  const pattern = (rhythm.kind === 'strum' ? STRUMMING : PICKING).find((p) => p.id === rhythm.id)
-  if (pattern) steps.push({ id: 'rhythm', kind: 'rhythm', tab: rhythm.kind === 'strum' ? 'strumming' : 'picking', pid: pattern.id, title: pattern.name, label: `${rhythm.kind === 'strum' ? 'Strumming' : 'Picking'} · ${RHYTHM_ROUNDS} rounds` })
-  // The song goal comes last, after the chord changes (#121)
-  if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: "This week's goal", title: `Play a song with ${plan.weekChord}` })
+  const quizStep = (mode) => plan.challenge === mode
+    ? { id: 'challenge-' + mode, kind: 'challenge', mode, label: `${mode === 'see' ? 'See' : 'Listen'} challenge · weekly`, title: '10 right in a row' }
+    : { id: 'quiz-' + mode, kind: 'quiz', mode, label: mode === 'see' ? 'See quiz' : 'Listen quiz', title: mode === 'see' ? 'Which chord is this?' : 'Which chord do you hear?' }
+  if (plan.quiz?.see) steps.push(quizStep('see'))
+  if (plan.quiz?.hear) steps.push(quizStep('hear'))
+  if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord' })
+  else { const p = practiceStep(plan, plan.practice, plan.rhythm, plan.practice === 'changes' ? 'changes' : 'rhythm'); if (p) steps.push(p) }
+  if (plan.canPick) steps.push({ id: 'pick-song', kind: 'pick', label: 'Your song for this chord', title: `Choose a song with ${plan.weekChord}` })
   for (const key of plan.songs) {
     const s = song(key)
     if (!s) continue
-    const day = ` · day ${Math.min(SONG_DAYS, (plan.songDays?.[key] || 0) + 1)} of ${SONG_DAYS}`
-    steps.push({ id: 'song:' + key, kind: 'song', change: !!plan.weekSongs?.includes(key), song: s, title: s.title, label: (plan.weekSongs?.includes(key) ? `This week's goal · song ${plan.weekSongs.indexOf(key) + 1} of ${plan.weekSongs.length}` : s.chords?.includes(weekChord) ? `Song with ${weekChord}` : 'Song') + day })
+    const day = Math.min(plan.goal, (plan.songDays?.[key] || 0) + 1)
+    const mine = key === plan.learn?.song || key === plan.pickedSong
+    steps.push({ id: 'song:' + key, kind: 'song', change: mine, song: s, day, of: plan.goal, title: s.title, label: `Song · day ${day} of ${plan.goal}` })
+  }
+  // 5. Bonus – hidden until the 4 are done: a challenge (if none today), else a practice that wasn't played today
+  if (steps.length && steps.every((x) => plan.done.includes(x.id))) {
+    const b = bonusStep(plan)
+    if (b) steps.push({ ...b, bonus: true, label: 'Bonus · ' + b.label })
   }
   return steps
+}
+function bonusStep(plan) {
+  const day = dayNum(plan.date)
+  if (!plan.challenge) {
+    const mode = day % 2 === 0 && plan.quiz?.hear ? 'hear' : plan.quiz?.see ? 'see' : null
+    if (mode) return { id: 'bonus-challenge-' + mode, kind: 'challenge', mode, label: `${mode === 'see' ? 'See' : 'Listen'} challenge`, title: '10 right in a row' }
+  }
+  const kinds = PRACTICES.filter((k) => k !== plan.practice && (k !== 'changes' || plan.change))
+  const kind = kinds[day % Math.max(1, kinds.length)]
+  if (!kind) return null
+  const rhythm = kind === 'changes' ? null : { kind, id: patternFor(kind, plan.date + 'b', true, plan.rhythm?.id) }
+  return practiceStep(plan, kind, rhythm, 'bonus-' + kind)
 }

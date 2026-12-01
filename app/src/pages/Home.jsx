@@ -98,7 +98,7 @@ export default function Home({ firstName = '', plan, onToggleStep, library, know
           <span className="card-col grow">
             <span className="card-kicker">Today's practice</span>
             <b>{todayDone === todaySteps ? 'All done!' : todayDone === 0 ? `${todaySteps} short steps` : `${todaySteps - todayDone} steps left`}</b>
-            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? 'Quizzes, chords, rhythm and a song' : 'Keep going'}</span>
+            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? '2 quizzes, a chord practice and your song' : 'Keep going'}</span>
           </span>
           <span className="today-mini-num">{todayDone}/{todaySteps}</span>
           <Icon name="right" size={20} className="turned" />

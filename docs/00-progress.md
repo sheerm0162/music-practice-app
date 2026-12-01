@@ -143,6 +143,14 @@
 - `04-screens.md` – screen sketches (7 screens)
 - `05-to-check.md` – links Sheer should check / fix
 
+## 2026-12-01 – evening (phone test day)
+- Sheer's phone test (step 5) found real issues → fixed + PUBLISHED twice: 18:00 (e78d82c: #188 "Hi {name}!", #189 YouTube mix message, #190 TuneMyMusic steps layout + link) and ~18:50 (7a40c88: #191–#196).
+- #191 sync screen "takes a few minutes" · #192 shorter search texts + real time (~10 s/song while the app is open; "hours" only when closed) · #193 Playlist "searching…" tile while the search runs · #194 0-songs card ("Learn Am, C and G to play your first song") · **#195 BUG: a new user's search got stuck** (Chords-and-tabs 404 → treated as a block → same song every call; Sheer stuck at 69) → 404 = not found · #196 library suggestions ("Songs you can play soon" / "＋ Find more songs you can play" + Add), new SQL `supabase/07-suggest-songs.sql`.
+- ⏳ Sheer: run `supabase/07-suggest-songs.sql` in Supabase (else suggestions say "Couldn't load") → then test suggestions + search going past 69 on the phone.
+- Invite image for friends: `/Users/sheermanor/Desktop/Sheer P/play-your-list-invite.png` (send the /join link as text with it).
+- Run 4 (artist pages) at ~224/1316 at 19:00 → ends ~early morning. Then **lists 5 (#197)**: `tools/more_lists.py` → `popular-hebrew-5.csv` (1,000 more Tab4u most-viewed) + `popular-all-5.csv` (1,000 US+UK Spotify all-time, rap skipped); `tools/night_lists5.sh` waits for run 4, Tab4u → 2 sites → merge (`data/shared-chords-5.json`, log `data/imports/night-lists5.log`). After: spot-check, rerun `tools/artist_names.py`, upload data to cloud.
+- Plan page (Gmail account) works again but is NOT updated since 15:10.
+
 ## 2026-12-01 – evening
 - Site test: 7/20 (Chords-and-tabs 6, Chordie 1). `tools/find_more.py` running at night (3,174 songs, ~10 s/request, log `data/imports/find-more.log`). Then `tools/night_lists4.sh` runs lists 4 by itself (Tab4u, then the 2 sites; log `data/imports/night-lists4.log`).
 - Lists 4: English 551 (`popular-all-4.csv`), Hebrew 2,006 from Wikipedia yearly charts (`popular-hebrew-4.csv`).

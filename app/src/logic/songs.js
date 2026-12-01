@@ -17,6 +17,7 @@ export function parsePlaylist(text) {
   const artistCol = col('Artist', 'Artist name')
   const genreCol = col('Genre') // used for the recommended guitar (v0.5) – not in the CSV
   const isrcCol = col('ISRC') // code of the recording – kept for matching songs (#53)
+  const albumCol = col('Album') // (#210) musicals: the show's name is in the album (Apple file)
   if (nameCol < 0 || artistCol < 0) throw new Error('not a playlist file')
 
   const seen = new Set()
@@ -25,6 +26,7 @@ export function parsePlaylist(text) {
     if (!cols[nameCol]) continue
     const song = { title: cols[nameCol], artist: cols[artistCol] || '', genre: cols[genreCol] || '' }
     if (cols[isrcCol]) song.isrc = cols[isrcCol]
+    if (albumCol >= 0 && cols[albumCol]) song.album = cols[albumCol]
     const key = songKey(song)
     if (!seen.has(key)) {
       seen.add(key) // skip duplicates
@@ -37,7 +39,7 @@ export function parsePlaylist(text) {
 // Songs -> CSV text that parsePlaylist can read again (used after adding a second playlist, #71).
 export function toCsv(songs) {
   const cell = (v) => '"' + (v || '').replace(/"/g, '""') + '"'
-  return ['Track name,Artist name,Genre,ISRC', ...songs.map((s) => [s.title, s.artist, s.genre, s.isrc].map(cell).join(','))].join('\n')
+  return ['Track name,Artist name,Genre,ISRC,Album', ...songs.map((s) => [s.title, s.artist, s.genre, s.isrc, s.album].map(cell).join(','))].join('\n')
 }
 
 // CSV -> rows. Handles names in quotes: "Hello, Goodbye" and "Say ""Hi""".

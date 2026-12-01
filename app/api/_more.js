@@ -51,13 +51,33 @@ async function chordie(title, artist) {
   return null
 }
 
-async function chordsAndTabs(title, artist) {
+// (#210) Musicals / Disney: the site lists the song under the SHOW ("wicked-defying-gravity", "misc-cartoons-frozen-…",
+// "the-greatest-showman-cast-rewrite-the-stars"), Apple names the singer. The show comes from Apple's album name –
+// only for soundtrack / cast albums: "Wicked (Original 2003 Broadway Cast Recording)" → "wicked".
+const SHOW_ALBUM = /soundtrack|cast recording|motion picture|broadway|musical|original cast|television event|walt disney/i
+export function showFrom(album) {
+  if (!album || !SHOW_ALBUM.test(album)) return ''
+  const show = album.split(/\s*[([]|:\s/)[0].replace(/\s*[-–]\s*(?:EP|single)$/i, '').trim()
+  return slug(show).length >= 3 ? slug(show) : ''
+}
+// The song part of a site name: "<artist>-<title>" or (#210) "[misc-xxx-|disney-]<show>[-cast|-original-cast]-<title>"
+export function sameSong(name, title, artist, album) {
+  const t1 = slug(cleanTitle(title)); const a1 = slug(artistParts(artist)[0])
+  const n = name.replace(/-\d+$/, '')
+  if (n === a1 + '-' + t1) return true
+  const show = showFrom(album)
+  if (!show) return false
+  const rest = n.replace(/^(?:misc-[a-z]+-|disney-)/, '')
+  if (!rest.startsWith(show + '-')) return false
+  return rest.slice(show.length + 1).replace(/^(?:original-)?cast-/, '') === t1
+}
+
+async function chordsAndTabs(title, artist, album) {
   const q = cleanTitle(title)
   const page = await get('https://www.chords-and-tabs.net/songs/search/' + encodeURIComponent(q).replace(/%20/g, '+'))
-  const a1 = slug(artistParts(artist)[0]); const t1 = slug(q)
   for (const href of new Set([...page.matchAll(/href="(\/song\/name\/[^"]+)"/g)].map((m) => m[1]))) {
     const name = href.split('/').pop()
-    if (!name.startsWith(a1 + '-') || name.slice(a1.length + 1).replace(/-\d+$/, '') !== t1) continue
+    if (!sameSong(name, title, artist, album)) continue
     const url = 'https://www.chords-and-tabs.net' + href
     const body = [...(await get(url)).matchAll(/<div class="song">([\s\S]*?)<\/div>/g)].map((m) => m[1]).join(' ')
     const chords = unique([...body.matchAll(/<(?:sup|b)>(.*?)<\/(?:sup|b)>/g)].map((m) => m[1]))
@@ -67,10 +87,10 @@ async function chordsAndTabs(title, artist) {
 }
 
 // One English song → { chords, capo, difficulty, url, site, link } or null
-export async function findMore(title, artist) {
+export async function findMore(title, artist, album = '') {
   if (/[֐-׿]/.test(title + artist) || RAP.has(artistParts(artist)[0].trim().toLowerCase())) return null
   const clean = title.replace(EXTRA, '').trim() || title
-  const hit = (await chordie(clean, artist)) || (await chordsAndTabs(clean, artist))
+  const hit = (await chordie(clean, artist)) || (await chordsAndTabs(clean, artist, album))
   if (!hit) return null
   return { chords: hit.chords, capo: 0, difficulty: difficulty(hit.chords), url: hit.url, site: hit.site, link: { site: hit.site, url: hit.url } }
 }

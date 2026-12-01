@@ -11,7 +11,8 @@ export function buzz(kind) {
   try {
     if (navigator.vibrate) return void navigator.vibrate(BUZZ[kind])
     if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return
-    for (let i = 0; i < TAPS[kind]; i++) setTimeout(iosTap, i * 130)
+    iosTap() // the 1st tap right away, inside the user's tap – iOS ignores it from a timer (Sheer's phone test)
+    for (let i = 1; i < TAPS[kind]; i++) setTimeout(iosTap, i * 130)
   } catch {
     // vibration is a bonus – never break the app for it
   }

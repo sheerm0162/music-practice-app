@@ -25,7 +25,15 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 
 async function get(url) {
   await sleep(PAUSE_MS)
-  const page = await fetchPage(url) // HTTP 403/429/503 → throws → the search stops and tries later
+  let page
+  try {
+    page = await fetchPage(url) // HTTP 403/429/503 → throws → the search stops and tries later
+  } catch (e) {
+    // (#195) 404 = the site has no such page (often a song page that was removed) – just "not found", not a block.
+    // Before, a 404 stopped the whole search, and the next call hit the same song again → stuck for good.
+    if (/HTTP (400|404|410)\b/.test(e.message)) return ''
+    throw e
+  }
   if (/Just a moment|cf-chl|Access denied|unusual traffic/i.test(page.slice(0, 20000))) throw new Error('bot check at ' + url)
   return page
 }

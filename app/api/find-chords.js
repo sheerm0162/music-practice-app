@@ -70,6 +70,7 @@ export default async function handler(req, res) {
   let blocked = null
   for (const song of todo) {
     if (Date.now() - start > TIME_LIMIT[who]) break
+    const before = tried
     try {
       // Tab4u first (+ other names, #185); Hebrew songs in English letters → the artist's Tab4u page (#185);
       // English songs Tab4u doesn't have → Chordie / Chords-and-tabs (#174)
@@ -90,6 +91,9 @@ export default async function handler(req, res) {
       found++
     } catch (e) {
       console.error('find-chords: search failed for', song.key, e)
+      // (#195) Only a real block stops the search (403 / 429 / 5xx / bot check / timeout). Anything else = this one song
+      // failed → count it as searched and go on, so one bad page can't stop a user's whole search again.
+      if (!/HTTP (403|429|5\d\d)|bot check|timeout|abort/i.test(String(e.message || e))) { if (tried === before) tried++; continue }
       blocked = String(e.message || e) // e.g. Tab4u stopped answering → stop, try again later
       break
     }

@@ -1,6 +1,6 @@
 import { stageOf } from '../logic/songbook.js'
 import { useState } from 'react'
-import { missingChords, songKey } from '../logic/songs.js'
+import { missingChords, songKey, nextChordsToLearn, unlockText } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting, useEasySetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
@@ -17,7 +17,7 @@ const FILTERS = [
   { id: 'known', label: 'Learned' },
 ]
 
-export default function MyPlaylist({ searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
+export default function MyPlaylist({ addSamples = null, searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
   const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
   const [view, setView] = useState('list') // 'list' or 'map' (#116)
@@ -78,6 +78,28 @@ export default function MyPlaylist({ searching = false, startFilter = 'chords', 
           ))}
         </div>
       </Hero>
+
+      {/* (#194) Nothing to play yet → say what to do: the chord that opens the most songs, or add easy sample songs */}
+      {can === 0 && withChords > 0 && (() => {
+        const pick = nextChordsToLearn(library, knownChords, marks)[0]
+        // One chord opens songs → that chord. Otherwise → the song with the fewest new chords, and those chords.
+        const first = library.map((song) => ({ song, need: missingChords(song, knownChords) })).filter((x) => x.need?.length)
+          .sort((x, y) => x.need.length - y.need.length)[0]
+        if (!pick && !first) return null
+        const one = pick?.songs.length > 0
+        const need = one ? [pick.chord] : first.need
+        const list = need.length === 1 ? need[0] : need.slice(0, -1).join(', ') + ' and ' + need.at(-1)
+        return (
+          <section className="panel play-first">
+            <h3>Learn {list} to play your {one && pick.songs.length > 1 ? 'first songs' : 'first song'}</h3>
+            <p className="muted">{one ? unlockText(pick) : `${first.song.title} – ${first.song.artist}`}.{addSamples && ' Or add some easy, well-known songs.'}</p>
+            <div className="row">
+              <button className="primary" onClick={() => goTo('byChord', need[0])}>{one ? `Learn ${need[0]}` : `Start with ${need[0]}`}</button>
+              {addSamples && <button className="link-btn" onClick={addSamples}>Add easy songs</button>}
+            </div>
+          </section>
+        )
+      })()}
 
       <div className="view-switch" role="group" aria-label="View">
         <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>

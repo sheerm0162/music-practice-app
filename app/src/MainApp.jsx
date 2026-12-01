@@ -32,8 +32,8 @@ import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
-// About how long the online search takes for n songs while the app is open (#192): ~8 s a song
-const findTime = (n) => { const m = Math.max(2, Math.round((n * 8) / 60)); return m < 60 ? `${m} minutes` : 'an hour' }
+// About how long the online search takes for n songs while the app is open (#192): ~10 s a song (server logs: 6 songs a ~50 s call)
+const findTime = (n) => { const m = Math.max(2, Math.round((n * 10) / 60)); return m < 60 ? `${m} minutes` : 'an hour' }
 
 export default function MainApp({ email, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
@@ -433,6 +433,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return (
         <MyPlaylist
           searching={!!finding && !finding.error}
+          addSamples={!samples && data.personal && !noPlaylist ? () => setSamples(true) : null}
           key={playlistFilter}
           startFilter={playlistFilter}
           goTo={goTo}
@@ -557,7 +558,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         <div className="note-backdrop" onClick={() => setFindNote(0)}>
           <div className="note-box" role="dialog" aria-modal="true" aria-labelledby="find-note-title" onClick={(e) => e.stopPropagation()}>
             <h3 id="find-note-title">Finding your chords</h3>
-            {/* (#192) shorter + a real time: ~8 s a song while the app is open (closed: the 30-min timer, slower) */}
+            {/* (#192) shorter + a real time: ~10 s a song while the app is open (closed: the 30-min timer, slower) */}
             <p>{findNote} songs don't have chords yet. We're finding them now – <b>about {findTime(findNote)}</b>.</p>
             <p className="muted">Keep using the app meanwhile.</p>
             <button className="primary" autoFocus onClick={() => setFindNote(0)}>Got it</button>

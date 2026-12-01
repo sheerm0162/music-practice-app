@@ -2,7 +2,7 @@ import { stageOf } from '../logic/songbook.js'
 import { useState } from 'react'
 import { missingChords, songKey, nextChordsToLearn, unlockText } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
-import { useCapoSetting, useEasySetting } from '../settings.js'
+import { useCapoSetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
 import { Record } from '../components/Art.jsx'
 import MusicMap from '../components/MusicMap.jsx'
@@ -24,7 +24,6 @@ export default function MyPlaylist({ onAddSong = null, addSamples = null, search
   const [view, setView] = useState('list') // 'list' or 'map' (#116)
   const [more, setMore] = useState(false) // library suggestions open (#196)
   const { useCapo } = useCapoSetting()
-  const { easy, setEasy } = useEasySetting()
 
   // Status of one song: can play / can play with capo / not yet / no chords.
   function status(song) {
@@ -138,10 +137,7 @@ export default function MyPlaylist({ onAddSong = null, addSamples = null, search
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <label className="easy-toggle">
-        <input type="checkbox" checked={easy} onChange={(e) => setEasy(e.target.checked)} />
-        <span><b>Easy chords</b> <span className="muted small">– E7/G# → E, Fm6 → Fm</span></span>
-      </label>
+      {/* (#199) the "Easy chords" switch left this page (Sheer) – it stays in Profile */}
       <p className="muted small">{shown.length} shown · easiest first · {SWIPE_HELP}</p>
 
       <ul className="song-list">

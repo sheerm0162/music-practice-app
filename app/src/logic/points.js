@@ -11,7 +11,7 @@ export const SONG_POINTS = { learning: BY_LEVEL(10, 15, 20), known: BY_LEVEL(30,
 const SONG_STEP = BY_LEVEL(10, 15, 20)
 export function stepPoints(step) {
   if (step.kind === 'quiz') return 3
-  if (step.kind === 'chord' || step.kind === 'changes') return 10
+  if (step.kind === 'chord' || step.kind === 'changes' || step.kind === 'rhythm') return 10 // rhythm = strumming / picking (#203)
   if (step.kind === 'song') return SONG_STEP[step.song?.difficulty] || SONG_STEP.easy
   return 0 // picking this week's songs
 }

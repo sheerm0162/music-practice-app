@@ -7,7 +7,7 @@ export default function NextStep({ step, steps, done, onOpen, onMarkDone, onAllD
   if (!step) return null
   const isDone = done.includes(step.id)
   if (!isDone) {
-    if (step.kind !== 'chord' && step.kind !== 'song') return null // quizzes and changes finish by themselves
+    if (!['chord', 'song', 'rhythm'].includes(step.kind)) return null // quizzes and changes finish by themselves (rhythm too, after 8 rounds – or mark it)
     return (
       <button className="next-step" onClick={onMarkDone}>
         <span className="next-col">

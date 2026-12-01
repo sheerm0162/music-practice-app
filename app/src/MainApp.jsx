@@ -1,6 +1,6 @@
 // The main app (#167): everything after login or in the demo. Its own file, loaded only when needed,
 // so the login / sign-up / case study pages open fast on a slow connection.
-import { makePlan, planFits, planSteps, weekQueue, weekSongToday } from './logic/today.js'
+import { makePlan, planFits, planSteps, weekQueue, weekSongToday, RHYTHM_ROUNDS } from './logic/today.js'
 import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
 import { confetti, buzz, toast } from './celebrate.js'
@@ -445,15 +445,22 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const stepHere = steps.find((s) =>
     (page === 'quiz' && s.id === 'quiz-' + dailyQuiz) ||
     (page === 'rhythm' && s.kind === 'changes' && !!rhythmTab.pair) ||
+    (page === 'rhythm' && s.kind === 'rhythm' && rhythmTab.pid === s.pid) ||
     (page === 'byChord' && s.kind === 'chord' && s.title === chosenChord) ||
     (page === 'song' && s.kind === 'song' && openSong && songKey(s.song) === songKey(openSong)))
   function openStep(s) {
     if (s.kind === 'pick') goTo('weekSongs')
     else if (s.kind === 'changes') goTo('rhythm', { tab: 'changes', pair: s.pair })
+    else if (s.kind === 'rhythm') goTo('rhythm', { tab: s.tab, pid: s.pid })
     else if (s.kind === 'chord') goTo('byChord', s.title)
     else if (s.kind === 'quiz') goTo('quiz', s.mode)
     else { showSong({ ...s.song, play: true }, 'practice'); window.scrollTo(0, 0) }
   }
+  // (#203) today's strumming / picking step on the Rhythm page
+  const rhythmStep = steps.find((s) => s.kind === 'rhythm')
+  const patternChallenge = rhythmStep && rhythmTab.pid === rhythmStep.pid
+    ? { kind: rhythmStep.tab === 'strumming' ? 'strum' : 'pick', pid: rhythmStep.pid, goal: RHYTHM_ROUNDS, done: todayPlan.done.includes('rhythm'), onDone: () => { if (!plan.done.includes('rhythm')) toggleStep('rhythm', steps) } }
+    : null
   const nextBar = stepHere && (
     <NextStep step={stepHere} steps={steps} done={todayPlan.done} onOpen={openStep}
       onMarkDone={() => toggleStep(stepHere.id, steps)} onAllDone={() => goTo('practice')} />
@@ -569,7 +576,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'rhythm') {
-      return <Rhythm key={JSON.stringify(rhythmTab)} start={rhythmTab.tab} challenge={rhythmTab.pair && todayPlan?.change ? { pair: todayPlan.change, done: todayPlan.done.includes('changes'), onDone: () => { if (!plan.done.includes('changes')) toggleStep('changes', planSteps(plan, library)) } } : null} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
+      return <Rhythm key={JSON.stringify(rhythmTab)} start={rhythmTab.tab} patternChallenge={patternChallenge} challenge={rhythmTab.pair && todayPlan?.change ? { pair: todayPlan.change, done: todayPlan.done.includes('changes'), onDone: () => { if (!plan.done.includes('changes')) toggleStep('changes', planSteps(plan, library)) } } : null} knownChords={knownChords} learningChords={learningChords} goTo={goTo} goBack={() => setPage('practice')} />
     }
 
     if (page === 'byChord') {

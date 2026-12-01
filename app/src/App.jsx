@@ -6,7 +6,7 @@ import { setStoragePrefix } from './storage.js'
 import { isDemo, startDemo, exitDemo, demoData, DEMO_PREFIX } from './demo.js'
 import Login from './pages/Login.jsx'
 import Intro from './pages/Intro.jsx'
-import AddToHome, { isStandalone, guessPhone } from './pages/AddToHome.jsx'
+import { isStandalone } from './pages/AddToHome.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
 import { supabase } from './supabase.js'
 import { setSyncUser, cleanForUser, pullFromCloud, sendPending } from './sync.js'
@@ -33,7 +33,7 @@ const JOIN_OPEN = true
 // The "gate": shows the Login page until you're logged in, then gets my data from the cloud, then the app.
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
-  // /join: 'intro' slides → 'home' (phone: add to Home Screen first, #161) → 'form'. In the home-screen app: the form at once.
+  // /join: 'intro' slides → 'form' (Add to Home Screen comes later, inside the app – #187). In the home-screen app: the form at once.
   const [joinStep, setJoinStep] = useState(() => (isStandalone() ? 'form' : 'intro'))
   const [ready, setReady] = useState(false) // cloud data copied to this device?
   const [data, setData] = useState(null) // song data – loaded only after login (#45)
@@ -125,8 +125,8 @@ function App() {
     // /join = the link for friends: the intro page first, then the sign-up form (#148). Sign-up only on my computer for now (#62).
     const onJoin = window.location.pathname.replace(/\/$/, '') === '/join'
     const next = (step) => { setJoinStep(step); window.scrollTo(0, 0) }
-    if (onJoin && joinStep === 'intro') return <Intro open={JOIN_OPEN} onStart={() => next(guessPhone() ? 'home' : 'form')} onDemo={tryDemo} />
-    if (onJoin && joinStep === 'home') return <AddToHome onSkip={() => next('form')} />
+    // Add to Home Screen is asked later, inside the app (#187) – first they see the app
+    if (onJoin && joinStep === 'intro') return <Intro open={JOIN_OPEN} onStart={() => next('form')} onDemo={tryDemo} />
     return <Login onDemo={tryDemo} join={JOIN_OPEN && onJoin} canJoin={JOIN_OPEN} />
   }
   if (dataError && !data) {

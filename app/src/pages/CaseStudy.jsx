@@ -24,7 +24,7 @@ const VERSIONS = [
   { v: 'Scale', what: 'Onboarding for new users, a background service that finds missing chords, and a shared library of Israel\'s most-streamed songs', goal: 'A new user gets playable songs on day one', ok: true },
   { v: 'Coverage', what: 'Two more chord sources for English songs, and the most-played guitar songs added to the library', goal: 'Double the English songs with chords (563 → 1,196)', ok: true },
   { v: 'Friends', what: 'Each user searches only their own songs, stricter artist matching, smarter YouTube and Hebrew-name search, vibrations', goal: '25 friends can sign up and import at the same time', ok: true },
-  { v: 'Launch', what: 'Open sign-up from the phone: YouTube Music import through the official API, a guided Spotify / Apple Music export, and an Add-to-Home-Screen step', goal: 'Friends join and start playing from their phone', ok: false },
+  { v: 'Launch', what: 'Open sign-up from the phone: YouTube Music import through the official API, a guided Spotify / Apple Music export, and an Add-to-Home-Screen offer after the first practice', goal: 'Friends join and start playing from their phone', ok: false },
 ]
 
 // Decision → why → result. Product thinking first, technology second.
@@ -75,7 +75,7 @@ const DECISIONS = [
   },
   {
     title: 'Design for real phone behavior',
-    text: 'On iPhone a Home Screen app has its own login, separate from Safari, so friends had to log in twice. Onboarding now starts with "Add to Home Screen", so they log in only once.',
+    text: 'On iPhone a Home Screen app has its own login, separate from Safari. First I asked for "Add to Home Screen" before sign-up, so friends logged in once. But asking people to install an app they haven\'t seen is a big ask, so now the app asks after their first practice step: "Keep your progress one tap away". One extra email code, for a much easier start.',
   },
 ]
 

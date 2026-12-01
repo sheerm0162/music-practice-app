@@ -155,6 +155,7 @@
 - No chords expected: ~1,000 of 4,034 missing (976 rap, 51 other languages) → `data/imports/no-chords-expected.csv`.
 - 12:50 run 1 ended (694 found) + lists 4 merged → library 4,575. Removed 5 wrong matches (SWIM–BTS, There's No Way–Lauv, One More Night–BTS, C'est La Vie–Claude, פרפר – דוד ד'אור) → 4,569. #182 stricter artist rule. Run 3 (top guitar songs, 1,042) started 12:51, then run 4 (artist pages, uses #182).
 - #179–#181 LIVE (published). #182 needs publish.
+- Sheer feedback 14:55: Tab4u song page on phone = fine (checked). To-do Sheer: check quiz/metronome sound on iPhone with the silent switch ON. Ideas asked: YouTube artist search instead of guessing; vibrations for some actions.
 
 ## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
 #167–#176 are LIVE (published 1 Dec night).

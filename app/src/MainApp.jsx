@@ -8,6 +8,7 @@ import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary, songKey } from './logic/songs.js'
 import NextStep from './components/NextStep.jsx'
+import SearchProgress from './components/SearchProgress.jsx'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState } from './storage.js'
 import { demoData } from './demo.js'
@@ -34,7 +35,6 @@ import './App.css'
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
 // About how long the online search takes for n songs while the app is open (#192): ~10 s a song (server logs: 6 songs a ~50 s call)
-const findTime = (n) => { const m = Math.max(2, Math.round((n * 10) / 60)); return m < 60 ? `${m} minutes` : 'an hour' }
 
 export default function MainApp({ email, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
@@ -139,7 +139,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (!mine.length) return
     searching.current = true
     let total = 0
-    setFinding({ found: 0 })
+    const all = mine.length
+    const start = Date.now()
+    setFinding({ found: 0, total: all, left: all, start }) // (#200) total / left / start → the progress bar + time left
     for (let call = 0; call < 80 && mine.length; call++) {
       const token = (await supabase.auth.getSession()).data.session?.access_token
       if (!token) break
@@ -151,14 +153,14 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         break
       }
       total += r.found
-      setFinding({ found: total })
+      const done = new Set(r.done || [])
+      mine = mine.filter((k) => !done.has(k))
+      setFinding({ found: total, total: all, left: mine.length, start })
       if (r.found) {
         const d = await lookupSongs(parsePlaylist(text)).catch(() => null)
         if (d) { setFound(d); saveLookup(d.rows) }
       }
-      const done = new Set(r.done || [])
       if (!done.size) break // nothing moved (e.g. an old server) → the timer goes on
-      mine = mine.filter((k) => !done.has(k))
     }
     setFinding(null)
     searching.current = false
@@ -186,7 +188,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       if (!data.preview) saveLookup(d.rows)
       // New playlist → add its missing songs to the search list; every open → go on searching what's left (#136, #137)
       if (!data.preview) (quiet ? Promise.resolve(0) : requestMissing(parsePlaylist(playlistText), d.rows)).then((n) => {
-        if (n && import.meta.env.PROD) setFindNote(n)
+        if (n && import.meta.env.PROD) setFindNote(1) // (#200) opens the progress sheet
         findMissing(playlistText, d.rows)
       })
       show(d)
@@ -441,7 +443,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     }
 
     if (page === 'profile') {
-      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} />
+      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} finding={finding} />
     }
 
     if (page === 'chords') {
@@ -462,6 +464,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return (
         <MyPlaylist
           searching={!!finding && !finding.error}
+          onShowSearch={() => setFindNote(1)}
           addSamples={!samples && data.personal && !noPlaylist ? () => setSamples(true) : null}
           onAddSong={data.personal && !noPlaylist && !data.preview ? addSong : null}
           key={playlistFilter}
@@ -582,20 +585,12 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       {check && (
         <div className="check-pill" role="status">{check.failed ? "Couldn't check the chords" : check.percent < 100 ? `Checking songs ${check.percent}%` : `${check.ready} songs with chords`}</div>
       )}
-      {(finding?.error || (!check && finding)) && (
-        <div className="check-pill" role="status">{finding.error ? "Couldn't search for chords now – we'll try again later" : `Finding chords for your songs${finding.found ? ` · ${finding.found} found` : '…'}`}</div>
+      {finding?.error && !check && <div className="check-pill" role="status">Couldn't search for chords now – we'll try again later</div>}
+      {/* (#200) tap the pill → the progress sheet */}
+      {finding && !finding.error && !check && findNote === 0 && (
+        <button className="check-pill" onClick={() => setFindNote(1)}>Finding chords{finding.found ? ` · ${finding.found} found` : '…'} ›</button>
       )}
-      {findNote > 0 && (
-        <div className="note-backdrop" onClick={() => setFindNote(0)}>
-          <div className="note-box" role="dialog" aria-modal="true" aria-labelledby="find-note-title" onClick={(e) => e.stopPropagation()}>
-            <h3 id="find-note-title">Finding your chords</h3>
-            {/* (#192) shorter + a real time: ~10 s a song while the app is open (closed: the 30-min timer, slower) */}
-            <p>{findNote} songs don't have chords yet. We're finding them now – <b>about {findTime(findNote)}</b>.</p>
-            <p className="muted">Keep using the app meanwhile.</p>
-            <button className="primary" autoFocus onClick={() => setFindNote(0)}>Got it</button>
-          </div>
-        </div>
-      )}
+      {findNote > 0 && finding && !finding.error && <SearchProgress sheet finding={finding} onClose={() => setFindNote(0)} />}
       <TabBar tab={tab} goTo={goTo} />
       {saveApp && <AddToHome onClose={closeSave} />}
       <DialogHost />

@@ -18,7 +18,7 @@ const FILTERS = [
   { id: 'known', label: 'Learned' },
 ]
 
-export default function MyPlaylist({ onAddSong = null, addSamples = null, searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
+export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addSamples = null, searching = false, startFilter = 'chords', goTo, library, knownChords, marks, setMarks, onOpenSong, goBack }) {
   const [filter, setFilter] = useState(startFilter)
   const [search, setSearch] = useState('')
   const [view, setView] = useState('list') // 'list' or 'map' (#116)
@@ -73,7 +73,7 @@ export default function MyPlaylist({ onAddSong = null, addSamples = null, search
       <Hero tone="music" kicker="My Playlist" title={`${library.length.toLocaleString('en')} songs`} percent={withChords ? (can / withChords) * 100 : 0} sub={`You can play ${can} now`} art={<Record />}>
         <div className="hero-tiles">
           {tiles.map((t) => (
-            <button key={t.id} className={`tile tile-${t.tone}` + (filter === t.id ? ' active' : '')} aria-pressed={filter === t.id} onClick={() => setFilter(t.id)}>
+            <button key={t.id} className={`tile tile-${t.tone}` + (filter === t.id ? ' active' : '')} aria-pressed={filter === t.id} onClick={() => { setFilter(t.id); if (t.id === 'none' && searching) onShowSearch?.() }}>
               <b>{t.n.toLocaleString('en')}</b> {t.label}
             </button>
           ))}

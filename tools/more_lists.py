@@ -52,7 +52,7 @@ def fresh(rows, have, titles, n, keep=lambda s: True):
 def main():
     have = ours() | {norm(*s) for p in DONE for s in read(p)}
     titles = title_only(have)
-    t4u = turns([tab4u_cat(c) for c in TAB4U_CATS])
+    t4u = turns([tab4u_cat(c, pages=20) for c in TAB4U_CATS])  # deeper than #178's 8 pages – 8 gave only 680 new
     hebrew = fresh([s for s in t4u if HEB.search(s[0] + s[1])], have, titles, COUNT)
     eng_rows = turns([kworb("us"), kworb("gb")])
     english = fresh(eng_rows, have, titles, COUNT,

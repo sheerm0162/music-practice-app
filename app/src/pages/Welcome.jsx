@@ -331,10 +331,11 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
         </form>
       ) : (
         <>
+          {/* (#190) each step's text in one <span> – the li is a flex row, so loose words became columns on the phone */}
           <ol className="tmm-steps">
-            <li><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></li>
-            <li><b>In TuneMyMusic:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></li>
-            <li><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</li>
+            <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
+            <li><span><b>In <a href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
+            <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
           </ol>
           <a className="primary tmm-open" href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">Open TuneMyMusic <Icon name="out" size={16} /></a>
         </>

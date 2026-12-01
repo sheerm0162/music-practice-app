@@ -13,7 +13,7 @@ import { useState } from 'react'
 
 // Home = my dashboard (#41), new look (#42). Short since #124: streak, this week, today's practice, ONE next step, wishlist.
 // The numbers live on Playlist, the "1 chord away" songs on the Map, the steps on Practice.
-export default function Home({ plan, onToggleStep, library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
+export default function Home({ firstName = '', plan, onToggleStep, library, knownChords, learningChords, marks, practiceDays, setPracticeDays, streakWeeks, weekGoal, goTo, onOpenSong, onImport }) {
   const { useCapo } = useCapoSetting()
   const [todayOpen, setTodayOpen] = useState(false)
   const canPlayNow = playableSongs(library, knownChords)
@@ -52,7 +52,8 @@ export default function Home({ plan, onToggleStep, library, knownChords, learnin
     <div className="page">
       <header className="home-head">
         <span className="muted">{dateText}</span>
-        <h1>Let's play<SmallGuitar /></h1>
+        {/* #188: the user's first name (from My Profile); no name yet → "Let's play" */}
+        <h1 dir="auto">{firstName.trim() ? `Hi ${firstName.trim()}!` : "Let's play"}<SmallGuitar /></h1>
       </header>
 
       {/* Streak: a big flame with the number of weeks, and the way to this week's goal */}

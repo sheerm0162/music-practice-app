@@ -956,7 +956,7 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .tmm-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
 .tmm-steps li { counter-increment: s; display: flex; gap: 12px; align-items: baseline; padding: 12px 14px; border-radius: 16px; background: var(--card); line-height: 1.45; }
 .tmm-steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--accent, #7c4dff); }
-.tmm-open { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.tmm-open { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-sizing: border-box; } /* a link, not a button → padding was added to 100% width (#190) */
 
 /* Add to Home Screen step before sign-up (#161) */
 .a2h { gap: 18px; }

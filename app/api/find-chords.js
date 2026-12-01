@@ -29,7 +29,7 @@ async function mark(db, keys, searched) {
 
 export default async function handler(req, res) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!key) return res.status(500).json({ error: 'Server not set up yet (SUPABASE_SERVICE_ROLE_KEY missing).' })
+  if (!key) { console.error('find-chords: no service key'); return res.status(500).json({ error: 'Server not set up yet (SUPABASE_SERVICE_ROLE_KEY missing).' }) }
   const db = createClient(SUPABASE_URL, key, { auth: { persistSession: false } })
 
   // Who is asking?
@@ -38,9 +38,9 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`) who = 'cron'
   else if (req.method === 'POST' && auth.startsWith('Bearer ')) {
     const { data, error } = await db.auth.getUser(auth.slice(7))
-    if (error || !data?.user) return res.status(401).json({ error: 'Log in first.' })
+    if (error || !data?.user) { console.warn('find-chords: login check failed', error?.message || 'no user'); return res.status(401).json({ error: 'Log in first.' }) } // (#207) logged, so a stop shows up
     who = 'app'
-  } else return res.status(401).json({ error: 'Not allowed.' })
+  } else { console.warn('find-chords: not allowed', req.method); return res.status(401).json({ error: 'Not allowed.' }) }
 
   // The app sends ONLY its own missing songs (#180): each user searches their songs and stops – 5 friends importing at
   // once no longer means 5 searches through everyone's list. No keys (an old app version) → nothing to do.

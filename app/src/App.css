@@ -651,6 +651,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .next-step b { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .next-step .next-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.22); }
 .with-tabs.has-next { padding-bottom: calc(156px + env(safe-area-inset-bottom)); }
+/* (#207) a floating pill (Finding chords…) never covers the last buttons of a page */
+.with-tabs.has-pill { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+.with-tabs.has-next.has-pill { padding-bottom: calc(210px + env(safe-area-inset-bottom)); }
 .with-tabs.has-next .check-pill { bottom: calc(158px + env(safe-area-inset-bottom)); }
 
 /* Chord search progress (#200): a bottom sheet, or a panel in Profile */

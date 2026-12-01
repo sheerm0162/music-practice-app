@@ -960,6 +960,8 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 
 /* Add to Home Screen step before sign-up (#161) */
 .a2h { gap: 18px; }
+.a2h-overlay { position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: env(safe-area-inset-top, 0px); }
+.a2h .primary { align-self: stretch; }
 .a2h-hero { display: flex; flex-direction: column; gap: 6px; }
 .a2h-hero h2 { font-size: 26px; margin: 0; }
 .a2h-hero p { margin: 0; opacity: 0.92; }

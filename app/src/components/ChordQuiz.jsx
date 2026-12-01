@@ -3,6 +3,7 @@ import { makeQuestion, quizShape } from '../logic/quiz.js'
 import { playShape } from '../logic/sound.js'
 import { DiagramPic } from './ChordDiagram.jsx'
 import Icon from './Icon.jsx'
+import { buzz } from '../celebrate.js'
 
 // For fun: one question after another (#96). onAnswer(right, { chord, pick }) – only the first guess counts.
 export default function ChordQuiz({ knownChords, mode, onAnswer, onNext, last, onFinish }) {
@@ -53,7 +54,7 @@ export function Question({ q, mode, picks, over, onPick, children }) {
           const isRight = over && o === q.chord
           const isWrong = picks.includes(o) && o !== q.chord
           return (
-            <button key={o} disabled={over || picks.includes(o)} onClick={() => onPick(o)}
+            <button key={o} disabled={over || picks.includes(o)} onClick={() => { buzz(o === q.chord ? 'right' : 'wrong'); onPick(o) }}
               className={'quiz-option' + (isRight ? ' right' : isWrong ? ' wrong' : '')}>
               {o} {isRight && <Icon name="check" size={18} />}{isWrong && <Icon name="close" size={18} />}
             </button>

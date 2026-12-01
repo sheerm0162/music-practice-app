@@ -10,6 +10,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { findSong } from './_tab4u.js'
 import { findMore } from './_more.js'
+import { findByArtistPage } from './_artistpage.js'
 import { saveKeys, soundKeyToSave } from '../src/logic/match.js'
 
 const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
@@ -70,8 +71,10 @@ export default async function handler(req, res) {
   for (const song of todo) {
     if (Date.now() - start > TIME_LIMIT[who]) break
     try {
-      // Tab4u first; English songs it doesn't have → Chordie / Chords-and-tabs (#174)
-      const hit = (await findSong(song.title, song.artist)) || (await findMore(song.title, song.artist))
+      // Tab4u first (+ other names, #185); Hebrew songs in English letters → the artist's Tab4u page (#185);
+      // English songs Tab4u doesn't have → Chordie / Chords-and-tabs (#174)
+      const hit = (await findSong(song.title, song.artist)) || (await findByArtistPage(song.title, song.artist)) ||
+        (await findMore(song.title, song.artist))
       tried++
       if (!hit) continue
       const { link, ...chords } = hit

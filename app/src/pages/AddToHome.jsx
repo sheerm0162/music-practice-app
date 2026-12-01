@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import Mascot from '../components/Mascot.jsx'
 
-// Before sign-up on a phone (#161): add the app to the Home Screen first. On iPhone the home-screen app has its own
-// storage, separate from Safari – signing up in Safari means logging in AGAIN in the home-screen app.
-// The phone type is guessed from the browser and can be switched. "Skip" = sign up here in the browser.
+// "Save it like an app" (#187, was a step before sign-up in #161): shown inside the app once the user has seen it –
+// after the first practice step or 3 minutes, on a phone, in the browser. On iPhone the home-screen app has its own
+// storage, separate from Safari → they log in once more there; songs and progress are in their account.
+// The phone type is guessed from the browser and can be switched.
 export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
 export const guessPhone = () => {
   const ua = navigator.userAgent
@@ -12,11 +13,32 @@ export const guessPhone = () => {
   return null // a computer – no Home Screen step
 }
 
+// Ask at most twice, 3 days apart ("Maybe later")
+const KEY = 'pyl:save-app'
+const DAY = 24 * 3600 * 1000
+export function shouldAskSave() {
+  if (!guessPhone() || isStandalone()) return false
+  try {
+    const seen = JSON.parse(localStorage.getItem(KEY) || '{"times":0}')
+    return seen.times < 2 && (!seen.at || Date.now() - seen.at > 3 * DAY)
+  } catch {
+    return false
+  }
+}
+export function markAskedSave(done) {
+  try {
+    const seen = JSON.parse(localStorage.getItem(KEY) || '{"times":0}')
+    localStorage.setItem(KEY, JSON.stringify({ times: done ? 2 : seen.times + 1, at: Date.now() }))
+  } catch {
+    /* storage blocked */
+  }
+}
+
 const STEPS = {
   iphone: [
-    <>Tap <b>Share</b> <span className="a2h-icon" aria-hidden="true">⬆︎</span> at the bottom of Safari.</>,
+    <>Tap the <b>•••</b> at the bottom right of Safari, then <b>Share</b> <span className="a2h-icon" aria-hidden="true">⬆︎</span>. (Older iPhones: <b>Share</b> is right at the bottom.)</>,
     <>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</>,
-    <>Close Safari and open <b>Play Your List</b> from your Home Screen.</>,
+    <>Open <b>Play Your List</b> from your Home Screen and log in with your email.</>,
   ],
   android: [
     <>Tap the menu <b>⋮</b> at the top right of Chrome.</>,
@@ -25,29 +47,32 @@ const STEPS = {
   ],
 }
 
-export default function AddToHome({ onSkip }) {
+export default function AddToHome({ onClose }) {
   const [phone, setPhone] = useState(guessPhone() || 'iphone')
   return (
-    <div className="page a2h">
-      <header className="hero hero-violet a2h-hero">
-        <Mascot mood="happy" color="pink" size={84} />
-        <span className="card-kicker">One step before you start</span>
-        <h2>Add the app to your Home Screen</h2>
-        <p>It opens like a real app, full screen – and you log in only once.</p>
-      </header>
+    <div className="a2h-overlay" role="dialog" aria-modal="true" aria-labelledby="a2h-title">
+      <div className="page a2h">
+        <header className="hero hero-violet a2h-hero">
+          <Mascot mood="happy" color="pink" size={84} />
+          <span className="card-kicker">Save it like an app</span>
+          <h2 id="a2h-title">Keep your progress one tap away</h2>
+          <p>Add Play Your List to your Home Screen. It opens full screen, like a real app.</p>
+        </header>
 
-      <div className="a2h-pick" role="group" aria-label="Your phone">
-        <span className="muted small">Your phone:</span>
-        <button className={phone === 'iphone' ? 'on' : ''} onClick={() => setPhone('iphone')}>iPhone</button>
-        <button className={phone === 'android' ? 'on' : ''} onClick={() => setPhone('android')}>Android</button>
+        <div className="a2h-pick" role="group" aria-label="Your phone">
+          <span className="muted small">Your phone:</span>
+          <button className={phone === 'iphone' ? 'on' : ''} onClick={() => setPhone('iphone')}>iPhone</button>
+          <button className={phone === 'android' ? 'on' : ''} onClick={() => setPhone('android')}>Android</button>
+        </div>
+
+        <ol className="tmm-steps">
+          {STEPS[phone].map((s, i) => <li key={phone + i}><span>{s}</span></li>)}
+        </ol>
+        <p className="muted small">Your songs and progress are saved to your account, so nothing is lost.</p>
+
+        <button className="primary" onClick={() => onClose(true)}>Done</button>
+        <button className="link-btn" onClick={() => onClose(false)}>Maybe later</button>
       </div>
-
-      <ol className="tmm-steps">
-        {STEPS[phone].map((s, i) => <li key={phone + i}><span>{s}</span></li>)}
-      </ol>
-      <p className="muted small">In the app, tap <b>New here? Create an account</b>.</p>
-
-      <button className="link-btn" onClick={onSkip}>Skip – sign up here in the browser</button>
     </div>
   )
 }

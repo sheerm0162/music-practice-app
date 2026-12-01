@@ -3,7 +3,7 @@
 import { makePlan, planFits, planSteps, weekQueue, weekSongToday } from './logic/today.js'
 import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
-import { confetti } from './celebrate.js'
+import { confetti, buzz } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
@@ -27,6 +27,7 @@ import TabBar from './components/TabBar.jsx'
 import { supabase } from './supabase.js'
 import { CapoContext, GuitarContext, EasyContext } from './settings.js'
 import { weekStreak, dateStr } from './logic/progress.js'
+import AddToHome, { shouldAskSave, markAskedSave } from './pages/AddToHome.jsx'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
@@ -220,6 +221,23 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   // A new plan every day (once the songs and their chords are here).
   const today = dateStr()
   const inSetup = data.personal && (noPlaylist || typeof setupStep === 'number') // the first plan waits for the answers (#111)
+
+  // "Save it like an app" (#187): first they use the app, then we ask – after the first practice step or 3 minutes.
+  // Phone + browser only, never in the demo or the setup, at most twice (AddToHome.jsx decides).
+  const [saveApp, setSaveApp] = useState(false)
+  const canAskSave = !demo && !inSetup && shouldAskSave()
+  useEffect(() => {
+    if (!canAskSave) return
+    const t = setTimeout(() => setSaveApp(true), 3 * 60 * 1000)
+    return () => clearTimeout(t)
+  }, [canAskSave])
+  function askSave() {
+    if (canAskSave) setTimeout(() => setSaveApp(true), 2500) // after the step's little celebration
+  }
+  function closeSave(done) {
+    markAskedSave(done)
+    setSaveApp(false)
+  }
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords || inSetup) return
@@ -268,6 +286,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     const doneSteps = steps.filter((s) => done.includes(s.id)).length
     const all = steps.every((s) => done.includes(s.id))
     if (all) confetti(180)
+    else if (done.includes(id)) buzz('step') // a step checked (not unchecked) – #184
+    if (done.includes(id)) askSave()
     if (all || (dayCount !== 'all' && doneSteps >= dayCount)) setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
   }
 
@@ -539,6 +559,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         </div>
       )}
       <TabBar tab={tab} goTo={goTo} />
+      {saveApp && <AddToHome onClose={closeSave} />}
       <DialogHost />
     </div>
   )

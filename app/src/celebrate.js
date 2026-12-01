@@ -2,8 +2,36 @@
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const COLORS = ['#7b4ae2', '#f06a9a', '#ff8a3d', '#ffc23d', '#22b8b0', '#5b7cf0']
 
+// A short vibration for a few moments (#184): step done / song learned ('step'), quiz right / wrong, big moments ('day').
+// Android: navigator.vibrate. iPhone Safari has no vibrate() – but on iOS 18+ tapping a "switch" checkbox gives
+// a light tap, so we tap a hidden one (taps only, no patterns). Older iPhones / computers: nothing happens.
+const BUZZ = { step: 30, right: 40, wrong: [60, 60, 60], day: [80, 60, 80, 60, 160] }
+const TAPS = { step: 1, right: 1, wrong: 2, day: 3 }
+export function buzz(kind) {
+  try {
+    if (navigator.vibrate) return void navigator.vibrate(BUZZ[kind])
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return
+    for (let i = 0; i < TAPS[kind]; i++) setTimeout(iosTap, i * 130)
+  } catch {
+    // vibration is a bonus – never break the app for it
+  }
+}
+function iosTap() {
+  const label = document.createElement('label')
+  label.ariaHidden = 'true'
+  label.style.display = 'none'
+  const input = document.createElement('input')
+  input.type = 'checkbox'
+  input.setAttribute('switch', '')
+  label.append(input)
+  document.head.append(label)
+  label.click()
+  label.remove()
+}
+
 // Confetti made of paper pieces and little guitar picks.
 export function confetti(amount = 110) {
+  buzz('day') // every confetti is a big moment: all steps done, the day, a perfect quiz round
   if (calm()) return
   const canvas = document.createElement('canvas')
   canvas.className = 'fx-canvas'
@@ -52,6 +80,7 @@ export function confetti(amount = 110) {
 
 // You learned a song: a thin gold circle and a check are drawn, two quiet rings spread like a string's vibration (#91).
 export function learned(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+  buzz('step')
   if (calm()) return
   const el = document.createElement('div')
   el.className = 'fx-learned'

@@ -3,7 +3,7 @@
 import { makePlan, planFits, planSteps, weekQueue, weekSongToday } from './logic/today.js'
 import { logPage } from './buglog.js'
 import { quizState } from './logic/quiz.js'
-import { confetti } from './celebrate.js'
+import { confetti, buzz } from './celebrate.js'
 import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary } from './logic/songs.js'
@@ -268,6 +268,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     const doneSteps = steps.filter((s) => done.includes(s.id)).length
     const all = steps.every((s) => done.includes(s.id))
     if (all) confetti(180)
+    else if (done.includes(id)) buzz('step') // a step checked (not unchecked) – #184
     if (all || (dayCount !== 'all' && doneSteps >= dayCount)) setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
   }
 

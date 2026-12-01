@@ -32,6 +32,9 @@ import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
+// About how long the online search takes for n songs while the app is open (#192): ~8 s a song
+const findTime = (n) => { const m = Math.max(2, Math.round((n * 8) / 60)); return m < 60 ? `${m} minutes` : 'an hour' }
+
 export default function MainApp({ email, data, demo, onExitDemo }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
@@ -553,8 +556,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         <div className="note-backdrop" onClick={() => setFindNote(0)}>
           <div className="note-box" role="dialog" aria-modal="true" aria-labelledby="find-note-title" onClick={(e) => e.stopPropagation()}>
             <h3 id="find-note-title">Finding your chords</h3>
-            <p>{findNote} of your songs don't have chords yet. We're searching for them now. <b>Most show up within a few hours</b> – the search goes on even when the app is closed.</p>
-            <p className="muted">Keep using the app – new chords show up by themselves.</p>
+            {/* (#192) shorter + a real time: ~8 s a song while the app is open (closed: the 30-min timer, slower) */}
+            <p>{findNote} songs don't have chords yet. We're finding them now – <b>about {findTime(findNote)}</b>.</p>
+            <p className="muted">Keep using the app meanwhile.</p>
             <button className="primary" autoFocus onClick={() => setFindNote(0)}>Got it</button>
           </div>
         </div>

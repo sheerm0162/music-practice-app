@@ -154,7 +154,7 @@ function SyncScreen({ songs, library, knownChords, check, next }) {
       <h2>Syncing your playlist…</h2>
       {/* (#191) Sheer's phone test: say up front that finding all the chords takes a while */}
       {!check?.failed && songs.length > songs.filter((s) => s.chords).length && (
-        <p className="muted sync-note">Getting chords for all your songs takes a few minutes. You can start meanwhile – new songs show up by themselves.</p>
+        <p className="muted sync-note">Finding chords for all your songs takes a few minutes.</p>
       )}
       {check?.failed ? <p className="muted">We couldn't check the chords now. We'll try again when you're online.</p> : (
         <div className="sync-steps">
@@ -187,7 +187,7 @@ function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, 
       {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
       {/* Honest (#136): songs without chords are searched for later – they show up by themselves */}
       {!checking && !check?.failed && songs.length - withChords > 0 && (
-        <p className="muted welcome-missing">{songs.length - withChords} of your songs don't have chords yet. We're looking for them now – the ones we find show up in the app by themselves. Most show up within a few hours, even if you close the app. Meanwhile, explore the app.</p>
+        <p className="muted welcome-missing">{songs.length - withChords} songs don't have chords yet. We're finding them now – they show up by themselves.</p>
       )}
       {!checking && !check?.failed && (withChords < FEW || songs.length < SHORT) && (
         <section className="panel">

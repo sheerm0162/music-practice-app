@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { readPlaylist } from './api/_youtube.js'
+import { readPlaylist, knownFor } from './api/_youtube.js'
 import { loadEnv } from 'vite'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -81,7 +81,8 @@ function youtubeDev(server) {
     req.on('data', (d) => parts.push(d))
     req.on('end', async () => {
       try {
-        const out = await readPlaylist(JSON.parse(Buffer.concat(parts).toString('utf8')).url || '', key)
+        const token = (req.headers.authorization || '').replace(/^Bearer /, '')
+        const out = await readPlaylist(JSON.parse(Buffer.concat(parts).toString('utf8')).url || '', key, knownFor(token))
         send(out.error ? 400 : 200, out)
       } catch (e) {
         send(500, { error: e.message })

@@ -1,7 +1,7 @@
 // "Paste your playlist link" in the online app (#147): a YouTube / YouTube Music playlist → the song list (CSV text).
 // Logged-in users only. Needs YOUTUBE_API_KEY in Vercel (Settings → Environment Variables) – added by Sheer.
 import { createClient } from '@supabase/supabase-js'
-import { readPlaylist } from './_youtube.js'
+import { readPlaylist, knownFor } from './_youtube.js'
 
 const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
 
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   const { data, error } = token ? await db.auth.getUser(token) : { error: true }
   if (error || !data?.user) return res.status(401).json({ error: 'Log in first.' })
   try {
-    const out = await readPlaylist(req.body?.url || '', ytKey)
+    const out = await readPlaylist(req.body?.url || '', ytKey, knownFor(token))
     if (out.error) return res.status(400).json(out)
     console.log('youtube-playlist', out.count, 'songs')
     res.status(200).json(out)

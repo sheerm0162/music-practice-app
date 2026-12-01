@@ -151,6 +151,7 @@
 
 ## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
 #167–#176 are LIVE (published 1 Dec night).
+0. Late night 1 Dec: songs now 4,450/8,492 with chords (Hebrew 3,352/4,884, English 1,098/3,608 – was 563). English fix found ~725 (run 1: 591 at 2,511/3,174; lists 4: 135, done). Queue after run 1: `tools/night_artists.sh` (log `data/imports/night-artists.log`) = run 3: top guitar songs missing from our lists (#178, `data/imports/top-guitar-{hebrew,english}-new.csv`: 993 Hebrew + 119 English, Tab4u, own file shared-chords-top.json) → run 4: Tab4u artist pages (#177, shared-chords-artist.json). Each merges at the end. Then update the plan page numbers (Sheer asked: final song count on the plan page) + upload data to cloud again.
 1. Check the night logs: `data/imports/find-more.log` (run 1: 2 sites, lists 1–3, ~1 day) and `data/imports/night-lists4.log` (run 2, same time: lists 4 → own file data/shared-chords-4.json, merged by tools/merge_chords.py when both end). Report found counts + songs status.
    Employer wants the REAL app (not the demo) → upload data to cloud BEFORE he signs up.
    Tests 1 Dec: top-20 English 19/20 with chords; Hebrew classics 3/7 (rest in list 4). Real sign-up not tested (needs email code).

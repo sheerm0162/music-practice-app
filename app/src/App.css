@@ -1029,3 +1029,27 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 .suggest-need { color: var(--accent); font-weight: 700; }
 .suggest-list .primary, .suggest-list .link-btn { flex: none; align-self: center; }
 .more-songs { display: flex; flex-direction: column; gap: 10px; }
+
+/* (#204) The empty stage: nothing in my playlist I can play yet → learn a chord, or add songs I can play now */
+.stage-card { border-radius: 24px; padding: 16px; background: linear-gradient(180deg, #221a3d, #3a2463); color: #fff; display: flex; flex-direction: column; gap: 10px; }
+section.stage-card h3 { color: #fff; margin: 0; font-size: 21px; font-weight: 900; line-height: 1.2; }
+section.stage-card .stage-sub { margin: 0; font-size: 14.5px; color: #d9d2f0; line-height: 1.4; }
+.stage-art { display: block; }
+.way { display: flex; gap: 12px; align-items: center; border-radius: 18px; padding: 12px 14px; text-align: start; border: none; font: inherit; color: inherit; width: 100%; box-sizing: border-box; cursor: pointer; }
+.way-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14px; flex: none; }
+.way-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.way-col b { font-size: 16px; font-weight: 900; line-height: 1.25; }
+.way-col span { font-size: 13.5px; line-height: 1.35; }
+.way-go { font-size: 20px; font-weight: 900; flex: none; }
+.way-learn { background: linear-gradient(135deg, #ffc23d, #ff8a3d); color: #2a1a00; }
+.way-learn .way-n { background: rgba(0, 0, 0, .12); }
+.way-learn .way-col span { color: #4a3000; }
+.way-add { background: rgba(255, 255, 255, .1); }
+.way-add .way-n { background: var(--accent); color: #fff; }
+.way-add .way-col span, .way-add .way-go { color: #d9d2f0; }
+.way-add.open { background: rgba(255, 255, 255, .16); }
+.stage-card .suggest-list li { background: rgba(255, 255, 255, .08); color: #fff; }
+.stage-card .muted { color: #d9d2f0; }
+.stage-card .suggest-mine { color: #ffc23d; font-weight: 700; }
+.stage-card .link-btn { color: #ffc23d; }
+.suggest-mine { color: var(--accent); font-weight: 700; }

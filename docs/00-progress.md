@@ -156,6 +156,10 @@
 - 12:50 run 1 ended (694 found) + lists 4 merged → library 4,575. Removed 5 wrong matches (SWIM–BTS, There's No Way–Lauv, One More Night–BTS, C'est La Vie–Claude, פרפר – דוד ד'אור) → 4,569. #182 stricter artist rule. Run 3 (top guitar songs, 1,042) started 12:51, then run 4 (artist pages, uses #182).
 - #179–#181 LIVE (published). #182 needs publish.
 - Sheer feedback 14:55: Tab4u song page on phone = fine (checked). To-do Sheer: check quiz/metronome sound on iPhone with the silent switch ON. Ideas asked: YouTube artist search instead of guessing; vibrations for some actions.
+- Afternoon 1 Dec: Sheer uploaded data (15,684 shared songs) + published #182; Supabase emails 30 → 100 ✓; YOUTUBE_API_KEY added to Vercel (Secret, Production) + app/.env.local (checked: Google accepts it) ✓.
+- Built on design-2, NOT published yet: #183 YouTube 'A - B' artist order, #184 vibrations, #185 online search = night checks (other names + artist pages for English-letter Hebrew titles, api/_artist-names.js from tools/artist_names.py – rerun after night runs), #186 intro slide 3 + back from demo to the last slide, #187 Add to Home Screen asked inside the app after the first step / 3 min.
+- Next: Sheer publishes → step 5 phone test from /join (YouTube Music link, vibration, Save-it-like-an-app page after the first step) → step 6 employer link + case study (Wed) → step 7 invite 3–5 friends → step 8 decide tools/find_ug.py. Run 3 ends ~16:20 → upload data again; run 4 tonight → spot-check + rerun tools/artist_names.py.
+- Status page (Gmail account): https://claude.ai/artifact/NWz3ujZKhCwDBNuoKeSP2S (map sketches + open list).
 
 ## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
 #167–#176 are LIVE (published 1 Dec night).

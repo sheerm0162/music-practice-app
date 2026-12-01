@@ -3,14 +3,15 @@ import { suggestSongs } from '../data.js'
 import { missingChords } from '../logic/songs.js'
 
 // "Songs you can play" from the shared library (#196): play now / 1 chord away, my artists first. Add = into my playlist.
-export default function LibrarySuggestions({ knownChords, library, onAdd }) {
+// mode = 'soon' (default) / 'now' / 'easy' (#204) · first = how many show before "Show more"
+export default function LibrarySuggestions({ knownChords, library, onAdd, mode = 'soon', first = 6 }) {
   const [songs, setSongs] = useState(null) // null = loading
   const [error, setError] = useState(false)
   const [added, setAdded] = useState(() => new Set())
-  const [show, setShow] = useState(6)
+  const [show, setShow] = useState(first)
   useEffect(() => {
     let on = true
-    suggestSongs({ knownChords, library, missingChords }).then((s) => on && setSongs(s), () => on && setError(true))
+    suggestSongs({ knownChords, library, missingChords, mode }).then((s) => on && setSongs(s), () => on && setError(true))
     return () => { on = false }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once per opening, so the list doesn't jump while adding
   if (error) return <p className="muted small">Couldn't load suggestions now. Try again later.</p>
@@ -26,8 +27,8 @@ export default function LibrarySuggestions({ knownChords, library, onAdd }) {
             <li key={id}>
               <div className="suggest-name">
                 <b dir="auto">{s.title}</b>
-                <span className="muted small" dir="auto">{s.artist}</span>
-                <span className="small suggest-need">{s.missing.length === 0 ? 'You can play it' : `Learn ${s.missing.join(', ')}`}</span>
+                <span className="muted small" dir="auto">{s.artist}{s.mineArtist && <span className="suggest-mine"> · ♥ your artist</span>}</span>
+                {mode !== 'now' && <span className="small suggest-need">{s.missing.length === 0 ? 'You can play it' : `Learn ${s.missing.join(', ')}`}</span>}
               </div>
               <button className={done ? 'link-btn' : 'primary'} disabled={done} onClick={() => { onAdd(s); setAdded(new Set(added).add(id)) }}>
                 {done ? 'Added' : 'Add'}
@@ -36,7 +37,7 @@ export default function LibrarySuggestions({ knownChords, library, onAdd }) {
           )
         })}
       </ul>
-      {songs.length > show && <button className="link-btn" onClick={() => setShow(show + 6)}>Show more</button>}
+      {songs.length > show && <button className="link-btn" onClick={() => setShow(show + first)}>Show {Math.min(first, songs.length - show)} more</button>}
     </div>
   )
 }

@@ -4,13 +4,15 @@ import { chordShapes } from '../logic/diagrams.js'
 import { stopSound } from '../logic/sound.js'
 import { usePersistentState } from '../storage.js'
 import { DiagramPic } from './ChordDiagram.jsx'
+import { confetti } from '../celebrate.js'
 
 const STARTER = ['G', 'C', 'D', 'Em', 'Am']
 const STRING_NAMES = { 1: 'e', 2: 'B', 3: 'G', 4: 'D', 5: 'A', 6: 'E' }
 
 // Picking / strumming trainer (#127): pick a chord and a pattern, press Start – the app plays it with a click,
 // and the step you're on lights up. "4 clean rounds" → a little faster.
-export default function PatternTrainer({ kind, knownChords, learningChords }) {
+// challenge (#203) = today's pattern: { kind, pid, goal, done, onDone } – it opens on that pattern, and goal rounds = done
+export default function PatternTrainer({ kind, knownChords, learningChords, challenge = null }) {
   const patterns = kind === 'strum' ? STRUMMING : PICKING
   const mine = [...new Set([...knownChords, ...learningChords])].filter((c) => chordShapes(c).length)
   const chords = mine.length >= 2 ? mine : STARTER
@@ -21,6 +23,7 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
   const [step, setStep] = useState(-1) // -1 = stopped
   const run = useRef(null)
 
+  useEffect(() => { if (challenge) setPid(challenge.pid) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const pattern = patterns.find((p) => p.id === pid) || patterns[0]
   const now = chords.includes(chord) ? chord : chords[0]
   const shape = chordShapes(now)[0]
@@ -30,6 +33,8 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
   const stop = () => { run.current?.stop(); run.current = null; setStep(-1) }
   useEffect(() => stop, [])
   const [listening, setListening] = useState(false)
+  const today = challenge && pattern.id === challenge.pid && !listening
+  useEffect(() => { if (today && rounds >= challenge.goal && !challenge.done) { challenge.onDone(); confetti(120) } }, [rounds]) // eslint-disable-line react-hooks/exhaustive-deps
   const start = (demo = false) => {
     stop()
     stopSound()
@@ -54,6 +59,13 @@ export default function PatternTrainer({ kind, knownChords, learningChords }) {
 
   return (
     <>
+      {/* (#203) today's practice step */}
+      {challenge && (
+        <p className="challenge-note">
+          Today's challenge: {challenge.goal} rounds of {patterns.find((p) => p.id === challenge.pid)?.name}
+          {challenge.done ? ' · Done!' : today && rounds > 0 ? ` · ${Math.min(rounds, challenge.goal)} / ${challenge.goal}` : ' · press Start'}
+        </p>
+      )}
       <section className="panel">
         <h3>Pattern</h3>
         <div className="pattern-list">

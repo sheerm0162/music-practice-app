@@ -7,6 +7,7 @@ import { useState } from 'react'
 import Hero from '../components/Hero.jsx'
 import GoalDays from '../components/GoalDays.jsx'
 import Mascot from '../components/Mascot.jsx'
+import SearchProgress from '../components/SearchProgress.jsx'
 import PlaylistImport from '../components/PlaylistImport.jsx'
 import { useCapoSetting, useEasySetting } from '../settings.js'
 import { downloadMyData } from '../sync.js'
@@ -111,7 +112,7 @@ function DevUpload() {
   )
 }
 
-export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount }) {
+export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount, finding = null }) {
   const { useCapo, setUseCapo } = useCapoSetting()
   const { easy, setEasy } = useEasySetting()
 
@@ -121,7 +122,10 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
         sub={[LEVELS.find((l) => l.id === level)?.label, GUITARS.find((g) => g.id === guitar)?.label && GUITARS.find((g) => g.id === guitar).label + ' guitar', `${weekGoal} days a week`].filter(Boolean).join(' · ')}
         art={<Mascot mood="happy" color="pink" size={88} />} />
 
-      <LevelCard knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
+      {/* (#200) the chord search is running → how far it is */}
+      {finding && !finding.error && finding.total > 0 && <SearchProgress finding={finding} />}
+
+      <LevelCard library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
       <SongProgress library={library} marks={marks} knownChords={knownChords} onOpenSong={onOpenSong} />
 
       <section className="panel">

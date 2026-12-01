@@ -16,7 +16,7 @@ const TABS = [
   { id: 'picking', title: 'Picking', sub: 'Fingerpicking patterns, one string at a time' },
   { id: 'strumming', title: 'Strumming', sub: 'Down and up strum patterns' },
 ]
-export default function Rhythm({ start, challenge, knownChords, learningChords, goBack, goTo }) {
+export default function Rhythm({ start, challenge, patternChallenge = null, knownChords, learningChords, goBack, goTo }) {
   const [tab, setTab] = useState(TABS.some((t) => t.id === start) ? start : 'metronome')
   const t = TABS.find((x) => x.id === tab)
   return (
@@ -31,8 +31,8 @@ export default function Rhythm({ start, challenge, knownChords, learningChords, 
       {tab === 'metronome' && <section className="panel"><Metronome /></section>}
       {tab === 'changes' && <Changes challenge={challenge} knownChords={knownChords} learningChords={learningChords} goTo={goTo} />}
       {/* key = a new trainer when switching, so the sound stops */}
-      {tab === 'picking' && <PatternTrainer key="pick" kind="pick" knownChords={knownChords} learningChords={learningChords} />}
-      {tab === 'strumming' && <PatternTrainer key="strum" kind="strum" knownChords={knownChords} learningChords={learningChords} />}
+      {tab === 'picking' && <PatternTrainer key="pick" kind="pick" knownChords={knownChords} learningChords={learningChords} challenge={patternChallenge?.kind === 'pick' ? patternChallenge : null} />}
+      {tab === 'strumming' && <PatternTrainer key="strum" kind="strum" knownChords={knownChords} learningChords={learningChords} challenge={patternChallenge?.kind === 'strum' ? patternChallenge : null} />}
     </div>
   )
 }

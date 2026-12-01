@@ -171,6 +171,10 @@
 - Status page (Gmail account): https://claude.ai/artifact/NWz3ujZKhCwDBNuoKeSP2S (map sketches + open list).
 
 ## Next steps – morning 2026-12-02 (Wed: Sheer sends the app to an employer)
+**Update 2 Dec ~01:00:** live up to #196 + vibration fix (654524c). On design-2, built + demo-tested, NOT live yet: #198 Next-step bar · #199 no Easy-chords mark · #200 search progress sheet (+ Profile) · #201 music map hidden · #202 points v2 + points message + level-up screen · #203 daily strumming / picking step (8 rounds, +10) · #204 "The stage is ready!" card (learn X / add songs you can play now – 10 songs, 0 missing, my artists first). → Sheer publishes (one command), then phone test: tick a step → vibration + "+10 points"; open Playlist with 0 playable.
+YouTube key ✅ in Vercel + .env.local (live endpoint answers "Log in first", not "Not set up yet").
+Online search for songs not in the library (measured 2 Dec live): ~8–10 s a song while the app is open, ~6 in 10 found.
+Open: profile page bottom part – 3 options at claude.ai/artifact/FLYStU1B2AMuq5iXknXPof, Sheer picks A/B/C. Vibration on iPhone still unconfirmed (if still nothing after #203 → "Android only").
 #167–#176 are LIVE (published 1 Dec night).
 0. Late night 1 Dec: songs now 4,450/8,492 with chords (Hebrew 3,352/4,884, English 1,098/3,608 – was 563). English fix found ~725 (run 1: 591 at 2,511/3,174; lists 4: 135, done). Queue after run 1: `tools/night_artists.sh` (log `data/imports/night-artists.log`) = run 3: top guitar songs missing from our lists (#178, `data/imports/top-guitar-{hebrew,english}-new.csv`: 993 Hebrew + 119 English, Tab4u, own file shared-chords-top.json) → run 4: Tab4u artist pages (#177, shared-chords-artist.json). Each merges at the end. Then update the plan page numbers (Sheer asked: final song count on the plan page) + upload data to cloud again.
 1. Check the night logs: `data/imports/find-more.log` (run 1: 2 sites, lists 1–3, ~1 day) and `data/imports/night-lists4.log` (run 2, same time: lists 4 → own file data/shared-chords-4.json, merged by tools/merge_chords.py when both end). Report found counts + songs status.
@@ -179,7 +183,7 @@
 2. Upload data to cloud (localhost → Profile → Developer) so the new chords reach everyone (can repeat when the searches end).
 3. Sheer: Supabase → Authentication → Rate Limits → emails per hour 30 → 100.
 4. Sheer: test on their phone – sign up with a 2nd email, import a playlist, one practice step.
-5. Sheer (optional): YouTube key (Vercel + .env.local via pbpaste), then publish.
+5. ✅ YouTube key added (checked 2 Dec 01:00).
 6. ✅ Song page – Sheer checked it, good.
 7. Decide: remove tools/find_ug.py from the public repo? (asked, no answer yet)
 8. ✅ Case study + README updated for #168–#178 (on design-2 – live after Sheer publishes). Send the employer the /join link (intro slides → sign-up), not the home page.

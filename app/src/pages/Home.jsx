@@ -91,14 +91,14 @@ export default function Home({ firstName = '', plan, onToggleStep, library, know
       {todaySteps > 0 && (todayOpen ? (
         <div className="today-home">
           <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)}
-            onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onPickSongs={() => goTo('weekSongs')} onCollapse={() => setTodayOpen(false)} />
+            onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onOpenRhythm={(tab, pid) => goTo('rhythm', { tab, pid })} onPickSongs={() => goTo('weekSongs')} onCollapse={() => setTodayOpen(false)} />
         </div>
       ) : (
         <button className="color-card today-mini card-btn" aria-expanded="false" onClick={() => setTodayOpen(true)}>
           <span className="card-col grow">
             <span className="card-kicker">Today's practice</span>
             <b>{todayDone === todaySteps ? 'All done!' : todayDone === 0 ? `${todaySteps} short steps` : `${todaySteps - todayDone} steps left`}</b>
-            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? 'Quizzes, a chord and a song' : 'Keep going'}</span>
+            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? 'Quizzes, chords, rhythm and a song' : 'Keep going'}</span>
           </span>
           <span className="today-mini-num">{todayDone}/{todaySteps}</span>
           <Icon name="right" size={20} className="turned" />

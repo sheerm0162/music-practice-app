@@ -3,10 +3,21 @@
 import { nextChordsToLearn, playableSongs, songKey, isStarted } from './songs.js'
 import { makeDaily } from './quiz.js'
 import { stageOf } from './songbook.js'
+import { PICKING, STRUMMING } from './picking.js'
 
 const PLAN_VERSION = 6 // a plan made by older rules is made again
 const DAYS_PER_CHORD = 7
 export const CHANGE_GOAL = 20 // chord changes for the daily challenge
+export const RHYTHM_ROUNDS = 8 // (#203) rounds of today's strumming / picking pattern
+
+// (#203) Today's strumming or picking pattern: one day strumming, the next picking. Beginners get the easy ones.
+export function rhythmFor(date, beginner) {
+  const day = Math.round(Date.parse(date) / 86400000)
+  const kind = day % 2 === 0 ? 'strum' : 'pick'
+  const all = kind === 'strum' ? STRUMMING : PICKING
+  const list = all.filter((p) => p.level === 'Easy' || (!beginner && p.level === 'Medium'))
+  return { kind, id: pickByDay(list, date).id }
+}
 const BEGINNER = 4 // fewer chords than this: no week of songs, keep learning the chord until I know it (#111)
 
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
@@ -139,6 +150,7 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
     weekPicked,
     canPick: !!songs, // there are songs to choose for this week
     change: changePair(library, knownChords, weekChord),
+    rhythm: rhythmFor(date, knownChords.length < 5),
     used,
     songDays,
     quiz: keepQuiz || makeDaily(knownChords, date, last?.v === PLAN_VERSION ? last.quiz : null),
@@ -167,6 +179,10 @@ export function planSteps(plan, library) {
   if (plan.quiz?.hear) steps.push({ id: 'quiz-hear', kind: 'quiz', mode: 'hear', label: 'Listen quiz', title: 'Which chord do you hear?' })
   if (plan.chord) steps.push({ id: 'chord', kind: 'chord', title: plan.chord, label: plan.again ? 'Keep learning' : plan.first ? 'Your first chord' : 'New chord this week' })
   if (plan.change) steps.push({ id: 'changes', kind: 'changes', pair: plan.change, title: plan.change.join(' ↔ '), label: `Chord changes · ${CHANGE_GOAL} changes` })
+  // (#203) strumming / picking – plans made before #203 get one too (easy patterns)
+  const rhythm = plan.rhythm || rhythmFor(plan.date, true)
+  const pattern = (rhythm.kind === 'strum' ? STRUMMING : PICKING).find((p) => p.id === rhythm.id)
+  if (pattern) steps.push({ id: 'rhythm', kind: 'rhythm', tab: rhythm.kind === 'strum' ? 'strumming' : 'picking', pid: pattern.id, title: pattern.name, label: `${rhythm.kind === 'strum' ? 'Strumming' : 'Picking'} · ${RHYTHM_ROUNDS} rounds` })
   // The song goal comes last, after the chord changes (#121)
   if (plan.canPick && !plan.weekPicked) steps.push({ id: 'pick-song', kind: 'pick', label: "This week's goal", title: `Play a song with ${plan.weekChord}` })
   for (const key of plan.songs) {

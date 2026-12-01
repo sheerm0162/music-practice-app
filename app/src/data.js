@@ -244,8 +244,9 @@ export async function uploadData() {
 
 // Songs from the shared library I can play now, or with 1 more chord (#196, supabase/07-suggest-songs.sql).
 // The server sends up to 40 (my artists first); here: same rules as the app (missingChords), no songs I already have.
-export async function suggestSongs({ knownChords, library, missingChords }) {
-  const maxMissing = knownChords.length >= 3 ? 1 : 3
+// mode (#204): 'now' = only songs I can play now · 'easy' = songs with only easy chords (I know no chords yet) · 'soon' = 1 chord away (3 when I know under 3)
+export async function suggestSongs({ knownChords, library, missingChords, mode = 'soon' }) {
+  const maxMissing = mode === 'now' ? 0 : mode === 'easy' ? 3 : knownChords.length >= 3 ? 1 : 3
   const mine = new Set(library.map((s) => (s.title + '|' + s.artist).toLowerCase()))
   const myLinks = new Set(library.map((s) => s.url || s.link?.url).filter(Boolean))
   const artists = [...new Set(library.map((s) => s.artist.toLowerCase()))].slice(0, 500)
@@ -267,5 +268,6 @@ export async function suggestSongs({ knownChords, library, missingChords }) {
   }
   const EASY = ['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm'] // the same order as the SQL: easy chords to learn first
   const hard = (s) => s.missing.filter((c) => !EASY.includes(c)).length
+  if (mode === 'easy') return out.filter((s) => hard(s) === 0).sort((a, b) => b.mineArtist - a.mineArtist || a.missing.length - b.missing.length)
   return out.sort((a, b) => hard(a) - hard(b) || b.mineArtist - a.mineArtist || a.missing.length - b.missing.length)
 }

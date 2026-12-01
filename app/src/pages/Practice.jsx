@@ -32,7 +32,7 @@ export default function Practice({ library, knownChords, learningChords, marks, 
   return (
     <div className="page">
 
-      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onPickSongs={() => goTo('weekSongs')} />
+      <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onOpenRhythm={(tab, pid) => goTo('rhythm', { tab, pid })} onPickSongs={() => goTo('weekSongs')} />
 
       {/* Practice more (#119): three groups, the same tiles */}
       <h3 className="practice-head">Learn</h3>

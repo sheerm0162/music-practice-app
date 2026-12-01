@@ -14,8 +14,9 @@ export function playlistId(link) {
   if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(url.hostname)) return { error: 'Paste a YouTube or YouTube Music playlist link.' }
   const id = url.searchParams.get('list') || ''
   if (/^(LM|WL|LL)/.test(id)) return { error: '"Liked music" is private. Make a playlist from your songs (Public or Unlisted) and paste its link.' }
+  // (#189) mixes first: their ids (RD…) can be short, and the "isn't a playlist" text confused Sheer
+  if (id.startsWith('RD')) return { error: 'This is a YouTube "mix" that YouTube made for you, and YouTube doesn\'t let apps read mixes. Save the songs to one of your playlists (Public or Unlisted) and paste that link.' }
   if (!/^[A-Za-z0-9_-]{10,64}$/.test(id)) return { error: "This link isn't a playlist. In YouTube Music: open the playlist → Share → Copy link." }
-  if (id.startsWith('RD')) return { error: 'This is a YouTube "mix", not a playlist. Paste the link of one of your playlists.' }
   return { id }
 }
 

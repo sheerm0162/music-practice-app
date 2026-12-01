@@ -83,12 +83,16 @@ def get(url, data=None):
     return page
 
 
+# Chordie lists every artist; 0.8 let 'BTS' match 'Bush' (#181) → stricter here
+CHORDIE_ARTIST_MIN = 0.9
+
+
 def chordie(title, artist):
     """Chordie: the matching search result → its chord sheet (/source-songs/…) → chords from that sheet."""
     page = get("https://www.chordie.com/search/?query=" + urllib.parse.quote_plus(find_links.clean_title(title)))
     for href, t, a in re.findall(r'class="search-result-title search-result-song-link" href="(/source-songs/\d+/)"[^>]*>'
                                  r'\s*<span id="[^"]*">(.*?)</span>\s*<span class="search-result-artist">(.*?)</span>', page, re.S):
-        if find_links.titles_match(title, html.unescape(t)) and find_links.artist_score(artist, html.unescape(a)) >= find_links.ARTIST_MIN:
+        if find_links.titles_match(title, html.unescape(t)) and find_links.artist_score(artist, html.unescape(a)) >= CHORDIE_ARTIST_MIN:
             url = "https://www.chordie.com" + href
             chords = fetch_chords.unique(re.findall(r'<span class="chord">(.*?)</span>', get(url)))
             if len(chords) >= MIN_CHORDS:

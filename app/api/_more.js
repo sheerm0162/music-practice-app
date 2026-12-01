@@ -1,9 +1,11 @@
 // English songs Tab4u doesn't have (#174): Chordie, then Chords-and-tabs.net – the same rules as tools/find_more.py.
 // Both allow programs to search (robots.txt) and their terms don't forbid it. Chord NAMES + link only, no lyrics.
 // Chordie: the link is the chord sheet itself (/source-songs/…) and the chords come from that same sheet.
-import { fetchPage, sleep, cleanTitle, titlesMatch, artistScore, artistParts, ARTIST_MIN, difficulty } from './_tab4u.js'
+import { fetchPage, sleep, cleanTitle, titlesMatch, artistScore, artistParts, difficulty } from './_tab4u.js'
 
 const PAUSE_MS = 3000 // slower than Tab4u – new sites for us
+// Chordie lists every artist; 0.8 let 'BTS' match 'Bush' (#181) → stricter here
+const CHORDIE_ARTIST_MIN = 0.9
 const MIN_CHORDS = 3 // fewer = a partial page; don't count the song as playable
 
 // Rap – songs without a guitar part, not worth a request
@@ -32,7 +34,7 @@ async function chordie(title, artist) {
   const page = await get('https://www.chordie.com/search/?query=' + encodeURIComponent(cleanTitle(title)))
   const re = /class="search-result-title search-result-song-link" href="(\/source-songs\/\d+\/)"[^>]*>\s*<span id="[^"]*">([\s\S]*?)<\/span>\s*<span class="search-result-artist">([\s\S]*?)<\/span>/g
   for (const [, href, t, a] of page.matchAll(re)) {
-    if (!titlesMatch(title, unescapeHtml(t)) || artistScore(artist, unescapeHtml(a)) < ARTIST_MIN) continue
+    if (!titlesMatch(title, unescapeHtml(t)) || artistScore(artist, unescapeHtml(a)) < CHORDIE_ARTIST_MIN) continue
     const url = 'https://www.chordie.com' + href
     const chords = unique([...(await get(url)).matchAll(/<span class="chord">(.*?)<\/span>/g)].map((m) => m[1]))
     return chords.length >= MIN_CHORDS ? { site: 'Chordie', url, chords } : null // the best match only – don't guess

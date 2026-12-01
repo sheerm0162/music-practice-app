@@ -3,7 +3,7 @@
 // and saves what it finds in the shared chord list (song_chords). The app then shows them by itself.
 //
 // Who can start it:
-//   • the app (POST) – any logged-in user, right after they add a playlist: a few songs per call, the app calls again.
+//   • the app (POST) – any logged-in user, with THEIR missing songs' keys (#180): a few songs per call, the app calls again.
 //   • Vercel Cron (GET, once a day, vercel.json) – the safety net for songs left when the app was closed.
 // Needs 2 settings in Vercel (Settings → Environment Variables), added by Sheer – NEVER in the app's code:
 //   SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API keys → secret key) · CRON_SECRET (any long random text)
@@ -15,6 +15,7 @@ import { saveKeys, soundKeyToSave } from '../src/logic/match.js'
 const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
 const PER_CALL = { app: 6, cron: 35 } // songs per call (~4 s a song, ~15 s for an English song on the 2 other sites)
 const TIME_LIMIT = { app: 45000, cron: 240000 } // ms – stop early, Vercel allows 300 s
+const CHECK_KEYS = 40 // the app's songs checked per call
 
 // One song at a time: names with ( ) , " broke the ".in(…)" list filter, so the songs were never marked
 // and the same 6 were searched again and again (#144)
@@ -40,11 +41,27 @@ export default async function handler(req, res) {
     who = 'app'
   } else return res.status(401).json({ error: 'Not allowed.' })
 
-  // Take the next songs (the most asked first) and mark them as taken, so 2 calls don't search the same song
-  const { data: todo, error } = await db.from('song_requests').select('key, title, artist, isrc')
-    .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who])
-  if (error) { console.error('find-chords: list failed', error); return res.status(500).json({ error: error.message }) }
-  await mark(db, todo.map((s) => s.key), true)
+  // The app sends ONLY its own missing songs (#180): each user searches their songs and stops – 5 friends importing at
+  // once no longer means 5 searches through everyone's list. No keys (an old app version) → nothing to do.
+  // Keys are checked one at a time (names with ( ) , " break the ".in(…)" filter, #144).
+  let todo = []
+  const done = [] // keys the app can drop: searched before, not in the list, or searched now
+  if (who === 'app') {
+    const asked = Array.isArray(req.body?.keys) ? req.body.keys.filter((k) => typeof k === 'string').slice(0, CHECK_KEYS) : []
+    for (const k of asked) {
+      if (todo.length >= PER_CALL.app) break
+      const { data: row } = await db.from('song_requests').select('key, title, artist, isrc, searched').eq('key', k).maybeSingle()
+      if (row && !row.searched) todo.push(row)
+      else done.push(k)
+    }
+  } else {
+    // The timer: the next songs of everyone's list (the most asked first)
+    const { data, error } = await db.from('song_requests').select('key, title, artist, isrc')
+      .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL[who])
+    if (error) { console.error('find-chords: list failed', error); return res.status(500).json({ error: error.message }) }
+    todo = data
+  }
+  await mark(db, todo.map((s) => s.key), true) // taken, so 2 calls don't search the same song
 
   const start = Date.now()
   let found = 0
@@ -77,7 +94,12 @@ export default async function handler(req, res) {
   // Songs we took but didn't get to (time limit / error) go back to the list
   const left = todo.slice(tried).map((s) => s.key)
   await mark(db, left, false)
+  done.push(...todo.slice(0, tried).map((s) => s.key))
 
+  if (who === 'app') {
+    console.log('find-chords app', { took: todo.length, tried, found, done: done.length, error: blocked })
+    return res.status(200).json({ tried, found, done, error: blocked })
+  }
   const { count } = await db.from('song_requests').select('key', { count: 'exact', head: true }).eq('searched', false)
   console.log('find-chords', who, { took: todo.length, tried, found, left: count, error: blocked })
   res.status(200).json({ tried, found, left: count ?? 0, error: blocked })

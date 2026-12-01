@@ -107,7 +107,9 @@ export function artistScore(mine, site) {
   for (const a of [...artistParts(mine), mine]) {
     for (const b of [...artistParts(site), site]) {
       if ((norm(a) && norm(a) === norm(b)) || wordsMatch(a, b)) return 1
-      best = Math.max(best, ratio(skeleton(a), skeleton(b)))
+      // (#181) very short names in the same alphabet must match exactly: 'BTS' and 'Bush' both become 'vs'
+      const heb = (x) => /[\u0590-\u05FF]/.test(x)
+      if (Math.min(skeleton(a).length, skeleton(b).length) >= 3 || heb(a) !== heb(b)) best = Math.max(best, ratio(skeleton(a), skeleton(b)))
     }
   }
   return best

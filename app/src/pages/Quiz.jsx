@@ -9,7 +9,7 @@ import { playShape, stopSound } from '../logic/sound.js'
 import { usePersistentState } from '../storage.js'
 
 // Chord quiz. daily = 'see' / 'hear' from Today's practice (#101), else for fun, from My Chords (#96).
-export default function Quiz({ daily, funMode, plan, onPick, knownChords, goBack, goTo }) {
+export default function Quiz({ daily, funMode, plan, onPick, onPerfect, knownChords, goBack, goTo }) {
   useEffect(() => () => stopSound(), [])
   if (daily && plan?.quiz?.[daily]) return <DailyQuiz mode={daily} plan={plan} onPick={onPick} goBack={goBack} goTo={goTo} />
   if (quizChords(knownChords).length === 0) {
@@ -21,7 +21,7 @@ export default function Quiz({ daily, funMode, plan, onPick, knownChords, goBack
       </div>
     )
   }
-  return <FunQuiz firstMode={funMode} knownChords={knownChords} goBack={goBack} goTo={goTo} />
+  return <FunQuiz firstMode={funMode} knownChords={knownChords} goBack={goBack} goTo={goTo} onPerfect={onPerfect} />
 }
 
 // One question. Missed it → a second chance with another chord. The same questions all day; my guesses are in today's plan.
@@ -73,7 +73,7 @@ function praise(right) {
   return 'Good practice!'
 }
 
-function FunQuiz({ firstMode, knownChords, goBack, goTo }) {
+function FunQuiz({ firstMode, knownChords, goBack, goTo, onPerfect }) {
   const [mode, setMode] = useState(firstMode)
   const [round, setRound] = useState(0) // a new number = a new round
   const [answers, setAnswers] = useState([]) // [true, false…] of this round
@@ -87,7 +87,7 @@ function FunQuiz({ firstMode, knownChords, goBack, goTo }) {
   function finish() {
     stopSound()
     if (right > (record || 0)) setBest({ ...best, [mode + 'Round']: right })
-    if (right === ROUND) confetti(180)
+    if (right === ROUND) { confetti(180); onPerfect?.(mode) } // (#202) only a perfect round gives points
     setOver(true)
     window.scrollTo(0, 0)
   }

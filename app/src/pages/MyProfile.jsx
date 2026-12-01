@@ -125,7 +125,7 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
       {/* (#200) the chord search is running → how far it is */}
       {finding && !finding.error && finding.total > 0 && <SearchProgress finding={finding} />}
 
-      <LevelCard knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
+      <LevelCard library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={streakWeeks} />
       <SongProgress library={library} marks={marks} knownChords={knownChords} onOpenSong={onOpenSong} />
 
       <section className="panel">

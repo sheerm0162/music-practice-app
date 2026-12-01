@@ -6,8 +6,9 @@ import { usePersistentState } from '../storage.js'
 // My Profile (#115): my level + points, and progress per song.
 export function LevelCard(props) {
   const [quizBest] = usePersistentState('quizBest', {})
+  const [pointsLog] = usePersistentState('pointsLog', {}) // (#202)
   const [open, setOpen] = useState(false)
-  const p = myPoints({ ...props, quizBest })
+  const p = myPoints({ ...props, quizBest, pointsLog })
   return (
     <section className="level-card">
       <div className="level-top">

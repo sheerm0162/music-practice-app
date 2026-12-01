@@ -8,6 +8,8 @@ import { useState, useMemo, useEffect, useContext, useRef } from 'react'
 import { lookupSongs, requestMissing, missingKeys, saveLookup, clearDataCache } from './data.js'
 import { toCsv, parsePlaylist, buildLibrary, simplifyChord, easyLibrary, songKey } from './logic/songs.js'
 import NextStep from './components/NextStep.jsx'
+import { PointsToast, LevelUp } from './components/Points.jsx'
+import { myPoints, stepPoints } from './logic/points.js'
 import SearchProgress from './components/SearchProgress.jsx'
 import { planRenames, applyRenames, resolveKey, mergePlaylists } from './logic/match.js'
 import { usePersistentState } from './storage.js'
@@ -66,6 +68,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const learningChords = useMemo(() => learningList.filter((c) => !knownChords.includes(c)), [learningList, knownChords])
   // A chord is 'learning', 'known' or null (#104)
   function setChordStage(chord, stage) {
+    award('Chord progress') // (#202)
     const without = (list) => list.filter((c) => c !== chord)
     setKnownChords(stage === 'known' ? [...without(knownChords), chord] : without(knownChords))
     setLearningList(stage === 'learning' ? [...without(learningList), chord] : without(learningList))
@@ -282,10 +285,46 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     setPlan({ ...plan, weekSongs, weekPicked: true, songs, done: plan.done.filter((id) => id !== 'pick-song' && (!id.startsWith('song:') || songs.includes(id.slice(5)))) })
     goTo('practice')
   }
+  // ---- Points (#202): today's steps are saved per day; new points → a message with the level bar, a new level → a party ----
+  const [pointsLog, setPointsLog] = usePersistentState('pointsLog', {}) // { "2026-12-02": { steps: 23, fun: ['see'] } }
+  const [quizBest] = usePersistentState('quizBest', {})
+  const pts = myPoints({ knownChords, learningChords, marks, practiceDays, streakWeeks: weekStreak(practiceDays, weekGoal), quizBest, pointsLog, library })
+  const [pointsToast, setPointsToast] = useState(null)
+  const [levelUp, setLevelUp] = useState(null)
+  const why = useRef(null) // { text, at } – only points that come from MY tap get a message (not a sync from another device)
+  const award = (text) => { why.current = { text, at: Date.now() } }
+  const before = useRef(null)
+  useEffect(() => {
+    const prev = before.current
+    before.current = pts
+    const w = why.current
+    if (!prev || inSetup || pts.total <= prev.total || !w || Date.now() - w.at > 4000) return
+    if (pts.level > prev.level) { setPointsToast(null); setLevelUp(pts); return }
+    // A step + the practice day can come in 2 renders → one message that adds up
+    setPointsToast((t) => (t && Date.now() - t.at < 3000 ? { ...t, plus: t.plus + pts.total - prev.total, pts } : { plus: pts.total - prev.total, text: w.text, from: prev.percent, pts, at: Date.now() }))
+  }, [pts.total]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Today's step points = the steps done now (unchecking takes them back)
+  useEffect(() => {
+    if (!todayPlan || inSetup) return
+    const n = planSteps(todayPlan, library).filter((s) => todayPlan.done.includes(s.id)).reduce((sum, s) => sum + stepPoints(s), 0)
+    const day = pointsLog[today] || {}
+    if ((day.steps || 0) !== n) setPointsLog({ ...pointsLog, [today]: { ...day, steps: n } })
+  }, [todayPlan, library, inSetup]) // eslint-disable-line react-hooks/exhaustive-deps
+  // For-fun quiz: 10/10 → 10 points, once a day per quiz type
+  function perfectRound(mode) {
+    const day = pointsLog[today] || {}
+    if (day.fun?.includes(mode)) return
+    award('Perfect round!')
+    setPointsLog({ ...pointsLog, [today]: { ...day, fun: [...(day.fun || []), mode] } })
+  }
+  const setMarksPts = (v) => { award('Song progress'); setMarks(v) }
+  const setPracticeDaysPts = (v) => { award('Practice day'); setPracticeDays(v) }
+
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
     // The new chord is practiced → its week starts (unchecked → no week)
     if (id === 'chord' && done.includes('chord') && !knownChords.includes(plan.chord)) setChordStage(plan.chord, 'learning')
+    if (!plan.done.includes(id)) award(`${steps.find((s) => s.id === id)?.label || 'Step'} done`) // after setChordStage's own reason
     if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today } : null }
     setPlan({ ...plan, ...changes, done })
     // Everything done → confetti. Today counts as a practice day after all steps, or after the number I chose (#172).
@@ -432,7 +471,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           knownChords={knownChords}
           marks={marks}
           practiceDays={practiceDays}
-          setPracticeDays={setPracticeDays}
+          setPracticeDays={setPracticeDaysPts}
           streakWeeks={weekStreak(practiceDays, weekGoal)}
           weekGoal={weekGoal}
           goTo={goTo}
@@ -473,7 +512,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           library={library}
           knownChords={knownChords}
           marks={marks}
-          setMarks={setMarks}
+          setMarks={setMarksPts}
           onOpenSong={(song) => showSong(song, 'playlist')}
           goBack={goHome}
         />
@@ -484,7 +523,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       return (
         <MyProgress
           practiceDays={practiceDays}
-          setPracticeDays={setPracticeDays}
+          setPracticeDays={setPracticeDaysPts}
           weekGoal={weekGoal}
           setWeekGoal={setWeekGoal}
           goBack={goHome}
@@ -499,7 +538,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           library={library}
           knownChords={knownChords}
           marks={marks}
-          setMarks={setMarks}
+          setMarks={setMarksPts}
           onOpenSong={(song) => showSong(song, 'practice')}
           goTo={goTo}
           plan={todayPlan}
@@ -517,6 +556,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           funMode={funQuiz}
           plan={todayPlan}
           onPick={pickDaily}
+          onPerfect={perfectRound}
           knownChords={knownChords}
           goTo={goTo}
           goBack={() => goTo(quizFrom)}
@@ -540,7 +580,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           library={library}
           knownChords={knownChords}
           marks={marks}
-          setMarks={setMarks}
+          setMarks={setMarksPts}
           onOpenSong={(song) => showSong(song, 'byChord')}
           chord={chosenChord}
           setChord={setChosenChord}
@@ -557,7 +597,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
           song={library.find((s) => s.title === openSong.title && s.artist === openSong.artist) || openSong}
           knownChords={knownChords}
           marks={marks}
-          setMarks={setMarks}
+          setMarks={setMarksPts}
           goBack={() => setPage(backTo)}
         />
       )
@@ -591,6 +631,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
         <button className="check-pill" onClick={() => setFindNote(1)}>Finding chords{finding.found ? ` · ${finding.found} found` : '…'} ›</button>
       )}
       {findNote > 0 && finding && !finding.error && <SearchProgress sheet finding={finding} onClose={() => setFindNote(0)} />}
+      {pointsToast && <PointsToast toast={pointsToast} onDone={() => setPointsToast(null)} />}
+      {levelUp && <LevelUp pts={levelUp} onClose={() => setLevelUp(null)} />}
       <TabBar tab={tab} goTo={goTo} />
       {saveApp && <AddToHome onClose={closeSave} />}
       <DialogHost />

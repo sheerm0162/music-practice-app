@@ -21,7 +21,8 @@ const EXTRA = /\s*\((?:taylor['’]s version|from the vault|[^)]*\bver(?:sion|\.
 
 const unescapeHtml = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 const unique = (list) => [...new Set(list.map((c) => unescapeHtml(c).trim()).filter((c) => /^[A-G]/.test(c)))]
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+// (#209) accents → plain letters first: 'Beyoncé' was 'beyonc', so beyonce-halo never matched
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 async function get(url) {
   await sleep(PAUSE_MS)

@@ -36,7 +36,8 @@ export function plainTitle(title) {
 }
 const titleVersions = (t) => [...new Set([cleanTitle(t), plainTitle(t)].filter(Boolean))]
 export function norm(text) {
-  return text.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9֐-׿]/g, '')
+  // (#209) é → e before cleaning ('Beyoncé' = 'Beyonce'); Hebrew points are cleaned anyway
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9֐-׿]/g, '')
 }
 function hebrewSound(text) {
   let t = norm(text)

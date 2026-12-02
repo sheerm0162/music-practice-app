@@ -81,6 +81,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [marks, setMarks] = usePersistentState('songMarks', {}) // { "title|artist": { known, wish } }
   const [playlistText, setPlaylistText] = usePersistentState('playlistText', null)
+  const latestText = useRef(playlistText) // (#229) the playlist NOW – a long search must not use the copy from when it started
+  latestText.current = playlistText
   const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets (not shown any more, #68 – saved ones are kept)
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
@@ -183,8 +185,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       mine = mine.filter((k) => !done.has(k))
       setFinding({ found: total, total: all, left: mine.length, start })
       if (r.found) {
-        const d = await lookupSongs(parsePlaylist(text)).catch(() => null)
-        if (d) { setFound(d); saveLookup(d.rows); lastRows.current = { text, rows: d.rows } }
+        // (#229) Sheer: a song added from the suggestions lost its chords a few minutes later – the search asked again
+        // with the OLD playlist and replaced the chords with that answer. Now: the playlist as it is right now.
+        const now = latestText.current || text
+        const d = await lookupSongs(parsePlaylist(now)).catch(() => null)
+        if (d) { setFound(d); saveLookup(d.rows); lastRows.current = { text: now, rows: d.rows } }
       }
       if (!done.size) break // nothing moved (e.g. an old server) → the timer goes on
     }

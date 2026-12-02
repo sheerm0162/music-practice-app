@@ -42,7 +42,8 @@ def flag(name, default):
 PAUSE = flag("--pause", 10.0)
 LIMIT = flag("--limit", 0)
 FILES = [Path(a) for a in sys.argv[1:] if a.endswith(".csv") and not a.startswith("tools/")] or LISTS
-MIN_CHORDS = 3
+MIN_CHORDS = 3  # (#228) or fewer chords written >= MIN_MARKS times (a whole 1–2 chord song)
+MIN_MARKS = 8
 # Separate files for a 2nd run at the same time (#170): --out data/x.json --work tools/x.work.json
 OUT = ROOT / flag("--out", "") if "--out" in sys.argv else OUT
 WORK = ROOT / flag("--work", "") if "--work" in sys.argv else WORK
@@ -95,8 +96,9 @@ def chordie(title, artist):
                                  r'\s*<span id="[^"]*">(.*?)</span>\s*<span class="search-result-artist">(.*?)</span>', page, re.S):
         if find_links.titles_match(title, html.unescape(t)) and find_links.artist_score(artist, html.unescape(a)) >= CHORDIE_ARTIST_MIN:
             url = "https://www.chordie.com" + href
-            chords = fetch_chords.unique(re.findall(r'<span class="chord">(.*?)</span>', get(url)))
-            if len(chords) >= MIN_CHORDS:
+            marks = re.findall(r'<span class="chord">(.*?)</span>', get(url))
+            chords = fetch_chords.unique(marks)
+            if len(chords) >= MIN_CHORDS or (chords and len(marks) >= MIN_MARKS):  # (#228)
                 return {"site": "Chordie", "url": url, "chords": chords, "capo": 0}
             return None  # the best match is too thin – don't guess another version
     return None
@@ -120,8 +122,9 @@ def chords_and_tabs(title, artist):
         if any(name.startswith(a + "-") and re.sub(r"-\d+$", "", name[len(a) + 1:]) == t1 for a in names):
             url = "https://www.chords-and-tabs.net" + href
             body = " ".join(re.findall(r'<div class="song">(.*?)</div>', get(url), re.S))
-            chords = fetch_chords.unique(re.findall(r"<(?:sup|b)>(.*?)</(?:sup|b)>", body))
-            if len(chords) >= MIN_CHORDS:
+            marks = re.findall(r"<(?:sup|b)>(.*?)</(?:sup|b)>", body)
+            chords = fetch_chords.unique(marks)
+            if len(chords) >= MIN_CHORDS or (chords and len(marks) >= MIN_MARKS):  # (#228)
                 return {"site": "Chords-and-tabs", "url": url, "chords": chords, "capo": 0}
     return None
 

@@ -13,7 +13,7 @@ as $$
       array(select distinct split_part(c, '/', 1) from jsonb_array_elements_text(s.content->'chords') c) as chords
     from public.song_chords s
     where s.key like '%|%' and s.key not like 'n:%' and s.key not like 's:%' and s.key not like 'isrc:%'
-      and jsonb_typeof(s.content->'chords') = 'array' and jsonb_array_length(s.content->'chords') >= 2 -- (#226) 2-chord songs too (Am + Em: גם זה יעבור, עיר מקלט); 1 chord = usually a bad page
+      and jsonb_typeof(s.content->'chords') = 'array' and jsonb_array_length(s.content->'chords') >= 1 -- (#228) no 3-chord rule: 1–2 chord pages are checked (the chords written many times = a whole song)
   ), scored as (
     select key, content, array(select c from unnest(chords) c where c <> all (coalesce(known, '{}'))) as missing from songs
   )

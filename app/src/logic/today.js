@@ -8,7 +8,7 @@ import { PICKING, STRUMMING } from './picking.js'
 const PLAN_VERSION = 7 // a plan made by older rules is made again (7 = Sheer's 4-step day, #214)
 const DAYS_PER_CHORD = 7
 export const CHANGE_GOAL = 20 // chord changes for the daily challenge
-export const RHYTHM_ROUNDS = 8 // (#203) rounds of today's strumming / picking pattern
+export const RHYTHM_ROUNDS = 10 // (#203) rounds of today's strumming / picking pattern (#233: 10, Sheer)
 
 // (#203) Today's strumming or picking pattern: one day strumming, the next picking. Beginners get the easy ones.
 export function rhythmFor(date, beginner) {

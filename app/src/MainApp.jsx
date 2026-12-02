@@ -541,7 +541,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     else { showSong({ ...s.song, play: true }, 'practice'); window.scrollTo(0, 0) }
   }
   // (#203) today's strumming / picking step on the Rhythm page
-  const rhythmStep = steps.find((s) => s.kind === 'rhythm' && s.pid === rhythmTab.pid) // step 3 or the bonus (#214)
+  // step 3 or the bonus (#214). (#233) Also when Rhythm was opened from Practice (not from the step): today's undone pattern step counts
+  const rhythmStep = steps.find((s) => s.kind === 'rhythm' && s.pid === rhythmTab.pid) ||
+    steps.find((s) => s.kind === 'rhythm' && !todayPlan.done.includes(s.id)) || steps.find((s) => s.kind === 'rhythm')
   const patternChallenge = rhythmStep
     ? { kind: rhythmStep.tab === 'strumming' ? 'strum' : 'pick', pid: rhythmStep.pid, chord: rhythmStep.chord, goal: RHYTHM_ROUNDS, done: todayPlan.done.includes(rhythmStep.id), onDone: () => { if (!plan.done.includes(rhythmStep.id)) toggleStep(rhythmStep.id, steps) } }
     : null

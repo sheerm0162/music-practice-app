@@ -40,7 +40,9 @@ def main():
     songs = json.loads(OUT.read_text())["songs"] if OUT.exists() else []
     tried = set(json.loads(WORK.read_text())) if WORK.exists() else set()
     done = have() | {s["title"] + "|" + s["artist"] for s in songs}
-    todo = [r for r in rows if (r["Status"].startswith("Rap") or (r["Search title"] and r["Search title"] != r["Song"]))
+    apos = re.compile(r"['’`]")  # (#215) apostrophe titles never matched on Chords-and-tabs before the fix
+    todo = [r for r in rows if (r["Status"].startswith("Rap") or (r["Search title"] and r["Search title"] != r["Song"])
+                                or (r["Language"] == "English" and apos.search(r["Search title"] or r["Song"])))
             and r["Song"] + "|" + r["Artist"] not in done | tried]
     print(f"{len(todo)} songs to try ({PAUSE:.0f} s between requests)", flush=True)
     found = 0

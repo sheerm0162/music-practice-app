@@ -105,13 +105,14 @@ def chordie(title, artist):
 def slug(s):
     # (#209) accents → plain letters first: "Beyoncé" was "beyonc", so beyonce-halo never matched
     s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    s = re.sub(r"['’`]", "", s)  # (#215) "Don't" → dont: the sites drop apostrophes ("taylor-swift-dont-blame-me")
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
 def chords_and_tabs(title, artist):
     """Chords-and-tabs: search → a link named '<artist>-<title>' → chords from that page (<sup>/<b> in the song)."""
     q = find_links.clean_title(title)
-    page = get("https://www.chords-and-tabs.net/songs/search/" + urllib.parse.quote_plus(q))
+    page = get("https://www.chords-and-tabs.net/songs/search/" + urllib.parse.quote_plus(re.sub(r"['’`]", "", q)))  # (#215)
     a1, t1 = slug(find_links.artist_parts(artist)[0]), slug(q)
     for href in dict.fromkeys(re.findall(r'href="(/song/name/[^"]+)"', page)):
         name = href.rsplit("/", 1)[1]

@@ -22,7 +22,8 @@ const EXTRA = /\s*\((?:taylor['’]s version|from the vault|[^)]*\bver(?:sion|\.
 const unescapeHtml = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 const unique = (list) => [...new Set(list.map((c) => unescapeHtml(c).trim()).filter((c) => /^[A-G]/.test(c)))]
 // (#209) accents → plain letters first: 'Beyoncé' was 'beyonc', so beyonce-halo never matched
-const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+// (#215) apostrophes dropped: "Don't" → dont, as the sites write it (taylor-swift-dont-blame-me)
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’`]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 async function get(url) {
   await sleep(PAUSE_MS)
@@ -74,7 +75,7 @@ export function sameSong(name, title, artist, album) {
 
 async function chordsAndTabs(title, artist, album) {
   const q = cleanTitle(title)
-  const page = await get('https://www.chords-and-tabs.net/songs/search/' + encodeURIComponent(q).replace(/%20/g, '+'))
+  const page = await get('https://www.chords-and-tabs.net/songs/search/' + encodeURIComponent(q.replace(/['’`]/g, '')).replace(/%20/g, '+')) // (#215) the search finds nothing with an apostrophe
   for (const href of new Set([...page.matchAll(/href="(\/song\/name\/[^"]+)"/g)].map((m) => m[1]))) {
     const name = href.split('/').pop()
     if (!sameSong(name, title, artist, album)) continue

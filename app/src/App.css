@@ -586,7 +586,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .quiz-sound { width: 120px; height: 120px; border: none; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px rgba(20, 110, 130, 0.3); }
 /* (#232) Sheer: show the tap really happened (no sound = the phone's volume, not the app) – press in + sound rings */
 .quiz-sound { position: relative; transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.quiz-sound:active { transform: scale(.9); box-shadow: 0 3px 10px rgba(20, 110, 130, 0.3); }
+.quiz-sound:active, .quiz-sound.pressed { transform: scale(.88); box-shadow: 0 3px 10px rgba(20, 110, 130, 0.3); filter: brightness(.85); }
+.quiz-sound.playing { filter: brightness(1.15); } /* (#236) lights up while it plays */
+.sound-now { font-weight: 700; color: var(--teal); font-size: 14px; }
 .quiz-sound.playing::before, .quiz-sound.playing::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--teal); animation: qs-ring 1.2s ease-out; pointer-events: none; }
 .quiz-sound.playing::after { animation-delay: .3s; opacity: 0; }
 @keyframes qs-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }

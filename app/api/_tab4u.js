@@ -100,7 +100,8 @@ function wordsMatch(a, b) {
 export const ARTIST_MIN = 0.8
 export function artistParts(artist) {
   const a = artist.replace(/[()]/g, ',')
-  const parts = a.split(/\s*(?:&|,|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)/).map((p) => (p || '').trim()).filter(Boolean)
+  // (#234) ';' too: Spotify files (TuneMyMusic / Exportify) write 'Eminem;Skylar Grey' – the search used the whole string
+  const parts = a.split(/\s*(?:&|,|;|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)/).map((p) => (p || '').trim()).filter(Boolean)
   return parts.length ? parts : [a]
 }
 export function artistScore(mine, site) {

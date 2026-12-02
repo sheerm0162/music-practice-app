@@ -165,7 +165,8 @@ def artist_parts(artist):
     'דיויד ברוזה ומאיר אריאל' -> ['דיויד ברוזה', 'מאיר אריאל'] (Hebrew 'ו' = 'and');
     'נצ'י נצ' (רביד פלוטניק)' -> ["נצ'י נצ'", 'רביד פלוטניק']"""
     artist = re.sub(r"[()]", ",", artist)
-    parts = re.split(r"\s*(?:&|,|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)", artist)
+    # (#234) ";" too: Spotify files (TuneMyMusic / Exportify) write "Eminem;Skylar Grey"
+    parts = re.split(r"\s*(?:&|,|;|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)", artist)
     return [p.strip() for p in parts if p.strip()] or [artist]
 
 

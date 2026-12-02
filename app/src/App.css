@@ -584,6 +584,14 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .quiz-ask { display: grid; place-items: center; min-height: 190px; }
 .quiz-ask svg.diagram-pic { display: block; }
 .quiz-sound { width: 120px; height: 120px; border: none; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px rgba(20, 110, 130, 0.3); }
+/* (#232) Sheer: show the tap really happened (no sound = the phone's volume, not the app) – press in + sound rings */
+.quiz-sound { position: relative; transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.quiz-sound:active { transform: scale(.9); box-shadow: 0 3px 10px rgba(20, 110, 130, 0.3); }
+.quiz-sound.playing::before, .quiz-sound.playing::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--teal); animation: qs-ring 1.2s ease-out; pointer-events: none; }
+.quiz-sound.playing::after { animation-delay: .3s; opacity: 0; }
+@keyframes qs-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+.sound-hint { margin: 0; text-align: center; font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { .quiz-sound.playing::before, .quiz-sound.playing::after { animation: none; } }
 .quiz .sound-row { flex-direction: column; gap: 8px; }
 .quiz .sound-row .link-btn, .quiz-next .link-btn { align-self: center; }
 .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

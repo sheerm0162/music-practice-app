@@ -395,7 +395,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       songs = parsePlaylist(text)
       if (songs.length === 0) throw new Error('empty')
     } catch {
-      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from TuneMyMusic, or paste your Spotify / YouTube Music playlist link.', icon: 'alert', ok: 'Got it' })
+      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from Exportify (Spotify) or TuneMyMusic (Apple Music), or an Apple Music .txt file.', icon: 'alert', ok: 'Got it' })
       return
     }
     const adding = mode === 'add' && !noPlaylist

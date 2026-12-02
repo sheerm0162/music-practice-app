@@ -10,7 +10,7 @@ export default function PlaylistImport({ onImport, rows = false }) {
           <ImportButton row icon="refresh" label="Replace my playlist" hint="Upload a new file instead" onText={(t) => onImport(t, 'replace')} />
           <ImportButton row icon="plus" label="Add another playlist" hint="Keeps your songs" onText={(t) => onImport(t, 'add')} />
         </div>
-        <p className="set-foot">Spotify or Apple Music file from <a href="https://www.tunemymusic.com" target="_blank" rel="noreferrer">TuneMyMusic</a>, or an Apple Music .txt</p>
+        <p className="set-foot">Spotify file from <a href="https://exportify.net/" target="_blank" rel="noopener noreferrer">Exportify</a>, Apple Music file from <a href="https://www.tunemymusic.com" target="_blank" rel="noopener noreferrer">TuneMyMusic</a>, or an Apple Music .txt</p>
       </>
     )
   }

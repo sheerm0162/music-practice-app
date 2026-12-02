@@ -10,6 +10,8 @@ import { supabase } from '../supabase.js'
 
 // Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
 // step = which screen (saved in the account).
+const EXPORTIFY = 'https://exportify.net/'
+const TMM = 'https://www.tunemymusic.com/transfer'
 const SCREENS = 6 // (#227) the 'Ready' screen left the setup (Sheer) – My Playlist shows the same stage card
 const SYNC_MS = 12000 // time for the 3 "how it works" cards (#136)
 const HOW = [
@@ -188,7 +190,7 @@ function NameScreen({ name, setName, next }) {
 // The setup asks for a playlist LINK (#126, #147):
 //   • YouTube / YouTube Music → our server reads it with the official YouTube API (online + on my computer)
 //   • Apple Music / Spotify → only on my computer (npm run dev): the TuneMyMusic script (personal use only)
-//   • otherwise: "Use a file instead" (TuneMyMusic CSV)
+//   • otherwise: a file – Spotify from Exportify (#230), Apple Music from TuneMyMusic
 const SCRIPT_MODE = import.meta.env.DEV
 const isYouTube = (l) => /^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(l.trim())
 
@@ -259,7 +261,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       try {
         takeCsv(reader.result)
       } catch {
-        setError("This file doesn't look like a playlist. Choose the .csv file from TuneMyMusic.")
+        setError(`This file doesn't look like a playlist. Choose the .csv file from ${source === 'spotify' ? 'Exportify' : 'TuneMyMusic'}.`)
       }
     }
     reader.onerror = () => setError("Couldn't read the file. Please try again.")
@@ -304,12 +306,21 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       ) : (
         <>
           {/* (#190) each step's text in one <span> – the li is a flex row, so loose words became columns on the phone */}
-          <ol className="tmm-steps">
-            <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
-            <li><span><b>In <a href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
-            <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
-          </ol>
-          <a className="primary tmm-open" href="https://www.tunemymusic.com/transfer" target="_blank" rel="noopener noreferrer">Open TuneMyMusic <Icon name="out" size={16} /></a>
+          {/* (#230) Spotify → Exportify (Sheer: TuneMyMusic didn't work well with Spotify); Apple Music stays on TuneMyMusic */}
+          {source === 'spotify' ? (
+            <ol className="tmm-steps">
+              <li><span><b>In <a href={EXPORTIFY} target="_blank" rel="noopener noreferrer">Exportify</a>:</b> log in with Spotify</span></li>
+              <li><span>Find your playlist → tap <b>Export</b> (a .csv file downloads)</span></li>
+              <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
+            </ol>
+          ) : (
+            <ol className="tmm-steps">
+              <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
+              <li><span><b>In <a href={TMM} target="_blank" rel="noopener noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
+              <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
+            </ol>
+          )}
+          <a className="primary tmm-open" href={source === 'spotify' ? EXPORTIFY : TMM} target="_blank" rel="noopener noreferrer">Open {source === 'spotify' ? 'Exportify' : 'TuneMyMusic'} <Icon name="out" size={16} /></a>
           {/* (#217) it opens in a new tab – on iPhone Safari jumps to that tab, so it looked like the app was gone */}
           <p className="muted small">It opens in a new tab. After the file downloads, come back to this tab (Safari: the tabs button).</p>
         </>

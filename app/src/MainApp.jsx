@@ -199,11 +199,40 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (next) return findMissing(next.text, next.rows) // keeps "searching…" on – no flash of "no chords"
     setFinding(null)
   }
+  // (#231) Sheer: in Safari / Google (no Home Screen app) you had to reload the page to see songs found while you were
+  // away (the server keeps searching every 10 min). Now: back on the page + songs still without chords → ask the
+  // shared list again, quietly, and show the new chords. At most every 15 s; never shows fewer songs than before.
+  const foundCount = useRef(0)
+  foundCount.current = found.chordData.songs.length
+  const lastRefresh = useRef(0)
+  async function refreshFound() {
+    const text = latestText.current
+    if (!text || !data.personal || data.preview || !navigator.onLine || Date.now() - lastRefresh.current < 15000) return
+    const songs = parsePlaylist(text)
+    if (foundCount.current >= songs.length) return // every song has chords already
+    lastRefresh.current = Date.now()
+    const d = await lookupSongs(songs).catch(() => null)
+    if (d && latestText.current === text && d.chordData.songs.length >= foundCount.current) {
+      setFound(d)
+      saveLookup(d.rows)
+      lastRows.current = { text, rows: d.rows }
+    }
+  }
   // (#207) Back to the app with songs still waiting → go on searching
   useEffect(() => {
-    const back = () => { if (!document.hidden && lastRows.current && !searching.current) findMissing(lastRows.current.text, lastRows.current.rows) }
+    const back = () => {
+      if (document.hidden) return
+      refreshFound()
+      if (lastRows.current && !searching.current) findMissing(lastRows.current.text, lastRows.current.rows)
+    }
     document.addEventListener('visibilitychange', back)
-    return () => document.removeEventListener('visibilitychange', back)
+    window.addEventListener('pageshow', back) // (#231) iPhone Safari can bring the page back without a visibility change
+    window.addEventListener('focus', back)
+    return () => {
+      document.removeEventListener('visibilitychange', back)
+      window.removeEventListener('pageshow', back)
+      window.removeEventListener('focus', back)
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [tryNo, setTryNo] = useState(0)
   useEffect(() => {

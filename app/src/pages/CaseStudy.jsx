@@ -77,6 +77,10 @@ const DECISIONS = [
     title: 'Design for real phone behavior',
     text: 'On iPhone a Home Screen app has its own login, separate from Safari. First I asked for "Add to Home Screen" before sign-up, so friends logged in once. But asking people to install an app they haven\'t seen is a big ask, so now the app asks after their first practice step: "Keep your progress one tap away". One extra email code, for a much easier start.',
   },
+  {
+    title: 'Test as a brand-new user',
+    text: 'I signed up again with a fresh account and only 2 chords. The app said "you can play 0", the quiz asked about chords I never learned, and pop-ups covered the buttons. Each one was invisible on my own account. Fixes: easy songs 1–2 chords away, quiz answers only from chords you know (the 10-question challenge from 5 chords), smaller pop-ups.',
+  },
 ]
 
 export default function CaseStudy({ onDemo }) {

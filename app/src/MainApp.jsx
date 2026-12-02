@@ -357,8 +357,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
 
   function toggleStep(id, steps, changes = {}) {
     const done = plan.done.includes(id) ? plan.done.filter((x) => x !== id) : [...plan.done, id]
-    // The new chord is practiced → its week starts (unchecked → no week)
-    if (id === 'chord' && done.includes('chord') && !knownChords.includes(plan.chord)) setChordStage(plan.chord, 'learning')
+    // The new chord is practiced → it's known right away (#217, Sheer; was 'learning' until its song was learned).
+    // Its song cycle still starts (learn below); unchecked → no cycle.
+    if (id === 'chord' && done.includes('chord') && !knownChords.includes(plan.chord)) setChordStage(plan.chord, 'known')
     if (!plan.done.includes(id)) award(`${steps.find((s) => s.id === id)?.label || 'Step'} done`) // after setChordStage's own reason
     if (id === 'chord') changes = { ...changes, learn: done.includes('chord') ? { chord: plan.chord, date: today, song: plan.pickedSong || null, days: 0 } : null }
     // (#214) the song's last day is marked → the song is learned
@@ -666,7 +667,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   })()
 
   return (
-    <div className={'with-tabs' + (nextBar ? ' has-next' : '') + ((check || finding) && !inSetup ? ' has-pill' : '')}>
+    <div className={'with-tabs' + (nextBar ? ' has-next' : '') + ((check || finding?.error || (finding && (page === 'home' || page === 'playlist'))) && !inSetup ? ' has-pill' : '')}>
       {demo && (
         <div className="demo-banner">
           <span>Demo · sample songs</span>
@@ -680,7 +681,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       )}
       {finding?.error && !check && <div className="check-pill" role="status">Couldn't search for chords now – we'll try again later</div>}
       {/* (#200) tap the pill → the progress sheet */}
-      {finding && !finding.error && !check && findNote === 0 && (
+      {/* (#217) only on Home and My Playlist – on every page it covered buttons (Sheer: "it shouldn't pop out so many times") */}
+      {finding && !finding.error && !check && findNote === 0 && (page === 'home' || page === 'playlist') && (
         <button className="check-pill" onClick={() => setFindNote(1)}>Finding chords{finding.found ? ` · ${finding.found} found` : '…'} ›</button>
       )}
       {findNote > 0 && finding && !finding.error && <SearchProgress sheet finding={finding} onClose={() => setFindNote(0)} />}

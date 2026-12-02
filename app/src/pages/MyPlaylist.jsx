@@ -89,7 +89,9 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
         const need = one ? [pick.chord] : first.need
         const list = need.length === 1 ? need[0] : need.slice(0, -1).join(', ') + ' and ' + need.at(-1)
         const n = one ? pick.songs.length : 0
-        const easy = knownChords.length === 0 // no chords yet → songs with only easy chords
+        // Fewer than 3 chords → songs with only easy chords. (#217) Library songs have at least 3 chords, so with
+        // 2 chords (e.g. Am + Em) "play now" was always empty → show songs 1–2 easy chords away instead.
+        const easy = knownChords.length < 3
         return (
           <section className="stage-card">
             {!more && <StageArt />}

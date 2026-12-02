@@ -2,8 +2,9 @@
 import { chordShapes } from './diagrams.js'
 import { shapeNotes } from './sound.js'
 
-// Extra wrong answers for "see", when I know only a few chords
-const COMMON = ['C', 'D', 'E', 'G', 'A', 'F', 'Am', 'Em', 'Dm', 'Bm', 'A7', 'E7', 'G7']
+// (#217) Answers are only chords I know (Sheer) – no more extra common chords like E7 / G7 I never learned.
+// The weekly "10 right in a row" challenge needs at least 5 known chords.
+export const CHALLENGE_MIN = 5
 
 // The notes of a chord without the octave ("C E G"). Two names with the same notes can't be two answers.
 const notesOf = (chord) => [...new Set(shapeNotes(chordShapes(chord)[0]).map((n) => n % 12))].sort((a, b) => a - b).join(' ')
@@ -35,8 +36,7 @@ export function makeQuestion(knownChords, mode, last = null, rand = Math.random)
 function withOptions(chord, mine, mode, rand) {
   const options = [chord]
   const used = new Set([notesOf(chord)])
-  // Wrong answers: my chords first; common chords only for "see" (I can't know the sound of a chord I haven't learned).
-  for (const c of [...shuffle(mine, rand), ...(mode === 'see' ? shuffle(COMMON, rand) : [])]) {
+  for (const c of shuffle(mine, rand)) { // wrong answers = other chords I know
     if (options.length === 4) break
     if (used.has(notesOf(c))) continue
     used.add(notesOf(c))

@@ -148,19 +148,59 @@ export function otherQueries(title) {
   out.push(plainTitle(title))
   return [...new Set(out)].filter((q) => q && q !== base)
 }
+// (#213) Loose names, like tools/find_links.py search_loose: the ARTIST must match (>= 0.8) and the song name only
+// almost: 'תסלחי' = 'תסלחי לי', 'שיר מספר שמונה' = 'שיר מספר 8'. No extra Tab4u calls – the same search results,
+// used only when no exact name matched in any of them.
+const NUMBER_WORDS = { 'אחת': '1', 'אחד': '1', 'שתיים': '2', 'שניים': '2', 'שלוש': '3', 'ארבע': '4', 'חמש': '5', 'שש': '6',
+  'שבע': '7', 'שמונה': '8', 'תשע': '9', 'עשר': '10', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6',
+  seven: '7', eight: '8', nine: '9', ten: '10' }
+const withDigits = (t) => t.split(/\s+/).map((w) => NUMBER_WORDS[w.toLowerCase()] || w).join(' ')
+function looseOne(a, b) {
+  a = norm(a)
+  b = norm(b)
+  if (!a || !b) return 0
+  if (a === b) return 1
+  const digits = (x) => (x.match(/\d+/g) || []).join(',')
+  if (digits(a) !== digits(b)) return 0 // 'חברות שלך' is not 'חברות שלך 2'
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  const heb = (x) => /[֐-׿]/.test(x)
+  if (short.length < (heb(a) !== heb(b) ? 4 : 5)) return 0 // short names must match exactly ('Mine' ≠ 'Mean', 'פאפי' ≠ 'פאפית')
+  if (short.length / long.length < 0.7) return 0 // 'אהבה' is not 'אהבה בתלתלים' (a name much longer = another song)
+  if (long.startsWith(short)) return 0.9
+  if (heb(a) !== heb(b)) {
+    const sa = skeleton(a)
+    const sb = skeleton(b)
+    return Math.min(sa.length, sb.length) < 4 ? 0 : ratio(sa, sb)
+  }
+  return Math.max(ratio(a, b), hebrewSound(a).length >= 4 && hebrewSound(a) === hebrewSound(b) ? 0.95 : 0)
+}
+// Only the main name: '(Taylor's Version)' or '- קיסריה אנפלאגד' made different songs look alike
+export function looseTitleScore(a, b) {
+  const x = cleanTitle(a) || a
+  const y = cleanTitle(b) || b
+  return Math.max(looseOne(x, y), looseOne(withDigits(x), withDigits(y)))
+}
+export const LOOSE_MIN = 0.8
+
 export async function searchTab4u(title, artist) {
   const queries = [cleanTitle(title), ...otherQueries(title)]
+  let loose = null // (#213) the best almost-same name by the same artist, if nothing matches exactly
   for (const [i, q] of queries.entries()) {
     if (i) await sleep(PAUSE_MS)
     let best = null
     for (const r of await tab4uResults(q)) {
-      if (!titlesMatch(title, r.song) && !titlesMatch(q, r.song)) continue
       const score = artistScore(artist, r.artist)
-      if (score >= ARTIST_MIN && (!best || score > best.score)) best = { score, url: r.url, matchedArtist: r.artist }
+      if (score < ARTIST_MIN) continue
+      if (!titlesMatch(title, r.song) && !titlesMatch(q, r.song)) {
+        const ls = Math.max(looseTitleScore(title, r.song), looseTitleScore(q, r.song))
+        if (ls >= LOOSE_MIN && (!loose || ls > loose.ls)) loose = { ls, url: r.url, matchedArtist: r.artist, matchedTitle: r.song }
+        continue
+      }
+      if (!best || score > best.score) best = { score, url: r.url, matchedArtist: r.artist }
     }
     if (best) return { site: 'Tab4u', url: best.url, matchedArtist: best.matchedArtist }
   }
-  return null
+  return loose ? { site: 'Tab4u', url: loose.url, matchedArtist: loose.matchedArtist, matchedTitle: loose.matchedTitle, loose: true } : null
 }
 
 // ---------- Chord names ----------

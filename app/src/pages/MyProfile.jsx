@@ -26,6 +26,8 @@ const DAY_COUNT = [
   { id: 2, label: '2 steps', short: '2' },
   { id: 3, label: '3 steps' },
 ]
+// (#214) days to practice each song before it counts as learned
+const SONG_GOALS = [2, 3, 4, 5].map((n) => ({ id: n, label: `${n} days`, short: String(n) }))
 const GUITARS = [
   { id: 'classical', label: 'Classical' },
   { id: 'acoustic', label: 'Acoustic' },
@@ -111,7 +113,7 @@ function DevUpload() {
   )
 }
 
-export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount, finding = null }) {
+export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount, songGoal, setSongGoal, finding = null }) {
   const { useCapo, setUseCapo } = useCapoSetting()
   const { easy, setEasy } = useEasySetting()
 
@@ -167,6 +169,12 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
             <div className="set-stack">
               <div className="set-head"><span className="set-ic"><Icon name="steps" /></span><span className="set-t"><b id="set-count">A day counts after</b></span></div>
               <Seg label="set-count" options={DAY_COUNT} value={dayCount || 'all'} onChange={(v) => setDayCount(v ?? 'all')} />
+            </div>
+          )}
+          {setSongGoal && (
+            <div className="set-stack">
+              <div className="set-head"><span className="set-ic"><Icon name="calendar" /></span><span className="set-t"><b id="set-song">Days to learn a song</b></span></div>
+              <Seg label="set-song" options={SONG_GOALS} value={songGoal || 3} onChange={(v) => setSongGoal(v ?? 3)} />
             </div>
           )}
         </div>

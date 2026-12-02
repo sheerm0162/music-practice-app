@@ -13,6 +13,7 @@ import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame, isHebrewPage } from '../logic/frame.js'
 import { recommendedGuitar } from '../logic/guitar.js'
 import WrongChords from '../components/WrongChords.jsx'
+import { songDayTask } from '../logic/today.js'
 
 // The line under the artist (#81): level, guitar (only when we're sure) and capo, each with a small symbol.
 const LEVELS = { easy: 1, medium: 2, hard: 3 }
@@ -38,7 +39,7 @@ function LevelBars({ level }) {
 }
 
 // Song page: chords and the chord page.
-export default function SongPage({ song, knownChords, marks, setMarks, goBack, demo }) {
+export default function SongPage({ song, knownChords, marks, setMarks, goBack, demo, songStep = null }) {
   const key = songKey(song)
   const stage = stageOf(marks[key])
   const { overrides } = useGuitarSetting()
@@ -104,6 +105,19 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
           </button>
         ))}
       </div>
+
+      {/* (#214) today's song step: the day's task lives here, not in the practice list */}
+      {songStep && (() => {
+        const t = songDayTask(songStep.day, songStep.of)
+        return (
+          <section className="panel song-day">
+            <span className="card-kicker">Today · day {songStep.day} of {songStep.of}</span>
+            <b>{t.name}</b>
+            <p>{t.task}</p>
+            <p className="muted small">Done when: {t.done}</p>
+          </section>
+        )
+      })()}
 
       <h3>Chords</h3>
       {song.chords ? (

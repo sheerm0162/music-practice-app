@@ -62,7 +62,7 @@ export default function PatternTrainer({ kind, knownChords, learningChords, chal
       {/* (#203) today's practice step */}
       {challenge && (
         <p className="challenge-note">
-          Today's challenge: {challenge.goal} rounds of {patterns.find((p) => p.id === challenge.pid)?.name}
+          Today's challenge: {challenge.goal} rounds of {patterns.find((p) => p.id === challenge.pid)?.name}{challenge.chord ? ` on ${challenge.chord}` : ''}
           {challenge.done ? ' · Done!' : today && rounds > 0 ? ` · ${Math.min(rounds, challenge.goal)} / ${challenge.goal}` : ' · press Start'}
         </p>
       )}

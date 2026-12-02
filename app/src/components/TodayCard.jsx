@@ -19,11 +19,11 @@ export default function TodayCard({ plan, library, onToggle, onOpenSong, onOpenC
       </div>
       {steps.map((s) => {
         const isDone = plan.done.includes(s.id)
-        const open = () => (s.kind === 'pick' ? onPickSongs() : s.kind === 'changes' ? onOpenChanges(s.pair) : s.kind === 'rhythm' ? onOpenRhythm?.(s.tab, s.pid) : s.kind === 'chord' ? onOpenChord(s.title) : s.kind === 'quiz' ? onOpenQuiz(s.mode) : onOpenSong({ ...s.song, play: true }))
+        const open = () => (s.kind === 'pick' ? onPickSongs() : s.kind === 'changes' ? onOpenChanges(s.pair) : s.kind === 'rhythm' ? onOpenRhythm?.(s.tab, s.pid) : s.kind === 'chord' ? onOpenChord(s.title) : s.kind === 'challenge' ? onOpenQuiz('fun-' + s.mode) : s.kind === 'quiz' ? onOpenQuiz(s.mode) : onOpenSong({ ...s.song, play: true }))
         return (
-          <div key={s.id} className={isDone ? 'today-step done' : 'today-step'}>
+          <div key={s.id} className={(isDone ? 'today-step done' : 'today-step') + (s.bonus ? ' bonus' : '')}>
             <button className="today-check" aria-pressed={isDone} aria-label={`${s.label} ${s.title} – done`} // the quiz mark comes only from a right answer
-              onClick={() => (s.kind === 'quiz' || s.kind === 'pick' ? open() : onToggle(s.id, steps))}>
+              onClick={() => (s.kind === 'quiz' || s.kind === 'pick' || s.kind === 'challenge' ? open() : onToggle(s.id, steps))}>
               {isDone && <Icon name="check" size={16} />}
             </button>
             <button className="today-open" onClick={open}>

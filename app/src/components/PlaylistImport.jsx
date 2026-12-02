@@ -18,9 +18,7 @@ export default function PlaylistImport({ onImport, rows = false }) {
     <div className="import-box">
       <ImportButton icon="refresh" label="Update my playlist" hint="Replaces your songs with a new file" onText={(t) => onImport(t, 'replace')} />
       <ImportButton icon="plus" label="Add another playlist" hint="Keeps your songs and adds the new ones" onText={(t) => onImport(t, 'add')} />
-      <p className="muted small">
-        File: <a href="https://www.tunemymusic.com" target="_blank" rel="noreferrer">TuneMyMusic</a> .csv (Apple Music / Spotify) or Apple Music .txt
-      </p>
+      {/* (#220) the "File: TuneMyMusic…" line left Home (Sheer) – it stays in Profile */}
     </div>
   )
 }

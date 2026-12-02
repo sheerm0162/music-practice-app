@@ -287,6 +287,7 @@ export async function suggestSongs({ knownChords, library, missingChords, mode =
   }
   const EASY = ['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm'] // the same order as the SQL: easy chords to learn first
   const hard = (s) => s.missing.filter((c) => !EASY.includes(c)).length
-  if (mode === 'easy') return out.filter((s) => hard(s) === 0).sort((a, b) => b.mineArtist - a.mineArtist || a.missing.length - b.missing.length)
+  // (#219) fewest new chords first (1 chord away before 2), then my artists – with Am + Em, 'Learn G' songs come before 'Learn C, D'
+  if (mode === 'easy') return out.filter((s) => hard(s) === 0).sort((a, b) => a.missing.length - b.missing.length || b.mineArtist - a.mineArtist)
   return out.sort((a, b) => hard(a) - hard(b) || b.mineArtist - a.mineArtist || a.missing.length - b.missing.length)
 }

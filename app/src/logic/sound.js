@@ -39,6 +39,7 @@ export function pluck(hz, rate, seconds = 3.5, rand = Math.random) {
 }
 
 let ctx = null
+let made = 0 // when the engine was made (a new one is 'suspended' for a moment – that's fine)
 
 // The one sound engine of the app (also used by the metronome, #114)
 export function audio() {
@@ -47,8 +48,10 @@ export function audio() {
   if (navigator.audioSession) navigator.audioSession.type = 'playback' // iPhone: also in silent mode (newer iOS)
   // (#207) iPhone: after the app was paused, a call or another app's sound, the engine can be "interrupted" (or closed)
   // and resume() does nothing – every tap was silent. Then we start a new one, inside this tap.
-  if (ctx && (ctx.state === 'interrupted' || ctx.state === 'closed')) { try { ctx.close() } catch { /* already closed */ } ctx = null; playing = null }
-  ctx ||= new Ctx()
+  // (#221) Sheer, 2 Dec again: silent quiz on iPhone. iOS can also leave the engine "suspended" for good (no app switch
+  // needed – e.g. Control Center / Do Not Disturb), and resume() then never ends. So: not running at a tap → a fresh one.
+  if (ctx && ctx.state !== 'running' && (ctx.state !== 'suspended' || Date.now() - made > 1500)) { try { ctx.close().catch(() => {}) } catch { /* already closed */ } ctx = null; playing = null }
+  if (!ctx) { ctx = new Ctx(); made = Date.now() }
   if (ctx.state !== 'running') ctx.resume().catch(() => {})
   return ctx
 }
@@ -58,7 +61,11 @@ if (typeof document !== 'undefined') document.addEventListener('visibilitychange
 })
 let playing = null // a new chord stops the old one
 
+// (#221) A sound problem must never stop the tap (a quiz answer that "can't be clicked" = an error here before the pick)
 export function playShape(shape, gap = 0.035) {
+  try { return playNow(shape, gap) } catch (e) { console.warn('sound', e); ctx = null; playing = null; return 0 }
+}
+function playNow(shape, gap) {
   if (!audio()) return 0 // no waiting: phones want the sound to start inside the tap
   stopSound()
   const out = ctx.createGain()
@@ -82,7 +89,10 @@ export function playShape(shape, gap = 0.035) {
 
 export function stopSound() {
   if (!playing) return
-  playing.out.gain.setTargetAtTime(0, ctx.currentTime, 0.02)
-  playing.sources.forEach((s) => s.stop(ctx.currentTime + 0.15))
+  const p = playing
   playing = null
+  try { // (#221) an old engine can throw here
+    p.out.gain.setTargetAtTime(0, p.out.context.currentTime, 0.02)
+    p.sources.forEach((s) => s.stop(p.out.context.currentTime + 0.15))
+  } catch { /* already stopped */ }
 }

@@ -1037,6 +1037,7 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 section.stage-card h3 { color: #fff; margin: 0; font-size: 21px; font-weight: 900; line-height: 1.2; }
 section.stage-card .stage-sub { margin: 0; font-size: 14.5px; color: #d9d2f0; line-height: 1.4; }
 .stage-art { display: block; }
+.ready-note { margin: 2px 0 0; font-size: 13.5px; line-height: 1.4; color: #d9d2f0; } /* (#218) setup Ready screen */
 .way { display: flex; gap: 12px; align-items: center; border-radius: 18px; padding: 12px 14px; text-align: start; border: none; font: inherit; color: inherit; width: 100%; box-sizing: border-box; cursor: pointer; }
 .way-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14px; flex: none; }
 .way-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }

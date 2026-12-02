@@ -4,7 +4,7 @@ import { missingChords, songKey, nextChordsToLearn } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
 import { useCapoSetting } from '../settings.js'
 import Hero from '../components/Hero.jsx'
-import { Record } from '../components/Art.jsx'
+import { Record, StageArt } from '../components/Art.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 import LibrarySuggestions from '../components/LibrarySuggestions.jsx'
 
@@ -165,20 +165,5 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
       </ul>
       {shown.length > 200 && <p className="muted">Showing first 200 – use search to find more.</p>}
     </div>
-  )
-}
-
-// (#204) A stage with a spotlight on an empty mic
-function StageArt() {
-  return (
-    <svg className="stage-art" viewBox="0 0 260 86" width="100%" height="86" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-      <path className="stage-beam" d="M118 0h24l40 80H78z" fill="#ffe9a6" opacity=".22" />
-      <ellipse cx="130" cy="80" rx="56" ry="6" fill="#ffe9a6" opacity=".45" />
-      <rect x="128" y="30" width="4" height="48" fill="#cfc7e8" />
-      <rect x="118" y="76" width="24" height="4" rx="2" fill="#cfc7e8" />
-      <rect x="124" y="18" width="12" height="16" rx="6" fill="#ece7fb" />
-      <text x="44" y="54" fontSize="18" fill="#ffc23d">♪</text>
-      <text x="206" y="40" fontSize="15" fill="#f06a9a">♫</text>
-    </svg>
   )
 }

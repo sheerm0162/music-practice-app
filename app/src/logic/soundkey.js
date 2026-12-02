@@ -4,8 +4,14 @@
 // Saved only for HEBREW songs, so two English songs can never be mixed up by it.
 
 const HEB = { א: '', ב: 'v', ג: 'g', ד: 'd', ה: '', ו: '', ז: 'z', ח: '', ט: 't', י: '', כ: 'k', ך: 'k', ל: 'l', מ: 'm', ם: 'm', נ: 'n', ן: 'n', ס: 's', ע: '', פ: 'p', ף: 'f', צ: 's', ץ: 's', ק: 'k', ר: 'r', ש: 's', ת: 't' }
-export function skeleton(name) {
-  let s = [...name.toLowerCase()].map((ch) => (ch in HEB ? HEB[ch] : ch)).join('')
+// opts (lookup only, #235): ch = what Latin "ch" stands for ('k' = כ, '' = ח as in "Chen"); dropV = a word's first
+// Latin "v" is the Hebrew ו ("Ve'ani", "Vered"), which the Hebrew side drops
+export function skeleton(name, opts = {}) {
+  let s = name.toLowerCase()
+  // Before the Hebrew letters become sounds: only a real English "v" / "ch" may change (not ב → v)
+  if (opts.dropV) s = s.replace(/(^|[^a-z])v(?=[a-z])/g, '$1')
+  if (opts.ch !== undefined) s = s.split('ch').join(opts.ch)
+  s = [...s].map((ch) => (ch in HEB ? HEB[ch] : ch)).join('')
   for (const [a, b] of [['ph', 'p'], ['ch', 'k'], ['kh', 'k'], ['ck', 'k'], ['sh', 's'], ['tz', 's'], ['ts', 's'], ['z', 's'], ['b', 'v'], ['c', 'k'], ['q', 'k'], ['f', 'p'], ['j', 'g'], ['x', '']]) s = s.split(a).join(b)
   s = s.replace(/[^a-z]/g, '').replace(/[aeiouyhw]/g, '')
   return s.replace(/(.)\1+/g, '$1')
@@ -44,9 +50,16 @@ export function soundRows(entries) {
   return out
 }
 
-export function soundKey({ title, artist }) {
-  const t = skeleton(plainTitle(title || ''))
-  const a = skeleton(firstArtist(artist))
+export function soundKey({ title, artist }, opts = {}) {
+  const t = skeleton(plainTitle(title || ''), opts)
+  const a = skeleton(firstArtist(artist), opts)
   // Too short = too easy to mix up (e.g. "Hello" → "l")
   return t.length >= 3 && a.length >= 2 && t.length + a.length >= 6 ? `s:${t}|${a}` : null
+}
+
+// (#235) Lookup only: the ways people write a Hebrew name in English letters ("ch" = כ or ח, "ve" = ו)
+export function soundKeyVariants(song) {
+  const out = new Set([soundKey(song)])
+  for (const ch of ['k', '']) for (const dropV of [false, true]) out.add(soundKey(song, { ch, dropV }))
+  return [...out].filter(Boolean)
 }

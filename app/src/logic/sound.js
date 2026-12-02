@@ -55,10 +55,14 @@ export function audio() {
   if (ctx.state !== 'running') ctx.resume().catch(() => {})
   return ctx
 }
-// (#207) Back to the app with a sleeping engine → drop it; the next tap makes a fresh one
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.close() } catch { /* fine */ } ctx = null; playing = null }
-})
+// (#207) Back to the app with a sleeping engine → drop it; the next tap makes a fresh one.
+// (#236) Sheer, 2 Dec: the quiz goes silent after leaving Safari and coming back. iPhone Safari can say "running" and
+// still play nothing after that, so a check of the state isn't enough: leaving the page ALWAYS drops the engine.
+function drop() { if (ctx) { try { ctx.close().catch(() => {}) } catch { /* fine */ } } ctx = null; playing = null }
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.hidden || (ctx && ctx.state !== 'running')) drop() })
+  window.addEventListener('pagehide', drop)
+}
 let playing = null // a new chord stops the old one
 
 // (#221) A sound problem must never stop the tap (a quiz answer that "can't be clicked" = an error here before the pick)

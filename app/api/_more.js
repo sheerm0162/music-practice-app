@@ -66,6 +66,7 @@ export function sameSong(name, title, artist, album) {
   const t1 = slug(cleanTitle(title)); const a1 = slug(artistParts(artist)[0])
   const n = name.replace(/-\d+$/, '')
   if (n === a1 + '-' + t1) return true
+  if (n === slug(artist.replace(/\s*&\s*/g, ' and ')) + '-' + t1) return true // (#215) 'Jack & Jack' → jack-and-jack
   const show = showFrom(album)
   if (!show) return false
   const rest = n.replace(/^(?:misc-[a-z]+-|disney-)/, '')

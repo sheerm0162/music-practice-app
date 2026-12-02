@@ -42,7 +42,8 @@ def main():
     done = have() | {s["title"] + "|" + s["artist"] for s in songs}
     apos = re.compile(r"['’`]")  # (#215) apostrophe titles never matched on Chords-and-tabs before the fix
     todo = [r for r in rows if (r["Status"].startswith("Rap") or (r["Search title"] and r["Search title"] != r["Song"])
-                                or (r["Language"] == "English" and apos.search(r["Search title"] or r["Song"])))
+                                or (r["Language"] == "English" and apos.search(r["Search title"] or r["Song"]))
+                                or (r["Language"] == "English" and r["Status"] == "Not found"))
             and r["Song"] + "|" + r["Artist"] not in done | tried]
     print(f"{len(todo)} songs to try ({PAUSE:.0f} s between requests)", flush=True)
     found = 0
@@ -55,7 +56,8 @@ def main():
                 hit = f and {"chords": f[0], "capo": f[1], "url": f[2], "site": "Tab4u"}
             else:
                 clean = find_more.EXTRA.sub("", q).strip() or q
-                hit = find_more.chordie(clean, artist) or find_more.chords_and_tabs(clean, artist)
+                # (#215) Chordie already said no to the "Not found" songs → Chords-and-tabs only (it found 8 of 12 in a hand check)
+                hit = (find_more.chordie(clean, artist) if r["Status"].startswith("Rap") else None) or find_more.chords_and_tabs(clean, artist)
         except find_more.Blocked as e:
             print(f"STOPPED at [{i}/{len(todo)}]: {e}. Not working around it.", flush=True)
             break

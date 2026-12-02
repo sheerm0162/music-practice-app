@@ -114,9 +114,10 @@ def chords_and_tabs(title, artist):
     q = find_links.clean_title(title)
     page = get("https://www.chords-and-tabs.net/songs/search/" + urllib.parse.quote_plus(re.sub(r"['’`]", "", q)))  # (#215)
     a1, t1 = slug(find_links.artist_parts(artist)[0]), slug(q)
+    names = {a1, slug(re.sub(r"\s*&\s*", " and ", artist))}  # (#215) 'Jack & Jack' → jack-and-jack
     for href in dict.fromkeys(re.findall(r'href="(/song/name/[^"]+)"', page)):
         name = href.rsplit("/", 1)[1]
-        if name.startswith(a1 + "-") and re.sub(r"-\d+$", "", name[len(a1) + 1:]) == t1:
+        if any(name.startswith(a + "-") and re.sub(r"-\d+$", "", name[len(a) + 1:]) == t1 for a in names):
             url = "https://www.chords-and-tabs.net" + href
             body = " ".join(re.findall(r'<div class="song">(.*?)</div>', get(url), re.S))
             chords = fetch_chords.unique(re.findall(r"<(?:sup|b)>(.*?)</(?:sup|b)>", body))

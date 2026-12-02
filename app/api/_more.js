@@ -6,7 +6,10 @@ import { fetchPage, sleep, cleanTitle, titlesMatch, artistScore, artistParts, di
 const PAUSE_MS = 3000 // slower than Tab4u – new sites for us
 // Chordie lists every artist; 0.8 let 'BTS' match 'Bush' (#181) → stricter here
 const CHORDIE_ARTIST_MIN = 0.9
-const MIN_CHORDS = 3 // fewer = a partial page; don't count the song as playable
+// (#228) Sheer: no "3 chords at least" rule – real 1–2 chord songs exist (Something in the Way, Eleanor Rigby).
+// A whole song = its chords are written many times; a partial page (only the intro) has a few marks.
+const MIN_MARKS = 8
+const fullSong = (marks, chords) => chords.length >= 3 || (chords.length >= 1 && marks >= MIN_MARKS)
 
 // Rap – songs without a guitar part, not worth a request
 const RAP = new Set(['drake', 'kanye west', 'ye', 'eminem', 'travis scott', 'kendrick lamar', 'juice wrld', 'j. cole', 'tyler, the creator',
@@ -46,8 +49,9 @@ async function chordie(title, artist) {
   for (const [, href, t, a] of page.matchAll(re)) {
     if (!titlesMatch(title, unescapeHtml(t)) || artistScore(artist, unescapeHtml(a)) < CHORDIE_ARTIST_MIN) continue
     const url = 'https://www.chordie.com' + href
-    const chords = unique([...(await get(url)).matchAll(/<span class="chord">(.*?)<\/span>/g)].map((m) => m[1]))
-    return chords.length >= MIN_CHORDS ? { site: 'Chordie', url, chords } : null // the best match only – don't guess
+    const marks = [...(await get(url)).matchAll(/<span class="chord">(.*?)<\/span>/g)].map((m) => m[1])
+    const chords = unique(marks)
+    return fullSong(marks.length, chords) ? { site: 'Chordie', url, chords } : null // the best match only – don't guess
   }
   return null
 }
@@ -82,8 +86,9 @@ async function chordsAndTabs(title, artist, album) {
     if (!sameSong(name, title, artist, album)) continue
     const url = 'https://www.chords-and-tabs.net' + href
     const body = [...(await get(url)).matchAll(/<div class="song">([\s\S]*?)<\/div>/g)].map((m) => m[1]).join(' ')
-    const chords = unique([...body.matchAll(/<(?:sup|b)>(.*?)<\/(?:sup|b)>/g)].map((m) => m[1]))
-    if (chords.length >= MIN_CHORDS) return { site: 'Chords-and-tabs', url, chords }
+    const marks = [...body.matchAll(/<(?:sup|b)>(.*?)<\/(?:sup|b)>/g)].map((m) => m[1])
+    const chords = unique(marks)
+    if (fullSong(marks.length, chords)) return { site: 'Chords-and-tabs', url, chords }
   }
   return null
 }

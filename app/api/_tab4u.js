@@ -208,12 +208,14 @@ const OPEN = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7
 const CHORD_RE = /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M|\+|°)*\d*(?:(?:sus|add|maj|b|#|\+|-)?\d+)*\+?(?:\/[A-G][#b]?)?$/
 export function chordsFromTab4u(page) {
   const out = []
+  let marks = 0 // (#228) how many times chords are written – a whole song has many
   for (const [, c] of page.matchAll(/class="c_C">(.*?)<\/span>/g)) {
     const name = unescapeHtml(c).trim()
+    if (CHORD_RE.test(name)) marks++
     if (CHORD_RE.test(name) && !out.includes(name)) out.push(name)
   }
   const capo = /קאפו\s*(?:על\s*)?(\d+)|[Cc]apo\s*(\d+)/.exec(page)
-  return { chords: out, capo: capo ? Number(capo[1] || capo[2]) : 0 }
+  return { chords: out, capo: capo ? Number(capo[1] || capo[2]) : 0, marks }
 }
 export function difficulty(chords) {
   const simple = new Set(chords)
@@ -231,7 +233,7 @@ export async function findSong(title, artist) {
 }
 // A Tab4u song link → its chord names (also used by the artist-page search, #185)
 export async function readSong(link) {
-  const { chords, capo } = chordsFromTab4u(await fetchPage(link.url))
+  const { chords, capo, marks } = chordsFromTab4u(await fetchPage(link.url))
   await sleep(PAUSE_MS)
-  return chords.length ? { chords, capo, difficulty: difficulty(chords), url: link.url, site: 'Tab4u', link } : null
+  return chords.length ? { chords, capo, marks, difficulty: difficulty(chords), url: link.url, site: 'Tab4u', link } : null
 }

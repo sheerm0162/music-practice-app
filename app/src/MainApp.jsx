@@ -81,6 +81,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [marks, setMarks] = usePersistentState('songMarks', {}) // { "title|artist": { known, wish } }
   const [playlistText, setPlaylistText] = usePersistentState('playlistText', null)
+  const latestText = useRef(playlistText) // (#229) the playlist NOW – a long search must not use the copy from when it started
+  latestText.current = playlistText
   const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets (not shown any more, #68 – saved ones are kept)
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
@@ -183,8 +185,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       mine = mine.filter((k) => !done.has(k))
       setFinding({ found: total, total: all, left: mine.length, start })
       if (r.found) {
-        const d = await lookupSongs(parsePlaylist(text)).catch(() => null)
-        if (d) { setFound(d); saveLookup(d.rows); lastRows.current = { text, rows: d.rows } }
+        // (#229) Sheer: a song added from the suggestions lost its chords a few minutes later – the search asked again
+        // with the OLD playlist and replaced the chords with that answer. Now: the playlist as it is right now.
+        const now = latestText.current || text
+        const d = await lookupSongs(parsePlaylist(now)).catch(() => null)
+        if (d) { setFound(d); saveLookup(d.rows); lastRows.current = { text: now, rows: d.rows } }
       }
       if (!done.size) break // nothing moved (e.g. an old server) → the timer goes on
     }
@@ -194,11 +199,40 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (next) return findMissing(next.text, next.rows) // keeps "searching…" on – no flash of "no chords"
     setFinding(null)
   }
+  // (#231) Sheer: in Safari / Google (no Home Screen app) you had to reload the page to see songs found while you were
+  // away (the server keeps searching every 10 min). Now: back on the page + songs still without chords → ask the
+  // shared list again, quietly, and show the new chords. At most every 15 s; never shows fewer songs than before.
+  const foundCount = useRef(0)
+  foundCount.current = found.chordData.songs.length
+  const lastRefresh = useRef(0)
+  async function refreshFound() {
+    const text = latestText.current
+    if (!text || !data.personal || data.preview || !navigator.onLine || Date.now() - lastRefresh.current < 15000) return
+    const songs = parsePlaylist(text)
+    if (foundCount.current >= songs.length) return // every song has chords already
+    lastRefresh.current = Date.now()
+    const d = await lookupSongs(songs).catch(() => null)
+    if (d && latestText.current === text && d.chordData.songs.length >= foundCount.current) {
+      setFound(d)
+      saveLookup(d.rows)
+      lastRows.current = { text, rows: d.rows }
+    }
+  }
   // (#207) Back to the app with songs still waiting → go on searching
   useEffect(() => {
-    const back = () => { if (!document.hidden && lastRows.current && !searching.current) findMissing(lastRows.current.text, lastRows.current.rows) }
+    const back = () => {
+      if (document.hidden) return
+      refreshFound()
+      if (lastRows.current && !searching.current) findMissing(lastRows.current.text, lastRows.current.rows)
+    }
     document.addEventListener('visibilitychange', back)
-    return () => document.removeEventListener('visibilitychange', back)
+    window.addEventListener('pageshow', back) // (#231) iPhone Safari can bring the page back without a visibility change
+    window.addEventListener('focus', back)
+    return () => {
+      document.removeEventListener('visibilitychange', back)
+      window.removeEventListener('pageshow', back)
+      window.removeEventListener('focus', back)
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [tryNo, setTryNo] = useState(0)
   useEffect(() => {
@@ -390,7 +424,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       songs = parsePlaylist(text)
       if (songs.length === 0) throw new Error('empty')
     } catch {
-      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from TuneMyMusic, or paste your Spotify / YouTube Music playlist link.', icon: 'alert', ok: 'Got it' })
+      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from Exportify (Spotify) or TuneMyMusic (Apple Music), or an Apple Music .txt file.', icon: 'alert', ok: 'Got it' })
       return
     }
     const adding = mode === 'add' && !noPlaylist

@@ -84,10 +84,10 @@ export async function searchArtistPage(title, artist) {
   return best && { site: 'Tab4u', url: best.url, matchedArtist: known.name }
 }
 
-// Search + chord names, the same shape as findSong(). Needs at least 3 chords (fewer = a partial page).
+// Search + chord names, the same shape as findSong(). (#228) 3+ chords, or 1–2 chords written many times (a whole song).
 export async function findByArtistPage(title, artist) {
   const link = await searchArtistPage(title, artist)
   if (!link) return null
   const hit = await readSong(link)
-  return hit && hit.chords.length >= 3 ? hit : null
+  return hit && (hit.chords.length >= 3 || hit.marks >= 8) ? hit : null
 }

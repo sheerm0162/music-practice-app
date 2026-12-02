@@ -89,8 +89,8 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
         const need = one ? [pick.chord] : first.need
         const list = need.length === 1 ? need[0] : need.slice(0, -1).join(', ') + ' and ' + need.at(-1)
         const n = one ? pick.songs.length : 0
-        // Fewer than 3 chords → songs with only easy chords. (#217) Library songs have at least 3 chords, so with
-        // 2 chords (e.g. Am + Em) "play now" was always empty → show songs 1–2 easy chords away instead.
+        // Fewer than 3 chords → songs with only easy chords, fewest new chords first (#219). (#226) The library now also
+        // suggests 2-chord songs, so with Am + Em the few songs you can play right away come first, then 'Learn Dm / G' songs.
         const easy = knownChords.length < 3
         return (
           <section className="stage-card">

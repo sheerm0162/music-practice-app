@@ -4,15 +4,15 @@ import GoalDays from '../components/GoalDays.jsx'
 import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import Mascot from '../components/Mascot.jsx'
-import { ChordPick, Neck, Record, SmallGuitar, StageArt } from '../components/Art.jsx'
-import { nextChordsToLearn, unlockText, parsePlaylist, playableSongs } from '../logic/songs.js'
+import { Neck, Record, SmallGuitar } from '../components/Art.jsx'
+import { parsePlaylist, playableSongs } from '../logic/songs.js'
 import { supabase } from '../supabase.js'
 
 // Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
 // step = which screen (saved in the account).
-const SCREENS = 7
-const FEW = 10 // fewer songs with chords than this → offer the sample songs
-const SHORT = 50 // a short playlist → offer them too (#175)
+const EXPORTIFY = 'https://exportify.net/'
+const TMM = 'https://www.tunemymusic.com/transfer'
+const SCREENS = 6 // (#227) the 'Ready' screen left the setup (Sheer) – My Playlist shows the same stage card
 const SYNC_MS = 12000 // time for the 3 "how it works" cards (#136)
 const HOW = [
   { title: 'Your songs → your chords', text: 'We find the chords of the songs in your playlist and show which ones you can play now.' },
@@ -36,8 +36,7 @@ export default function Welcome(p) {
     else onDone()
   }
   const next = () => go(step + 1)
-  // Back from the last screen skips the waiting screen
-  const back = () => go(step === 6 ? 4 : step - 1)
+  const back = () => go(step - 1)
   return (
     <div className="page welcome">
       <div className="welcome-top">
@@ -53,7 +52,6 @@ export default function Welcome(p) {
       {step === 3 && <ChordsScreen {...p} next={next} />}
       {step === 4 && <GuitarScreen {...p} next={next} />}
       {step === 5 && <SyncScreen {...p} next={next} />}
-      {step === 6 && <ReadyScreen {...p} next={next} />}
     </div>
   )
 }
@@ -173,61 +171,6 @@ function SyncScreen({ songs, library, knownChords, check, next }) {
   )
 }
 
-function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, next }) {
-  const withChords = songs.filter((s) => s.chords).length
-  const can = playableSongs(library, knownChords).length
-  const pick = nextChordsToLearn(library, knownChords)[0]
-  const chord = pick?.chord
-  const checking = check && !check.failed && check.percent < 100
-  const missing = songs.length - withChords
-  // (#218) Nothing playable yet → the "stage is ready" card (like My Playlist, #204) instead of a plain page (Sheer)
-  if (!checking && !check?.failed && can === 0 && chord) {
-    const offerSamples = withChords < FEW || songs.length < SHORT
-    return (
-      <>
-        <section className="stage-card ready-stage">
-          <StageArt />
-          <h3>The stage is ready!</h3>
-          <p className="stage-sub">You can't play your songs yet. One easy step changes that:</p>
-          <button className="way way-learn" onClick={next}>
-            <span className="way-n">1</span>
-            <span className="way-col"><b>{knownChords.length ? 'Learn' : 'Your first chord:'} {chord}</b><span>{unlockText(pick, true)} · it's in today's practice</span></span>
-            <span className="way-go" aria-hidden="true">›</span>
-          </button>
-          {offerSamples && (
-            <button className={'way way-add' + (samples ? ' open' : '')} aria-pressed={samples} onClick={() => setSamples(!samples)}>
-              <span className="way-n">{samples ? '✓' : '2'}</span>
-              <span className="way-col"><b>{samples ? 'Sample songs added' : 'Add sample songs'}</b><span>{samples ? 'Tap to remove them (or later in My Profile)' : 'Well-known songs with easy chords, to play right away'}</span></span>
-            </button>
-          )}
-          {missing > 0 && <p className="ready-note">{missing} of your songs are still being searched. They show up by themselves.</p>}
-        </section>
-        <button className="primary" onClick={next}>Start practicing</button>
-      </>
-    )
-  }
-  return (
-    <>
-      <Hero tone="orange" kicker="Ready!" art={chord && can === 0 ? <ChordPick chord={chord} size={84} /> : <Mascot mood="cool" color="pink" size={84} />}
-        title={can > 0 ? `You can play ${can} ${can === 1 ? 'song' : 'songs'} now` : chord ? `${knownChords.length ? 'Your next chord' : 'Your first chord'}: ${chord}` : "You're all set"}
-        sub={check?.failed ? "We'll check your songs when you're online" : checking ? `Checking songs ${check.percent}%` : can === 0 && pick ? unlockText(pick, true) : `${withChords} of your ${songs.length} songs have chords`} />
-      {!checking && can > 0 && chord && <p className="welcome-next">Learn <b>{chord}</b> next to play more of your songs.</p>}
-      {/* Honest (#136): songs without chords are searched for later – they show up by themselves */}
-      {!checking && !check?.failed && songs.length - withChords > 0 && (
-        <p className="muted welcome-missing">{songs.length - withChords} songs don't have chords yet. We're finding them now – they show up by themselves.</p>
-      )}
-      {!checking && !check?.failed && (withChords < FEW || songs.length < SHORT) && (
-        <section className="panel">
-          <h3>Sample songs</h3>
-          <p className="muted">{withChords === 0 ? "We don't have chords for your songs yet." : withChords < FEW ? 'Only a few of your songs have chords.' : 'Your playlist is short.'} Want some well-known songs to start with? You can remove them in My Profile.</p>
-          <button className={samples ? 'link-btn' : 'white-btn welcome-add'} aria-pressed={samples} onClick={() => setSamples(!samples)}>{samples ? 'Remove the sample songs' : 'Add the sample songs'}</button>
-        </section>
-      )}
-      <button className="primary" onClick={next}>Start practicing</button>
-    </>
-  )
-}
-
 function NameScreen({ name, setName, next }) {
   function submit(e) {
     e.preventDefault()
@@ -247,7 +190,7 @@ function NameScreen({ name, setName, next }) {
 // The setup asks for a playlist LINK (#126, #147):
 //   • YouTube / YouTube Music → our server reads it with the official YouTube API (online + on my computer)
 //   • Apple Music / Spotify → only on my computer (npm run dev): the TuneMyMusic script (personal use only)
-//   • otherwise: "Use a file instead" (TuneMyMusic CSV)
+//   • otherwise: a file – Spotify from Exportify (#230), Apple Music from TuneMyMusic
 const SCRIPT_MODE = import.meta.env.DEV
 const isYouTube = (l) => /^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(l.trim())
 
@@ -318,7 +261,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       try {
         takeCsv(reader.result)
       } catch {
-        setError("This file doesn't look like a playlist. Choose the .csv file from TuneMyMusic.")
+        setError(`This file doesn't look like a playlist. Choose the .csv file from ${source === 'spotify' ? 'Exportify' : 'TuneMyMusic'}.`)
       }
     }
     reader.onerror = () => setError("Couldn't read the file. Please try again.")
@@ -363,12 +306,21 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       ) : (
         <>
           {/* (#190) each step's text in one <span> – the li is a flex row, so loose words became columns on the phone */}
-          <ol className="tmm-steps">
-            <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
-            <li><span><b>In <a href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
-            <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
-          </ol>
-          <a className="primary tmm-open" href="https://www.tunemymusic.com/transfer" target="_blank" rel="noopener noreferrer">Open TuneMyMusic <Icon name="out" size={16} /></a>
+          {/* (#230) Spotify → Exportify (Sheer: TuneMyMusic didn't work well with Spotify); Apple Music stays on TuneMyMusic */}
+          {source === 'spotify' ? (
+            <ol className="tmm-steps">
+              <li><span><b>In <a href={EXPORTIFY} target="_blank" rel="noopener noreferrer">Exportify</a>:</b> log in with Spotify</span></li>
+              <li><span>Find your playlist → tap <b>Export</b> (a .csv file downloads)</span></li>
+              <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
+            </ol>
+          ) : (
+            <ol className="tmm-steps">
+              <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
+              <li><span><b>In <a href={TMM} target="_blank" rel="noopener noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
+              <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
+            </ol>
+          )}
+          <a className="primary tmm-open" href={source === 'spotify' ? EXPORTIFY : TMM} target="_blank" rel="noopener noreferrer">Open {source === 'spotify' ? 'Exportify' : 'TuneMyMusic'} <Icon name="out" size={16} /></a>
           {/* (#217) it opens in a new tab – on iPhone Safari jumps to that tab, so it looked like the app was gone */}
           <p className="muted small">It opens in a new tab. After the file downloads, come back to this tab (Safari: the tabs button).</p>
         </>

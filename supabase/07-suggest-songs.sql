@@ -13,20 +13,20 @@ as $$
       array(select distinct split_part(c, '/', 1) from jsonb_array_elements_text(s.content->'chords') c) as chords
     from public.song_chords s
     where s.key like '%|%' and s.key not like 'n:%' and s.key not like 's:%' and s.key not like 'isrc:%'
-      and jsonb_typeof(s.content->'chords') = 'array' and jsonb_array_length(s.content->'chords') >= 3
+      and jsonb_typeof(s.content->'chords') = 'array' and jsonb_array_length(s.content->'chords') >= 2 -- (#226) 2-chord songs too (Am + Em: גם זה יעבור, עיר מקלט); 1 chord = usually a bad page
   ), scored as (
     select key, content, array(select c from unnest(chords) c where c <> all (coalesce(known, '{}'))) as missing from songs
   )
   select key, content, missing from scored
   where cardinality(coalesce(known, '{}')) <= 200 and cardinality(coalesce(artists, '{}')) <= 500
     and cardinality(missing) <= least(greatest(max_missing, 0), 3)
-  -- easy open chords to learn first, then my artists, then fewer new chords
+  -- easy open chords to learn first, then FEWER new chords (#226, like the app #219), then my artists
   order by cardinality(array(select c from unnest(missing) c where c <> all (array['C','D','E','G','A','Am','Em','Dm']))),
-    (lower(split_part(key, '|', 2)) = any (coalesce(artists, '{}'))) desc, cardinality(missing), random()
+    cardinality(missing), (lower(split_part(key, '|', 2)) = any (coalesce(artists, '{}'))) desc, random()
   limit 40
 $$;
 revoke all on function public.suggest_songs(text[], text[], int) from public, anon;
 grant execute on function public.suggest_songs(text[], text[], int) to authenticated;
 
--- Check: should show up to 5 songs you can play with G, C, D, Em
-select key, missing from public.suggest_songs(array['G','C','D','Em'], '{}', 0) limit 5;
+-- Check: songs you can play with only Am + Em (should list a few, e.g. גם זה יעבור)
+select key, missing from public.suggest_songs(array['Am','Em'], '{}', 0) limit 5;

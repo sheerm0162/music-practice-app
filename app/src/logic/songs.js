@@ -12,12 +12,13 @@ export function parsePlaylist(text) {
     ? parseCsv(clean)
     : clean.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '').map((line) => line.split('\t'))
   const header = (rows[0] || []).map((h) => h.trim())
-  const col = (...names) => header.findIndex((h) => names.includes(h))
-  const nameCol = col('Name', 'Track name')
-  const artistCol = col('Artist', 'Artist name')
-  const genreCol = col('Genre') // used for the recommended guitar (v0.5) – not in the CSV
-  const isrcCol = col('ISRC') // code of the recording – kept for matching songs (#53)
-  const albumCol = col('Album') // (#210) musicals: the show's name is in the album (Apple file)
+  // (#225) case doesn't matter + Exportify's columns ('Track Name', 'Artist Name(s)') – another way out of Spotify
+  const col = (...names) => header.findIndex((h) => names.includes(h.toLowerCase()))
+  const nameCol = col('name', 'track name')
+  const artistCol = col('artist', 'artist name', 'artist name(s)')
+  const genreCol = col('genre') // used for the recommended guitar (v0.5) – not in the CSV
+  const isrcCol = col('isrc') // code of the recording – kept for matching songs (#53)
+  const albumCol = col('album', 'album name') // (#210) musicals: the show's name is in the album (Apple file)
   if (nameCol < 0 || artistCol < 0) throw new Error('not a playlist file')
 
   const seen = new Set()

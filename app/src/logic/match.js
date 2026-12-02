@@ -17,7 +17,8 @@ function cleanTitle(title) {
   return t.trim()
 }
 
-const firstArtist = (artist) => artist.split(/\s*(?:,|;|&|\bfeat\.?\s|\bft\.?\s|\sx\s)\s*/i)[0].replace(/^the\s+/i, '')
+// (#224) ' x ' = a collab ('A x B'), but not 'Lil Nas X & …'
+const firstArtist = (artist) => artist.split(/\s*(?:,|;|&|\bfeat\.?\s|\bft\.?\s|\sx\s(?!&))\s*/i)[0].replace(/^the\s+/i, '')
 
 // "Gold Digger (feat. Jamie Foxx) [Explicit]" + "Kanye West" → "n:golddigger|kanyewest"
 export function cleanKey({ title, artist }) {

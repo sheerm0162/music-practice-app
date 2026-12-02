@@ -33,7 +33,9 @@ export function songFrom(videoTitle, channel = '') {
   const title = tidy(videoTitle)
   const topic = /^(.*) - Topic$/.exec(channel)
   if (topic) return { title, artist: topic[1].trim() }
-  const JUNK_PART = /^(?:official.*|.*\b(?:video|audio|lyrics?|clip)\b.*|קליפ.*|.*רשמי.*|מילים.*|prod\..*)$/i
+  // (#224, name check) '| HD' / '4K' parts are junk too; a Hebrew song NAME can start with 'מילים' ('מילים ודמעות') –
+  // only 'מילים' alone or 'מילים: …' (the lyricist credit) is junk
+  const JUNK_PART = /^(?:official.*|.*\b(?:video|audio|lyrics?|clip)\b.*|hd|hq|4k|mv|קליפ.*|.*רשמי.*|מילים(?:\s*:.*)?|prod\..*)$/i
   const parts = title.split(/\s+[-–—|]\s+/).filter((p, i) => i === 0 || !JUNK_PART.test(p.trim()))
   if (parts.length >= 2) {
     const a = parts[0].trim()

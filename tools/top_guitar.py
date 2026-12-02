@@ -16,6 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "GuitarPracticeTool/0.6 (personal learning project)"}
 MAX = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 2000
+# (Sheer, 2 Dec) top 10,000: more pages per category (100 songs a page); files get a "-10000" ending so the 2,000 lists stay
+PAGES = max(8, MAX // 300)
+TAG = "" if MAX == 2000 else f"-{MAX}"
 HEB = re.compile(r"[֐-׿]")
 # זמר עברי, רוק ישראלי, מזרחי, שירים מוכרים, ים תיכוני, קלים לגיטרה, מרגשים, אהבה, מדורות, להקות צבאיות, אירוויזיון
 TAB4U_CATS = [117, 118, 21, 12, 34, 123, 50, 3, 56, 23, 5]
@@ -100,7 +103,7 @@ def write(path, rows):
 
 
 def main():
-    t4u = [tab4u_cat(c) for c in TAB4U_CATS]
+    t4u = [tab4u_cat(c, PAGES) for c in TAB4U_CATS]
     print("Tab4u:", [len(x) for x in t4u], flush=True)
     cho = [chordie_cat(c) for c in CHORDIE_CATS]
     print("Chordie:", [len(x) for x in cho], flush=True)
@@ -111,8 +114,8 @@ def main():
     titles = title_only(have)
     for name, rows in (("hebrew", hebrew), ("english", english)):
         new = [s for s in rows if norm(*s) not in have and norm(s[0], "")[:-1] not in titles]
-        write(ROOT / "data" / "popular" / f"top-guitar-{name}.csv", rows)
-        write(ROOT / "data" / "imports" / f"top-guitar-{name}-new.csv", new)
+        write(ROOT / "data" / "popular" / f"top-guitar-{name}{TAG}.csv", rows)
+        write(ROOT / "data" / "imports" / f"top-guitar-{name}{TAG}-new.csv", new)
         print(f"{name}: {len(rows)} top songs, {len(new)} not in our lists", flush=True)
 
 

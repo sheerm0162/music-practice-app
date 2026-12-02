@@ -666,6 +666,21 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .sp-bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .6s ease; }
 .sp-text { margin: 0; font-size: 15px; }
 .sp-sheet .primary { width: 100%; }
+/* (#223) every bottom card fits a phone: never taller than the screen, scrolls inside */
+.sp-sheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+/* (#223) the app's question / message pop-up (AppDialog) = a bottom card too */
+.dlg-backdrop { z-index: 70; }
+.sp-sheet.dlg { gap: 12px; padding-top: 10px; }
+.dlg .sp-col b { font-size: 19px; font-weight: 900; }
+.dlg .sp-col .muted { font-size: 15px; line-height: 1.4; }
+.dlg-warn { background: #fff1e6; color: #d9622b; }
+.dlg-line { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--soft); font-size: 15px; font-weight: 700; line-height: 1.35; }
+.dlg-list { margin: 0; padding: 10px 14px 10px 30px; border-radius: 14px; background: var(--soft); font-size: 14px; line-height: 1.4; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.dlg-actions { display: grid; gap: 10px; margin-top: 4px; }
+.dlg-actions.two { grid-template-columns: 1fr 1.5fr; }
+.dlg-actions button { min-height: 50px; border-radius: 16px; font-size: 16px; font-weight: 800; margin: 0; }
+.dlg-cancel { border: none; background: var(--soft); color: var(--accent); font: inherit; cursor: pointer; }
+@media (prefers-color-scheme: dark) { .dlg-warn { background: #3a2412; color: #ffb27a; } }
 @keyframes sp-up { from { transform: translateY(40px); opacity: 0; } }
 @keyframes sp-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sp-backdrop, .sp-sheet { animation: none; } }
@@ -1008,7 +1023,7 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 /* Add to Home Screen step before sign-up (#161) */
 /* (#217) now a bottom card (uses .sp-backdrop / .sp-sheet), not a full page */
 .a2h-backdrop { z-index: 60; }
-.a2h { max-height: 86dvh; overflow-y: auto; gap: 14px; }
+.a2h { gap: 14px; }
 .a2h-head { display: flex; gap: 12px; align-items: center; }
 .a2h-head .sp-col b { font-size: 19px; }
 .a2h-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
@@ -1037,6 +1052,7 @@ dialog.theory::backdrop { background: rgba(20, 12, 45, 0.5); }
 section.stage-card h3 { color: #fff; margin: 0; font-size: 21px; font-weight: 900; line-height: 1.2; }
 section.stage-card .stage-sub { margin: 0; font-size: 14.5px; color: #d9d2f0; line-height: 1.4; }
 .stage-art { display: block; }
+.ready-note { margin: 2px 0 0; font-size: 13.5px; line-height: 1.4; color: #d9d2f0; } /* (#218) setup Ready screen */
 .way { display: flex; gap: 12px; align-items: center; border-radius: 18px; padding: 12px 14px; text-align: start; border: none; font: inherit; color: inherit; width: 100%; box-sizing: border-box; cursor: pointer; }
 .way-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14px; flex: none; }
 .way-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }

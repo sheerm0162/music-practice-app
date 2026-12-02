@@ -138,17 +138,20 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
   const [findNote, setFindNote] = useState(0) // pop-up: "N songs – this takes a few minutes" (Sheer, #139)
   const searching = useRef(false)
   const lastRows = useRef(null) // (#207) the last lookup – to go on searching when the app comes back
+  const nextFind = useRef(null) // (#222) a new / added playlist while a search runs → searched right after it
   // (#207) One failed call no longer stops the search: the phone pauses the app (switching apps, locking) and the call
   // in the air fails. Now: wait until the app is back on screen, get a fresh login, try again (3 times) – only then a message.
   // Songs the server already searched are remembered on this device, so opening the app again doesn't show
   // "searching" for songs that were searched before and not found.
   async function findMissing(text, rows) {
-    if (searching.current || !import.meta.env.PROD) return // localhost: Profile → "Find chords for new songs"
+    if (!import.meta.env.PROD) return // localhost: Profile → "Find chords for new songs"
+    // (#222) Sheer: songs of an added / new playlist went to "no chords" – the running search only knew the old songs
+    if (searching.current) { nextFind.current = { text, rows }; return }
     lastRows.current = { text, rows }
     // Only MY songs without chords (#180) – the same names the search list got (requestMissing). Stops when they're done.
     const searched = searchedKeys()
     let mine = missingKeys(parsePlaylist(text), rows).filter((k) => !searched.has(k))
-    if (!mine.length) return
+    if (!mine.length) { setFinding(null); return }
     searching.current = true
     let total = 0
     const all = mine.length
@@ -185,8 +188,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       }
       if (!done.size) break // nothing moved (e.g. an old server) → the timer goes on
     }
-    setFinding(null)
     searching.current = false
+    const next = nextFind.current
+    nextFind.current = null
+    if (next) return findMissing(next.text, next.rows) // keeps "searching…" on – no flash of "no chords"
+    setFinding(null)
   }
   // (#207) Back to the app with songs still waiting → go on searching
   useEffect(() => {
@@ -384,7 +390,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       songs = parsePlaylist(text)
       if (songs.length === 0) throw new Error('empty')
     } catch {
-      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from TuneMyMusic, or paste your Spotify / YouTube Music playlist link.', ok: 'Got it' })
+      await askUser({ title: "This isn't a playlist file", text: 'Use the .csv file from TuneMyMusic, or paste your Spotify / YouTube Music playlist link.', icon: 'alert', ok: 'Got it' })
       return
     }
     const adding = mode === 'add' && !noPlaylist
@@ -393,7 +399,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       const mine = parsePlaylist(playlistText || defaultPlaylistText).map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
       const merged = mergePlaylists(mine, songs)
       if (merged.fresh.length === 0) {
-        await askUser({ title: 'Nothing new', text: `You already have all ${inFile} songs in this file.`, ok: 'Got it' })
+        await askUser({ title: 'Nothing new', text: `You already have all ${inFile} songs in this file.`, icon: 'check', ok: 'Got it' })
         return
       }
       songs = merged.songs
@@ -404,14 +410,14 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       try {
         info = await lookupSongs(songs)
       } catch {
-        await askUser({ title: "Couldn't check the chords", text: 'Check your internet connection and try again.', ok: 'Got it' })
+        await askUser({ title: "Couldn't check the chords", text: 'Check your internet connection and try again.', icon: 'alert', ok: 'Got it' })
         return
       }
     }
     const ready = buildLibrary(songs, info.chordData, info.songLinks, info.aliases).filter((s) => s.chords).length
     if (adding) {
       const now = ownLibrary.length
-      if (!(await askUser({ title: `${songs.length - now} new songs`, text: `Found ${inFile} songs in the file. Add the new ones?\nYou'll have ${songs.length} songs, ${ready} with chords.`, ok: 'Add them', cancel: 'Cancel' }))) return
+      if (!(await askUser({ title: `${songs.length - now} new songs`, text: `Found ${inFile} songs in the file. Add the new ones?\nYou'll have ${songs.length} songs, ${ready} with chords.`, icon: 'plus', ok: 'Add them', cancel: 'Cancel' }))) return
       setPlaylistText(toCsv(songs))
       setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
       return
@@ -426,7 +432,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (list.length) notes.push(`${list.length} of your marked songs have a new name – their marks will move with them.`)
     if (gone.length) notes.push(`${gone.length} marked songs aren't in this file – their marks are kept.`)
     if (!(await askUser({ title: `Found ${songs.length} songs`, text: `${ready} of them have chords.\n${question}`, list: notes,
-      ok: noPlaylist ? 'Add them' : 'Replace', cancel: 'Cancel' }))) return
+      icon: noPlaylist ? 'plus' : 'refresh', ok: noPlaylist ? 'Add them' : 'Replace', cancel: 'Cancel' }))) return
     if (list.length) {
       setMarks(applyRenames(marks, renames))
       setSheets(applyRenames(sheets, renames))
@@ -554,8 +560,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     if (page === 'playlist') {
       return (
         <MyPlaylist
-          searching={!!finding && !finding.error}
-          onShowSearch={() => setFindNote(1)}
+          searching={(!!finding && !finding.error) || (!!check && !check.failed)} // (#222) also while a new playlist is checked
+          onShowSearch={() => finding && setFindNote(1)}
           addSamples={!samples && data.personal && !noPlaylist ? () => setSamples(true) : null}
           onAddSong={data.personal && !noPlaylist && !data.preview ? addSong : null}
           key={playlistFilter}

@@ -4,7 +4,7 @@ import GoalDays from '../components/GoalDays.jsx'
 import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import Mascot from '../components/Mascot.jsx'
-import { ChordPick, Neck, Record, SmallGuitar } from '../components/Art.jsx'
+import { ChordPick, Neck, Record, SmallGuitar, StageArt } from '../components/Art.jsx'
 import { nextChordsToLearn, unlockText, parsePlaylist, playableSongs } from '../logic/songs.js'
 import { supabase } from '../supabase.js'
 
@@ -179,6 +179,33 @@ function ReadyScreen({ songs, library, knownChords, check, samples, setSamples, 
   const pick = nextChordsToLearn(library, knownChords)[0]
   const chord = pick?.chord
   const checking = check && !check.failed && check.percent < 100
+  const missing = songs.length - withChords
+  // (#218) Nothing playable yet → the "stage is ready" card (like My Playlist, #204) instead of a plain page (Sheer)
+  if (!checking && !check?.failed && can === 0 && chord) {
+    const offerSamples = withChords < FEW || songs.length < SHORT
+    return (
+      <>
+        <section className="stage-card ready-stage">
+          <StageArt />
+          <h3>The stage is ready!</h3>
+          <p className="stage-sub">You can't play your songs yet. One easy step changes that:</p>
+          <button className="way way-learn" onClick={next}>
+            <span className="way-n">1</span>
+            <span className="way-col"><b>{knownChords.length ? 'Learn' : 'Your first chord:'} {chord}</b><span>{unlockText(pick, true)} · it's in today's practice</span></span>
+            <span className="way-go" aria-hidden="true">›</span>
+          </button>
+          {offerSamples && (
+            <button className={'way way-add' + (samples ? ' open' : '')} aria-pressed={samples} onClick={() => setSamples(!samples)}>
+              <span className="way-n">{samples ? '✓' : '2'}</span>
+              <span className="way-col"><b>{samples ? 'Sample songs added' : 'Add sample songs'}</b><span>{samples ? 'Tap to remove them (or later in My Profile)' : 'Well-known songs with easy chords, to play right away'}</span></span>
+            </button>
+          )}
+          {missing > 0 && <p className="ready-note">{missing} of your songs are still being searched. They show up by themselves.</p>}
+        </section>
+        <button className="primary" onClick={next}>Start practicing</button>
+      </>
+    )
+  }
   return (
     <>
       <Hero tone="orange" kicker="Ready!" art={chord && can === 0 ? <ChordPick chord={chord} size={84} /> : <Mascot mood="cool" color="pink" size={84} />}

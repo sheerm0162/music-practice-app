@@ -341,7 +341,9 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
             <li><span><b>In <a href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
             <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
           </ol>
-          <a className="primary tmm-open" href="https://www.tunemymusic.com/transfer" target="_blank" rel="noreferrer">Open TuneMyMusic <Icon name="out" size={16} /></a>
+          <a className="primary tmm-open" href="https://www.tunemymusic.com/transfer" target="_blank" rel="noopener noreferrer">Open TuneMyMusic <Icon name="out" size={16} /></a>
+          {/* (#217) it opens in a new tab – on iPhone Safari jumps to that tab, so it looked like the app was gone */}
+          <p className="muted small">It opens in a new tab. After the file downloads, come back to this tab (Safari: the tabs button).</p>
         </>
       )}
       {source && !songCount && !job && (

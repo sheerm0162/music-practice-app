@@ -49,29 +49,32 @@ const STEPS = {
 
 export default function AddToHome({ onClose }) {
   const [phone, setPhone] = useState(guessPhone() || 'iphone')
+  // (#217) a bottom card over the page (was a full page – Sheer: "it shouldn't cover all the page"). Tap outside = Maybe later.
   return (
-    <div className="a2h-overlay" role="dialog" aria-modal="true" aria-labelledby="a2h-title">
-      <div className="page a2h">
-        <header className="hero hero-violet a2h-hero">
-          <Mascot mood="happy" color="pink" size={84} />
-          <span className="card-kicker">Save it like an app</span>
-          <h2 id="a2h-title">Keep your progress one tap away</h2>
-          <p>Add Play Your List to your Home Screen. It opens full screen, like a real app.</p>
-        </header>
-
-        <div className="a2h-pick" role="group" aria-label="Your phone">
-          <span className="muted small">Your phone:</span>
-          <button className={phone === 'iphone' ? 'on' : ''} onClick={() => setPhone('iphone')}>iPhone</button>
-          <button className={phone === 'android' ? 'on' : ''} onClick={() => setPhone('android')}>Android</button>
+    <div className="sp-backdrop a2h-backdrop" onClick={() => onClose(false)}>
+      <div className="sp-sheet a2h" role="dialog" aria-modal="true" aria-labelledby="a2h-title" onClick={(e) => e.stopPropagation()}>
+        <span className="sp-handle" aria-hidden="true" />
+        <div className="a2h-head">
+          <Mascot mood="happy" color="pink" size={52} />
+          <div className="sp-col">
+            <span className="a2h-kicker">Save it like an app</span>
+            <b id="a2h-title">Keep your progress one tap away</b>
+          </div>
         </div>
 
-        <ol className="tmm-steps">
+        <div className="a2h-pick" role="group" aria-label="Your phone">
+          <button className={phone === 'iphone' ? 'on' : ''} aria-pressed={phone === 'iphone'} onClick={() => setPhone('iphone')}>iPhone</button>
+          <button className={phone === 'android' ? 'on' : ''} aria-pressed={phone === 'android'} onClick={() => setPhone('android')}>Android</button>
+        </div>
+
+        <ol className="a2h-steps">
           {STEPS[phone].map((s, i) => <li key={phone + i}><span>{s}</span></li>)}
         </ol>
-        <p className="muted small">Your songs and progress are saved to your account, so nothing is lost.</p>
 
-        <button className="primary" onClick={() => onClose(true)}>Done</button>
-        <button className="link-btn" onClick={() => onClose(false)}>Maybe later</button>
+        <div className="a2h-actions">
+          <button className="link-btn" onClick={() => onClose(false)}>Maybe later</button>
+          <button className="primary" onClick={() => onClose(true)}>Done</button>
+        </div>
       </div>
     </div>
   )

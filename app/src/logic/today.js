@@ -1,7 +1,7 @@
 // Today's practice (#74, #101): see quiz, listen quiz, new chord, a new song with it.
 // One new chord a week: on the other days of its week, steps 3 + 4 are two new songs with that chord.
 import { nextChordsToLearn, playableSongs, songKey, isStarted } from './songs.js'
-import { makeDaily } from './quiz.js'
+import { makeDaily, quizChords, CHALLENGE_MIN } from './quiz.js'
 import { stageOf } from './songbook.js'
 import { PICKING, STRUMMING } from './picking.js'
 
@@ -184,7 +184,8 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
     practice,
     rhythm,
     recent,
-    challenge: challengeToday(date),
+    canChallenge: quizChords(knownChords).length >= CHALLENGE_MIN, // (#217) the 10-question challenge needs 5 chords
+    challenge: quizChords(knownChords).length >= CHALLENGE_MIN ? challengeToday(date) : null,
     quiz: keepQuiz || makeDaily(knownChords, date, last?.v === PLAN_VERSION ? last.quiz : null),
     picks: (keepQuiz && last.picks) || {}, // my quiz guesses: { see: ['G', 'C'], hear: [] }
     done: sameDay && last.v === PLAN_VERSION ? last.done : [],
@@ -245,7 +246,7 @@ export function planSteps(plan, library) {
 }
 function bonusStep(plan) {
   const day = dayNum(plan.date)
-  if (!plan.challenge) {
+  if (!plan.challenge && plan.canChallenge) {
     const mode = day % 2 === 0 && plan.quiz?.hear ? 'hear' : plan.quiz?.see ? 'see' : null
     if (mode) return { id: 'bonus-challenge-' + mode, kind: 'challenge', mode, label: `${mode === 'see' ? 'See' : 'Listen'} challenge`, title: '10 right in a row' }
   }

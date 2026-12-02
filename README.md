@@ -44,6 +44,7 @@ A few entries from the [decisions log](docs/01-decisions.md) that show the trade
 - **#146 – Solving cold start.** Pre-loading chords for Israel's ~6,000 most-streamed songs, so new users get value on day one.
 - **#178 – Look past your own data source.** The library came from streaming charts; comparing it with a chord site's most-viewed songs found ~1,000 Hebrew guitar classics that were missing.
 - **#155 – Hebrew songs in English letters.** A "sound key" (consonants only) makes "Malkat Hador – Omer Adam" find מלכת הדור; keys that fit two different songs are dropped.
+- **#217 – Test as a brand-new user.** A fresh account with 2 chords showed "you can play 0" and a quiz with chords never learned; fixed with easy-song suggestions, known-chords-only quizzes (challenge from 5 chords) and smaller pop-ups.
 - **#147, #149 – Official APIs only.** YouTube playlists through the official API; Spotify and Apple through a guided export, not scraping.
 
 ### Feature scopes

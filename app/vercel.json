@@ -24,7 +24,8 @@
   ],
   "functions": {
     "api/find-chords.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "memory": 1024
     }
   }
 }

@@ -3,7 +3,7 @@
 // So: English artist name → Tab4u Hebrew name (learned from our library, _artist-names.js) → their Tab4u artist page
 // (reached through one of their song pages) → the song whose name sounds the same. 2–4 pages per artist, cached per call.
 import NAMES from './_artist-names.js'
-import { fetchPage, sleep, PAUSE_MS, norm, cleanTitle, plainTitle, ratio, skeleton, artistParts, readSong } from './_tab4u.js'
+import { fetchPage, norm, cleanTitle, plainTitle, ratio, skeleton, artistParts, readSong } from './_tab4u.js'
 
 const HEB = /[֐-׿]/
 const MAX_PAGES = 3 // 40 songs a page, sorted by views after the first – the songs people look for are on top
@@ -52,13 +52,11 @@ async function artistSongs(known) {
   if (PAGES.has(known.name)) return PAGES.get(known.name)
   const songs = []
   const songPage = await fetchPage(known.song)
-  await sleep(PAUSE_MS)
   const m = /href="(?:\.\.\/|\/)?(?:tabs\/)?(artists\/[^"]+)"/.exec(songPage)
   if (m) {
     const base = 'https://www.tab4u.com/tabs/' + unescapeHtml(m[1])
     for (let p = 0; p < MAX_PAGES; p++) {
       const page = await fetchPage(p === 0 ? base : `${base}?s=${p * 40}&sort=views`)
-      await sleep(PAUSE_MS)
       const more = [...page.matchAll(/href="\.\.\/songs\/([^"]+)"[^>]*>\s*<span class='songNameInArtList'>(.*?)<\/span>/g)]
         .map(([, href, name]) => [unescapeHtml(name).trim(), 'https://www.tab4u.com/tabs/songs/' + unescapeHtml(href)])
       const fresh = more.filter(([, url]) => !songs.some(([, u]) => u === url))
@@ -85,9 +83,10 @@ export async function searchArtistPage(title, artist) {
 }
 
 // Search + chord names, the same shape as findSong(). (#228) 3+ chords, or 1–2 chords written many times (a whole song).
-export async function findByArtistPage(title, artist) {
+export async function findByArtistPage(title, artist, trace = {}) {
   const link = await searchArtistPage(title, artist)
   if (!link) return null
-  const hit = await readSong(link)
+  const hit = await readSong(link, trace)
+  if (hit && hit.chords.length < 3 && hit.marks < 8) trace.partial = true
   return hit && (hit.chords.length >= 3 || hit.marks >= 8) ? hit : null
 }

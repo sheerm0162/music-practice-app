@@ -57,7 +57,7 @@ export function Question({ q, mode, picks, over, onPick, children }) {
           // (#236) iPhone Safari ignores :active on buttons → "pressed" is set by our own touch events
           <button className={'quiz-sound' + (ringing ? ' playing' : '') + (pressed ? ' pressed' : '')} aria-label="Play the chord"
             onPointerDown={() => setPressed(true)} onPointerUp={() => setPressed(false)} onPointerLeave={() => setPressed(false)} onPointerCancel={() => setPressed(false)}
-            onClick={() => play()}><Icon name="sound" size={44} /></button>
+            onClick={() => play()}><span className="qs-face"><Icon name="sound" size={44} /></span></button>
         )}
       </div>
       {mode === 'hear' && !over && (

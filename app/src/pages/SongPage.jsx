@@ -9,6 +9,7 @@ import { MetronomeToggle } from '../components/Metronome.jsx'
 import ChordDiagram, { DiagramPic } from '../components/ChordDiagram.jsx'
 import { chordShapes } from '../logic/diagrams.js'
 import { bestCapo } from '../logic/capo.js'
+import { noGuitarVersion } from '../logic/match.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame, isHebrewPage } from '../logic/frame.js'
 import { recommendedGuitar } from '../logic/guitar.js'
@@ -167,7 +168,13 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
           {shownChord && <ChordDiagram key={shownChord} chord={shownChord} />}
         </>
       ) : (
-        <p className="muted">No chords yet for this song.</p>
+        <p className="muted">{noGuitarVersion(song)
+          ? 'This looks like a remix or a dance track – these usually have no guitar version. Try the original song.'
+          : 'No chords yet for this song.'}</p>
+      )}
+
+      {song.original && song.chords && (
+        <p className="cover-note">This is a remix or another version – these are the <b>original song's chords</b>.</p>
       )}
 
       {song.cover && (

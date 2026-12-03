@@ -117,6 +117,7 @@ export default async function handler(req, res) {
   let blocked = null
   let retryAfter = 0
   const finished = new Set()
+  const slow = new Set() // (#245) sites that were slow this call (for the log)
   const list = [...todo.map((s) => ({ s, again: false })), ...again.map((s) => ({ s, again: true }))]
   let next = 0
   async function worker() {
@@ -124,6 +125,8 @@ export default async function handler(req, res) {
       const { s: song, again: isAgain } = list[next++]
       try {
         const r = await searchSong(song)
+        // (#245) a site was slow and nothing was found → not a miss: new songs go back to the list, old ones wait
+        if (r.later) { slow.add(r.later.join(', ')); continue }
         if (r.hit) {
           const { link, ...chords } = r.hit
           const content = { ...chords, link: { site: link.site, url: link.url, matchedArtist: link.matchedArtist } }
@@ -142,9 +145,9 @@ export default async function handler(req, res) {
         if (r.block) blocked = r.block // found it, but a site blocked us on the way → stop after this song
       } catch (e) {
         console.error('find-chords: search failed for', song.key, e)
-        // (#195) Only a real block stops the search (403 / 429 / 5xx / bot check / timeout). Anything else = this one song
-        // failed → count it as searched and go on, so one bad page can't stop a user's whole search again.
-        if (!/HTTP (403|429|5\d\d)|bot check|timeout|abort/i.test(String(e.message || e))) {
+        // (#195) Only a real block stops the search (403 / 429 / 503 / bot check). Anything else = this one song failed →
+        // count it as searched and go on. (#245) Slow sites (timeouts, 5xx) never get here – searchSong skips them.
+        if (!/HTTP (403|429|503)|bot check/i.test(String(e.message || e))) {
           await saveResult(db, song, false, 'error', isAgain)
           finished.add(song.key)
           continue
@@ -166,10 +169,10 @@ export default async function handler(req, res) {
   const tried = finished.size
   const took = Date.now() - start
   if (who === 'app') {
-    console.log('find-chords app', { took: todo.length, tried, found, done: done.length, ms: took, error: blocked })
+    console.log('find-chords app', { took: todo.length, tried, found, done: done.length, ms: took, error: blocked, slow: [...slow].join('; ') || undefined })
     return res.status(200).json({ tried, found, done, error: blocked })
   }
   const { count } = await db.from('song_requests').select('key', { count: 'exact', head: true }).eq('searched', false)
-  console.log('find-chords', who, { took: todo.length, again: again.length, tried, found, left: count, ms: took, error: blocked })
+  console.log('find-chords', who, { took: todo.length, again: again.length, tried, found, left: count, ms: took, error: blocked, slow: [...slow].join('; ') || undefined })
   res.status(200).json({ tried, found, again: again.length, left: count ?? 0, error: blocked })
 }

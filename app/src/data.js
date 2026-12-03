@@ -5,7 +5,7 @@
 // On my computer (npm run dev): read straight from the ../data folder (so 🔧 Fix link changes show at once),
 //   and the "Upload data" button in My Profile sends the files to the cloud.
 import { supabase } from './supabase.js'
-import { buildAliases, lookupKeys } from './logic/match.js'
+import { buildAliases, lookupKeys, originalKeys } from './logic/match.js'
 import { soundRows } from './logic/soundkey.js'
 
 const CACHE = 'appDataCache' // device copy of the cloud data
@@ -145,14 +145,18 @@ function fromRows(rows) {
 
 // onPart(percent, result so far) is called after every part, so songs can appear while the rest is checked (#106).
 export async function lookupSongs(songs, onPart) {
-  const keys = [...new Set(songs.flatMap(lookupKeys))] // exact name, ISRC, cleaned name, sound key (#155)
+  // exact name, ISRC, cleaned name, sound key (#155) + (#246) a remix's original song
+  const keys = [...new Set(songs.flatMap((s) => [...lookupKeys(s), ...originalKeys(s)]))]
   const found = {}
   // Keep the answer under MY song's name. Best match that has chords wins (else a link only).
   const result = () => {
     const rows = {}
     for (const song of songs) {
       const hits = lookupKeys(song).map((k) => found[k]).filter(Boolean)
-      const best = hits.find((c) => c.chords) || hits[0]
+      let best = hits.find((c) => c.chords)
+      // (#246) the version itself has no chords → the original song's chords, marked as such
+      if (!best) { const o = originalKeys(song).map((k) => found[k]).find((c) => c?.chords); if (o) best = { ...o, fromOriginal: true } }
+      best ||= hits[0]
       if (best) rows[song.title + '|' + song.artist] = best
     }
     return { rows, ...fromRows(rows) }

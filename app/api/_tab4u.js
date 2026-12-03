@@ -13,6 +13,7 @@ export function cleanTitle(title) {
   t = t.replace(/הופעה חיה|בהופעה חיה|לייב/g, ' ')
   t = t.replace(/[()[\]]/g, ' ')
   t = t.replace(/\s-\s.*$/, '')
+  t = t.replace(/\s(?:feat\.?|ft\.?)\s.*$/i, ' ') // (#244) 'Rise ft. Jack & Jack' (no brackets) – the 1st try searched it whole and missed
   return t.replace(/\s+/g, ' ').trim()
 }
 // JS \b doesn't know Hebrew letters → the Hebrew junk words use their own "not inside a word" check

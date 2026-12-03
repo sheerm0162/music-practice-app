@@ -2,6 +2,7 @@
 // Both allow programs to search (robots.txt) and their terms don't forbid it. Chord NAMES + link only, no lyrics.
 // Chordie: the link is the chord sheet itself (/source-songs/…) and the chords come from that same sheet.
 import { fetchPage, cleanTitle, plainTitle, titlesMatch, artistScore, artistParts, difficulty } from './_tab4u.js'
+import AZ_ARTISTS from './_azchords-artists.js'
 
 // (#238) The pause between requests (3 s, slower than Tab4u) is kept by each site's queue in _polite.js
 // Chordie lists every artist; 0.8 let 'BTS' match 'Bush' (#181) → stricter here
@@ -44,7 +45,12 @@ async function get(url, songPage = false, trace = {}) {
   return page
 }
 
+// (#243) Stylized names the sites write plainly: 'P!nk' → Pink, 'Ke$ha' → Kesha
+const STYLED = { 'p!nk': 'Pink', 'ke$ha': 'Kesha', 'jaÿ-z': 'Jay-Z' }
+const plainArtist = (artist) => artist.split(/(\s*(?:,|;|&|\bfeat\.?\s)\s*)/i).map((a) => STYLED[a.trim().toLowerCase()] || a).join('')
+
 async function chordie(title, artist, trace = {}) {
+  artist = plainArtist(artist)
   const page = await get('https://www.chordie.com/search/?query=' + encodeURIComponent(cleanTitle(title)))
   const re = /class="search-result-title search-result-song-link" href="(\/source-songs\/\d+\/)"[^>]*>\s*<span id="[^"]*">([\s\S]*?)<\/span>\s*<span class="search-result-artist">([\s\S]*?)<\/span>/g
   for (const [, href, t, a] of page.matchAll(re)) {
@@ -86,6 +92,7 @@ export function sameSong(name, title, artist, album, anyArtist = false) {
 }
 
 async function chordsAndTabs(title, artist, album, trace = {}, anyArtist = false) {
+  artist = plainArtist(artist)
   const q = cleanTitle(title)
   const page = await get('https://www.chords-and-tabs.net/songs/search/' + encodeURIComponent(q.replace(/['’`]/g, '')).replace(/%20/g, '+')) // (#215) the search finds nothing with an apostrophe
   const links = new Set([...page.matchAll(/href="(\/song\/name\/[^"]+)"/g)].map((m) => m[1]))
@@ -110,6 +117,34 @@ async function chordsAndTabs(title, artist, album, trace = {}, anyArtist = false
   return null
 }
 
+// (#247) AZChords – a 3rd English site (new pop, Disney), only on the 2nd try. robots.txt allows artist and song
+// pages (not /chords/ or /tabs/ folders). No search page: the artist comes from their sitemap (_azchords-artists.js),
+// then the artist's page lists the songs. Chords are plain text lines in <pre>. Stricter "whole song" rule: some pages
+// are only the chorus ('In the End' = 4 lines), so 12+ chord marks and 3+ chords.
+const AZ_MIN_MARKS = 12
+const letters = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
+const CHORD = /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M)?\d*(?:(?:sus|add|maj|b|#)\d+)*(?:\/[A-G][#b]?)?$/
+async function azchords(title, artist, trace = {}) {
+  const a = letters(artistParts(plainArtist(artist))[0])
+  const page = AZ_ARTISTS[a] || AZ_ARTISTS['the' + a]
+  if (!page) return null
+  const list = await get(`https://www.azchords.com/${page}.html`)
+  const want = letters(cleanTitle(title))
+  if (!want) return null
+  const href = [...list.matchAll(/href="(\/[^"]+?\/([a-z0-9]+?)\d*-(?:tabs|chords)-\d+\.html)"/g)].find((m) => m[2] === want)?.[1]
+  if (!href) return null
+  const url = 'https://www.azchords.com' + href
+  const body = (await get(url, true, trace)).match(/<pre[^>]*>[\s\S]*?<\/pre>/g) || []
+  const marks = []
+  for (const line of body.join('\n').replace(/<[^>]+>/g, '').split('\n')) {
+    const words = line.trim().split(/\s+/).filter(Boolean)
+    if (words.length && words.every((w) => CHORD.test(w))) marks.push(...words) // a line of chords only
+  }
+  const chords = unique(marks)
+  if (marks.length < AZ_MIN_MARKS || chords.length < 3) { if (chords.length) trace.partial = true; return null }
+  return { site: 'AZChords', url, chords, marks: marks.length, exact: true }
+}
+
 // One English song → { chords, capo, difficulty, url, site, link } or null.
 // (#238) Both sites are asked AT THE SAME TIME (each keeps its own pace), and the better answer wins: the right artist
 // first, then the page with more chord marks (a whole song, not only the intro) – before, the first answer won.
@@ -122,13 +157,15 @@ export async function findMore(title, artist, album = '', { deep = false, trace 
   // 2nd try: a shorter title only if it's different (the same search pages come from memory anyway)
   const titles = deep ? [...new Set([clean, plainTitle(title)].filter(Boolean))] : [clean]
   let block = null
-  const safe = (p) => p.catch((e) => { block ||= e; return null })
+  // (#245) a slow site = skip it for this song (the song is searched again later); a block = stop
+  const safe = (p, site) => p.catch((e) => { if (e.slow) (trace.skipped ||= new Set()).add(site); else block ||= e; return null })
   const hits = []
   trace.won = false
   for (const t of titles) {
-    hits.push(...await Promise.all([safe(chordie(t, artist, trace)), safe(chordsAndTabs(t, artist, album, trace, deep))]))
+    hits.push(...await Promise.all([safe(chordie(t, artist, trace), 'Chordie'), safe(chordsAndTabs(t, artist, album, trace, deep), 'Chords-and-tabs')]))
     if (hits.some(Boolean)) break
   }
+  if (deep && !hits.some(Boolean)) hits.push(await safe(azchords(clean, artist, trace), 'AZChords')) // (#247)
   const best = hits.filter(Boolean).sort((a, b) => b.exact - a.exact || b.marks - a.marks)[0]
   if (block && !best) throw block // a real block and nothing found → stop, try later
   if (block) trace.block = String(block.message || block) // found it anyway – the search stops after this song

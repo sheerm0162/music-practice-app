@@ -583,11 +583,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .quiz { align-items: stretch; text-align: center; }
 .quiz-ask { display: grid; place-items: center; min-height: 190px; }
 .quiz-ask svg.diagram-pic { display: block; }
-.quiz-sound { width: 120px; height: 120px; border: none; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px rgba(20, 110, 130, 0.3); }
-/* (#232) Sheer: show the tap really happened (no sound = the phone's volume, not the app) – press in + sound rings */
-.quiz-sound { position: relative; transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.quiz-sound:active, .quiz-sound.pressed { transform: scale(.88); box-shadow: 0 3px 10px rgba(20, 110, 130, 0.3); filter: brightness(.85); }
-.quiz-sound.playing { filter: brightness(1.15); } /* (#236) lights up while it plays */
+/* (#239) The button (the tap area) never changes size – only the teal face inside presses in. Before, the whole button
+   shrank to 88%: a tap near its edge ended OUTSIDE the button → the phone didn't count it as a tap → no sound ("sometimes"). */
+.quiz-sound { width: 120px; height: 120px; padding: 0; border: none; border-radius: 50%; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.qs-face { width: 100%; height: 100%; border-radius: 50%; background: var(--teal); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(20, 110, 130, 0.3); transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; pointer-events: none; }
+/* (#232) Sheer: show the tap really happened – press in + sound rings */
+.quiz-sound:active .qs-face, .quiz-sound.pressed .qs-face { transform: scale(.88); box-shadow: 0 3px 10px rgba(20, 110, 130, 0.3); filter: brightness(.85); }
+.quiz-sound.playing .qs-face { filter: brightness(1.15); } /* (#236) lights up while it plays */
 .sound-now { font-weight: 700; color: var(--teal); font-size: 14px; }
 .quiz-sound.playing::before, .quiz-sound.playing::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--teal); animation: qs-ring 1.2s ease-out; pointer-events: none; }
 .quiz-sound.playing::after { animation-delay: .3s; opacity: 0; }

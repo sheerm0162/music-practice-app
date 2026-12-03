@@ -28,7 +28,10 @@ const unique = (list) => [...new Set(list.map((c) => unescapeHtml(c).trim()).fil
 // (#215) apostrophes dropped: "Don't" → dont, as the sites write it (taylor-swift-dont-blame-me)
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’`]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-async function get(url) {
+// songPage (#237): a 403 on ONE song page (Chordie /source-songs/2047150/ always answers 403) = that song isn't there –
+// not a block. Before, it stopped the whole search, and the next call started with the same song → stuck for good.
+// A real block still stops it: the search page (asked first, every song) answers 403 then too.
+async function get(url, songPage = false) {
   await sleep(PAUSE_MS)
   let page
   try {
@@ -37,6 +40,7 @@ async function get(url) {
     // (#195) 404 = the site has no such page (often a song page that was removed) – just "not found", not a block.
     // Before, a 404 stopped the whole search, and the next call hit the same song again → stuck for good.
     if (/HTTP (400|404|410)\b/.test(e.message)) return ''
+    if (songPage && /HTTP 403\b/.test(e.message)) return ''
     throw e
   }
   if (/Just a moment|cf-chl|Access denied|unusual traffic/i.test(page.slice(0, 20000))) throw new Error('bot check at ' + url)
@@ -49,7 +53,7 @@ async function chordie(title, artist) {
   for (const [, href, t, a] of page.matchAll(re)) {
     if (!titlesMatch(title, unescapeHtml(t)) || artistScore(artist, unescapeHtml(a)) < CHORDIE_ARTIST_MIN) continue
     const url = 'https://www.chordie.com' + href
-    const marks = [...(await get(url)).matchAll(/<span class="chord">(.*?)<\/span>/g)].map((m) => m[1])
+    const marks = [...(await get(url, true)).matchAll(/<span class="chord">(.*?)<\/span>/g)].map((m) => m[1])
     const chords = unique(marks)
     return fullSong(marks.length, chords) ? { site: 'Chordie', url, chords } : null // the best match only – don't guess
   }
@@ -85,7 +89,7 @@ async function chordsAndTabs(title, artist, album) {
     const name = href.split('/').pop()
     if (!sameSong(name, title, artist, album)) continue
     const url = 'https://www.chords-and-tabs.net' + href
-    const body = [...(await get(url)).matchAll(/<div class="song">([\s\S]*?)<\/div>/g)].map((m) => m[1]).join(' ')
+    const body = [...(await get(url, true)).matchAll(/<div class="song">([\s\S]*?)<\/div>/g)].map((m) => m[1]).join(' ')
     const marks = [...body.matchAll(/<(?:sup|b)>(.*?)<\/(?:sup|b)>/g)].map((m) => m[1])
     const chords = unique(marks)
     if (fullSong(marks.length, chords)) return { site: 'Chords-and-tabs', url, chords }

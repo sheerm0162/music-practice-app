@@ -19,6 +19,12 @@ export function useMetronome(onBeat) {
     setBeat(-1)
   }
   useEffect(() => stop, [])
+  // (#237) Leaving the page closes the sound engine (#236) → the clicks stop. Show "Start" again instead of a silent "Stop".
+  useEffect(() => {
+    const hide = () => { if (document.hidden && run.current) stop() }
+    document.addEventListener('visibilitychange', hide)
+    return () => document.removeEventListener('visibilitychange', hide)
+  }, [])
   const setBpm = (b) => {
     const v = Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(b)))
     setBpmState(v)

@@ -33,6 +33,12 @@ export default function PatternTrainer({ kind, knownChords, learningChords, chal
   const stop = () => { run.current?.stop(); run.current = null; setStep(-1) }
   useEffect(() => stop, [])
   const [listening, setListening] = useState(false)
+  // (#237) Leaving the page closes the sound engine (#236) → the pattern stops. Show "Start" again instead of a silent run.
+  useEffect(() => {
+    const hide = () => { if (document.hidden && run.current) { stop(); setListening(false) } }
+    document.addEventListener('visibilitychange', hide)
+    return () => document.removeEventListener('visibilitychange', hide)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const today = challenge && pattern.id === challenge.pid && !listening
   useEffect(() => { if (today && rounds >= challenge.goal && !challenge.done) { challenge.onDone(); confetti(120) } }, [rounds]) // eslint-disable-line react-hooks/exhaustive-deps
   const start = (demo = false) => {

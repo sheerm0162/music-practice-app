@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import { bestCapo } from '../logic/capo.js'
+import { noGuitarVersion } from '../logic/match.js'
 import { useCapoSetting, useGuitarSetting } from '../settings.js'
 import { canFrame } from '../logic/frame.js'
 import { recommendedGuitar, guitarMark } from '../logic/guitar.js'
@@ -119,7 +120,8 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
             {song.artist}
             {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · <Icon name="mic" size={12} /> {song.cover}</span>}
             {song.sample && <span className="sample-tag">Sample</span>}
-            {status === 'none' && ' · no chords yet'}
+            {song.original && ' · original song\'s chords'}
+            {status === 'none' && (noGuitarVersion(song) ? ' · no guitar version' : ' · no chords yet')}
             {showGuitar && <span className="guitar-tag" title={guitarMark(rec.type)}> · <Icon name={rec.type === 'electric' ? 'bolt' : 'guitar'} size={12} /> {rec.type}</span>}
           </span>
           {stage && (TOUCH || stage !== 'wish') && <span className={'stage-tag ' + stage}>{ACTIONS[stage].label}</span>}

@@ -110,3 +110,28 @@ export function mergePlaylists(mine, added) {
   })
   return { songs: [...mine, ...fresh], fresh }
 }
+
+// (#246) A remix / live / sped-up version → the ORIGINAL song ('Wake Me Up (Avicii Remix)' → 'Wake Me Up'), used only
+// when the version itself has no chords; the app then says "chords of the original song".
+const VERSIONISH = /\b(?:remix|rmx|mix|edit|rework|bootleg|vip|version|ver\.|live|acoustic|sped up|slowed|reverb|extended|instrumental|karaoke|8d|nightcore|remaster(?:ed)?)\b|רמיקס|לייב|הופעה חיה|אקוסטי|גרסת|גרסה/i
+export function originalSong({ title, artist }) {
+  if (!title) return null
+  let t = title.replace(/\s*[([]([^)\]]*)[)\]]/g, (m, inner) => (VERSIONISH.test(inner) ? ' ' : m))
+  t = t.replace(/\s[-–]\s(.*)$/, (m, tail) => (VERSIONISH.test(tail) ? '' : m)).replace(/\s+/g, ' ').trim()
+  return t && t !== title.trim() ? { title: t, artist } : null
+}
+export function originalKeys(song) {
+  const o = originalSong(song)
+  return o ? lookupKeys(o) : []
+}
+// (#246) Songs that usually have NO guitar version: remixes, DJ mixes, beats, sped-up / nightcore edits, or a dance /
+// electronic genre (Spotify files). Shown as "no guitar version" instead of "no chords yet" – honest, not a miss.
+// Only the version part counts ('(Hugel Remix)', '- Extended Mix'), so a song called 'Mix Tape' isn't one.
+const NO_GUITAR_PART = /\b(?:remix|rmx|mix|rework|bootleg|vip|instrumental|sped up|slowed|bass boosted)\b|רמיקס/i
+const NO_GUITAR_ANY = /\b(?:type beat|nightcore|8d audio|mashup)\b/i
+const DANCE = /\b(?:edm|electro|house|techno|trance|dubstep|drum and bass|psytrance|hardstyle|big room)\b/i
+export function noGuitarVersion(song) {
+  const t = song.title || ''
+  const parts = [...t.matchAll(/[([]([^)\]]*)[)\]]/g)].map((m) => m[1]).concat(t.split(/\s[-–]\s/).slice(1))
+  return parts.some((p) => NO_GUITAR_PART.test(p)) || NO_GUITAR_ANY.test(t) || DANCE.test(song.genre || '')
+}

@@ -133,6 +133,7 @@ export function buildLibrary(playlist, chordData, links = {}, aliases = {}) {
       chords: [...new Set(info.chords.map(simplifyChord))],
       capo: info.capo,
       difficulty: info.difficulty,
+      original: !!info.fromOriginal, // (#246) a remix / live version showing the original song's chords
     }
   })
 }

@@ -22,6 +22,7 @@ def year(y):
     rows = []
     for line in wikitext(f"Billboard Year-End Hot 100 singles of {y}").split("\n|-"):
         line = line.strip().lstrip("|").strip()
+        line = re.sub(r'^scope="row"\s*\|\s*', "", re.sub(r"<!--[\s\S]*?-->", "", line))  # 2021+: '| scope="row" | 1'
         parts = [p.strip() for p in re.split(r"\s*\|\|\s*|\n\|\s*", line)]
         if len(parts) >= 3 and re.fullmatch(r"\d{1,3}", parts[0]):
             title, artist = plain(parts[1]), plain(parts[2])

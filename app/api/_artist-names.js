@@ -13,6 +13,14 @@ export default {
 "name": "אדם",
 "song": "https://www.tab4u.com/tabs/songs/70916_%D7%90%D7%93%D7%9D_-_%D7%A1%D7%95%D7%93.html"
 },
+"adam ben amitay": {
+"name": "אדם בן אמיתי",
+"song": "https://www.tab4u.com/tabs/songs/75224_%D7%90%D7%93%D7%9D_%D7%91%D7%9F_%D7%90%D7%9E%D7%99%D7%AA%D7%99_-_%D7%97%D7%91%D7%9C_%D7%93%D7%A7.html"
+},
+"adam milstein": {
+"name": "אדם מילשטיין",
+"song": "https://www.tab4u.com/tabs/songs/67655_%D7%90%D7%93%D7%9D_%D7%9E%D7%99%D7%9C%D7%A9%D7%98%D7%99%D7%99%D7%9F_-_%D7%90%D7%95%D7%9C%D7%99_%D7%96%D7%95_%D7%90%D7%AA.html"
+},
 "adar gold": {
 "name": "אדר גולד",
 "song": "https://www.tab4u.com/tabs/songs/72625_%D7%90%D7%93%D7%A8_%D7%92%D7%95%D7%9C%D7%93_-_%D7%A9%D7%99%D7%91%D7%95%D7%9C%D7%99%D7%9D.html"
@@ -20,6 +28,10 @@ export default {
 "adi avrahami": {
 "name": "עדי אברהמי",
 "song": "https://www.tab4u.com/tabs/songs/74208_%D7%A2%D7%93%D7%99_%D7%90%D7%91%D7%A8%D7%94%D7%9E%D7%99_-_%D7%A8%D7%A7_%D7%91%D7%99%D7%97%D7%93.html"
+},
+"adi elbahar": {
+"name": "עדי אלבחר",
+"song": "https://www.tab4u.com/tabs/songs/76106_%D7%A2%D7%93%D7%99_%D7%90%D7%9C%D7%91%D7%97%D7%A8_-_%D7%94%D7%A8_%D7%92%D7%91%D7%95%D7%94.html"
 },
 "adi hayat": {
 "name": "עדי חייט",
@@ -93,6 +105,14 @@ export default {
 "name": "אלונה דניאל",
 "song": "https://www.tab4u.com/tabs/songs/73887_%D7%90%D7%9C%D7%95%D7%A0%D7%94_%D7%93%D7%A0%D7%99%D7%90%D7%9C_-_%D7%A9%D7%A8%D7%94.html"
 },
+"amichai plesser": {
+"name": "עמיחי פלסר",
+"song": "https://www.tab4u.com/tabs/songs/72464_%D7%A2%D7%9E%D7%99%D7%97%D7%99_%D7%A4%D7%9C%D7%A1%D7%A8_-_%D7%A0%D7%97%D7%9E%D7%AA_%D7%A6%D7%99%D7%95%D7%9F.html"
+},
+"amichay yosef ben-avraham": {
+"name": "עמיחי יוסף בן אברהם",
+"song": "https://www.tab4u.com/tabs/songs/74641_%D7%A2%D7%9E%D7%99%D7%97%D7%99_%D7%99%D7%95%D7%A1%D7%A3_%D7%91%D7%9F_%D7%90%D7%91%D7%A8%D7%94%D7%9D_-_%D7%90%D7%9D_%D7%90%D7%A9%D7%9B%D7%97%D7%9A_%D7%AA%D7%9C_%D7%90%D7%91%D7%99%D7%91.html"
+},
 "amir & ben": {
 "name": "אמיר ובן",
 "song": "https://www.tab4u.com/tabs/songs/69663_%D7%90%D7%9E%D7%99%D7%A8_%D7%95%D7%91%D7%9F_-_%D7%90%D7%9E%D7%A6%D7%A2_%D7%94%D7%99%D7%95%D7%9D.html"
@@ -120,6 +140,14 @@ export default {
 "amit farkash": {
 "name": "עמית פרקש",
 "song": "https://www.tab4u.com/tabs/songs/2197_%D7%A2%D7%9E%D7%99%D7%AA_%D7%A4%D7%A8%D7%A7%D7%A9_-_%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%9F_%D7%9B%D7%95%D7%9B%D7%91%D7%99%D7%9D.html"
+},
+"amit shauli": {
+"name": "עמית שאולי",
+"song": "https://www.tab4u.com/tabs/songs/68596_%D7%A2%D7%9E%D7%99%D7%AA_%D7%A9%D7%90%D7%95%D7%9C%D7%99_-_%D7%9C%D7%AA%D7%A4%D7%95%D7%A1_%D7%90%D7%95%D7%AA%D7%99.html"
+},
+"amnon berenzon": {
+"name": "אמנון ברנזון",
+"song": "https://www.tab4u.com/tabs/songs/73662_%D7%90%D7%9E%D7%A0%D7%95%D7%9F_%D7%91%D7%A8%D7%A0%D7%96%D7%95%D7%9F_-_%D7%A2%D7%A5_%D7%AA%D7%A4%D7%95%D7%97.html"
 },
 "amranim": {
 "name": "צמד העמרנים",
@@ -213,9 +241,17 @@ export default {
 "name": "אסף הרץ",
 "song": "https://www.tab4u.com/tabs/songs/76624_%D7%90%D7%A1%D7%A3_%D7%94%D7%A8%D7%A5_-_%D7%94%D7%95%D7%9C%D7%9A_%D7%90%D7%99%D7%AA%D7%94.html"
 },
+"asaf itzhaki": {
+"name": "אסף יצחקי",
+"song": "https://www.tab4u.com/tabs/songs/75385_%D7%90%D7%A1%D7%A3_%D7%99%D7%A6%D7%97%D7%A7%D7%99_-_%D7%9C%D7%9B%D7%99_%D7%99%D7%9E%D7%95%D7%A9%D7%A4%D7%A2%D7%AA.html"
+},
 "asala yousef": {
 "name": "אסאלה",
 "song": "https://www.tab4u.com/tabs/songs/68709_%D7%90%D7%A1%D7%90%D7%9C%D7%94_-_%D7%97%D7%99%D7%99%D7%9C_%D7%9E%D7%A9%D7%9E%D7%A8_%D7%94%D7%92%D7%91%D7%95%D7%9C.html"
+},
+"asaph neve shalom": {
+"name": "אסף נוה שלום",
+"song": "https://www.tab4u.com/tabs/songs/68618_%D7%90%D7%A1%D7%A3_%D7%A0%D7%95%D7%94_%D7%A9%D7%9C%D7%95%D7%9D_-_%D7%9C%D7%9B%D7%94_%D7%93%D7%95%D7%93%D7%99.html"
 },
 "assaf amdursky": {
 "name": "אסף אמדורסקי",
@@ -241,6 +277,10 @@ export default {
 "name": "עטרה אוריה",
 "song": "https://www.tab4u.com/tabs/songs/72108_%D7%A2%D7%98%D7%A8%D7%94_%D7%90%D7%95%D7%A8%D7%99%D7%94_-_%D7%99%D7%9C%D7%93_%D7%9E%D7%98%D7%A8%D7%99%D7%94.html"
 },
+"atraf": {
+"name": "אטרף",
+"song": "https://www.tab4u.com/tabs/songs/1760_%D7%90%D7%98%D7%A8%D7%A3_-_%D7%A9%D7%95%D7%9C%D7%94.html"
+},
 "avi abu-rumi": {
 "name": "אבי אבורומי",
 "song": "https://www.tab4u.com/tabs/songs/71525_%D7%90%D7%91%D7%99_%D7%90%D7%91%D7%95%D7%A8%D7%95%D7%9E%D7%99_-_%D7%90%D7%99%D7%9F_%D7%90%D7%95%D7%AA%D7%A0%D7%95_%D7%99%D7%95%D7%AA%D7%A8.html"
@@ -265,6 +305,10 @@ export default {
 "name": "אבי ביטר",
 "song": "https://www.tab4u.com/tabs/songs/2709_%D7%90%D7%91%D7%99_%D7%91%D7%99%D7%98%D7%A8_-_%D7%9B%D7%9E%D7%95_%D7%A0%D7%A8%D7%A7%D7%95%D7%9E%D7%9F.html"
 },
+"avi cohen": {
+"name": "אבי כהן",
+"song": "https://www.tab4u.com/tabs/songs/75558_%D7%90%D7%91%D7%99_%D7%9B%D7%94%D7%9F_-_%D7%99%D7%A7%D7%90%D7%96%D7%A8%D7%97%D7%99.html"
+},
 "avi grainik": {
 "name": "אבי גרייניק",
 "song": "https://www.tab4u.com/tabs/songs/66210_%D7%90%D7%91%D7%99_%D7%92%D7%A8%D7%99%D7%99%D7%A0%D7%99%D7%A7_-_%D7%99%D7%A4%D7%99%D7%AA.html"
@@ -273,9 +317,21 @@ export default {
 "name": "אבי גרייניק",
 "song": "https://www.tab4u.com/tabs/songs/66210_%D7%90%D7%91%D7%99_%D7%92%D7%A8%D7%99%D7%99%D7%A0%D7%99%D7%A7_-_%D7%99%D7%A4%D7%99%D7%AA.html"
 },
+"avi gueta": {
+"name": "אבי גואטה",
+"song": "https://www.tab4u.com/tabs/songs/74493_%D7%90%D7%91%D7%99_%D7%92%D7%95%D7%90%D7%98%D7%94_-_%D7%99%D7%93%D7%A2%D7%AA_%D7%A9%D7%90%D7%A1%D7%91%D7%95%D7%9C.html"
+},
+"avi ilson": {
+"name": "אבי אילסון",
+"song": "https://www.tab4u.com/tabs/songs/68122_%D7%90%D7%91%D7%99_%D7%90%D7%99%D7%9C%D7%A1%D7%95%D7%9F_-_%D7%AA%D7%9F_%D7%9C%D7%99_%D7%90%D7%95%D7%A8.html"
+},
 "avi ohayon": {
 "name": "אבי אוחיון",
 "song": "https://www.tab4u.com/tabs/songs/74323_%D7%90%D7%91%D7%99_%D7%90%D7%95%D7%97%D7%99%D7%95%D7%9F_-_%D7%A9%D7%99%D7%A8%D7%99%D7%9D_%D7%95%D7%97%D7%9C%D7%95%D7%9E%D7%95%D7%AA.html"
+},
+"avi peretz": {
+"name": "אבי פרץ",
+"song": "https://www.tab4u.com/tabs/songs/71781_%D7%90%D7%91%D7%99_%D7%A4%D7%A8%D7%A5_-_%D7%99%D7%A9_%D7%A2%D7%99%D7%A8.html"
 },
 "avi sinuani": {
 "name": "אבי סינואני",
@@ -292,6 +348,10 @@ export default {
 "aviad": {
 "name": "אביעד",
 "song": "https://www.tab4u.com/tabs/songs/74920_%D7%90%D7%91%D7%99%D7%A2%D7%93_-_%D7%99%D7%A9_%D7%9C%D7%99_%D7%90%D7%91%D7%90_%D7%9E%D7%9C%D7%9A.html"
+},
+"aviad sahar": {
+"name": "אביעד סהר",
+"song": "https://www.tab4u.com/tabs/songs/76121_%D7%90%D7%91%D7%99%D7%A2%D7%93_%D7%A1%D7%94%D7%A8_-_%D7%9E%D7%97%D7%A8%D7%95%D7%96%D7%AA_%D7%99%D7%95%D7%9D_%D7%94%D7%95%D7%9C%D7%93%D7%AA.html"
 },
 "aviel sultan": {
 "name": "אביאל סולטן",
@@ -353,6 +413,10 @@ export default {
 "name": "אביב גדג'",
 "song": "https://www.tab4u.com/tabs/songs/75421_%D7%90%D7%91%D7%99%D7%91_%D7%92%D7%93%D7%92%26%2339%3B_-_%D7%91%D7%AA_%D7%94%D7%9E%D7%A7%D7%95%D7%9D.html"
 },
+"aviv peck": {
+"name": "אביב פק",
+"song": "https://www.tab4u.com/tabs/songs/71711_%D7%90%D7%91%D7%99%D7%91_%D7%A4%D7%A7_-_%D7%92%D7%A2%D7%92%D7%95%D7%A2%D7%99%D7%9D.html"
+},
 "aviva avidan": {
 "name": "אביבה אבידן",
 "song": "https://www.tab4u.com/tabs/songs/72380_%D7%90%D7%91%D7%99%D7%91%D7%94_%D7%90%D7%91%D7%99%D7%93%D7%9F_-_%D7%90%D7%9C_%D7%AA%D7%A9%D7%90%D7%9C_%D7%90%D7%95%D7%AA%D7%99.html"
@@ -365,9 +429,17 @@ export default {
 "name": "אבנר טואג",
 "song": "https://www.tab4u.com/tabs/songs/75412_%D7%90%D7%91%D7%A0%D7%A8_%D7%98%D7%95%D7%90%D7%92_-_%D7%9C%D7%92%D7%A8%D7%95%D7%9D_%D7%9C%D7%9A_%D7%9C%D7%97%D7%99%D7%99%D7%9A.html"
 },
+"avodot afar": {
+"name": "עבודות עפר",
+"song": "https://www.tab4u.com/tabs/songs/70864_%D7%A2%D7%91%D7%95%D7%93%D7%95%D7%AA_%D7%A2%D7%A4%D7%A8_-_%D7%9C%D7%A3_%D7%AA%D7%A9%D7%A2_%D7%9E%D7%90%D7%95%D7%AA_%D7%A9%D7%9E%D7%95%D7%A0%D7%99%D7%9D_%D7%95%D7%A9%D7%91%D7%A2.html"
+},
 "avraham aviv alush": {
 "name": "אביב אלוש",
 "song": "https://www.tab4u.com/tabs/songs/75892_%D7%90%D7%91%D7%99%D7%91_%D7%90%D7%9C%D7%95%D7%A9_-_%D7%9C%D7%9A_%D7%9C%D7%9A.html"
+},
+"avraham chatuma": {
+"name": "אברהם חתומה",
+"song": "https://www.tab4u.com/tabs/songs/78915_%D7%90%D7%91%D7%A8%D7%94%D7%9D_%D7%97%D7%AA%D7%95%D7%9E%D7%94_-_%D7%9B%D7%9C%D7%90_6.html"
 },
 "avraham fried": {
 "name": "אברהם פריד",
@@ -380,6 +452,10 @@ export default {
 "avraham tal": {
 "name": "אברהם טל",
 "song": "https://www.tab4u.com/tabs/songs/67758_%D7%90%D7%91%D7%A8%D7%94%D7%9D_%D7%98%D7%9C_-_%D7%A9%D7%91%D7%95%D7%A2_%D7%98%D7%95%D7%91.html"
+},
+"avraham yizhak": {
+"name": "אברהם יצחק",
+"song": "https://www.tab4u.com/tabs/songs/74296_%D7%90%D7%91%D7%A8%D7%94%D7%9D_%D7%99%D7%A6%D7%97%D7%A7_-_%D7%A6%D7%A0%D7%99%D7%97%D7%94.html"
 },
 "avtipus": {
 "name": "אבטיפוס",
@@ -396,6 +472,14 @@ export default {
 "ayelet robinson": {
 "name": "איילת רובינסון",
 "song": "https://www.tab4u.com/tabs/songs/78720_%D7%90%D7%99%D7%99%D7%9C%D7%AA_%D7%A8%D7%95%D7%91%D7%99%D7%A0%D7%A1%D7%95%D7%9F_-_%D7%A1%D7%AA%D7%99%D7%95.html"
+},
+"balagan": {
+"name": "בלאגן",
+"song": "https://www.tab4u.com/tabs/songs/66967_%D7%91%D7%9C%D7%90%D7%92%D7%9F_-_%D7%92%D7%91%D7%A8%D7%99%D7%9D_%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%A0%D7%99%D7%9D.html"
+},
+"bar saido": {
+"name": "בר סיידו",
+"song": "https://www.tab4u.com/tabs/songs/76659_%D7%91%D7%A8_%D7%A1%D7%99%D7%99%D7%93%D7%95_-_%D7%A9%D7%95%D7%91.html"
 },
 "bar tzabary": {
 "name": "בר צברי",
@@ -421,6 +505,10 @@ export default {
 "name": "עפרה חזה",
 "song": "https://www.tab4u.com/tabs/songs/2269_%D7%A2%D7%A4%D7%A8%D7%94_%D7%97%D7%96%D7%94_-_%D7%97%D7%99.html"
 },
+"batel sabah": {
+"name": "בתאל סבח",
+"song": "https://www.tab4u.com/tabs/songs/69988_%D7%91%D7%AA%D7%90%D7%9C_%D7%A1%D7%91%D7%97_-_%D7%90%D7%97%D7%A8%D7%99_%D7%94%D7%A1%D7%A2%D7%A8%D7%94.html"
+},
 "bazzi": {
 "name": "בזי בי",
 "song": "https://www.tab4u.com/tabs/songs/74702_%D7%91%D7%96%D7%99_%D7%91%D7%99_-_%D7%99%D7%95%D7%9D_%D7%90%D7%97%D7%93.html"
@@ -436,6 +524,10 @@ export default {
 "ben artzi": {
 "name": "בן ארצי",
 "song": "https://www.tab4u.com/tabs/songs/831_%D7%91%D7%9F_%D7%90%D7%A8%D7%A6%D7%99_-_%D7%97%D7%99%D7%99%D7%9D_%D7%9E%D7%A9%D7%9C_%D7%A2%D7%A6%D7%9E%D7%99.html"
+},
+"ben chen": {
+"name": "בן חן",
+"song": "https://www.tab4u.com/tabs/songs/73443_%D7%91%D7%9F_%D7%97%D7%9F_-_%D7%97%D7%95%D7%9E%D7%A8_%D7%9E%D7%9E%D7%9B%D7%A8.html"
 },
 "ben el": {
 "name": "בן אל",
@@ -460,6 +552,10 @@ export default {
 "benaia barabi": {
 "name": "בניה ברבי",
 "song": "https://www.tab4u.com/tabs/songs/70904_%D7%91%D7%A0%D7%99%D7%94_%D7%91%D7%A8%D7%91%D7%99_-_%D7%A7%D7%A8%D7%9F_%D7%A9%D7%9E%D7%A9.html"
+},
+"benel ben tzion": {
+"name": "בנאל בן ציון",
+"song": "https://www.tab4u.com/tabs/songs/78393_%D7%91%D7%A0%D7%90%D7%9C_%D7%91%D7%9F_%D7%A6%D7%99%D7%95%D7%9F_-_%D7%9C%D7%90_%D7%97%D7%95%D7%A7%D7%99.html"
 },
 "beni elbaz": {
 "name": "בני אלבז",
@@ -501,6 +597,18 @@ export default {
 "name": "ברי סחרוף",
 "song": "https://www.tab4u.com/tabs/songs/930_%D7%91%D7%A8%D7%99_%D7%A1%D7%97%D7%A8%D7%95%D7%A3_-_%D7%9B%D7%9B%D7%94_%D7%96%D7%94.html"
 },
+"bini landau": {
+"name": "בנימין לנדאו",
+"song": "https://www.tab4u.com/tabs/songs/76712_%D7%91%D7%A0%D7%99%D7%9E%D7%99%D7%9F_%D7%9C%D7%A0%D7%93%D7%90%D7%95_-_%D7%99%D7%94_%D7%90%D7%9B%D7%A1%D7%95%D7%A3.html"
+},
+"binyamin landau": {
+"name": "בנימין לנדאו",
+"song": "https://www.tab4u.com/tabs/songs/76712_%D7%91%D7%A0%D7%99%D7%9E%D7%99%D7%9F_%D7%9C%D7%A0%D7%93%D7%90%D7%95_-_%D7%99%D7%94_%D7%90%D7%9B%D7%A1%D7%95%D7%A3.html"
+},
+"bnaya shanani": {
+"name": "בניה שאנני",
+"song": "https://www.tab4u.com/tabs/songs/76739_%D7%91%D7%A0%D7%99%D7%94_%D7%A9%D7%90%D7%A0%D7%A0%D7%99_-_%D7%9C%D7%9E%D7%98%D7%94_%D7%9C%D7%9E%D7%A2%D7%9C%D7%94.html"
+},
 "bo'az ma'uda": {
 "name": "בועז מעודה",
 "song": "https://www.tab4u.com/tabs/songs/68292_%D7%91%D7%95%D7%A2%D7%96_%D7%9E%D7%A2%D7%95%D7%93%D7%94_-_%D7%90%D7%95%D7%A8%D7%97_%D7%91%D7%A2%D7%95%D7%9C%D7%9D.html"
@@ -512,6 +620,10 @@ export default {
 "boaz sharabi": {
 "name": "בעז שרעבי",
 "song": "https://www.tab4u.com/tabs/songs/69984_%D7%91%D7%A2%D7%96_%D7%A9%D7%A8%D7%A2%D7%91%D7%99_-_%D7%9E%D7%A9%D7%90%D7%9C%D7%94.html"
+},
+"boaz tabib": {
+"name": "בועז טביב",
+"song": "https://www.tab4u.com/tabs/songs/72693_%D7%91%D7%95%D7%A2%D7%96_%D7%98%D7%91%D7%99%D7%91_-_%D7%94%D7%99%D7%9C%D7%93_%D7%A9%D7%9C%D7%9A.html"
 },
 "boten matok bakirkas": {
 "name": "בוטן מתוק בקרקס",
@@ -552,6 +664,10 @@ export default {
 "chavura": {
 "name": "קובארי",
 "song": "https://www.tab4u.com/tabs/songs/78504_%D7%A7%D7%95%D7%91%D7%90%D7%A8%D7%99_-_%D7%9C%D7%97%D7%9D_%D7%95%D7%98%D7%97%D7%99%D7%A0%D7%94.html"
+},
+"chen danino": {
+"name": "חן דנינו",
+"song": "https://www.tab4u.com/tabs/songs/75164_%D7%97%D7%9F_%D7%93%D7%A0%D7%99%D7%A0%D7%95_-_%D7%97%D7%A6%D7%99_%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
 "chen porati": {
 "name": "חן פורתי",
@@ -649,6 +765,18 @@ export default {
 "name": "דני סנדרסון",
 "song": "https://www.tab4u.com/tabs/songs/5580_%D7%93%D7%A0%D7%99_%D7%A1%D7%A0%D7%93%D7%A8%D7%A1%D7%95%D7%9F_-_%D7%96%D7%90%D7%AA_%D7%A9%D7%9E%D7%A2%D7%9C_%D7%9C%D7%9E%D7%A6%D7%95%D7%A4%D7%94.html"
 },
+"daniel barzilay": {
+"name": "דניאל ברזילאי",
+"song": "https://www.tab4u.com/tabs/songs/75378_%D7%93%D7%A0%D7%99%D7%90%D7%9C_%D7%91%D7%A8%D7%96%D7%99%D7%9C%D7%90%D7%99_-_%D7%A9%D7%A8_%D7%A8%D7%A7_%D7%9C%D7%9A.html"
+},
+"daniel itzhaki": {
+"name": "דניאל יצחקי",
+"song": "https://www.tab4u.com/tabs/songs/73814_%D7%93%D7%A0%D7%99%D7%90%D7%9C_%D7%99%D7%A6%D7%97%D7%A7%D7%99_-_%D7%91%D7%9B%D7%9C_%D7%96%D7%90%D7%AA_%D7%9C%D7%90_%D7%94%D7%99%D7%99%D7%AA%D7%94_%D7%A9%D7%9D_%D7%90%D7%94%D7%91%D7%94.html"
+},
+"daniel izhaki": {
+"name": "דניאל יצחקי",
+"song": "https://www.tab4u.com/tabs/songs/73814_%D7%93%D7%A0%D7%99%D7%90%D7%9C_%D7%99%D7%A6%D7%97%D7%A7%D7%99_-_%D7%91%D7%9B%D7%9C_%D7%96%D7%90%D7%AA_%D7%9C%D7%90_%D7%94%D7%99%D7%99%D7%AA%D7%94_%D7%A9%D7%9D_%D7%90%D7%94%D7%91%D7%94.html"
+},
 "daniel neyburger": {
 "name": "מוקי",
 "song": "https://www.tab4u.com/tabs/songs/66378_%D7%9E%D7%95%D7%A7%D7%99_-_%D7%9E%D7%94%D7%A6%D7%95%D7%95%D7%90%D7%A8_%D7%A9%D7%9C%D7%9A.html"
@@ -717,6 +845,18 @@ export default {
 "name": "דוד ד'אור",
 "song": "https://www.tab4u.com/tabs/songs/1102_%D7%93%D7%95%D7%93_%D7%93%26%2339%3B%D7%90%D7%95%D7%A8_-_%D7%A9%D7%9E%D7%95%D7%A8_%D7%A2%D7%9C_%D7%94%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
+"david dery": {
+"name": "דודו דרעי",
+"song": "https://www.tab4u.com/tabs/songs/67843_%D7%93%D7%95%D7%93%D7%95_%D7%93%D7%A8%D7%A2%D7%99_-_%D7%93%D7%A8%D7%9A_%D7%A2%D7%95%D7%9C%D7%9E%D7%95%D7%AA.html"
+},
+"david lavi": {
+"name": "דוד לביא",
+"song": "https://www.tab4u.com/tabs/songs/74057_%D7%93%D7%95%D7%93_%D7%9C%D7%91%D7%99%D7%90_-_%D7%A2%D7%9E%D7%95%D7%A7_%D7%91%D7%A9%D7%9E%D7%99%D7%99%D7%9D.html"
+},
+"david shaul": {
+"name": "דוד שאול",
+"song": "https://www.tab4u.com/tabs/songs/69403_%D7%93%D7%95%D7%93_%D7%A9%D7%90%D7%95%D7%9C_-_%D7%A8%D7%A7_%D7%AA%D7%92%D7%99%D7%93%D7%99.html"
+},
 "dekel vaknin": {
 "name": "דקל וקנין",
 "song": "https://www.tab4u.com/tabs/songs/67428_%D7%93%D7%A7%D7%9C_%D7%95%D7%A7%D7%A0%D7%99%D7%9F_-_%D7%A1%D7%95%D7%A3_%D7%A2%D7%95%D7%A0%D7%94.html"
@@ -744,6 +884,10 @@ export default {
 "djamchid sisters": {
 "name": "האחיות ג'משיד",
 "song": "https://www.tab4u.com/tabs/songs/71360_%D7%94%D7%90%D7%97%D7%99%D7%95%D7%AA_%D7%92%26%2339%3B%D7%9E%D7%A9%D7%99%D7%93_-_%D7%91%D7%A9%D7%91%D7%99%D7%9C%D7%9A.html"
+},
+"dod haim": {
+"name": "דוד חיים",
+"song": "https://www.tab4u.com/tabs/songs/72101_%D7%93%D7%95%D7%93_%D7%97%D7%99%D7%99%D7%9D_-_%D7%A0%D7%97%D7%95%D7%9D_%D7%94%D7%90%D7%A8%D7%A0%D7%91.html"
 },
 "dollhouse": {
 "name": "בית הבובות",
@@ -808,6 +952,10 @@ export default {
 "dudu aharon": {
 "name": "דודו אהרון",
 "song": "https://www.tab4u.com/tabs/songs/5337_%D7%93%D7%95%D7%93%D7%95_%D7%90%D7%94%D7%A8%D7%95%D7%9F_-_%D7%93%D7%95%D7%91%D7%93%D7%91%D7%9F.html"
+},
+"dudu dery": {
+"name": "דודו דרעי",
+"song": "https://www.tab4u.com/tabs/songs/67843_%D7%93%D7%95%D7%93%D7%95_%D7%93%D7%A8%D7%A2%D7%99_-_%D7%93%D7%A8%D7%9A_%D7%A2%D7%95%D7%9C%D7%9E%D7%95%D7%AA.html"
 },
 "dudu elarar": {
 "name": "דודו אלהרר",
@@ -909,13 +1057,33 @@ export default {
 "name": "איפה הילד",
 "song": "https://www.tab4u.com/tabs/songs/469_%D7%90%D7%99%D7%A4%D7%94_%D7%94%D7%99%D7%9C%D7%93_-_%D7%94%D7%91%D7%99%D7%90%D7%95_%D7%90%D7%AA_%D7%94%D7%A1%D7%AA%D7%99%D7%95.html"
 },
+"eilon elkayam": {
+"name": "אילון אלקיים",
+"song": "https://www.tab4u.com/tabs/songs/74756_%D7%90%D7%99%D7%9C%D7%95%D7%9F_%D7%90%D7%9C%D7%A7%D7%99%D7%99%D7%9D_-_%D7%94%D7%91%D7%90%D7%AA%D7%99_%D7%9C%D7%9A_%D7%A4%D7%A8%D7%97.html"
+},
+"eitan darmon": {
+"name": "איתן דרמון",
+"song": "https://www.tab4u.com/tabs/songs/67287_%D7%90%D7%99%D7%AA%D7%9F_%D7%93%D7%A8%D7%9E%D7%95%D7%9F_-_%D7%A8%D7%95%D7%97_%D7%91%D7%90%D7%94_%D7%94%D7%99%D7%9E%D7%94.html"
+},
 "eitan masuri": {
 "name": "איתן מסורי",
 "song": "https://www.tab4u.com/tabs/songs/5502_%D7%90%D7%99%D7%AA%D7%9F_%D7%9E%D7%A1%D7%95%D7%A8%D7%99_-_%D7%90%D7%9C%D7%95%D7%94%D7%99%D7%9D_%D7%A0%D7%AA%D7%9F_%D7%9C%D7%9A_%D7%91%D7%9E%D7%AA%D7%A0%D7%94.html"
 },
+"elad shabat": {
+"name": "אלעד שבת",
+"song": "https://www.tab4u.com/tabs/songs/75327_%D7%90%D7%9C%D7%A2%D7%93_%D7%A9%D7%91%D7%AA_-_%D7%99%D7%95%D7%A6%D7%90_%D7%91%D7%9C%D7%99%D7%9C%D7%94.html"
+},
 "elai botner": {
 "name": "עילי בוטנר",
 "song": "https://www.tab4u.com/tabs/songs/7713_%D7%A2%D7%99%D7%9C%D7%99_%D7%91%D7%95%D7%98%D7%A0%D7%A8_-_%D7%AA%D7%A6%D7%A8%D7%97.html"
+},
+"elchanan mishmarti": {
+"name": "אלחנן משמרתי",
+"song": "https://www.tab4u.com/tabs/songs/78512_%D7%90%D7%9C%D7%97%D7%A0%D7%9F_%D7%9E%D7%A9%D7%9E%D7%A8%D7%AA%D7%99_-_%D7%A2%D7%9D_%D7%9B%D7%9C_%D7%94%D7%A0%D7%A1%D7%99%D7%95%D7%A0%D7%95%D7%AA.html"
+},
+"eldad cohen": {
+"name": "אלדד כהן",
+"song": "https://www.tab4u.com/tabs/songs/69545_%D7%90%D7%9C%D7%93%D7%93_%D7%9B%D7%94%D7%9F_-_%D7%9B%D7%9C%D7%95%D7%9D_%D7%9C%D7%90_%D7%98%D7%A2%D7%99%D7%9D.html"
 },
 "eldad zitrin": {
 "name": "אלדד ציטרין",
@@ -932,6 +1100,10 @@ export default {
 "eli magen": {
 "name": "אלי מגן",
 "song": "https://www.tab4u.com/tabs/songs/68935_%D7%90%D7%9C%D7%99_%D7%9E%D7%92%D7%9F_-_%D7%9C%D7%96%D7%9B%D7%95%D7%A8.html"
+},
+"elia vahav": {
+"name": "אליה והב",
+"song": "https://www.tab4u.com/tabs/songs/71695_%D7%90%D7%9C%D7%99%D7%94_%D7%95%D7%94%D7%91_-_%D7%9E%D7%A7%D7%9C%D7%98_%D7%9C%D7%93%D7%9E%D7%A2%D7%95%D7%AA%D7%99.html"
 },
 "eliad": {
 "name": "אליעד נחום",
@@ -953,6 +1125,14 @@ export default {
 "name": "מיילך קאהן",
 "song": "https://www.tab4u.com/tabs/songs/7697_%D7%9E%D7%99%D7%99%D7%9C%D7%9A_%D7%A7%D7%90%D7%94%D7%9F_-_%D7%95%D7%90%D7%94%D7%91%D7%AA.html"
 },
+"elior zandani": {
+"name": "אליאור זנדני",
+"song": "https://www.tab4u.com/tabs/songs/76128_%D7%90%D7%9C%D7%99%D7%90%D7%95%D7%A8_%D7%96%D7%A0%D7%93%D7%A0%D7%99_-_%D7%9E%D7%9C%D7%9B%D7%AA_%D7%94%D7%A9%D7%9B%D7%91%D7%94.html"
+},
+"eliran moses": {
+"name": "אלירן מזוז",
+"song": "https://www.tab4u.com/tabs/songs/72084_%D7%90%D7%9C%D7%99%D7%A8%D7%9F_%D7%9E%D7%96%D7%95%D7%96_-_%D7%99%D7%A9%D7%A0%D7%95_%D7%A9%D7%93%D7%94.html"
+},
 "elisha banai": {
 "name": "אלישע בנאי",
 "song": "https://www.tab4u.com/tabs/songs/76064_%D7%90%D7%9C%D7%99%D7%A9%D7%A2_%D7%91%D7%A0%D7%90%D7%99_-_%D7%96%D7%9E%D7%9F_%D7%9C%D7%AA%D7%99%D7%A7%D7%95%D7%A0%D7%99%D7%9D.html"
@@ -960,6 +1140,10 @@ export default {
 "elkana marziano": {
 "name": "אלקנה מרציאנו",
 "song": "https://www.tab4u.com/tabs/songs/75784_%D7%90%D7%9C%D7%A7%D7%A0%D7%94_%D7%9E%D7%A8%D7%A6%D7%99%D7%90%D7%A0%D7%95_-_%D7%9C%D7%94%D7%AA%D7%A8%D7%90%D7%95%D7%AA_%D7%90%D7%94%D7%95%D7%91%D7%99_%D7%A9%D7%9C%D7%99.html"
+},
+"elyasaf finish": {
+"name": "אליסף פיניש",
+"song": "https://www.tab4u.com/tabs/songs/78095_%D7%90%D7%9C%D7%99%D7%A1%D7%A3_%D7%A4%D7%99%D7%A0%D7%99%D7%A9_-_%D7%9C%D7%99%D7%A0%D7%99_%D7%94%D7%9C%D7%99%D7%9C%D7%94.html"
 },
 "emily kuper": {
 "name": "אמילי קופר",
@@ -977,6 +1161,10 @@ export default {
 "name": "ערן צור",
 "song": "https://www.tab4u.com/tabs/songs/2218_%D7%A2%D7%A8%D7%9F_%D7%A6%D7%95%D7%A8_-_%D7%94%D7%95%D7%90_%D7%95%D7%94%D7%99%D7%90.html"
 },
+"eretz nehederet": {
+"name": "ארץ נהדרת",
+"song": "https://www.tab4u.com/tabs/songs/7727_%D7%90%D7%A8%D7%A5_%D7%A0%D7%94%D7%93%D7%A8%D7%AA_-_%D7%A8%D7%9B%D7%91_%D7%97%D7%91%D7%A8%D7%94.html"
+},
 "erez halevi": {
 "name": "ארז הלוי",
 "song": "https://www.tab4u.com/tabs/songs/3844_%D7%90%D7%A8%D7%96_%D7%94%D7%9C%D7%95%D7%99_-_%D7%9B%D7%9A_%D7%91%D7%A8%D7%90_%D7%90%D7%95%D7%AA%D7%9A_%D7%94%D7%98%D7%91%D7%A2.html"
@@ -984,6 +1172,10 @@ export default {
 "erez lev ari": {
 "name": "ארז לב ארי",
 "song": "https://www.tab4u.com/tabs/songs/4564_%D7%90%D7%A8%D7%96_%D7%9C%D7%91_%D7%90%D7%A8%D7%99_-_%D7%90%D7%A0%D7%94_%D7%90%D7%A4%D7%A0%D7%94.html"
+},
+"erez levenberg": {
+"name": "ארז לונברג",
+"song": "https://www.tab4u.com/tabs/songs/76239_%D7%90%D7%A8%D7%96_%D7%9C%D7%95%D7%A0%D7%91%D7%A8%D7%92_-_%D7%AA%D7%91%D7%99%D7%98_%D7%9C%D7%AA%D7%95%D7%9A_%D7%A2%D7%99%D7%A0%D7%99%D7%9A.html"
 },
 "eric berman": {
 "name": "אריק ברמן",
@@ -1041,9 +1233,29 @@ export default {
 "name": "אייל גולן",
 "song": "https://www.tab4u.com/tabs/songs/71890_%D7%90%D7%99%D7%99%D7%9C_%D7%92%D7%95%D7%9C%D7%9F_-_%D7%A2%D7%99%D7%A8_%D7%A0%D7%9E%D7%9C.html"
 },
+"eytan darmon": {
+"name": "איתן דרמון",
+"song": "https://www.tab4u.com/tabs/songs/67287_%D7%90%D7%99%D7%AA%D7%9F_%D7%93%D7%A8%D7%9E%D7%95%D7%9F_-_%D7%A8%D7%95%D7%97_%D7%91%D7%90%D7%94_%D7%94%D7%99%D7%9E%D7%94.html"
+},
+"faye shapiro": {
+"name": "פיי שפירו",
+"song": "https://www.tab4u.com/tabs/songs/78513_%D7%A4%D7%99%D7%99_%D7%A9%D7%A4%D7%99%D7%A8%D7%95_-_%D7%A9%D7%99%D7%9E%D7%99_%D7%9C%D7%99%D7%91%D7%9A.html"
+},
+"frida": {
+"name": "פרידה",
+"song": "https://www.tab4u.com/tabs/songs/75636_%D7%A4%D7%A8%D7%99%D7%93%D7%94_-_%D7%9C%D7%90_%D7%90%D7%9B%D7%A4%D7%AA_%D7%9C%D7%99.html"
+},
+"frishman and the strikers": {
+"name": "פרישמן והחלוצים",
+"song": "https://www.tab4u.com/tabs/songs/2230_%D7%A4%D7%A8%D7%99%D7%A9%D7%9E%D7%9F_%D7%95%D7%94%D7%97%D7%9C%D7%95%D7%A6%D7%99%D7%9D_-_%D7%99%D7%90%D7%9C%D7%9C%D7%94_%D7%99%D7%90_%D7%A0%D7%A1%D7%A8%D7%90%D7%9C%D7%9C%D7%94.html"
+},
 "gabi shoshan": {
 "name": "גבי שושן",
 "song": "https://www.tab4u.com/tabs/songs/1043_%D7%92%D7%91%D7%99_%D7%A9%D7%95%D7%A9%D7%9F_-_%D7%A9%D7%A9_%D7%A2%D7%A9%D7%A8%D7%94_%D7%9E%D7%9C%D7%90%D7%95_%D7%9C%D7%A0%D7%A2%D7%A8.html"
+},
+"gabriel hason": {
+"name": "גבריאל חסון",
+"song": "https://www.tab4u.com/tabs/songs/76008_%D7%92%D7%91%D7%A8%D7%99%D7%90%D7%9C_%D7%97%D7%A1%D7%95%D7%9F_-_%D7%9E%D7%A9%D7%91%D7%A8%D7%99_%D7%94%D7%99%D7%9D.html"
 },
 "gaby shoshan": {
 "name": "גבי שושן",
@@ -1052,6 +1264,10 @@ export default {
 "gad elbaz": {
 "name": "גד אלבז",
 "song": "https://www.tab4u.com/tabs/songs/69455_%D7%92%D7%93_%D7%90%D7%9C%D7%91%D7%96_-_%D7%9B%D7%9C_%D7%99%D7%9B%D7%95%D7%9C.html"
+},
+"gaia": {
+"name": "גאיה",
+"song": "https://www.tab4u.com/tabs/songs/1042_%D7%92%D7%90%D7%99%D7%94_-_%D7%A9%D7%99%D7%A8_%D7%9C%D7%90%D7%94%D7%91%D7%94.html"
 },
 "gal adam": {
 "name": "גל אדם",
@@ -1077,6 +1293,10 @@ export default {
 "name": "גלית בל",
 "song": "https://www.tab4u.com/tabs/songs/1091_%D7%92%D7%9C%D7%99%D7%AA_%D7%91%D7%9C_-_%D7%A9%D7%9C%D7%95%D7%9D_%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
+"gan hayot": {
+"name": "גן חיות",
+"song": "https://www.tab4u.com/tabs/songs/1094_%D7%92%D7%9F_%D7%97%D7%99%D7%95%D7%AA_-_%D7%99%D7%A8%D7%97_%D7%9B%D7%97%D7%95%D7%9C.html"
+},
 "gani tamir": {
 "name": "גני תמיר",
 "song": "https://www.tab4u.com/tabs/songs/68781_%D7%92%D7%A0%D7%99_%D7%AA%D7%9E%D7%99%D7%A8_-_%D7%92%D7%9C%D7%95%D7%99%D7%AA_%D7%A9%D7%A0%D7%94_%D7%98%D7%95%D7%91%D7%94_%D7%9E%D7%A9%D7%95%D7%A9_%D7%94%D7%9E%D7%AA%D7%90%D7%91%D7%93%D7%AA.html"
@@ -1088,6 +1308,14 @@ export default {
 "gavriel belhassen": {
 "name": "גבריאל בלחסן",
 "song": "https://www.tab4u.com/tabs/songs/5558_%D7%92%D7%91%D7%A8%D7%99%D7%90%D7%9C_%D7%91%D7%9C%D7%97%D7%A1%D7%9F_-_%D7%A2%D7%A5_%D7%90%D7%92%D7%95%D7%96.html"
+},
+"gaya": {
+"name": "גאיה",
+"song": "https://www.tab4u.com/tabs/songs/1042_%D7%92%D7%90%D7%99%D7%94_-_%D7%A9%D7%99%D7%A8_%D7%9C%D7%90%D7%94%D7%91%D7%94.html"
+},
+"gaya shaki": {
+"name": "גאיה שאקי",
+"song": "https://www.tab4u.com/tabs/songs/69965_%D7%92%D7%90%D7%99%D7%94_%D7%A9%D7%90%D7%A7%D7%99_-_oh_my_love.html"
 },
 "gazoz": {
 "name": "גזוז",
@@ -1116,6 +1344,10 @@ export default {
 "gidi shamur": {
 "name": "גידי שמור",
 "song": "https://www.tab4u.com/tabs/songs/69482_%D7%92%D7%99%D7%93%D7%99_%D7%A9%D7%9E%D7%95%D7%A8_-_%D7%91%D7%99%D7%AA_%D7%A7%D7%A4%D7%94_%D7%A7%D7%98%D7%9F.html"
+},
+"gigi": {
+"name": "גיגי",
+"song": "https://www.tab4u.com/tabs/songs/75454_%D7%92%D7%99%D7%92%D7%99_-_%D7%94%D7%9B%D7%99_%D7%98%D7%95%D7%91%D7%94_%D7%A9%D7%99%D7%A9_%D7%9C%D7%99.html"
 },
 "gil bar hadas": {
 "name": "גיל בר הדס",
@@ -1161,6 +1393,10 @@ export default {
 "name": "גון בן ארי",
 "song": "https://www.tab4u.com/tabs/songs/78403_%D7%92%D7%95%D7%9F_%D7%91%D7%9F_%D7%90%D7%A8%D7%99_-_%D7%98%D7%9B%D7%A1_%7C_OCD.html"
 },
+"gute gute": {
+"name": "גוטה גוטה",
+"song": "https://www.tab4u.com/tabs/songs/69546_%D7%92%D7%95%D7%98%D7%94_%D7%92%D7%95%D7%98%D7%94_-_%D7%94%D7%A9%D7%99%D7%A8_%D7%A9%D7%9C_%D7%94%D7%A9%D7%9E%D7%A9.html"
+},
 "guy mazig": {
 "name": "גיא מזיג",
 "song": "https://www.tab4u.com/tabs/songs/6180_%D7%92%D7%99%D7%90_%D7%9E%D7%96%D7%99%D7%92_-_%D7%9C%D7%91%D7%93_%D7%91%D7%9E%D7%93%D7%91%D7%A8.html"
@@ -1176,6 +1412,10 @@ export default {
 "ha-shelosharim": {
 "name": "השלושרים",
 "song": "https://www.tab4u.com/tabs/songs/74809_%D7%94%D7%A9%D7%9C%D7%95%D7%A9%D7%A8%D7%99%D7%9D_-_%D7%90%D7%99%D7%A4%D7%94_%D7%A0%D7%98%D7%A9%D7%94_%D7%95%D7%A4%D7%99%D7%99%D7%A8.html"
+},
+"habalyanim": {
+"name": "הבליינים",
+"song": "https://www.tab4u.com/tabs/songs/1220_%D7%94%D7%91%D7%9C%D7%99%D7%99%D7%A0%D7%99%D7%9D_-_%D7%92%D7%95%D7%9C%D7%94_%D7%92%D7%95%D7%9C%D7%94.html"
 },
 "habanot nechama": {
 "name": "הבנות נחמה",
@@ -1228,6 +1468,10 @@ export default {
 "hahotzaa la'poal": {
 "name": "טיפקס",
 "song": "https://www.tab4u.com/tabs/songs/1534_%D7%98%D7%99%D7%A4%D7%A7%D7%A1_-_%D7%99%D7%95%D7%A9%D7%91%D7%99%D7%9D_%D7%91%D7%91%D7%99%D7%AA_%D7%A7%D7%A4%D7%94.html"
+},
+"haim dadon": {
+"name": "חיים דדון",
+"song": "https://www.tab4u.com/tabs/songs/69387_%D7%97%D7%99%D7%99%D7%9D_%D7%93%D7%93%D7%95%D7%9F_-_%D7%91%D7%90%D7%AA%D7%99.html"
 },
 "haim el": {
 "name": "חיים אל",
@@ -1325,9 +1569,17 @@ export default {
 "name": "הפרברים",
 "song": "https://www.tab4u.com/tabs/songs/75223_%D7%94%D7%A4%D7%A8%D7%91%D7%A8%D7%99%D7%9D_-_%D7%9E%D7%95%D7%A1%D7%99%D7%A7%D7%94.html"
 },
+"hape vehatlafaim": {
+"name": "הפה והטלפיים",
+"song": "https://www.tab4u.com/tabs/songs/73756_%D7%94%D7%A4%D7%94_%D7%95%D7%94%D7%98%D7%9C%D7%A4%D7%99%D7%99%D7%9D_-_%D7%99%D7%94%D7%9C%D7%95%D7%9D.html"
+},
 "hapsagot": {
 "name": "הפסגות",
 "song": "https://www.tab4u.com/tabs/songs/77496_%D7%94%D7%A4%D7%A1%D7%92%D7%95%D7%AA_-_%D7%A9%D7%99%D7%A8%D7%99_%D7%9C%D7%99_%D7%92%D7%99%D7%98%D7%A8%D7%94.html"
+},
+"hapshuta": {
+"name": "הפשוטע",
+"song": "https://www.tab4u.com/tabs/songs/79038_%D7%94%D7%A4%D7%A9%D7%95%D7%98%D7%A2_-_%D7%93%D7%95%D7%A4%D7%9E%D7%99%D7%9F.html"
 },
 "harel moyal": {
 "name": "הראל מויאל",
@@ -1349,9 +1601,21 @@ export default {
 "name": "התרנגולים",
 "song": "https://www.tab4u.com/tabs/songs/70985_%D7%94%D7%AA%D7%A8%D7%A0%D7%92%D7%95%D7%9C%D7%99%D7%9D_-_%D7%90%D7%95%D7%94%D7%91%D7%99_%D7%94%D7%98%D7%91%D7%A2.html"
 },
+"hatavlinim": {
+"name": "התבלינים",
+"song": "https://www.tab4u.com/tabs/songs/3145_%D7%94%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D_-_%D7%90%D7%99%D7%9F_%D7%A1%D7%95%D7%A3.html"
+},
 "hatikva 6": {
 "name": "התקווה 6",
 "song": "https://www.tab4u.com/tabs/songs/73041_%D7%94%D7%AA%D7%A7%D7%95%D7%95%D7%94_6_-_%D7%92%D7%99%D7%91%D7%95%D7%A8%D7%99_%D7%A2%D7%9C.html"
+},
+"haya miller": {
+"name": "חיה מילר",
+"song": "https://www.tab4u.com/tabs/songs/70851_%D7%97%D7%99%D7%94_%D7%9E%D7%99%D7%9C%D7%A8_-_%D7%A2%D7%A9%D7%A8%D7%99%D7%9D_%D7%A9%D7%A0%D7%94.html"
+},
+"hayelala": {
+"name": "היללה",
+"song": "https://www.tab4u.com/tabs/songs/76479_%D7%94%D7%99%D7%9C%D7%9C%D7%94_-_%D7%9B%D7%9C%D7%91%D7%99_%D7%A4%D7%A8%D7%90.html"
 },
 "hazvuvim": {
 "name": "הזבובים",
@@ -1380,6 +1644,10 @@ export default {
 "hila ruach": {
 "name": "הילה רוח",
 "song": "https://www.tab4u.com/tabs/songs/70877_%D7%94%D7%99%D7%9C%D7%94_%D7%A8%D7%95%D7%97_-_%D7%9E%D7%9C%D7%99%D7%91%D7%95.html"
+},
+"hofim band": {
+"name": "להקת חופים",
+"song": "https://www.tab4u.com/tabs/songs/5509_%D7%9C%D7%94%D7%A7%D7%AA_%D7%97%D7%95%D7%A4%D7%99%D7%9D_-_%D7%A9%D7%99%D7%A8%D7%99%D7%9D_%D7%A2%D7%93_%D7%9B%D7%90%D7%9F.html"
 },
 "hopa hey": {
 "name": "הופה היי",
@@ -1417,6 +1685,10 @@ export default {
 "name": "עידן עמדי",
 "song": "https://www.tab4u.com/tabs/songs/74566_%D7%A2%D7%99%D7%93%D7%9F_%D7%A2%D7%9E%D7%93%D7%99_-_%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%9F.html"
 },
+"idan bakshi": {
+"name": "עידן בקשי",
+"song": "https://www.tab4u.com/tabs/songs/67615_%D7%A2%D7%99%D7%93%D7%9F_%D7%91%D7%A7%D7%A9%D7%99_-_%D7%91%D7%95%D7%90_%D7%AA%D7%9B%D7%99%D7%A8_%D7%90%D7%AA_%D7%90%D7%91%D7%90_%D7%99%D7%9C%D7%93.html"
+},
 "idan haviv": {
 "name": "עידן חביב",
 "song": "https://www.tab4u.com/tabs/songs/4582_%D7%A2%D7%99%D7%93%D7%9F_%D7%97%D7%91%D7%99%D7%91_-_%D7%9E%D7%97%D7%9B%D7%94.html"
@@ -1437,9 +1709,21 @@ export default {
 "name": "עידו ברטל",
 "song": "https://www.tab4u.com/tabs/songs/74264_%D7%A2%D7%99%D7%93%D7%95_%D7%91%D7%A8%D7%98%D7%9C_-_%D7%9E%D7%A9%D7%AA%D7%92%D7%A2.html"
 },
+"ido filiba": {
+"name": "עידו פיליבה",
+"song": "https://www.tab4u.com/tabs/songs/75452_%D7%A2%D7%99%D7%93%D7%95_%D7%A4%D7%99%D7%9C%D7%99%D7%91%D7%94_-_%D7%90%D7%A0%D7%99_%D7%A0%D7%A1%D7%97%D7%A3.html"
+},
 "ido malka": {
 "name": "עידו מלכה",
 "song": "https://www.tab4u.com/tabs/songs/73089_%D7%A2%D7%99%D7%93%D7%95_%D7%9E%D7%9C%D7%9B%D7%94_-_%D7%A4%D7%A1%D7%99%D7%9B%D7%95%D7%A4%D7%98.html"
+},
+"iftach kerzner": {
+"name": "יפתי",
+"song": "https://www.tab4u.com/tabs/songs/1672_%D7%99%D7%A4%D7%AA%D7%99_-_%D7%94%D7%9C%D7%99%D7%9C%D7%94_%D7%99%D7%A2%D7%91%D7%95%D7%A8.html"
+},
+"ifty": {
+"name": "יפתי",
+"song": "https://www.tab4u.com/tabs/songs/1672_%D7%99%D7%A4%D7%AA%D7%99_-_%D7%94%D7%9C%D7%99%D7%9C%D7%94_%D7%99%D7%A2%D7%91%D7%95%D7%A8.html"
 },
 "iggy waxman": {
 "name": "איגי וקסמן",
@@ -1461,6 +1745,10 @@ export default {
 "name": "אילנית",
 "song": "https://www.tab4u.com/tabs/songs/66252_%D7%90%D7%99%D7%9C%D7%A0%D7%99%D7%AA_-_%D7%A9%D7%A0%D7%94_%D7%98%D7%95%D7%91%D7%94.html"
 },
+"ilay avidani": {
+"name": "עילי אבידני",
+"song": "https://www.tab4u.com/tabs/songs/75295_%D7%A2%D7%99%D7%9C%D7%99_%D7%90%D7%91%D7%99%D7%93%D7%A0%D7%99_-_%D7%A2%D7%93_%D7%94%D7%A1%D7%95%D7%A3_%D7%90%D7%99%D7%AA%D7%9A.html"
+},
 "ilay elmakys": {
 "name": "עילאי אלמקייס",
 "song": "https://www.tab4u.com/tabs/songs/71501_%D7%A2%D7%99%D7%9C%D7%90%D7%99_%D7%90%D7%9C%D7%9E%D7%A7%D7%99%D7%99%D7%A1_-_%D7%9E%D7%9B%D7%9C_%D7%94%D7%9C%D7%99%D7%9C%D7%95%D7%AA.html"
@@ -1473,6 +1761,22 @@ export default {
 "name": "ענבל פרלמוטר",
 "song": "https://www.tab4u.com/tabs/songs/2200_%D7%A2%D7%A0%D7%91%D7%9C_%D7%A4%D7%A8%D7%9C%D7%9E%D7%95%D7%98%D7%A8_-_%D7%90%D7%9D_%D7%96%D7%94_%D7%A0%D7%92%D7%9E%D7%A8_%D7%96%D7%94_%D7%97%D7%91%D7%9C.html"
 },
+"inbar israel": {
+"name": "ענבר ישראל",
+"song": "https://www.tab4u.com/tabs/songs/76124_%D7%A2%D7%A0%D7%91%D7%A8_%D7%99%D7%A9%D7%A8%D7%90%D7%9C_-_%D7%90%D7%9B%D7%96%D7%91%D7%AA_%D7%90%D7%94%D7%91%D7%94.html"
+},
+"inbar zigdon": {
+"name": "ענבר זיגדון",
+"song": "https://www.tab4u.com/tabs/songs/74066_%D7%A2%D7%A0%D7%91%D7%A8_%D7%96%D7%99%D7%92%D7%93%D7%95%D7%9F_-_%D7%99%D7%A9_%D7%9C%D7%99_%D7%9C%D7%9E%D7%94_%D7%9C%D7%97%D7%9B%D7%95%D7%AA.html"
+},
+"infectzia": {
+"name": "אינפקציה",
+"song": "https://www.tab4u.com/tabs/songs/454_%D7%90%D7%99%D7%A0%D7%A4%D7%A7%D7%A6%D7%99%D7%94_-_%D7%A1%D7%A8%D7%98_%D7%A9%D7%9C_%D7%A1%D7%A7%D7%A1.html"
+},
+"infektzia": {
+"name": "אינפקציה",
+"song": "https://www.tab4u.com/tabs/songs/454_%D7%90%D7%99%D7%A0%D7%A4%D7%A7%D7%A6%D7%99%D7%94_-_%D7%A1%D7%A8%D7%98_%D7%A9%D7%9C_%D7%A1%D7%A7%D7%A1.html"
+},
 "isaiahu levi": {
 "name": "שייקה לוי",
 "song": "https://www.tab4u.com/tabs/songs/66779_%D7%A9%D7%99%D7%99%D7%A7%D7%94_%D7%9C%D7%95%D7%99_-_%D7%97%D7%91%D7%A8%D7%99%D7%9D.html"
@@ -1484,6 +1788,10 @@ export default {
 "ishai ribo": {
 "name": "ישי ריבו",
 "song": "https://www.tab4u.com/tabs/songs/8024_%D7%99%D7%A9%D7%99_%D7%A8%D7%99%D7%91%D7%95_-_%D7%9C%D7%A9%D7%95%D7%91_%D7%94%D7%91%D7%99%D7%AA%D7%94.html"
+},
+"ishai weisz": {
+"name": "ישי וייס",
+"song": "https://www.tab4u.com/tabs/songs/78599_%D7%99%D7%A9%D7%99_%D7%95%D7%99%D7%99%D7%A1_-_%D7%A9%D7%99%D7%A8_%D7%A9%D7%9C_%D7%A0%D7%A0%D7%97.html"
 },
 "ishay levi": {
 "name": "ישי לוי",
@@ -1517,6 +1825,14 @@ export default {
 "name": "נטע ברזילי",
 "song": "https://www.tab4u.com/tabs/songs/77983_%D7%A0%D7%98%D7%A2_%D7%91%D7%A8%D7%96%D7%99%D7%9C%D7%99_-_%D7%90%D7%95%D7%A7%D7%A1%D7%99%D7%98%D7%95%D7%A6%D7%99%D7%9F.html"
 },
+"itamar cohen": {
+"name": "איתמר כהן",
+"song": "https://www.tab4u.com/tabs/songs/68944_%D7%90%D7%99%D7%AA%D7%9E%D7%A8_%D7%9B%D7%94%D7%9F_-_%D7%A8%D7%97%D7%9C_%D7%A8%D7%97%D7%9C.html"
+},
+"itay david": {
+"name": "איתי דוד",
+"song": "https://www.tab4u.com/tabs/songs/75355_%D7%90%D7%99%D7%AA%D7%99_%D7%93%D7%95%D7%93_-_%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%9F_%D7%9B%D7%95%D7%9B%D7%91%D7%99%D7%9D.html"
+},
 "itay levi": {
 "name": "איתי לוי",
 "song": "https://www.tab4u.com/tabs/songs/73545_%D7%90%D7%99%D7%AA%D7%99_%D7%9C%D7%95%D7%99_-_%D7%9E%D7%A2%D7%A8%D7%91_%D7%A8%D7%90%D7%A9%D7%95%D7%9F.html"
@@ -1544,6 +1860,10 @@ export default {
 "itzik kala": {
 "name": "איציק קלה",
 "song": "https://www.tab4u.com/tabs/songs/68849_%D7%90%D7%99%D7%A6%D7%99%D7%A7_%D7%A7%D7%9C%D7%94_-_%D7%9E%D7%97%D7%A4%D7%A9_%D7%90%D7%AA_%D7%94%D7%93%D7%A8%D7%9A.html"
+},
+"itzik orlev": {
+"name": "איציק אורלב",
+"song": "https://www.tab4u.com/tabs/songs/75216_%D7%90%D7%99%D7%A6%D7%99%D7%A7_%D7%90%D7%95%D7%A8%D7%9C%D7%91_-_%D7%96%D7%94_%D7%94%D7%96%D7%9E%D7%9F.html"
 },
 "itzik shamli": {
 "name": "איציק שמלי",
@@ -1596,6 +1916,10 @@ export default {
 "jehonatan gefen": {
 "name": "יהונתן גפן",
 "song": "https://www.tab4u.com/tabs/songs/72438_%D7%99%D7%94%D7%95%D7%A0%D7%AA%D7%9F_%D7%92%D7%A4%D7%9F_-_%D7%A1%D7%A0%D7%99%D7%95%D7%A8%D7%99%D7%98%D7%94.html"
+},
+"jerusalem boys choir": {
+"name": "פרחי ירושלים",
+"song": "https://www.tab4u.com/tabs/songs/76719_%D7%A4%D7%A8%D7%97%D7%99_%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D_-_%D7%97%D7%95%D7%96%D7%A8%D7%99%D7%9D_%D7%94%D7%91%D7%99%D7%AA%D7%94_%D7%9C%D7%A2%D7%96%D7%94.html"
 },
 "jimbo j": {
 "name": "ג'ימבו ג'יי",
@@ -1665,6 +1989,10 @@ export default {
 "name": "קרן פלס",
 "song": "https://www.tab4u.com/tabs/songs/2249_%D7%A7%D7%A8%D7%9F_%D7%A4%D7%9C%D7%A1_-_%D7%90%D7%9D_%D7%90%D7%9C%D7%94_%D7%94%D7%97%D7%99%D7%99%D7%9D.html"
 },
+"kfir ben laish": {
+"name": "כפיר בן ליש",
+"song": "https://www.tab4u.com/tabs/songs/73954_%D7%9B%D7%A4%D7%99%D7%A8_%D7%91%D7%9F_%D7%9C%D7%99%D7%A9_-_%D7%94%D7%9B%D7%99_%D7%A7%D7%A8%D7%95%D7%91_%D7%90%D7%9C%D7%99%D7%99%D7%9A_%D7%90%D7%9E%D7%90.html"
+},
 "kfir epstein": {
 "name": "כפיר אפשטיין",
 "song": "https://www.tab4u.com/tabs/songs/3120_%D7%9B%D7%A4%D7%99%D7%A8_%D7%90%D7%A4%D7%A9%D7%98%D7%99%D7%99%D7%9F_-_%D7%90%D7%9E%D7%95%D7%A0%D7%94.html"
@@ -1684,6 +2012,10 @@ export default {
 "khen rotem": {
 "name": "סגול 59",
 "song": "https://www.tab4u.com/tabs/songs/74022_%D7%A1%D7%92%D7%95%D7%9C_59_-_%D7%A6%26%23039%3B%D7%9C%D7%A1%D7%99_%D7%94%D7%95%D7%98%D7%9C.html"
+},
+"kiki malinki": {
+"name": "קיקי מלינקי",
+"song": "https://www.tab4u.com/tabs/songs/75769_%D7%A7%D7%99%D7%A7%D7%99_%D7%9E%D7%9C%D7%99%D7%A0%D7%A7%D7%99_-_%D7%94%D7%9B%D7%99_%D7%90%D7%95%D7%94%D7%91_%D7%90%D7%95%D7%AA%D7%99.html"
 },
 "knesiyat hasechel": {
 "name": "כנסיית השכל",
@@ -1717,6 +2049,18 @@ export default {
 "name": "קורין אלאל",
 "song": "https://www.tab4u.com/tabs/songs/2024_%D7%A7%D7%95%D7%A8%D7%99%D7%9F_%D7%90%D7%9C%D7%90%D7%9C_-_%D7%A9%D7%99%D7%A8_%D7%9C%D7%A9%D7%99%D7%A8%D7%94.html"
 },
+"korin gamliel": {
+"name": "קורין גמליאל",
+"song": "https://www.tab4u.com/tabs/songs/76325_%D7%A7%D7%95%D7%A8%D7%99%D7%9F_%D7%92%D7%9E%D7%9C%D7%99%D7%90%D7%9C_-_%D7%90%D7%99%D7%9A_%D7%90%D7%AA%D7%94_%D7%9E%D7%A1%D7%AA%D7%91%D7%9A.html"
+},
+"ktse hasadeh trio": {
+"name": "שלישיית קצה השדה",
+"song": "https://www.tab4u.com/tabs/songs/66855_%D7%A9%D7%9C%D7%99%D7%A9%D7%99%D7%99%D7%AA_%D7%A7%D7%A6%D7%94_%D7%94%D7%A9%D7%93%D7%94_-_%D7%9C%D7%99%D7%9C_%D7%90%D7%9E%D7%A9.html"
+},
+"ktseh hasadeh trio": {
+"name": "שלישיית קצה השדה",
+"song": "https://www.tab4u.com/tabs/songs/66855_%D7%A9%D7%9C%D7%99%D7%A9%D7%99%D7%99%D7%AA_%D7%A7%D7%A6%D7%94_%D7%94%D7%A9%D7%93%D7%94_-_%D7%9C%D7%99%D7%9C_%D7%90%D7%9E%D7%A9.html"
+},
 "lahakat pikud ha-tsafon": {
 "name": "להקת פיקוד צפון",
 "song": "https://www.tab4u.com/tabs/songs/7022_%D7%9C%D7%94%D7%A7%D7%AA_%D7%A4%D7%99%D7%A7%D7%95%D7%93_%D7%A6%D7%A4%D7%95%D7%9F_-_%D7%9E%D7%AA%D7%95%D7%A7_%D7%9E%D7%AA%D7%95%D7%A7.html"
@@ -1729,6 +2073,10 @@ export default {
 "name": "לאה שבת",
 "song": "https://www.tab4u.com/tabs/songs/1751_%D7%9C%D7%90%D7%94_%D7%A9%D7%91%D7%AA_-_%D7%AA%D7%9E%D7%99%D7%93_%D7%99%D7%97%D7%9B%D7%95_%D7%9C%D7%9A.html"
 },
+"leah katamin": {
+"name": "לאה קטמין",
+"song": "https://www.tab4u.com/tabs/songs/77599_%D7%9C%D7%90%D7%94_%D7%A7%D7%98%D7%9E%D7%99%D7%9F_-_%D7%90%D7%97%D7%A8%D7%99%D7%99%D7%9A_%D7%94%D7%A4%D7%95%D7%A2%D7%9C.html"
+},
 "lee biran": {
 "name": "לי בירן",
 "song": "https://www.tab4u.com/tabs/songs/3869_%D7%9C%D7%99_%D7%91%D7%99%D7%A8%D7%9F_-_%D7%AA%D7%A0%D7%99_%D7%9C%D7%99_%D7%90%D7%95%D7%99%D7%A8.html"
@@ -1740,6 +2088,18 @@ export default {
 "lehakat ha-nahal": {
 "name": "להקת הנח\"ל",
 "song": "https://www.tab4u.com/tabs/songs/73532_%D7%9C%D7%94%D7%A7%D7%AA_%D7%94%D7%A0%D7%97%26quot%3B%D7%9C_-_%D7%94%D7%97%D7%99%D7%99%D7%9D_%D7%94%D7%99%D7%A4%D7%99%D7%9D.html"
+},
+"lehakat nismecha": {
+"name": "להקת נשמחה",
+"song": "https://www.tab4u.com/tabs/songs/71183_%D7%9C%D7%94%D7%A7%D7%AA_%D7%A0%D7%A9%D7%9E%D7%97%D7%94_-_%D7%A7%D7%A8%D7%99%D7%94_%D7%99%D7%A4%D7%99%D7%A4%D7%99%D7%94.html"
+},
+"lehakat pikud darom": {
+"name": "פיקוד דרום",
+"song": "https://www.tab4u.com/tabs/songs/67551_%D7%A4%D7%99%D7%A7%D7%95%D7%93_%D7%93%D7%A8%D7%95%D7%9D_-_%D7%A9%D7%91%D7%97%D7%99_%D7%9E%D7%A2%D7%95%D7%96.html"
+},
+"lehakat pikud hadarom": {
+"name": "פיקוד דרום",
+"song": "https://www.tab4u.com/tabs/songs/67551_%D7%A4%D7%99%D7%A7%D7%95%D7%93_%D7%93%D7%A8%D7%95%D7%9D_-_%D7%A9%D7%91%D7%97%D7%99_%D7%9E%D7%A2%D7%95%D7%96.html"
 },
 "lehakat pikud merkaz": {
 "name": "להקת פיקוד מרכז",
@@ -1789,6 +2149,10 @@ export default {
 "name": "לידור יוספי",
 "song": "https://www.tab4u.com/tabs/songs/78118_%D7%9C%D7%99%D7%93%D7%95%D7%A8_%D7%99%D7%95%D7%A1%D7%A4%D7%99_-_%D7%94%D7%9B%D7%9C_%D7%94%D7%A4%D7%95%D7%9A.html"
 },
+"liel nahtom": {
+"name": "ליאל נחתום",
+"song": "https://www.tab4u.com/tabs/songs/78107_%D7%9C%D7%99%D7%90%D7%9C_%D7%A0%D7%97%D7%AA%D7%95%D7%9D_-_%D7%94%D7%A4%D7%99%D7%9C_%D7%94%D7%9B%D7%97%D7%95%D7%9C.html"
+},
 "lihi toledano": {
 "name": "ליהי טולדנו",
 "song": "https://www.tab4u.com/tabs/songs/76119_%D7%9C%D7%99%D7%94%D7%99_%D7%98%D7%95%D7%9C%D7%93%D7%A0%D7%95_-_%D7%9E%D7%93%D7%9E%D7%95%D7%90%D7%96%D7%9C.html"
@@ -1833,6 +2197,14 @@ export default {
 "name": "ליפא שמלצר",
 "song": "https://www.tab4u.com/tabs/songs/78588_%D7%9C%D7%99%D7%A4%D7%90_%D7%A9%D7%9E%D7%9C%D7%A6%D7%A8_-_%D7%90%D7%91%D7%99%D7%A0%D7%95_%D7%9E%D7%9C%D7%9B%D7%A0%D7%95.html"
 },
+"lir": {
+"name": "ליר חוטובלי",
+"song": "https://www.tab4u.com/tabs/songs/71468_%D7%9C%D7%99%D7%A8_%D7%97%D7%95%D7%98%D7%95%D7%91%D7%9C%D7%99_-_%D7%9C%D7%90%D7%98.html"
+},
+"lir hotoveli": {
+"name": "ליר חוטובלי",
+"song": "https://www.tab4u.com/tabs/songs/71468_%D7%9C%D7%99%D7%A8_%D7%97%D7%95%D7%98%D7%95%D7%91%D7%9C%D7%99_-_%D7%9C%D7%90%D7%98.html"
+},
 "liran danino": {
 "name": "לירן דנינו",
 "song": "https://www.tab4u.com/tabs/songs/68160_%D7%9C%D7%99%D7%A8%D7%9F_%D7%93%D7%A0%D7%99%D7%A0%D7%95_-_%D7%A6%D7%9E%D7%90%D7%94_%D7%9C%D7%90%D7%94%D7%91%D7%94.html"
@@ -1853,17 +2225,33 @@ export default {
 "name": "לירון לב",
 "song": "https://www.tab4u.com/tabs/songs/68375_%D7%9C%D7%99%D7%A8%D7%95%D7%9F_%D7%9C%D7%91_-_%D7%9E%D7%95%D7%9C_%D7%9B%D7%9C_%D7%94%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
+"liron ramati": {
+"name": "לירון רמתי",
+"song": "https://www.tab4u.com/tabs/songs/66405_%D7%9C%D7%99%D7%A8%D7%95%D7%9F_%D7%A8%D7%9E%D7%AA%D7%99_-_%D7%97%D7%99%D7%91%D7%95%D7%A7_%D7%90%D7%99%D7%A0%D7%A1%D7%95%D7%A4%D7%99.html"
+},
 "liron roni duani-moncaz": {
 "name": "רוני דואני",
 "song": "https://www.tab4u.com/tabs/songs/2296_%D7%A8%D7%95%D7%A0%D7%99_%D7%93%D7%95%D7%90%D7%A0%D7%99_-_%D7%A1%D7%95%D7%A4%D7%A8%D7%A1%D7%98%D7%90%D7%A8.html"
+},
+"livnat ben-hamou": {
+"name": "לבנת בן חמו",
+"song": "https://www.tab4u.com/tabs/songs/74349_%D7%9C%D7%91%D7%A0%D7%AA_%D7%91%D7%9F_%D7%97%D7%9E%D7%95_-_%D7%A7%D7%95%D7%A4%D7%A1%D7%90%D7%95%D7%AA.html"
 },
 "lola marsh": {
 "name": "לולה מארש",
 "song": "https://www.tab4u.com/tabs/songs/68447_%D7%9C%D7%95%D7%9C%D7%94_%D7%9E%D7%90%D7%A8%D7%A9_-_%D7%AA%D7%92%D7%99%D7%93_%D7%9C%D7%99_Je_t%26%2339%3Baime.html"
 },
+"lolik": {
+"name": "לוליק",
+"song": "https://www.tab4u.com/tabs/songs/71388_%D7%9C%D7%95%D7%9C%D7%99%D7%A7_-_%D7%94%D7%94%D7%A8_%D7%94%D7%99%D7%A8%D7%95%D7%A7.html"
+},
 "loren peled": {
 "name": "לורן פלד",
 "song": "https://www.tab4u.com/tabs/songs/69801_%D7%9C%D7%95%D7%A8%D7%9F_%D7%A4%D7%9C%D7%93_-_%D7%9C%D7%90_%D7%A2%D7%95%D7%A9%D7%94_%D7%9C%D7%99_%D7%9E%D7%A7%D7%95%D7%9D.html"
+},
+"luna abu nassar": {
+"name": "לונא אבו נסאר",
+"song": "https://www.tab4u.com/tabs/songs/70002_%D7%9C%D7%95%D7%A0%D7%90_%D7%90%D7%91%D7%95_%D7%A0%D7%A1%D7%90%D7%A8_-_%D7%90%D7%A1%D7%A4%D7%A8_%D7%9C%D7%9A.html"
 },
 "ma kashur": {
 "name": "שלישיית מה קשור",
@@ -1872,6 +2260,14 @@ export default {
 "maayan linik": {
 "name": "מעיין ליניק",
 "song": "https://www.tab4u.com/tabs/songs/75929_%D7%9E%D7%A2%D7%99%D7%99%D7%9F_%D7%9C%D7%99%D7%A0%D7%99%D7%A7_-_%D7%9C%D7%90_%D7%A6%D7%A8%D7%99%D7%9A_%D7%9E%D7%99%D7%9C%D7%99%D7%9D.html"
+},
+"machluf": {
+"name": "מכלוף",
+"song": "https://www.tab4u.com/tabs/songs/73789_%D7%9E%D7%9B%D7%9C%D7%95%D7%A3_-_%D7%90%D7%A6%D7%9C%D7%99.html"
+},
+"maor": {
+"name": "מאור",
+"song": "https://www.tab4u.com/tabs/songs/78426_%D7%9E%D7%90%D7%95%D7%A8_-_%D7%A9%D7%9C%D7%92.html"
 },
 "maor ashkenazi": {
 "name": "מאור אשכנזי",
@@ -1888,6 +2284,18 @@ export default {
 "maor edry": {
 "name": "מאור אדרי",
 "song": "https://www.tab4u.com/tabs/songs/8391_%D7%9E%D7%90%D7%95%D7%A8_%D7%90%D7%93%D7%A8%D7%99_-_%D7%90%D7%9C%D7%9C%D7%94_%D7%9E%D7%A2%D7%A7.html"
+},
+"maor piniya": {
+"name": "מאור פיניה",
+"song": "https://www.tab4u.com/tabs/songs/76856_%D7%9E%D7%90%D7%95%D7%A8_%D7%A4%D7%99%D7%A0%D7%99%D7%94_-_%D7%A2%D7%93_%D7%90%D7%9C%D7%99%D7%99.html"
+},
+"maor shooshan": {
+"name": "מאור שושן",
+"song": "https://www.tab4u.com/tabs/songs/74995_%D7%9E%D7%90%D7%95%D7%A8_%D7%A9%D7%95%D7%A9%D7%9F_-_%D7%90%D7%95%D7%A8_%D7%99%D7%9E%D7%9C%D7%90.html"
+},
+"maor titon": {
+"name": "מאור תיתון",
+"song": "https://www.tab4u.com/tabs/songs/68582_%D7%9E%D7%90%D7%95%D7%A8_%D7%AA%D7%99%D7%AA%D7%95%D7%9F_-_%D7%AA%D7%97%D7%96%D7%99%D7%A7_%D7%97%D7%96%D7%A7.html"
 },
 "margalit tzan'ani": {
 "name": "מרגלית צנעני",
@@ -1916,6 +2324,10 @@ export default {
 "matan hassan": {
 "name": "מתן חסן",
 "song": "https://www.tab4u.com/tabs/songs/73429_%D7%9E%D7%AA%D7%9F_%D7%97%D7%A1%D7%9F_-_%D7%90%D7%A0%D7%99_%D7%97%D7%95%D7%96%D7%A8.html"
+},
+"matan zadok": {
+"name": "מתן צדוק",
+"song": "https://www.tab4u.com/tabs/songs/72719_%D7%9E%D7%AA%D7%9F_%D7%A6%D7%93%D7%95%D7%A7_-_%D7%90%D7%95%D7%9E%D7%A8%D7%99%D7%9D_%D7%A9%D7%91%D7%A9%D7%9E%D7%99%D7%99%D7%9D.html"
 },
 "matti caspi": {
 "name": "מתי כספי",
@@ -1965,6 +2377,10 @@ export default {
 "name": "מיילך קאהן",
 "song": "https://www.tab4u.com/tabs/songs/7697_%D7%9E%D7%99%D7%99%D7%9C%D7%9A_%D7%A7%D7%90%D7%94%D7%9F_-_%D7%95%D7%90%D7%94%D7%91%D7%AA.html"
 },
+"meir alfi": {
+"name": "מאיר אלפי",
+"song": "https://www.tab4u.com/tabs/songs/67384_%D7%9E%D7%90%D7%99%D7%A8_%D7%90%D7%9C%D7%A4%D7%99_-_%D7%90%D7%99%D7%AA%D7%9A_%D7%90%D7%A0%D7%99_%D7%9E%D7%90%D7%95%D7%A9%D7%A8.html"
+},
 "meir ariel": {
 "name": "מאיר אריאל",
 "song": "https://www.tab4u.com/tabs/songs/1114_%D7%9E%D7%90%D7%99%D7%A8_%D7%90%D7%A8%D7%99%D7%90%D7%9C_-_%D7%9C%D7%90_%D7%99%D7%9B%D7%95%D7%9C_%D7%9C%D7%94%D7%95%D7%A8%D7%99%D7%93_%D7%9E%D7%9E%D7%9A_%D7%90%D7%AA_%D7%94%D7%A2%D7%99%D7%A0%D7%99%D7%99%D7%9D.html"
@@ -1972,6 +2388,10 @@ export default {
 "meir banai": {
 "name": "מאיר בנאי",
 "song": "https://www.tab4u.com/tabs/songs/1878_%D7%9E%D7%90%D7%99%D7%A8_%D7%91%D7%A0%D7%90%D7%99_-_%D7%A9%D7%99%D7%A8%D7%95_%D7%A9%D7%9C_%D7%A9%D7%A4%D7%A9%D7%A3.html"
+},
+"meir green": {
+"name": "מאיר גרין",
+"song": "https://www.tab4u.com/tabs/songs/68500_%D7%9E%D7%90%D7%99%D7%A8_%D7%92%D7%A8%D7%99%D7%9F_-_%D7%9B%D7%99_%D7%90%D7%A0%D7%99_%D7%99%D7%94%D7%95%D7%93%D7%99.html"
 },
 "meital slominsky": {
 "name": "מיי פיינגולד",
@@ -2041,9 +2461,21 @@ export default {
 "name": "מיכה שטרית",
 "song": "https://www.tab4u.com/tabs/songs/2007_%D7%9E%D7%99%D7%9B%D7%94_%D7%A9%D7%98%D7%A8%D7%99%D7%AA_-_%D7%98%D7%91%D7%A8%D7%99%D7%94.html"
 },
+"michael ben shimon": {
+"name": "מיכאל בן שמעון",
+"song": "https://www.tab4u.com/tabs/songs/75503_%D7%9E%D7%99%D7%9B%D7%90%D7%9C_%D7%91%D7%9F_%D7%A9%D7%9E%D7%A2%D7%95%D7%9F_-_%D7%94%D7%9B%D7%9C_%D7%91%D7%90_%D7%95%D7%94%D7%95%D7%9C%D7%9A.html"
+},
 "michael burstein": {
 "name": "מייק בורשטיין",
 "song": "https://www.tab4u.com/tabs/songs/74390_%D7%9E%D7%99%D7%99%D7%A7_%D7%91%D7%95%D7%A8%D7%A9%D7%98%D7%99%D7%99%D7%9F_-_%D7%A1%D7%91%D7%99%D7%91_%D7%9B%D7%9C_%D7%94%D7%A2%D7%95%D7%9C%D7%9D.html"
+},
+"michael gottleb": {
+"name": "מיכאל גוטליב",
+"song": "https://www.tab4u.com/tabs/songs/71168_%D7%9E%D7%99%D7%9B%D7%90%D7%9C_%D7%92%D7%95%D7%98%D7%9C%D7%99%D7%91_-_%D7%A2%D7%95%D7%93_%D7%A6%D7%A2%D7%93.html"
+},
+"michal greenglick": {
+"name": "מיכל גרינגליק",
+"song": "https://www.tab4u.com/tabs/songs/73669_%D7%9E%D7%99%D7%9B%D7%9C_%D7%92%D7%A8%D7%99%D7%A0%D7%92%D7%9C%D7%99%D7%A7_-_%D7%90%D7%95%D7%9C%D7%99_%D7%AA%D7%A9%D7%9E%D7%A2.html"
 },
 "mika karni": {
 "name": "מיקה קרני",
@@ -2056,6 +2488,10 @@ export default {
 "mike burstyn": {
 "name": "מייק בורשטיין",
 "song": "https://www.tab4u.com/tabs/songs/74390_%D7%9E%D7%99%D7%99%D7%A7_%D7%91%D7%95%D7%A8%D7%A9%D7%98%D7%99%D7%99%D7%9F_-_%D7%A1%D7%91%D7%99%D7%91_%D7%9B%D7%9C_%D7%94%D7%A2%D7%95%D7%9C%D7%9D.html"
+},
+"mike sharif": {
+"name": "שריף",
+"song": "https://www.tab4u.com/tabs/songs/70019_%D7%A9%D7%A8%D7%99%D7%A3_-_%D7%91%D7%A1%D7%91%D7%95%D7%A1%D7%94.html"
 },
 "miki gavrielov": {
 "name": "מיקי גבריאלוב",
@@ -2125,6 +2561,10 @@ export default {
 "name": "מורן אהרוני",
 "song": "https://www.tab4u.com/tabs/songs/68181_%D7%9E%D7%95%D7%A8%D7%9F_%D7%90%D7%94%D7%A8%D7%95%D7%A0%D7%99_-_%D7%9C%D7%91%D7%93_%D7%91%D7%90%D7%99%D7%98%D7%9C%D7%99%D7%94.html"
 },
+"moran gamliel": {
+"name": "מורן גמליאל",
+"song": "https://www.tab4u.com/tabs/songs/73237_%D7%9E%D7%95%D7%A8%D7%9F_%D7%92%D7%9E%D7%9C%D7%99%D7%90%D7%9C_-_%D7%A9%D7%A7%D7%A8%D7%99%D7%9D_%D7%9C%D7%91%D7%A0%D7%99%D7%9D.html"
+},
 "moran mazor": {
 "name": "מורן מזור",
 "song": "https://www.tab4u.com/tabs/songs/67232_%D7%9E%D7%95%D7%A8%D7%9F_%D7%9E%D7%96%D7%95%D7%A8_-_%D7%A8%D7%A7_%D7%90%D7%95%D7%AA%D7%9A.html"
@@ -2149,9 +2589,17 @@ export default {
 "name": "משה בקר",
 "song": "https://www.tab4u.com/tabs/songs/72071_%D7%9E%D7%A9%D7%94_%D7%91%D7%A7%D7%A8_-_%D7%91%D7%A8%D7%90%D7%A9%D7%95%D7%9F_%D7%9C%D7%A1%D7%A4%D7%98%D7%9E%D7%91%D7%A8.html"
 },
+"moshe cohen": {
+"name": "משה כהן",
+"song": "https://www.tab4u.com/tabs/songs/68598_%D7%9E%D7%A9%D7%94_%D7%9B%D7%94%D7%9F_-_%D7%A0%D7%93%D7%A8%D7%AA%D7%99_%D7%A0%D7%93%D7%A8.html"
+},
 "moshe datz": {
 "name": "משה דץ",
 "song": "https://www.tab4u.com/tabs/songs/6842_%D7%9E%D7%A9%D7%94_%D7%93%D7%A5_-_%D7%90%D7%A0%D7%A9%D7%99_%D7%94%D7%92%D7%A9%D7%9D.html"
+},
+"moshe dwek": {
+"name": "משה דוויק",
+"song": "https://www.tab4u.com/tabs/songs/75213_%D7%9E%D7%A9%D7%94_%D7%93%D7%95%D7%95%D7%99%D7%A7_-_%D7%9B%D7%99_%D7%90%D7%A9%D7%9E%D7%A8%D7%94_%D7%A9%D7%91%D7%AA.html"
 },
 "moshe haim peretz": {
 "name": "משה פרץ",
@@ -2160,6 +2608,10 @@ export default {
 "moshe haim perez": {
 "name": "משה פרץ",
 "song": "https://www.tab4u.com/tabs/songs/67462_%D7%9E%D7%A9%D7%94_%D7%A4%D7%A8%D7%A5_-_%D7%9C%D7%99%D7%9C%D7%94_%D7%91%D7%A1%D7%99%D7%A0%D7%99.html"
+},
+"moshe klein": {
+"name": "משה קליין",
+"song": "https://www.tab4u.com/tabs/songs/72016_%D7%9E%D7%A9%D7%94_%D7%A7%D7%9C%D7%99%D7%99%D7%9F_-_%D7%9C%D7%94%D7%99%D7%95%D7%AA_%D7%A9%D7%9C%D7%9D.html"
 },
 "moshe korsia": {
 "name": "משה כורסיה",
@@ -2197,6 +2649,10 @@ export default {
 "name": "מוטי טקה",
 "song": "https://www.tab4u.com/tabs/songs/69700_%D7%9E%D7%95%D7%98%D7%99_%D7%98%D7%A7%D7%94_-_%D7%91%D7%9C%D7%99%D7%9C%D7%94.html"
 },
+"motti rodan": {
+"name": "מוטי רודן",
+"song": "https://www.tab4u.com/tabs/songs/74360_%D7%9E%D7%95%D7%98%D7%99_%D7%A8%D7%95%D7%93%D7%9F_-_%D7%90%D7%95%D7%AA%D7%95_%D7%93%D7%91%D7%A8.html"
+},
 "motty steinmets": {
 "name": "מוטי שטיינמץ",
 "song": "https://www.tab4u.com/tabs/songs/76973_%D7%9E%D7%95%D7%98%D7%99_%D7%A9%D7%98%D7%99%D7%99%D7%A0%D7%9E%D7%A5_-_%D7%99%D7%94%D7%90_%D7%A8%D7%A2%D7%95%D7%95%D7%90.html"
@@ -2209,6 +2665,10 @@ export default {
 "name": "מוקי",
 "song": "https://www.tab4u.com/tabs/songs/66378_%D7%9E%D7%95%D7%A7%D7%99_-_%D7%9E%D7%94%D7%A6%D7%95%D7%95%D7%90%D7%A8_%D7%A9%D7%9C%D7%9A.html"
 },
+"na'arei raful": {
+"name": "נערי רפול",
+"song": "https://www.tab4u.com/tabs/songs/8071_%D7%A0%D7%A2%D7%A8%D7%99_%D7%A8%D7%A4%D7%95%D7%9C_-_%D7%94%D7%97%D7%91%D7%A8%26%2339%3B%D7%94_%D7%94%D7%98%D7%95%D7%91%D7%99%D7%9D.html"
+},
 "naarei raful": {
 "name": "נערי רפול",
 "song": "https://www.tab4u.com/tabs/songs/8071_%D7%A0%D7%A2%D7%A8%D7%99_%D7%A8%D7%A4%D7%95%D7%9C_-_%D7%94%D7%97%D7%91%D7%A8%26%2339%3B%D7%94_%D7%94%D7%98%D7%95%D7%91%D7%99%D7%9D.html"
@@ -2220,6 +2680,10 @@ export default {
 "nadav hanzis": {
 "name": "נדב חנציס",
 "song": "https://www.tab4u.com/tabs/songs/75665_%D7%A0%D7%93%D7%91_%D7%97%D7%A0%D7%A6%D7%99%D7%A1_-_%D7%90%D7%9D_%D7%90%D7%AA_%D7%9B%D7%91%D7%A8_%D7%94%D7%95%D7%9C%D7%9B%D7%AA.html"
+},
+"naftali herz imber": {
+"name": "נפתלי הרץ אימבר",
+"song": "https://www.tab4u.com/tabs/songs/1830_%D7%A0%D7%A4%D7%AA%D7%9C%D7%99_%D7%94%D7%A8%D7%A5_%D7%90%D7%99%D7%9E%D7%91%D7%A8_-_%D7%94%D7%AA%D7%A7%D7%95%D7%95%D7%94.html"
 },
 "naftali kempeh": {
 "name": "נפתלי קמפה",
@@ -2237,6 +2701,10 @@ export default {
 "name": "נעמי שמר",
 "song": "https://www.tab4u.com/tabs/songs/66251_%D7%A0%D7%A2%D7%9E%D7%99_%D7%A9%D7%9E%D7%A8_-_%D7%91%D7%A8%D7%90%D7%A9_%D7%94%D7%A9%D7%A0%D7%94.html"
 },
+"naor cohen": {
+"name": "נאור כהן",
+"song": "https://www.tab4u.com/tabs/songs/67689_%D7%A0%D7%90%D7%95%D7%A8_%D7%9B%D7%94%D7%9F_-_%D7%90%D7%A0%D7%99_%D7%9C%D7%90_%D7%9B%D7%95%D7%A2%D7%A1.html"
+},
 "naor ormia": {
 "name": "נאור אורמיה",
 "song": "https://www.tab4u.com/tabs/songs/4462_%D7%A0%D7%90%D7%95%D7%A8_%D7%90%D7%95%D7%A8%D7%9E%D7%99%D7%94_-_%D7%9E%D7%94_%D7%A9%D7%90%D7%AA_%D7%A6%D7%A8%D7%99%D7%9B%D7%94.html"
@@ -2244,6 +2712,10 @@ export default {
 "naor ormian": {
 "name": "נאור אורמיה",
 "song": "https://www.tab4u.com/tabs/songs/4462_%D7%A0%D7%90%D7%95%D7%A8_%D7%90%D7%95%D7%A8%D7%9E%D7%99%D7%94_-_%D7%9E%D7%94_%D7%A9%D7%90%D7%AA_%D7%A6%D7%A8%D7%99%D7%9B%D7%94.html"
+},
+"naphtali herz imber": {
+"name": "נפתלי הרץ אימבר",
+"song": "https://www.tab4u.com/tabs/songs/1830_%D7%A0%D7%A4%D7%AA%D7%9C%D7%99_%D7%94%D7%A8%D7%A5_%D7%90%D7%99%D7%9E%D7%91%D7%A8_-_%D7%94%D7%AA%D7%A7%D7%95%D7%95%D7%94.html"
 },
 "narkis": {
 "name": "נרקיס",
@@ -2273,6 +2745,10 @@ export default {
 "name": "נינט טייב",
 "song": "https://www.tab4u.com/tabs/songs/1809_%D7%A0%D7%99%D7%A0%D7%98_%D7%98%D7%99%D7%99%D7%91_-_%D7%91%D7%A1%D7%95%D7%A3_%D7%94%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
+"na’alaim": {
+"name": "נעליים",
+"song": "https://www.tab4u.com/tabs/songs/69867_%D7%A0%D7%A2%D7%9C%D7%99%D7%99%D7%9D_-_%D7%9C%D7%9E%D7%94.html"
+},
 "nechama hendel": {
 "name": "נחמה הנדל",
 "song": "https://www.tab4u.com/tabs/songs/72943_%D7%A0%D7%97%D7%9E%D7%94_%D7%94%D7%A0%D7%93%D7%9C_-_%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8.html"
@@ -2289,9 +2765,17 @@ export default {
 "name": "נחמה הנדל",
 "song": "https://www.tab4u.com/tabs/songs/72943_%D7%A0%D7%97%D7%9E%D7%94_%D7%94%D7%A0%D7%93%D7%9C_-_%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8.html"
 },
+"nerya granot": {
+"name": "נריה גרנות",
+"song": "https://www.tab4u.com/tabs/songs/77996_%D7%A0%D7%A8%D7%99%D7%94_%D7%92%D7%A8%D7%A0%D7%95%D7%AA_-_%D7%9E%D7%99_%D7%A9%D7%91%D7%A8%D7%9A_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99_%D7%A6%D7%94%26%23039%3B%26%23039%3B%D7%9C.html"
+},
 "nessim saroussi": {
 "name": "ניסים סרוסי",
 "song": "https://www.tab4u.com/tabs/songs/566_%D7%A0%D7%99%D7%A1%D7%99%D7%9D_%D7%A1%D7%A8%D7%95%D7%A1%D7%99_-_%D7%90%D7%99%D7%A0%D7%99_%D7%99%D7%9B%D7%95%D7%9C.html"
+},
+"netanel": {
+"name": "נתנאל",
+"song": "https://www.tab4u.com/tabs/songs/67682_%D7%A0%D7%AA%D7%A0%D7%90%D7%9C_-_%D7%99%D7%9C%D7%93%D7%94_%D7%A9%D7%9C_%D7%90%D7%91.html"
 },
 "netanela": {
 "name": "נתנאלה",
@@ -2329,6 +2813,10 @@ export default {
 "name": "אחינועם ניני",
 "song": "https://www.tab4u.com/tabs/songs/73178_%D7%90%D7%97%D7%99%D7%A0%D7%95%D7%A2%D7%9D_%D7%A0%D7%99%D7%A0%D7%99_-_%D7%94%D7%97%D7%99%D7%99%D7%9D_%D7%99%D7%A4%D7%99%D7%9D.html"
 },
+"nir benilush": {
+"name": "ניר בנילוש",
+"song": "https://www.tab4u.com/tabs/songs/75913_%D7%A0%D7%99%D7%A8_%D7%91%D7%A0%D7%99%D7%9C%D7%95%D7%A9_-_%D7%94%D7%A0%D7%A1%D7%99%D7%9B%D7%94_%D7%A9%D7%9C_%D7%A8%D7%95%D7%98%D7%A9%D7%99%D7%9C%D7%93.html"
+},
 "nir fridman": {
 "name": "ניר פרידמן",
 "song": "https://www.tab4u.com/tabs/songs/1825_%D7%A0%D7%99%D7%A8_%D7%A4%D7%A8%D7%99%D7%93%D7%9E%D7%9F_-_%D7%A1%D7%95%D7%9B%D7%A8%D7%99%D7%94_%28%D7%AA%D7%9E%D7%A6%D7%A6%D7%99_%D7%9C%D7%99%29.html"
@@ -2349,6 +2837,10 @@ export default {
 "name": "ניסים גרמה",
 "song": "https://www.tab4u.com/tabs/songs/66747_%D7%A0%D7%99%D7%A1%D7%99%D7%9D_%D7%92%D7%A8%D7%9E%D7%94_-_%D7%A6%D7%99%D7%95%D7%A0%D7%94.html"
 },
+"niso siman tov": {
+"name": "ניסו סימן טוב",
+"song": "https://www.tab4u.com/tabs/songs/70827_%D7%A0%D7%99%D7%A1%D7%95_%D7%A1%D7%99%D7%9E%D7%9F_%D7%98%D7%95%D7%91_-_%D7%A1%D7%99%D7%9E%D7%A0%D7%99_%D7%90%D7%94%D7%91%D7%94.html"
+},
 "nissim garama": {
 "name": "ניסים גרמה",
 "song": "https://www.tab4u.com/tabs/songs/66747_%D7%A0%D7%99%D7%A1%D7%99%D7%9D_%D7%92%D7%A8%D7%9E%D7%94_-_%D7%A6%D7%99%D7%95%D7%A0%D7%94.html"
@@ -2365,9 +2857,21 @@ export default {
 "name": "ניסים סרוסי",
 "song": "https://www.tab4u.com/tabs/songs/566_%D7%A0%D7%99%D7%A1%D7%99%D7%9D_%D7%A1%D7%A8%D7%95%D7%A1%D7%99_-_%D7%90%D7%99%D7%A0%D7%99_%D7%99%D7%9B%D7%95%D7%9C.html"
 },
+"nitan ben ari": {
+"name": "ניתן בן ארי",
+"song": "https://www.tab4u.com/tabs/songs/75619_%D7%A0%D7%99%D7%AA%D7%9F_%D7%91%D7%9F_%D7%90%D7%A8%D7%99_-_%D7%9B%D7%9B%D7%94_%D7%A7%D7%A8%D7%95%D7%91.html"
+},
+"niv abutbul": {
+"name": "ניב אבוטבול",
+"song": "https://www.tab4u.com/tabs/songs/79120_%D7%A0%D7%99%D7%91_%D7%90%D7%91%D7%95%D7%98%D7%91%D7%95%D7%9C_-_%D7%94%D7%95%D7%9C%D7%9B%D7%AA_%D7%97%D7%95%D7%96%D7%A8%D7%AA.html"
+},
 "niv demirel": {
 "name": "ניב דמירל",
 "song": "https://www.tab4u.com/tabs/songs/6744_%D7%A0%D7%99%D7%91_%D7%93%D7%9E%D7%99%D7%A8%D7%9C_-_%D7%94%D7%A9%D7%A2%D7%95%D7%AA_%D7%94%D7%A7%D7%98%D7%A0%D7%95%D7%AA.html"
+},
+"niva lev": {
+"name": "ניבה לב",
+"song": "https://www.tab4u.com/tabs/songs/70334_%D7%A0%D7%99%D7%91%D7%94_%D7%9C%D7%91_-_%D7%9E%D7%A1%D7%A2_%D7%94%D7%97%D7%99%D7%99%D7%9D.html"
 },
 "noa": {
 "name": "אחינועם ניני",
@@ -2421,6 +2925,10 @@ export default {
 "name": "נופיה",
 "song": "https://www.tab4u.com/tabs/songs/74953_%D7%A0%D7%95%D7%A4%D7%99%D7%94_-_%D7%A0%D7%9B%D7%95%D7%9F%3F.html"
 },
+"noifeld's glasses": {
+"name": "המשקפיים של נויפלד",
+"song": "https://www.tab4u.com/tabs/songs/76802_%D7%94%D7%9E%D7%A9%D7%A7%D7%A4%D7%99%D7%99%D7%9D_%D7%A9%D7%9C_%D7%A0%D7%95%D7%99%D7%A4%D7%9C%D7%93_-_%D7%91%D7%93%D7%99%D7%95%D7%A7_%D7%90%D7%95%D7%AA%D7%95_%D7%93%D7%91%D7%A8.html"
+},
 "noroz": {
 "name": "נורוז",
 "song": "https://www.tab4u.com/tabs/songs/74669_%D7%A0%D7%95%D7%A8%D7%95%D7%96_-_%D7%90%D7%95%D7%A0%D7%99%D7%94.html"
@@ -2445,6 +2953,10 @@ export default {
 "name": "נונו",
 "song": "https://www.tab4u.com/tabs/songs/70417_%D7%A0%D7%95%D7%A0%D7%95_-_%D7%9C%D7%99%D7%91%D7%99%D7%A0%D7%92_%D7%93%D7%94_%D7%93%D7%A8%D7%99%D7%9D.html"
 },
+"nuri korn": {
+"name": "נורי קורן",
+"song": "https://www.tab4u.com/tabs/songs/72799_%D7%A0%D7%95%D7%A8%D7%99_%D7%A7%D7%95%D7%A8%D7%9F_-_%D7%9B%D7%9E%D7%95_%D7%AA%D7%9E%D7%99%D7%93.html"
+},
 "nurit galron": {
 "name": "נורית גלרון",
 "song": "https://www.tab4u.com/tabs/songs/3144_%D7%A0%D7%95%D7%A8%D7%99%D7%AA_%D7%92%D7%9C%D7%A8%D7%95%D7%9F_-_%D7%90%D7%AA%D7%94_%D7%A4%D7%94_%D7%97%D7%A1%D7%A8_%D7%9C%D7%99.html"
@@ -2452,6 +2964,10 @@ export default {
 "nussi liberman": {
 "name": "נותי ליברמן",
 "song": "https://www.tab4u.com/tabs/songs/72056_%D7%A0%D7%95%D7%AA%D7%99_%D7%9C%D7%99%D7%91%D7%A8%D7%9E%D7%9F_-_%D7%99%D7%9D_%D7%A9%D7%9C_%D7%93%D7%9E%D7%A2%D7%95%D7%AA.html"
+},
+"oded manshari": {
+"name": "עודד מנשרי",
+"song": "https://www.tab4u.com/tabs/songs/73594_%D7%A2%D7%95%D7%93%D7%93_%D7%9E%D7%A0%D7%A9%D7%A8%D7%99_-_%D7%A4%D7%92%D7%99%D7%A9%D7%94_%D7%9C%D7%90%D7%99%D7%9F_%D7%A7%D7%A5.html"
 },
 "odeya": {
 "name": "אודיה",
@@ -2481,6 +2997,10 @@ export default {
 "name": "עופר כלף",
 "song": "https://www.tab4u.com/tabs/songs/71747_%D7%A2%D7%95%D7%A4%D7%A8_%D7%9B%D7%9C%D7%A3_-_%D7%91%D7%90%D7%A8_%D7%91%D7%A9%D7%93%D7%94.html"
 },
+"ofer eckerling": {
+"name": "עופר אקרלינג",
+"song": "https://www.tab4u.com/tabs/songs/6124_%D7%A2%D7%95%D7%A4%D7%A8_%D7%90%D7%A7%D7%A8%D7%9C%D7%99%D7%A0%D7%92_-_%D7%A0%D7%99%D7%A8_%D7%94%D7%A2%D7%A9%D7%99%D7%A8.html"
+},
 "ofer levi": {
 "name": "עופר לוי",
 "song": "https://www.tab4u.com/tabs/songs/70654_%D7%A2%D7%95%D7%A4%D7%A8_%D7%9C%D7%95%D7%99_-_%D7%9E%D7%90%D7%95%D7%94%D7%91_%D7%91%D7%92%D7%A9%D7%9D.html"
@@ -2497,6 +3017,14 @@ export default {
 "name": "אופיר כהן",
 "song": "https://www.tab4u.com/tabs/songs/68899_%D7%90%D7%95%D7%A4%D7%99%D7%A8_%D7%9B%D7%94%D7%9F_-_%D7%90%D7%9D_%D7%AA%D7%91%D7%A7%D7%A9%D7%99.html"
 },
+"ofir hayun": {
+"name": "אופיר חיון",
+"song": "https://www.tab4u.com/tabs/songs/73107_%D7%90%D7%95%D7%A4%D7%99%D7%A8_%D7%97%D7%99%D7%95%D7%9F_-_%D7%90%D7%95%D7%9E%D7%A8%D7%99%D7%9D.html"
+},
+"ofira shufan": {
+"name": "אופירה שופן",
+"song": "https://www.tab4u.com/tabs/songs/74329_%D7%90%D7%95%D7%A4%D7%99%D7%A8%D7%94_%D7%A9%D7%95%D7%A4%D7%9F_-_%D7%A6%D7%95%D7%A0%D7%90%D7%9E%D7%99.html"
+},
 "ofra chaza": {
 "name": "עפרה חזה",
 "song": "https://www.tab4u.com/tabs/songs/2269_%D7%A2%D7%A4%D7%A8%D7%94_%D7%97%D7%96%D7%94_-_%D7%97%D7%99.html"
@@ -2508,6 +3036,10 @@ export default {
 "ofra haza": {
 "name": "עפרה חזה",
 "song": "https://www.tab4u.com/tabs/songs/2269_%D7%A2%D7%A4%D7%A8%D7%94_%D7%97%D7%96%D7%94_-_%D7%97%D7%99.html"
+},
+"ofri calfon": {
+"name": "עופרי כלפון",
+"song": "https://www.tab4u.com/tabs/songs/76012_%D7%A2%D7%95%D7%A4%D7%A8%D7%99_%D7%9B%D7%9C%D7%A4%D7%95%D7%9F_-_%D7%90%D7%9D_%D7%94%D7%99%D7%99%D7%AA_%D7%A4%D7%94.html"
 },
 "ohad hitman": {
 "name": "אוהד חיטמן",
@@ -2533,9 +3065,21 @@ export default {
 "name": "עומר דץ",
 "song": "https://www.tab4u.com/tabs/songs/70563_%D7%A2%D7%95%D7%9E%D7%A8_%D7%93%D7%A5_-_%D7%99%D7%9B%D7%95%D7%9C_%D7%9C%D7%94%D7%99%D7%95%D7%AA.html"
 },
+"omer gonen-haela": {
+"name": "עומר גונן האלה",
+"song": "https://www.tab4u.com/tabs/songs/71488_%D7%A2%D7%95%D7%9E%D7%A8_%D7%92%D7%95%D7%A0%D7%9F_%D7%94%D7%90%D7%9C%D7%94_-_%D7%90%D7%9C%D7%A3_%D7%A9%D7%9E%D7%A9%D7%95%D7%AA.html"
+},
+"omer goshen": {
+"name": "עמר גשן",
+"song": "https://www.tab4u.com/tabs/songs/76658_%D7%A2%D7%9E%D7%A8_%D7%92%D7%A9%D7%9F_-_%D7%9E%D7%94_%D7%A9%D7%94%D7%99%D7%9D_%D7%A0%D7%95%D7%AA%D7%9F_%28%D7%94%D7%99%D7%9D_%D7%9C%D7%95%D7%A7%D7%97%29.html"
+},
 "omer yefet": {
 "name": "ילד",
 "song": "https://www.tab4u.com/tabs/songs/73498_%D7%99%D7%9C%D7%93_-_%D7%9C%D7%9E%D7%94_%D7%90%D7%AA.html"
+},
+"omri goren": {
+"name": "עומרי גורן",
+"song": "https://www.tab4u.com/tabs/songs/75072_%D7%A2%D7%95%D7%9E%D7%A8%D7%99_%D7%92%D7%95%D7%A8%D7%9F_-_%D7%AA%D7%A8%D7%97%D7%9D_%D7%A2%D7%9C%D7%99%D7%99.html"
 },
 "omri sabach": {
 "name": "עומרי סבח",
@@ -2556,6 +3100,10 @@ export default {
 "ori harpaz": {
 "name": "אורי הרפז",
 "song": "https://www.tab4u.com/tabs/songs/7758_%D7%90%D7%95%D7%A8%D7%99_%D7%94%D7%A8%D7%A4%D7%96_-_%D7%A9%D7%99%D7%A8_%D7%9C%D7%9E%D7%A2%D7%A0%D7%9A.html"
+},
+"ori saban": {
+"name": "אורי סבאן",
+"song": "https://www.tab4u.com/tabs/songs/73792_%D7%90%D7%95%D7%A8%D7%99_%D7%A1%D7%91%D7%90%D7%9F_-_%D7%A9%D7%A4%D7%9F_%D7%A0%D7%A1%D7%99%D7%95%D7%A0%D7%95%D7%AA.html"
 },
 "ori shakiv": {
 "name": "אורי שכיב",
@@ -2580,6 +3128,10 @@ export default {
 "oshik levi": {
 "name": "אושיק לוי",
 "song": "https://www.tab4u.com/tabs/songs/67200_%D7%90%D7%95%D7%A9%D7%99%D7%A7_%D7%9C%D7%95%D7%99_-_%D7%97%D7%95%D7%96%D7%94_%D7%9C%D7%9A_%D7%91%D7%A8%D7%97.html"
+},
+"oshri cohen": {
+"name": "אושרי כהן",
+"song": "https://www.tab4u.com/tabs/songs/69846_%D7%90%D7%95%D7%A9%D7%A8%D7%99_%D7%9B%D7%94%D7%9F_-_%D7%90%D7%A0%D7%99_%D7%A8%D7%95%D7%A6%D7%94_%D7%9C%D7%94%D7%99%D7%95%D7%AA.html"
 },
 "osnat paz": {
 "name": "אסנת פז",
@@ -2629,6 +3181,14 @@ export default {
 "name": "פינג פונג",
 "song": "https://www.tab4u.com/tabs/songs/2224_%D7%A4%D7%99%D7%A0%D7%92_%D7%A4%D7%95%D7%A0%D7%92_-_%D7%A9%D7%9E%D7%99%D7%99%D7%97.html"
 },
+"pini hadad": {
+"name": "פיני חדד",
+"song": "https://www.tab4u.com/tabs/songs/72202_%D7%A4%D7%99%D7%A0%D7%99_%D7%97%D7%93%D7%93_-_%D7%90%D7%99%D7%A9%D7%94_%D7%99%D7%A4%D7%94.html"
+},
+"pirchey yerushalaim": {
+"name": "פרחי ירושלים",
+"song": "https://www.tab4u.com/tabs/songs/76719_%D7%A4%D7%A8%D7%97%D7%99_%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D_-_%D7%97%D7%95%D7%96%D7%A8%D7%99%D7%9D_%D7%94%D7%91%D7%99%D7%AA%D7%94_%D7%9C%D7%A2%D7%96%D7%94.html"
+},
 "porat nov": {
 "name": "פורת נוב",
 "song": "https://www.tab4u.com/tabs/songs/71874_%D7%A4%D7%95%D7%A8%D7%AA_%D7%A0%D7%95%D7%91_-_%D7%90%D7%AA%D7%94_%D7%A2%D7%93%D7%99.html"
@@ -2644,6 +3204,10 @@ export default {
 "rafi persky": {
 "name": "רפי פרסקי",
 "song": "https://www.tab4u.com/tabs/songs/3840_%D7%A8%D7%A4%D7%99_%D7%A4%D7%A8%D7%A1%D7%A7%D7%99_-_%D7%9B%D7%9E%D7%94_%D7%A4%D7%A2%D7%9E%D7%99%D7%9D.html"
+},
+"ramat gan yeshiva": {
+"name": "ישיבת רמת גן",
+"song": "https://www.tab4u.com/tabs/songs/77648_%D7%99%D7%A9%D7%99%D7%91%D7%AA_%D7%A8%D7%9E%D7%AA_%D7%92%D7%9F_-_%D7%9C%D7%A2%D7%95%D7%A8%D7%A8_%D7%9C%D7%99%D7%91%D7%99.html"
 },
 "rami fortis": {
 "name": "רמי פורטיס",
@@ -2661,6 +3225,10 @@ export default {
 "name": "רן אלירן",
 "song": "https://www.tab4u.com/tabs/songs/76737_%D7%A8%D7%9F_%D7%90%D7%9C%D7%99%D7%A8%D7%9F_-_%D7%A9%D7%90%D7%A8%D7%9D_%D7%90_%D7%A9%D7%99%D7%99%D7%97.html"
 },
+"ravid gueta": {
+"name": "רביד גואטה",
+"song": "https://www.tab4u.com/tabs/songs/76411_%D7%A8%D7%91%D7%99%D7%93_%D7%92%D7%95%D7%90%D7%98%D7%94_-_%D7%94%D7%9C%D7%91_%D7%A6%D7%9E%D7%90.html"
+},
 "ravid plotnik": {
 "name": "נצ'י נצ'",
 "song": "https://www.tab4u.com/tabs/songs/7700_%D7%A0%D7%A6%26%2339%3B%D7%99_%D7%A0%D7%A6%26%2339%3B_-_%D7%9B%D7%A4%D7%A8%D7%94_%D7%A9%D7%9C%D7%99.html"
@@ -2669,6 +3237,10 @@ export default {
 "name": "רביב כנר",
 "song": "https://www.tab4u.com/tabs/songs/67772_%D7%A8%D7%91%D7%99%D7%91_%D7%9B%D7%A0%D7%A8_-_%D7%A8%D7%A1%D7%99%D7%A1%D7%99%D7%9D.html"
 },
+"raz hadad": {
+"name": "רז חדד",
+"song": "https://www.tab4u.com/tabs/songs/67337_%D7%A8%D7%96_%D7%97%D7%93%D7%93_-_%D7%AA%D7%95%D7%93%D7%94_%D7%9C%D7%9A.html"
+},
 "regev hod": {
 "name": "רגב הוד",
 "song": "https://www.tab4u.com/tabs/songs/76171_%D7%A8%D7%92%D7%91_%D7%94%D7%95%D7%93_-_%D7%90%D7%9C_%D7%AA%D7%9C%D7%9B%D7%99_%D7%A8%D7%97%D7%95%D7%A7.html"
@@ -2676,6 +3248,10 @@ export default {
 "reuven erez": {
 "name": "ראובן ארז",
 "song": "https://www.tab4u.com/tabs/songs/75689_%D7%A8%D7%90%D7%95%D7%91%D7%9F_%D7%90%D7%A8%D7%96_-_%D7%A9%D7%95%D7%A8%D7%A9%D7%99%D7%9D.html"
+},
+"reuven hamalach": {
+"name": "ראובן המלאך",
+"song": "https://www.tab4u.com/tabs/songs/75729_%D7%A8%D7%90%D7%95%D7%91%D7%9F_%D7%94%D7%9E%D7%9C%D7%90%D7%9A_-_%D7%A7%D7%95%D7%A8%D7%90%D7%99%D7%9D_%D7%9C%D7%94_%D7%A0%D7%95%D7%A2%D7%94.html"
 },
 "reva l'sheva": {
 "name": "רבע לשבע",
@@ -2741,6 +3317,10 @@ export default {
 "name": "רוקפור",
 "song": "https://www.tab4u.com/tabs/songs/2309_%D7%A8%D7%95%D7%A7%D7%A4%D7%95%D7%A8_-_%D7%A9%D7%95%D7%91_%D7%9C%D7%90_%D7%A9%D7%A7%D7%98.html"
 },
+"roee neter": {
+"name": "רועי נטר",
+"song": "https://www.tab4u.com/tabs/songs/71415_%D7%A8%D7%95%D7%A2%D7%99_%D7%A0%D7%98%D7%A8_-_%D7%A9%D7%95%D7%91.html"
+},
 "roee sendler": {
 "name": "רועי סנדלר",
 "song": "https://www.tab4u.com/tabs/songs/68828_%D7%A8%D7%95%D7%A2%D7%99_%D7%A1%D7%A0%D7%93%D7%9C%D7%A8_-_%D7%A2%D7%91%D7%A8_%D7%A2%D7%9C%D7%99%D7%99_%D7%94%D7%9B%D7%9C.html"
@@ -2756,6 +3336,10 @@ export default {
 "roi adam": {
 "name": "רואי אדם",
 "song": "https://www.tab4u.com/tabs/songs/78142_%D7%A8%D7%95%D7%90%D7%99_%D7%90%D7%93%D7%9D_-_%D7%90%D7%91%D7%99_%D7%94%D7%98%D7%97%D7%95%D7%9C.html"
+},
+"roi noifeld": {
+"name": "רועי נויפלד",
+"song": "https://www.tab4u.com/tabs/songs/7761_%D7%A8%D7%95%D7%A2%D7%99_%D7%A0%D7%95%D7%99%D7%A4%D7%9C%D7%93_-_%D7%A7%D7%95%D7%9C_%D7%90%D7%97%D7%93.html"
 },
 "roi yadid": {
 "name": "רועי ידיד",
@@ -2773,6 +3357,10 @@ export default {
 "name": "רון בוחניק",
 "song": "https://www.tab4u.com/tabs/songs/66956_%D7%A8%D7%95%D7%9F_%D7%91%D7%95%D7%97%D7%A0%D7%99%D7%A7_-_%D7%9C%D7%91_%D7%99%D7%A4%D7%94.html"
 },
+"ron cohen": {
+"name": "רון כהן",
+"song": "https://www.tab4u.com/tabs/songs/74033_%D7%A8%D7%95%D7%9F_%D7%9B%D7%94%D7%9F_-_%D7%90%D7%9C%D7%A3_%D7%9C%D7%91%D7%91%D7%95%D7%AA.html"
+},
 "ron hayon": {
 "name": "רון חיון",
 "song": "https://www.tab4u.com/tabs/songs/75348_%D7%A8%D7%95%D7%9F_%D7%97%D7%99%D7%95%D7%9F_-_%D7%90%D7%97%D7%AA_%D7%9E%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%9F.html"
@@ -2788,6 +3376,10 @@ export default {
 "rona kenan": {
 "name": "רונה קינן",
 "song": "https://www.tab4u.com/tabs/songs/5707_%D7%A8%D7%95%D7%A0%D7%94_%D7%A7%D7%99%D7%A0%D7%9F_-_%D7%90%D7%AA%D7%94_%D7%9E%D7%AA%D7%A2%D7%95%D7%A8%D7%A8.html"
+},
+"roni achiel": {
+"name": "רוני אחיאל",
+"song": "https://www.tab4u.com/tabs/songs/70589_%D7%A8%D7%95%D7%A0%D7%99_%D7%90%D7%97%D7%99%D7%90%D7%9C_-_%D7%97%D7%96%D7%95%D7%A8_%D7%90%D7%97%D7%99.html"
 },
 "roni alter": {
 "name": "רוני אלטר",
@@ -2816,6 +3408,10 @@ export default {
 "ronit ophir": {
 "name": "רונית אופיר",
 "song": "https://www.tab4u.com/tabs/songs/68479_%D7%A8%D7%95%D7%A0%D7%99%D7%AA_%D7%90%D7%95%D7%A4%D7%99%D7%A8_-_%D7%A6%D7%9C%D7%99%D7%9C%D7%99_%D7%A7%D7%A1%D7%98%D7%94_%D7%A8%D7%97%D7%95%D7%A7%D7%99%D7%9D.html"
+},
+"ronit rolland": {
+"name": "רונית רולנד",
+"song": "https://www.tab4u.com/tabs/songs/5418_%D7%A8%D7%95%D7%A0%D7%99%D7%AA_%D7%A8%D7%95%D7%9C%D7%A0%D7%93_-_%D7%91%D7%93%D7%9E%D7%99%D7%99%D7%9A_%D7%97%D7%99%D7%99.html"
 },
 "ronit shahar": {
 "name": "רונית שחר",
@@ -2849,6 +3445,10 @@ export default {
 "name": "רועי כפרי",
 "song": "https://www.tab4u.com/tabs/songs/70729_%D7%A8%D7%95%D7%A2%D7%99_%D7%9B%D7%A4%D7%A8%D7%99_-_%D7%9B%D7%9F_%D7%A0%D7%99%D7%92%D7%A9%D7%AA%D7%99_%D7%9C%D7%A2%D7%99%D7%93%D7%95.html"
 },
+"roy machluf": {
+"name": "מכלוף",
+"song": "https://www.tab4u.com/tabs/songs/73789_%D7%9E%D7%9B%D7%9C%D7%95%D7%A3_-_%D7%90%D7%A6%D7%9C%D7%99.html"
+},
 "roy sopher": {
 "name": "רוי סופר",
 "song": "https://www.tab4u.com/tabs/songs/70023_%D7%A8%D7%95%D7%99_%D7%A1%D7%95%D7%A4%D7%A8_-_%D7%9C%D7%90_%D7%A8%D7%95%D7%90%D7%94.html"
@@ -2857,6 +3457,10 @@ export default {
 "name": "רועי ידיד",
 "song": "https://www.tab4u.com/tabs/songs/71179_%D7%A8%D7%95%D7%A2%D7%99_%D7%99%D7%93%D7%99%D7%93_-_%D7%91%D7%A8%D7%99%D7%90%D7%AA_%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
+"rubi levi": {
+"name": "רובי לוי",
+"song": "https://www.tab4u.com/tabs/songs/68893_%D7%A8%D7%95%D7%91%D7%99_%D7%9C%D7%95%D7%99_-_%D7%9B%D7%99%D7%A0%D7%95%D7%A8%D7%99.html"
+},
 "ruchama raz": {
 "name": "רוחמה רז",
 "song": "https://www.tab4u.com/tabs/songs/412_%D7%A8%D7%95%D7%97%D7%9E%D7%94_%D7%A8%D7%96_-_%D7%97%D7%9C%D7%95%D7%9E%D7%95%D7%AA.html"
@@ -2864,6 +3468,10 @@ export default {
 "ruhama raz": {
 "name": "רוחמה רז",
 "song": "https://www.tab4u.com/tabs/songs/412_%D7%A8%D7%95%D7%97%D7%9E%D7%94_%D7%A8%D7%96_-_%D7%97%D7%9C%D7%95%D7%9E%D7%95%D7%AA.html"
+},
+"ruth hatuma": {
+"name": "רות חתומה",
+"song": "https://www.tab4u.com/tabs/songs/74393_%D7%A8%D7%95%D7%AA_%D7%97%D7%AA%D7%95%D7%9E%D7%94_-_%D7%90%D7%9E%D7%A6%D7%90_%D7%9C%D7%99_%D7%92%D7%91%D7%A8.html"
 },
 "ruthi navon": {
 "name": "רותי נבון",
@@ -2876,6 +3484,18 @@ export default {
 "saar badishi": {
 "name": "סער בדישי",
 "song": "https://www.tab4u.com/tabs/songs/2928_%D7%A1%D7%A2%D7%A8_%D7%91%D7%93%D7%99%D7%A9%D7%99_-_%D7%AA%D7%A9%D7%A0%D7%99_%D7%99%D7%9C%D7%93%D7%94_%D7%A9%D7%9C%D7%99.html"
+},
+"saar twito": {
+"name": "סהר טויטו",
+"song": "https://www.tab4u.com/tabs/songs/74575_%D7%A1%D7%94%D7%A8_%D7%98%D7%95%D7%99%D7%98%D7%95_-_%D7%91%D7%93%D7%A8%D7%9B%D7%99_%D7%A9%D7%9C%D7%99.html"
+},
+"saba uri": {
+"name": "סבא אורי (תמיר בר)",
+"song": "https://www.tab4u.com/tabs/songs/74139_%D7%A1%D7%91%D7%90_%D7%90%D7%95%D7%A8%D7%99_%28%D7%AA%D7%9E%D7%99%D7%A8_%D7%91%D7%A8%29_-_%D7%90%D7%A1%D7%AA%D7%A8.html"
+},
+"sagi bar el": {
+"name": "שגיא בר אל",
+"song": "https://www.tab4u.com/tabs/songs/77793_%D7%A9%D7%92%D7%99%D7%90_%D7%91%D7%A8_%D7%90%D7%9C_-_%D7%A9%D7%A2%D7%A8%D7%99%D7%9D.html"
 },
 "sagiv cohen": {
 "name": "סגיב כהן",
@@ -2892,6 +3512,10 @@ export default {
 "samir shukry": {
 "name": "סמיר שוקרי",
 "song": "https://www.tab4u.com/tabs/songs/3954_%D7%A1%D7%9E%D7%99%D7%A8_%D7%A9%D7%95%D7%A7%D7%A8%D7%99_-_%D7%A8%D7%95%D7%A0%D7%94.html"
+},
+"samuel perednik": {
+"name": "שמואל",
+"song": "https://www.tab4u.com/tabs/songs/72017_%D7%A9%D7%9E%D7%95%D7%90%D7%9C_-_%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA.html"
 },
 "sandy miller": {
 "name": "אילנה אביטל",
@@ -2941,6 +3565,10 @@ export default {
 "name": "ששי קשת",
 "song": "https://www.tab4u.com/tabs/songs/7296_%D7%A9%D7%A9%D7%99_%D7%A7%D7%A9%D7%AA_-_%D7%94%D7%9C%D7%99%D7%9C%D7%94_%D7%94%D7%90%D7%A8%D7%95%D7%9A_%D7%91%D7%99%D7%95%D7%AA%D7%A8_%D7%91%D7%A2%D7%95%D7%9C%D7%9D.html"
 },
+"sefi asfuri hirsh": {
+"name": "ספי עספורי",
+"song": "https://www.tab4u.com/tabs/songs/74342_%D7%A1%D7%A4%D7%99_%D7%A2%D7%A1%D7%A4%D7%95%D7%A8%D7%99_-_%D7%A0%D7%94%D7%A8.html"
+},
 "sexta": {
 "name": "ששת",
 "song": "https://www.tab4u.com/tabs/songs/4600_%D7%A9%D7%A9%D7%AA_-_%D7%9C%D7%95_%D7%91%D7%90%D7%AA.html"
@@ -2956,6 +3584,18 @@ export default {
 "shabak samech": {
 "name": "שב\"ק ס'",
 "song": "https://www.tab4u.com/tabs/songs/2567_%D7%A9%D7%91%26quot%3B%D7%A7_%D7%A1%26%2339%3B_-_%D7%A0%D7%95%D7%A4%D7%9C_%D7%95%D7%A7%D7%9D.html"
+},
+"shae": {
+"name": "שאיי",
+"song": "https://www.tab4u.com/tabs/songs/75584_%D7%A9%D7%90%D7%99%D7%99_-_%D7%A2%D7%A8%D7%95%D7%9D.html"
+},
+"shahaf shwarzmann": {
+"name": "שחף שוורצמן",
+"song": "https://www.tab4u.com/tabs/songs/71640_%D7%A9%D7%97%D7%A3_%D7%A9%D7%95%D7%95%D7%A8%D7%A6%D7%9E%D7%9F_-_%D7%A9%D7%97%D7%A7%D7%99_%D7%A9%D7%97%D7%A7%D7%99.html"
+},
+"shahar admoni": {
+"name": "שחר אדמוני",
+"song": "https://www.tab4u.com/tabs/songs/76643_%D7%A9%D7%97%D7%A8_%D7%90%D7%93%D7%9E%D7%95%D7%A0%D7%99_-_%D7%94%D7%9B%D7%9C_%D7%94%D7%A9%D7%AA%D7%A0%D7%94.html"
 },
 "shahar even tzur": {
 "name": "שחר אבן צור",
@@ -3017,6 +3657,10 @@ export default {
 "name": "שר אל",
 "song": "https://www.tab4u.com/tabs/songs/77959_%D7%A9%D7%A8_%D7%90%D7%9C_-_%D7%90%D7%95%D7%AA%D7%9A_%D7%AA%D7%9E%D7%99%D7%93_%D7%90%D7%94%D7%91%D7%AA%D7%99.html"
 },
+"sharif": {
+"name": "שריף",
+"song": "https://www.tab4u.com/tabs/songs/70019_%D7%A9%D7%A8%D7%99%D7%A3_-_%D7%91%D7%A1%D7%91%D7%95%D7%A1%D7%94.html"
+},
 "sharon cohen": {
 "name": "דנה אינטרנשיונל",
 "song": "https://www.tab4u.com/tabs/songs/4146_%D7%93%D7%A0%D7%94_%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%A9%D7%99%D7%95%D7%A0%D7%9C_-_%D7%A0%D7%99%D7%A6%D7%97%D7%AA%D7%99.html"
@@ -3049,6 +3693,10 @@ export default {
 "name": "שי המבר",
 "song": "https://www.tab4u.com/tabs/songs/71581_%D7%A9%D7%99_%D7%94%D7%9E%D7%91%D7%A8_-_%D7%90%D7%9C%D7%99_%D7%90%D7%AA_%D7%9C%D7%99_%D7%A4%D7%A8%D7%99%D7%96.html"
 },
+"shay sharabi": {
+"name": "שי שרעבי",
+"song": "https://www.tab4u.com/tabs/songs/67414_%D7%A9%D7%99_%D7%A9%D7%A8%D7%A2%D7%91%D7%99_-_%D7%9E%D7%97%D7%A8%D7%95%D7%96%D7%AA_%D7%9E%D7%A2%D7%A8%D7%91%D7%91%D7%AA.html"
+},
 "shayke paykov": {
 "name": "שייקה פייקוב",
 "song": "https://www.tab4u.com/tabs/songs/70274_%D7%A9%D7%99%D7%99%D7%A7%D7%94_%D7%A4%D7%99%D7%99%D7%A7%D7%95%D7%91_-_%D7%AA%D7%A7%D7%95%D7%95%D7%AA_%D7%99%D7%9E%D7%99%D7%99.html"
@@ -3065,6 +3713,10 @@ export default {
 "name": "רותם שפי",
 "song": "https://www.tab4u.com/tabs/songs/73647_%D7%A8%D7%95%D7%AA%D7%9D_%D7%A9%D7%A4%D7%99_-_%D7%9E%D7%99%D7%9C%D7%94_%D7%A9%D7%9C%D7%99.html"
 },
+"shem tov heavy": {
+"name": "שם טוב האבי",
+"song": "https://www.tab4u.com/tabs/songs/67890_%D7%A9%D7%9D_%D7%98%D7%95%D7%91_%D7%94%D7%90%D7%91%D7%99_-_%D7%A1%D7%9D_%D7%94%D7%A8%D7%93%D7%9E%D7%94.html"
+},
 "shem tov levi": {
 "name": "שם טוב לוי",
 "song": "https://www.tab4u.com/tabs/songs/5369_%D7%A9%D7%9D_%D7%98%D7%95%D7%91_%D7%9C%D7%95%D7%99_-_%D7%A9%D7%95%D7%91%D7%99_%D7%9C%D7%91%D7%99%D7%AA%D7%9A.html"
@@ -3076,6 +3728,10 @@ export default {
 "shem-tov levy": {
 "name": "שם טוב לוי",
 "song": "https://www.tab4u.com/tabs/songs/5369_%D7%A9%D7%9D_%D7%98%D7%95%D7%91_%D7%9C%D7%95%D7%99_-_%D7%A9%D7%95%D7%91%D7%99_%D7%9C%D7%91%D7%99%D7%AA%D7%9A.html"
+},
+"sherry": {
+"name": "שרי",
+"song": "https://www.tab4u.com/tabs/songs/2527_%D7%A9%D7%A8%D7%99_-_%D7%9C%D7%A2%D7%95%D7%9C%D7%9D_%D7%91%D7%A2%D7%A7%D7%91%D7%95%D7%AA_%D7%94%D7%A9%D7%9E%D7%A9.html"
 },
 "sheshet": {
 "name": "ששת",
@@ -3097,6 +3753,14 @@ export default {
 "name": "שילה בן סעדון",
 "song": "https://www.tab4u.com/tabs/songs/73202_%D7%A9%D7%99%D7%9C%D7%94_%D7%91%D7%9F_%D7%A1%D7%A2%D7%93%D7%95%D7%9F_-_%D7%9B%D7%95%D7%9B%D7%91%D7%99%D7%9D.html"
 },
+"shilo eliya": {
+"name": "שילה אליה",
+"song": "https://www.tab4u.com/tabs/songs/76264_%D7%A9%D7%99%D7%9C%D7%94_%D7%90%D7%9C%D7%99%D7%94_-_%D7%9E%D7%97%D7%99%D7%90%D7%AA_%D7%9B%D7%A3.html"
+},
+"shimi gal": {
+"name": "שימי גל",
+"song": "https://www.tab4u.com/tabs/songs/69682_%D7%A9%D7%99%D7%9E%D7%99_%D7%92%D7%9C_-_%D7%A0%D7%93%D7%9D_%D7%A9%D7%99%D7%A8%D7%99.html"
+},
 "shimi tavori": {
 "name": "שימי תבורי",
 "song": "https://www.tab4u.com/tabs/songs/71601_%D7%A9%D7%99%D7%9E%D7%99_%D7%AA%D7%91%D7%95%D7%A8%D7%99_-_%D7%9C%D7%99%D7%9C%D7%94_%D7%91%D7%9C%D7%99_%D7%9B%D7%95%D7%9B%D7%91.html"
@@ -3105,9 +3769,21 @@ export default {
 "name": "שמעון בוסקילה",
 "song": "https://www.tab4u.com/tabs/songs/77886_%D7%A9%D7%9E%D7%A2%D7%95%D7%9F_%D7%91%D7%95%D7%A1%D7%A7%D7%99%D7%9C%D7%94_-_%D7%95%D7%95%D7%90%D7%98%D7%90%D7%98%D7%95_%D7%95%D7%95%D7%90%D7%98%D7%90%D7%94.html"
 },
+"shimon tubul": {
+"name": "שמעון טובול",
+"song": "https://www.tab4u.com/tabs/songs/75474_%D7%A9%D7%9E%D7%A2%D7%95%D7%9F_%D7%98%D7%95%D7%91%D7%95%D7%9C_-_%D7%A9%D7%95%D7%9E%D7%A2_%D7%AA%D7%A4%D7%99%D7%9C%D7%95%D7%AA.html"
+},
 "shimshon bar-noy": {
 "name": "שמשון בר נוי",
 "song": "https://www.tab4u.com/tabs/songs/74190_%D7%A9%D7%9E%D7%A9%D7%95%D7%9F_%D7%91%D7%A8_%D7%A0%D7%95%D7%99_-_%D7%99%D7%A9_%D7%9C%D7%99_%D7%9B%D7%A0%D7%A8%D7%AA.html"
+},
+"shir david gadasi": {
+"name": "שיר דוד גדסי",
+"song": "https://www.tab4u.com/tabs/songs/74222_%D7%A9%D7%99%D7%A8_%D7%93%D7%95%D7%93_%D7%92%D7%93%D7%A1%D7%99_-_%D7%A9%D7%95%D7%91%D7%99_%D7%90%D7%9C%D7%99%D7%99.html"
+},
+"shir koren": {
+"name": "שיר קורן",
+"song": "https://www.tab4u.com/tabs/songs/69517_%D7%A9%D7%99%D7%A8_%D7%A7%D7%95%D7%A8%D7%9F_-_%D7%94%D7%A4%D7%A1%D7%99%D7%A7_%D7%9C%D7%99_%D7%9C%D7%9B%D7%90%D7%95%D7%91.html"
 },
 "shir levi": {
 "name": "שיר לוי",
@@ -3116,6 +3792,10 @@ export default {
 "shir zuares": {
 "name": "שיר זוארץ",
 "song": "https://www.tab4u.com/tabs/songs/74453_%D7%A9%D7%99%D7%A8_%D7%96%D7%95%D7%90%D7%A8%D7%A5_-_%D7%90%D7%A0%D7%99_%D7%A4%D7%94_%D7%9C%D7%91%D7%93.html"
+},
+"shira ben simchon": {
+"name": "שירה בן שמחון",
+"song": "https://www.tab4u.com/tabs/songs/76353_%D7%A9%D7%99%D7%A8%D7%94_%D7%91%D7%9F_%D7%A9%D7%9E%D7%97%D7%95%D7%9F_-_%D7%9E%D7%94_%D7%A9%D7%97%D7%A9%D7%95%D7%91_%D7%91%D7%90%D7%9E%D7%AA.html"
 },
 "shira gavrielov": {
 "name": "שירה גבריאלוב",
@@ -3129,9 +3809,21 @@ export default {
 "name": "שירה זלוף",
 "song": "https://www.tab4u.com/tabs/songs/76991_%D7%A9%D7%99%D7%A8%D7%94_%D7%96%D7%9C%D7%95%D7%A3_-_%D7%9E%D7%A2%D7%A8%D7%99%D7%91_%D7%9C%D7%A0%D7%95%D7%A2%D7%A8.html"
 },
+"shiran asaf": {
+"name": "שירן אסף",
+"song": "https://www.tab4u.com/tabs/songs/73616_%D7%A9%D7%99%D7%A8%D7%9F_%D7%90%D7%A1%D7%A3_-_%D7%A2%D7%93_%D7%A2%D7%9B%D7%A9%D7%99%D7%95.html"
+},
 "shiri maimon": {
 "name": "שירי מימון",
 "song": "https://www.tab4u.com/tabs/songs/2421_%D7%A9%D7%99%D7%A8%D7%99_%D7%9E%D7%99%D7%9E%D7%95%D7%9F_-_%D7%94%D7%A9%D7%A7%D7%98_%D7%A9%D7%A0%D7%A9%D7%90%D7%A8.html"
+},
+"shirli tzafri": {
+"name": "שירלי צפרי",
+"song": "https://www.tab4u.com/tabs/songs/2422_%D7%A9%D7%99%D7%A8%D7%9C%D7%99_%D7%A6%D7%A4%D7%A8%D7%99_-_%D7%91%D7%A9%D7%91%D7%99%D7%9C%D7%99.html"
+},
+"shirli zafri": {
+"name": "שירלי צפרי",
+"song": "https://www.tab4u.com/tabs/songs/2422_%D7%A9%D7%99%D7%A8%D7%9C%D7%99_%D7%A6%D7%A4%D7%A8%D7%99_-_%D7%91%D7%A9%D7%91%D7%99%D7%9C%D7%99.html"
 },
 "shivi keller": {
 "name": "שיבי קלר",
@@ -3140,6 +3832,10 @@ export default {
 "shlishiyat gesher hayarkon": {
 "name": "שלישיית גשר הירקון",
 "song": "https://www.tab4u.com/tabs/songs/69502_%D7%A9%D7%9C%D7%99%D7%A9%D7%99%D7%99%D7%AA_%D7%92%D7%A9%D7%A8_%D7%94%D7%99%D7%A8%D7%A7%D7%95%D7%9F_-_%D7%94%D7%A2%D7%99%D7%A8_%D7%91%D7%90%D7%A4%D7%95%D7%A8.html"
+},
+"shlisiyat ha'teomim": {
+"name": "התאומים",
+"song": "https://www.tab4u.com/tabs/songs/78857_%D7%94%D7%AA%D7%90%D7%95%D7%9E%D7%99%D7%9D_-_%D7%90%D7%9D_%D7%9C%D7%90_%D7%90%D7%AA.html"
 },
 "shlom hanoch": {
 "name": "שלום חנוך",
@@ -3185,6 +3881,18 @@ export default {
 "name": "השלושרים",
 "song": "https://www.tab4u.com/tabs/songs/74809_%D7%94%D7%A9%D7%9C%D7%95%D7%A9%D7%A8%D7%99%D7%9D_-_%D7%90%D7%99%D7%A4%D7%94_%D7%A0%D7%98%D7%A9%D7%94_%D7%95%D7%A4%D7%99%D7%99%D7%A8.html"
 },
+"shmuel": {
+"name": "שמואל",
+"song": "https://www.tab4u.com/tabs/songs/72017_%D7%A9%D7%9E%D7%95%D7%90%D7%9C_-_%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA.html"
+},
+"shmuel perednik": {
+"name": "שמואל",
+"song": "https://www.tab4u.com/tabs/songs/72017_%D7%A9%D7%9E%D7%95%D7%90%D7%9C_-_%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA.html"
+},
+"shmuel prednik": {
+"name": "שמואל",
+"song": "https://www.tab4u.com/tabs/songs/72017_%D7%A9%D7%9E%D7%95%D7%90%D7%9C_-_%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA.html"
+},
 "shmulik": {
 "name": "שמוליק קראוס",
 "song": "https://www.tab4u.com/tabs/songs/2795_%D7%A9%D7%9E%D7%95%D7%9C%D7%99%D7%A7_%D7%A7%D7%A8%D7%90%D7%95%D7%A1_-_%D7%91%D7%9C%D7%93%D7%94_%D7%9C%D7%A2%D7%95%D7%96%D7%91_%D7%A7%D7%99%D7%91%D7%95%D7%A5.html"
@@ -3208,6 +3916,10 @@ export default {
 "shotei hanevuah": {
 "name": "שוטי הנבואה",
 "song": "https://www.tab4u.com/tabs/songs/2552_%D7%A9%D7%95%D7%98%D7%99_%D7%94%D7%A0%D7%91%D7%95%D7%90%D7%94_-_%D7%90%D7%99%D7%9F_%D7%90%D7%A0%D7%99.html"
+},
+"shrekdimc": {
+"name": "שי הורוביץ (שרק)",
+"song": "https://www.tab4u.com/tabs/songs/71095_%D7%A9%D7%99_%D7%94%D7%95%D7%A8%D7%95%D7%91%D7%99%D7%A5_%28%D7%A9%D7%A8%D7%A7%29_-_%D7%A1%D7%98%D7%9C%D7%95%D7%AA.html"
 },
 "shuki & dorit": {
 "name": "שוקי ודורית",
@@ -3253,6 +3965,10 @@ export default {
 "name": "סי היימן",
 "song": "https://www.tab4u.com/tabs/songs/77541_%D7%A1%D7%99_%D7%94%D7%99%D7%99%D7%9E%D7%9F_-_%D7%92%D7%99%D7%91%D7%95%D7%A8_%D7%92%D7%93%D7%95%D7%9C.html"
 },
+"sigal amsalem": {
+"name": "סיגל אמסלם",
+"song": "https://www.tab4u.com/tabs/songs/70103_%D7%A1%D7%99%D7%92%D7%9C_%D7%90%D7%9E%D7%A1%D7%9C%D7%9D_-_%D7%91%D7%9C%D7%99_%D7%97%D7%A8%D7%98%D7%94.html"
+},
 "sinai tor": {
 "name": "סיני תור",
 "song": "https://www.tab4u.com/tabs/songs/76233_%D7%A1%D7%99%D7%A0%D7%99_%D7%AA%D7%95%D7%A8_-_%D7%A8%D7%A4%D7%90_%D7%A0%D7%90_%D7%9C%D7%94.html"
@@ -3276,6 +3992,10 @@ export default {
 "stav beger": {
 "name": "סתיו בגר",
 "song": "https://www.tab4u.com/tabs/songs/77427_%D7%A1%D7%AA%D7%99%D7%95_%D7%91%D7%92%D7%A8_-_%D7%A0%D7%A1%D7%99%D7%9B%D7%94_%D7%A9%D7%9C_%D7%90%D7%91%D7%90.html"
+},
+"stella maris": {
+"name": "סטלה מאריס",
+"song": "https://www.tab4u.com/tabs/songs/69770_%D7%A1%D7%98%D7%9C%D7%94_%D7%9E%D7%90%D7%A8%D7%99%D7%A1_-_%D7%9C%D7%99%D7%9C%D7%94_%D7%98%D7%95%D7%91.html"
 },
 "stilla": {
 "name": "סטילה",
@@ -3309,6 +4029,10 @@ export default {
 "name": "תיסלם",
 "song": "https://www.tab4u.com/tabs/songs/5202_%D7%AA%D7%99%D7%A1%D7%9C%D7%9D_-_%D7%91%D7%95%D7%A7%D7%A8_%D7%A9%D7%9C_%D7%9B%D7%99%D7%A3.html"
 },
+"tal ben gigi": {
+"name": "טל בן גיגי",
+"song": "https://www.tab4u.com/tabs/songs/72852_%D7%98%D7%9C_%D7%91%D7%9F_%D7%92%D7%99%D7%92%D7%99_-_%D7%94%D7%91%D7%97%D7%95%D7%A8_%D7%94%D7%94%D7%95%D7%90.html"
+},
 "tal ben noon": {
 "name": "טליסמאן",
 "song": "https://www.tab4u.com/tabs/songs/66156_%D7%98%D7%9C%D7%99%D7%A1%D7%9E%D7%90%D7%9F_-_%D7%98%D7%9C%D7%95%D7%95%D7%99%D7%96%D7%99%D7%94.html"
@@ -3316,6 +4040,10 @@ export default {
 "tal gordon": {
 "name": "טל גורדון",
 "song": "https://www.tab4u.com/tabs/songs/71256_%D7%98%D7%9C_%D7%92%D7%95%D7%A8%D7%93%D7%95%D7%9F_-_%D7%9B%D7%9E%D7%95_%D7%A9%D7%99%D7%95%D7%A8%D7%93_%D7%92%D7%A9%D7%9D.html"
+},
+"tal menachem": {
+"name": "טל מנחם",
+"song": "https://www.tab4u.com/tabs/songs/69720_%D7%98%D7%9C_%D7%9E%D7%A0%D7%97%D7%9D_-_%D7%A2%D7%9C%D7%9E%D7%90_%D7%93%D7%90%D7%AA%D7%99.html"
 },
 "tal ramon": {
 "name": "טל רמון",
@@ -3337,6 +4065,10 @@ export default {
 "name": "תמר גלעדי",
 "song": "https://www.tab4u.com/tabs/songs/2801_%D7%AA%D7%9E%D7%A8_%D7%92%D7%9C%D7%A2%D7%93%D7%99_-_%D7%94%D7%90%D7%94%D7%91%D7%94_%D7%9E%D7%AA%D7%94.html"
 },
+"tamar reili": {
+"name": "תמר ריילי",
+"song": "https://www.tab4u.com/tabs/songs/74916_%D7%AA%D7%9E%D7%A8_%D7%A8%D7%99%D7%99%D7%9C%D7%99_-_%D7%91%D7%97%D7%99%D7%91%D7%A7.html"
+},
 "tamar yahalomi": {
 "name": "תמר יהלומי",
 "song": "https://www.tab4u.com/tabs/songs/71949_%D7%AA%D7%9E%D7%A8_%D7%99%D7%94%D7%9C%D7%95%D7%9E%D7%99_-_%D7%AA%D7%A4%D7%99%D7%9C%D7%95%D7%AA.html"
@@ -3356,6 +4088,22 @@ export default {
 "tamir grinberg": {
 "name": "תמיר גרינברג",
 "song": "https://www.tab4u.com/tabs/songs/73673_%D7%AA%D7%9E%D7%99%D7%A8_%D7%92%D7%A8%D7%99%D7%A0%D7%91%D7%A8%D7%92_-_Into_the_night.html"
+},
+"tamir sultana": {
+"name": "תמיר סולטנה",
+"song": "https://www.tab4u.com/tabs/songs/68299_%D7%AA%D7%9E%D7%99%D7%A8_%D7%A1%D7%95%D7%9C%D7%98%D7%A0%D7%94_-_%D7%90%D7%9E%D7%90_%D7%99%D7%A7%D7%A8%D7%94_%D7%A9%D7%9C%D7%99.html"
+},
+"tammy": {
+"name": "תמי פדרמן",
+"song": "https://www.tab4u.com/tabs/songs/2542_%D7%AA%D7%9E%D7%99_%D7%A4%D7%93%D7%A8%D7%9E%D7%9F_-_%D7%AA%D7%9E%D7%99%D7%93_%D7%90%D7%99%D7%AA%D7%9A.html"
+},
+"tammy federman": {
+"name": "תמי פדרמן",
+"song": "https://www.tab4u.com/tabs/songs/2542_%D7%AA%D7%9E%D7%99_%D7%A4%D7%93%D7%A8%D7%9E%D7%9F_-_%D7%AA%D7%9E%D7%99%D7%93_%D7%90%D7%99%D7%AA%D7%9A.html"
+},
+"tamouz": {
+"name": "תמוז",
+"song": "https://www.tab4u.com/tabs/songs/1875_%D7%AA%D7%9E%D7%95%D7%96_-_%D7%A1%D7%95%D7%A3_%D7%A2%D7%95%D7%A0%D7%AA_%D7%94%D7%AA%D7%A4%D7%95%D7%96%D7%99%D7%9D.html"
 },
 "tamuz": {
 "name": "תמוז",
@@ -3381,6 +4129,10 @@ export default {
 "name": "האחיות ג'משיד",
 "song": "https://www.tab4u.com/tabs/songs/71360_%D7%94%D7%90%D7%97%D7%99%D7%95%D7%AA_%D7%92%26%2339%3B%D7%9E%D7%A9%D7%99%D7%93_-_%D7%91%D7%A9%D7%91%D7%99%D7%9C%D7%9A.html"
 },
+"the doppler effect": {
+"name": "תופעת דופלר",
+"song": "https://www.tab4u.com/tabs/songs/68697_%D7%AA%D7%95%D7%A4%D7%A2%D7%AA_%D7%93%D7%95%D7%A4%D7%9C%D7%A8_-_%D7%9C%D7%99%D7%A4%D7%95%D7%9C_%D7%A2%D7%9C_%D7%92%D7%9F_%D7%A2%D7%93%D7%9F.html"
+},
 "the fools of prophecy": {
 "name": "שוטי הנבואה",
 "song": "https://www.tab4u.com/tabs/songs/2552_%D7%A9%D7%95%D7%98%D7%99_%D7%94%D7%A0%D7%91%D7%95%D7%90%D7%94_-_%D7%90%D7%99%D7%9F_%D7%90%D7%A0%D7%99.html"
@@ -3400,6 +4152,14 @@ export default {
 "the idan raichel project": {
 "name": "הפרוייקט של עידן רייכל",
 "song": "https://www.tab4u.com/tabs/songs/8295_%D7%94%D7%A4%D7%A8%D7%95%D7%99%D7%99%D7%A7%D7%98_%D7%A9%D7%9C_%D7%A2%D7%99%D7%93%D7%9F_%D7%A8%D7%99%D7%99%D7%9B%D7%9C_-_%D7%95%D7%90%D7%9D_%D7%AA%D7%91%D7%95%D7%90%D7%99_%D7%90%D7%9C%D7%99%D7%99.html"
+},
+"the jerusalem taverners": {
+"name": "הפונדקאים",
+"song": "https://www.tab4u.com/tabs/songs/76616_%D7%94%D7%A4%D7%95%D7%A0%D7%93%D7%A7%D7%90%D7%99%D7%9D_-_%D7%A9%D7%99%D7%A8_%D7%94%D7%97%D7%A8%D7%90.html"
+},
+"the mouth and foot": {
+"name": "הפה והטלפיים",
+"song": "https://www.tab4u.com/tabs/songs/73756_%D7%94%D7%A4%D7%94_%D7%95%D7%94%D7%98%D7%9C%D7%A4%D7%99%D7%99%D7%9D_-_%D7%99%D7%94%D7%9C%D7%95%D7%9D.html"
 },
 "the nachal troupe": {
 "name": "להקת הנח\"ל",
@@ -3449,6 +4209,22 @@ export default {
 "name": "תיקי דיין",
 "song": "https://www.tab4u.com/tabs/songs/68055_%D7%AA%D7%99%D7%A7%D7%99_%D7%93%D7%99%D7%99%D7%9F_-_%D7%95%D7%A9%D7%95%D7%91_%D7%9C%D7%91%D7%93.html"
 },
+"tofaat doppler": {
+"name": "תופעת דופלר",
+"song": "https://www.tab4u.com/tabs/songs/68697_%D7%AA%D7%95%D7%A4%D7%A2%D7%AA_%D7%93%D7%95%D7%A4%D7%9C%D7%A8_-_%D7%9C%D7%99%D7%A4%D7%95%D7%9C_%D7%A2%D7%9C_%D7%92%D7%9F_%D7%A2%D7%93%D7%9F.html"
+},
+"tohar": {
+"name": "טהר שפי",
+"song": "https://www.tab4u.com/tabs/songs/71622_%D7%98%D7%94%D7%A8_%D7%A9%D7%A4%D7%99_-_%D7%A9%D7%9C%D7%95%D7%9D_%D7%91%D7%99%D7%A0%D7%99%D7%A0%D7%95.html"
+},
+"tohar gadasi": {
+"name": "טוהר גדסי",
+"song": "https://www.tab4u.com/tabs/songs/74179_%D7%98%D7%95%D7%94%D7%A8_%D7%92%D7%93%D7%A1%D7%99_-_%D7%91%D7%A9%D7%A2%D7%AA_%D7%94%D7%A0%D7%A2%D7%99%D7%9C%D7%94.html"
+},
+"toki stern": {
+"name": "טוקי שטרן",
+"song": "https://www.tab4u.com/tabs/songs/76329_%D7%98%D7%95%D7%A7%D7%99_%D7%A9%D7%98%D7%A8%D7%9F_-_%D7%A1%D7%91%D7%9C_%D7%A8%D7%91.html"
+},
 "tomer yeshayahu": {
 "name": "תומר ישעיהו",
 "song": "https://www.tab4u.com/tabs/songs/68738_%D7%AA%D7%95%D7%9E%D7%A8_%D7%99%D7%A9%D7%A2%D7%99%D7%94%D7%95_-_%D7%98%D7%95%D7%91_%D7%9C%D7%90%D7%93%D7%9D.html"
@@ -3464,6 +4240,10 @@ export default {
 "trifonas": {
 "name": "טריפונס",
 "song": "https://www.tab4u.com/tabs/songs/75696_%D7%98%D7%A8%D7%99%D7%A4%D7%95%D7%A0%D7%A1_-_%D7%90%D7%92%D7%95%D7%A0%D7%99%D7%94.html"
+},
+"tsahi alush": {
+"name": "צחי אלוש",
+"song": "https://www.tab4u.com/tabs/songs/70017_%D7%A6%D7%97%D7%99_%D7%90%D7%9C%D7%95%D7%A9_-_%D7%AA%D7%A1%D7%AA%D7%95%D7%91%D7%91%D7%99_%D7%95%D7%A0%D7%93%D7%91%D7%A8.html"
 },
 "tsion golan": {
 "name": "ציון גולן",
@@ -3509,9 +4289,17 @@ export default {
 "name": "אודי כגן",
 "song": "https://www.tab4u.com/tabs/songs/67299_%D7%90%D7%95%D7%93%D7%99_%D7%9B%D7%92%D7%9F_-_%D7%9C%D7%99%D7%9C%D7%94_%D7%9C%D7%91%D7%9F_%D7%91%D7%95%D7%A7%D7%A8_%D7%A9%D7%97%D7%95%D7%A8.html"
 },
+"umanei israel": {
+"name": "אמני ישראל",
+"song": "https://www.tab4u.com/tabs/songs/68302_%D7%90%D7%9E%D7%A0%D7%99_%D7%99%D7%A9%D7%A8%D7%90%D7%9C_-_%D7%A7%D7%98%D7%9F_%D7%A2%D7%9C%D7%99%D7%A0%D7%95.html"
+},
 "underdos": {
 "name": "אנדרדוס",
 "song": "https://www.tab4u.com/tabs/songs/74577_%D7%90%D7%A0%D7%93%D7%A8%D7%93%D7%95%D7%A1_-_%D7%90%D7%95%D7%9C%D7%99_%D7%A0%D7%95%D7%95%D7%AA%D7%A8.html"
+},
+"uri amir": {
+"name": "אורי עמיר",
+"song": "https://www.tab4u.com/tabs/songs/76518_%D7%90%D7%95%D7%A8%D7%99_%D7%A2%D7%9E%D7%99%D7%A8_-_%D7%91%D7%A7%D7%A8%D7%91%D7%99.html"
 },
 "uri banai": {
 "name": "אורי בנאי",
@@ -3524,6 +4312,14 @@ export default {
 "uri brauner kinrot": {
 "name": "אורי בראונר כנרות",
 "song": "https://www.tab4u.com/tabs/songs/73944_%D7%90%D7%95%D7%A8%D7%99_%D7%91%D7%A8%D7%90%D7%95%D7%A0%D7%A8_%D7%9B%D7%A0%D7%A8%D7%95%D7%AA_-_%D7%9B%D7%90%D7%99%D7%9C%D7%95_%D7%9B%D7%9C%D7%95%D7%9D.html"
+},
+"uri zohar": {
+"name": "אורי זוהר",
+"song": "https://www.tab4u.com/tabs/songs/77706_%D7%90%D7%95%D7%A8%D7%99_%D7%96%D7%95%D7%94%D7%A8_-_%D7%A9%D7%99%D7%A8_%D7%94%D7%A4%D7%98%D7%A0%D7%98%D7%99%D7%9D.html"
+},
+"uriel shlomi": {
+"name": "אוריאל שלומי",
+"song": "https://www.tab4u.com/tabs/songs/74863_%D7%90%D7%95%D7%A8%D7%99%D7%90%D7%9C_%D7%A9%D7%9C%D7%95%D7%9E%D7%99_-_%D7%91%D7%9B%D7%94_%D7%9B%D7%99%D7%A0%D7%95%D7%A8.html"
 },
 "uzi chitman": {
 "name": "עוזי חיטמן",
@@ -3553,9 +4349,17 @@ export default {
 "name": "יסמין לוי",
 "song": "https://www.tab4u.com/tabs/songs/69009_%D7%99%D7%A1%D7%9E%D7%99%D7%9F_%D7%9C%D7%95%D7%99_-_%D7%9E%D7%94_%D7%91%D7%99%D7%A7%D7%A9%D7%AA%D7%99.html"
 },
+"ya'ala ensemble": {
+"name": "אנסמבל יעלה",
+"song": "https://www.tab4u.com/tabs/songs/71151_%D7%90%D7%A0%D7%A1%D7%9E%D7%91%D7%9C_%D7%99%D7%A2%D7%9C%D7%94_-_%D7%AA%D7%A9%D7%A8%D7%99.html"
+},
 "ya-ne": {
 "name": "יא נה",
 "song": "https://www.tab4u.com/tabs/songs/73955_%D7%99%D7%90_%D7%A0%D7%94_-_%D7%91%D7%96%D7%9E%D7%9F_%D7%A9%D7%9C%D7%95.html"
+},
+"yaakov hatan": {
+"name": "יעקב חתן",
+"song": "https://www.tab4u.com/tabs/songs/76508_%D7%99%D7%A2%D7%A7%D7%91_%D7%97%D7%AA%D7%9F_-_%D7%96%D7%94_%D7%9C%D7%90_%D7%A4%D7%99%D7%99%D7%A8.html"
 },
 "yaakov shwekey": {
 "name": "יעקב שוואקי",
@@ -3593,6 +4397,10 @@ export default {
 "name": "יאיר אלייצור",
 "song": "https://www.tab4u.com/tabs/songs/74576_%D7%99%D7%90%D7%99%D7%A8_%D7%90%D7%9C%D7%99%D7%99%D7%A6%D7%95%D7%A8_-_%D7%98%D7%90%D7%98%D7%A2_%D7%AA%D7%98%D7%94%D7%A8.html"
 },
+"yakir lankri": {
+"name": "יקיר לנקרי",
+"song": "https://www.tab4u.com/tabs/songs/69869_%D7%99%D7%A7%D7%99%D7%A8_%D7%9C%D7%A0%D7%A7%D7%A8%D7%99_-_%D7%94%D7%9C%D7%99%D7%9C%D7%94_%D7%90%D7%A0%D7%99_%D7%91%D7%90.html"
+},
 "yali sobol": {
 "name": "יהלי סובול",
 "song": "https://www.tab4u.com/tabs/songs/73495_%D7%99%D7%94%D7%9C%D7%99_%D7%A1%D7%95%D7%91%D7%95%D7%9C_-_%D7%A1%D7%95%D7%A1.html"
@@ -3600,6 +4408,10 @@ export default {
 "yam refaeli": {
 "name": "ים רפאלי",
 "song": "https://www.tab4u.com/tabs/songs/66225_%D7%99%D7%9D_%D7%A8%D7%A4%D7%90%D7%9C%D7%99_-_%D7%A9%D7%94%D7%9B%D7%90%D7%91_%D7%99%D7%9E%D7%A6%D7%90_%D7%9C%D7%95_%D7%97%D7%91%D7%A8%D7%99%D7%9D.html"
+},
+"yaniv bar": {
+"name": "יניב בר",
+"song": "https://www.tab4u.com/tabs/songs/8025_%D7%99%D7%A0%D7%99%D7%91_%D7%91%D7%A8_-_%D7%93%D7%A8%D7%9A_%D7%9C%D7%97%D7%99%D7%99%D7%9D.html"
 },
 "yaniv ben mashiach": {
 "name": "יניב בן משיח",
@@ -3645,9 +4457,21 @@ export default {
 "name": "יהורם גאון",
 "song": "https://www.tab4u.com/tabs/songs/3569_%D7%99%D7%94%D7%95%D7%A8%D7%9D_%D7%92%D7%90%D7%95%D7%9F_-_%D7%A2%D7%95%D7%93_%D7%9C%D7%90_%D7%90%D7%94%D7%91%D7%AA%D7%99_%D7%93%D7%99.html"
 },
+"yehoshua limoni": {
+"name": "יהושע לימוני",
+"song": "https://www.tab4u.com/tabs/songs/66685_%D7%99%D7%94%D7%95%D7%A9%D7%A2_%D7%9C%D7%99%D7%9E%D7%95%D7%A0%D7%99_-_%D7%97%D7%91%D7%9C%D7%99_%D7%9E%D7%A9%D7%99%D7%97.html"
+},
 "yehu yaron": {
 "name": "יהוא ירון",
 "song": "https://www.tab4u.com/tabs/songs/73174_%D7%99%D7%94%D7%95%D7%90_%D7%99%D7%A8%D7%95%D7%9F_-_%D7%94%D7%99%D7%90.html"
+},
+"yehuda dim": {
+"name": "יהודה דים",
+"song": "https://www.tab4u.com/tabs/songs/73066_%D7%99%D7%94%D7%95%D7%93%D7%94_%D7%93%D7%99%D7%9D_-_%D7%93%D7%A3_%D7%92%D7%9E%D7%A8%D7%90.html"
+},
+"yehuda dym": {
+"name": "יהודה דים",
+"song": "https://www.tab4u.com/tabs/songs/73066_%D7%99%D7%94%D7%95%D7%93%D7%94_%D7%93%D7%99%D7%9D_-_%D7%93%D7%A3_%D7%92%D7%9E%D7%A8%D7%90.html"
 },
 "yehuda ifrah": {
 "name": "יהודה יפרח",
@@ -3680,6 +4504,18 @@ export default {
 "yermi kaplan": {
 "name": "ירמי קפלן",
 "song": "https://www.tab4u.com/tabs/songs/74474_%D7%99%D7%A8%D7%9E%D7%99_%D7%A7%D7%A4%D7%9C%D7%9F_-_%D7%94%D7%99%D7%90_%D7%94%D7%90%D7%97%D7%AA.html"
+},
+"yeshivat hahesder yerucham": {
+"name": "ישיבת ההסדר ירוחם",
+"song": "https://www.tab4u.com/tabs/songs/71064_%D7%99%D7%A9%D7%99%D7%91%D7%AA_%D7%94%D7%94%D7%A1%D7%93%D7%A8_%D7%99%D7%A8%D7%95%D7%97%D7%9D_-_%D7%94%D7%91%D7%9F_%D7%99%D7%A7%D7%99%D7%A8_%D7%9C%D7%99.html"
+},
+"yeshivat makor chaim": {
+"name": "ישיבת מקור חיים",
+"song": "https://www.tab4u.com/tabs/songs/70657_%D7%99%D7%A9%D7%99%D7%91%D7%AA_%D7%9E%D7%A7%D7%95%D7%A8_%D7%97%D7%99%D7%99%D7%9D_-_%D7%A6%D7%9E%D7%90%D7%94.html"
+},
+"yeshvat ha golan": {
+"name": "ישיבת הגולן",
+"song": "https://www.tab4u.com/tabs/songs/78437_%D7%99%D7%A9%D7%99%D7%91%D7%AA_%D7%94%D7%92%D7%95%D7%9C%D7%9F_-_%D7%95%D7%94%D7%A8%D7%90%D7%A0%D7%95.html"
 },
 "yigal bashan": {
 "name": "יגאל בשן",
@@ -3725,6 +4561,14 @@ export default {
 "name": "יזהר כהן",
 "song": "https://www.tab4u.com/tabs/songs/1666_%D7%99%D7%96%D7%94%D7%A8_%D7%9B%D7%94%D7%9F_-_%D7%A2%D7%95%D7%9C%D7%94_%D7%A2%D7%95%D7%9C%D7%94.html"
 },
+"yoav arbel": {
+"name": "יואב ארבל",
+"song": "https://www.tab4u.com/tabs/songs/75581_%D7%99%D7%95%D7%90%D7%91_%D7%90%D7%A8%D7%91%D7%9C_-_Summer_Cry.html"
+},
+"yoav ben-avi": {
+"name": "שאיי",
+"song": "https://www.tab4u.com/tabs/songs/75584_%D7%A9%D7%90%D7%99%D7%99_-_%D7%A2%D7%A8%D7%95%D7%9D.html"
+},
 "yoav itzhak": {
 "name": "יואב יצחק",
 "song": "https://www.tab4u.com/tabs/songs/69953_%D7%99%D7%95%D7%90%D7%91_%D7%99%D7%A6%D7%97%D7%A7_-_%D7%A2%D7%93_%D7%A9%D7%94%D7%92%D7%A2%D7%AA.html"
@@ -3761,6 +4605,10 @@ export default {
 "name": "יוני גנוט",
 "song": "https://www.tab4u.com/tabs/songs/76393_%D7%99%D7%95%D7%A0%D7%99_%D7%92%D7%A0%D7%95%D7%98_-_%D7%94%D7%90%D7%94%D7%91%D7%94_%D7%94%D7%92%D7%93%D7%95%D7%9C%D7%94.html"
 },
+"yoni kubani": {
+"name": "יוני קובני",
+"song": "https://www.tab4u.com/tabs/songs/76412_%D7%99%D7%95%D7%A0%D7%99_%D7%A7%D7%95%D7%91%D7%A0%D7%99_-_%D7%90%D7%95%D7%93%D7%94_%D7%9C%D7%9A_%D7%90%D7%9C_%D7%97%D7%99.html"
+},
 "yoni rechter": {
 "name": "יוני רכטר",
 "song": "https://www.tab4u.com/tabs/songs/5706_%D7%99%D7%95%D7%A0%D7%99_%D7%A8%D7%9B%D7%98%D7%A8_-_%D7%9B%D7%9C_%D7%A2%D7%95%D7%93.html"
@@ -3780,6 +4628,10 @@ export default {
 "yoni rohe": {
 "name": "יוני רועה",
 "song": "https://www.tab4u.com/tabs/songs/1610_%D7%99%D7%95%D7%A0%D7%99_%D7%A8%D7%95%D7%A2%D7%94_-_%D7%A0%D7%A2%D7%99%D7%9E%D7%AA_%D7%94%D7%A9%D7%99%D7%9B%D7%95%D7%A8%D7%99%D7%9D.html"
+},
+"yoni yaish": {
+"name": "יוני יעיש",
+"song": "https://www.tab4u.com/tabs/songs/78556_%D7%99%D7%95%D7%A0%D7%99_%D7%99%D7%A2%D7%99%D7%A9_-_%D7%A9%D7%9E%D7%A2%D7%AA%D7%99_%D7%A9%D7%9E%D7%A2%D7%9A.html"
 },
 "yosef karduner": {
 "name": "יוסף קרדונר",
@@ -3825,6 +4677,10 @@ export default {
 "name": "יאנג בוטה",
 "song": "https://www.tab4u.com/tabs/songs/78227_%D7%99%D7%90%D7%A0%D7%92_%D7%91%D7%95%D7%98%D7%94_-_%D7%A9%D7%97%D7%95%D7%A8_%D7%9C%D7%91%D7%9F.html"
 },
+"youval taieb": {
+"name": "יובל טייב",
+"song": "https://www.tab4u.com/tabs/songs/78503_%D7%99%D7%95%D7%91%D7%9C_%D7%98%D7%99%D7%99%D7%91_-_%D7%90%D7%99%D7%9F_%D7%A2%D7%95%D7%93_%D7%9E%D7%9C%D7%91%D7%93%D7%95.html"
+},
 "yuval banai": {
 "name": "יובל בנאי",
 "song": "https://www.tab4u.com/tabs/songs/5779_%D7%99%D7%95%D7%91%D7%9C_%D7%91%D7%A0%D7%90%D7%99_-_%D7%9E%D7%9B%D7%AA_%D7%A9%D7%9E%D7%A9.html"
@@ -3845,6 +4701,10 @@ export default {
 "name": "יובל רפאל",
 "song": "https://www.tab4u.com/tabs/songs/75266_%D7%99%D7%95%D7%91%D7%9C_%D7%A8%D7%A4%D7%90%D7%9C_-_New_Day_Will_Rise.html"
 },
+"yuval sela": {
+"name": "יובל סלע",
+"song": "https://www.tab4u.com/tabs/songs/76235_%D7%99%D7%95%D7%91%D7%9C_%D7%A1%D7%9C%D7%A2_-_%D7%90%D7%9C%D7%95%D7%94%D7%99.html"
+},
 "zanvil weinberger": {
 "name": "זאנוויל ויינברגר",
 "song": "https://www.tab4u.com/tabs/songs/76646_%D7%96%D7%90%D7%A0%D7%95%D7%95%D7%99%D7%9C_%D7%95%D7%99%D7%99%D7%A0%D7%91%D7%A8%D7%92%D7%A8_-_%D7%A9%D7%A2%D7%A8%D7%99_%D7%A9%D7%9E%D7%99%D7%9D_%D7%A4%D7%AA%D7%97.html"
@@ -3856,6 +4716,10 @@ export default {
 "zehava ben": {
 "name": "זהבה בן",
 "song": "https://www.tab4u.com/tabs/songs/68514_%D7%96%D7%94%D7%91%D7%94_%D7%91%D7%9F_-_%D7%90%D7%95%D7%9C%D7%99_%D7%91%D7%A2%D7%95%D7%9C%D7%9D_%D7%90%D7%97%D7%A8.html"
+},
+"zehu ze!": {
+"name": "זהו זה!",
+"song": "https://www.tab4u.com/tabs/songs/68539_%D7%96%D7%94%D7%95_%D7%96%D7%94%21_-_%D7%94%D7%A4%D7%99%D7%A6%D7%94_%D7%A9%D7%91%D7%9C%D7%91.html"
 },
 "zikney tzfat": {
 "name": "זקני צפת",
@@ -3869,9 +4733,17 @@ export default {
 "name": "זוהר ארגוב",
 "song": "https://www.tab4u.com/tabs/songs/1463_%D7%96%D7%95%D7%94%D7%A8_%D7%90%D7%A8%D7%92%D7%95%D7%91_-_%D7%94%D7%A4%D7%A8%D7%97_%D7%91%D7%92%D7%A0%D7%99.html"
 },
+"zohar ashirov": {
+"name": "זוהר אשירוב",
+"song": "https://www.tab4u.com/tabs/songs/68958_%D7%96%D7%95%D7%94%D7%A8_%D7%90%D7%A9%D7%99%D7%A8%D7%95%D7%91_-_%D7%91%D7%A7%D7%A8%D7%95%D7%91_%D7%96%D7%94_%D7%99%D7%A9%D7%AA%D7%A0%D7%94.html"
+},
 "zohar orkabi": {
 "name": "זוהר ארגוב",
 "song": "https://www.tab4u.com/tabs/songs/1463_%D7%96%D7%95%D7%94%D7%A8_%D7%90%D7%A8%D7%92%D7%95%D7%91_-_%D7%94%D7%A4%D7%A8%D7%97_%D7%91%D7%92%D7%A0%D7%99.html"
+},
+"zoo": {
+"name": "גן חיות",
+"song": "https://www.tab4u.com/tabs/songs/1094_%D7%92%D7%9F_%D7%97%D7%99%D7%95%D7%AA_-_%D7%99%D7%A8%D7%97_%D7%9B%D7%97%D7%95%D7%9C.html"
 },
 "zvika pick": {
 "name": "צביקה פיק",

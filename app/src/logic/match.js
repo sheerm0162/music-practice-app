@@ -27,7 +27,7 @@ export function cleanKey({ title, artist }) {
   return t && a ? `n:${t}|${a}` : null
 }
 
-import { soundKey, soundKeyVariants, hasHebrew } from './soundkey.js'
+import { soundKey, soundKeyVariants, hasHebrew, otherArtistKeys } from './soundkey.js'
 
 // Keys to SAVE a found song under (#155): its names + the sound key for Hebrew songs (English spellings find it)
 // (Sound keys are saved by "Upload data" with a mix-up check – soundRows; the server adds them only if free.)
@@ -42,7 +42,8 @@ export function lookupKeys(song) {
   // Sound keys when at least one of the names is in English letters – also "מנגינה | Monica Sex" (#235: Hebrew title,
   // English artist used to get none). Saved sound keys exist only for Hebrew songs.
   const latin = !hasHebrew(song.title || '') || !hasHebrew(song.artist || '')
-  return [...matchKeys(song), ...(latin ? soundKeyVariants(song) : [])].filter(Boolean)
+  // (#242) + the same song under the artist's other name ('Itay Levi' ↔ 'איתי לוי'), also for all-Hebrew names
+  return [...new Set([...matchKeys(song), ...(latin ? soundKeyVariants(song) : []), ...otherArtistKeys(song)])].filter(Boolean)
 }
 
 // All the names we can ask about a song, best first.

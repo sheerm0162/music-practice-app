@@ -54,7 +54,13 @@ export function soundKey({ title, artist }, opts = {}) {
   const t = skeleton(plainTitle(title || ''), opts)
   const a = skeleton(firstArtist(artist), opts)
   // Too short = too easy to mix up (e.g. "Hello" → "l")
-  return t.length >= 3 && a.length >= 2 && t.length + a.length >= 6 ? `s:${t}|${a}` : null
+  if (t.length >= 3 && a.length >= 2 && t.length + a.length >= 6) return `s:${t}|${a}`
+  // (#240) Short Hebrew titles (2 sounds: רוז, לופ, תהום) with a long artist name (4+ sounds, 'Omer Adam' = mrdm):
+  // the artist makes the key safe enough. 1 sound (אבא = 'v') stays out – too many songs sound like that.
+  // Not with numbers ('בן 30' ≠ 'בן 32' – digits aren't sounds), and not from the extra spellings (ch = ח / first v = ו):
+  // they cut 'מלאך' (mlk) down to 'ml' = 'אומללה' – the wrong-match test found these.
+  const plain = opts.ch === undefined && !opts.dropV
+  return plain && t.length === 2 && a.length >= 4 && !/\d/.test(title || '') ? `s:${t}|${a}` : null
 }
 
 // (#235) Lookup only: the ways people write a Hebrew name in English letters ("ch" = כ or ח, "ve" = ו)

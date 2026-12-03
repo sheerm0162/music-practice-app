@@ -1,15 +1,10 @@
 // Tab4u search + chord NAMES (no lyrics) – the same rules as tools/find_links.py + tools/fetch_chords.py,
 // in JavaScript so the online server can run it (#137). Files starting with "_" are not their own API address.
 
-const UA = 'GuitarPracticeTool/0.6 (personal learning project)'
-export const PAUSE_MS = 1500 // between requests – be polite to the site
-
-export async function fetchPage(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.text()
-}
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+// (#238) Every request goes through the site's polite queue (_polite.js) – no sleeps here any more
+import { politeFetch, sleep } from './_polite.js'
+export { sleep }
+export const fetchPage = politeFetch
 const unescapeHtml = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 
 // ---------- Names ----------
@@ -183,15 +178,15 @@ export function looseTitleScore(a, b) {
 }
 export const LOOSE_MIN = 0.8
 
-export async function searchTab4u(title, artist) {
+// trace (#238): why a song wasn't found – near = a song with this name, but by another artist
+export async function searchTab4u(title, artist, trace = {}) {
   const queries = [cleanTitle(title), ...otherQueries(title)]
   let loose = null // (#213) the best almost-same name by the same artist, if nothing matches exactly
-  for (const [i, q] of queries.entries()) {
-    if (i) await sleep(PAUSE_MS)
+  for (const q of queries) {
     let best = null
     for (const r of await tab4uResults(q)) {
       const score = artistScore(artist, r.artist)
-      if (score < ARTIST_MIN) continue
+      if (score < ARTIST_MIN) { if (titlesMatch(title, r.song)) trace.near = true; continue } // same name, other artist
       if (!titlesMatch(title, r.song) && !titlesMatch(q, r.song)) {
         const ls = Math.max(looseTitleScore(title, r.song), looseTitleScore(q, r.song))
         if (ls >= LOOSE_MIN && (!loose || ls > loose.ls)) loose = { ls, url: r.url, matchedArtist: r.artist, matchedTitle: r.song }
@@ -227,14 +222,13 @@ export function difficulty(chords) {
 }
 
 // One song: search → read its chord page. null = not found.
-export async function findSong(title, artist) {
-  const link = await searchTab4u(title, artist)
-  await sleep(PAUSE_MS)
-  return link ? readSong(link) : null
+export async function findSong(title, artist, trace = {}) {
+  const link = await searchTab4u(title, artist, trace)
+  return link ? readSong(link, trace) : null
 }
 // A Tab4u song link → its chord names (also used by the artist-page search, #185)
-export async function readSong(link) {
+export async function readSong(link, trace = {}) {
   const { chords, capo, marks } = chordsFromTab4u(await fetchPage(link.url))
-  await sleep(PAUSE_MS)
+  if (!chords.length) trace.partial = true
   return chords.length ? { chords, capo, marks, difficulty: difficulty(chords), url: link.url, site: 'Tab4u', link } : null
 }

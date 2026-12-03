@@ -25,6 +25,9 @@ const AT_ONCE = 3 // songs searched at the same time (the sites' queues keep the
 const CHECK_KEYS = 40 // the app's songs checked per call
 const AGAIN_PER_CALL = 12 // old misses searched again per timer call (only when no new songs wait)
 const BLOCK_WAIT = 15 * 60 // s – after a block, the timer waits (or as long as the site asks, Retry-After)
+// (#241) A bot check ("are you a robot?") = the site wants fewer requests from us → the timer stops for 6 hours, not 15 min.
+// We never try to get past a bot check.
+const BOT_WAIT = 6 * 60 * 60
 
 // The newest columns first; an older database (SQL not run yet) → fewer columns (#210 album, #238 tries)
 const COLS = ['key, title, artist, isrc, album, tries', 'key, title, artist, isrc, album', 'key, title, artist, isrc']
@@ -157,7 +160,8 @@ export default async function handler(req, res) {
   await mark(db, todo.filter((s) => !finished.has(s.key)).map((s) => s.key), false)
   done.push(...todo.filter((s) => finished.has(s.key)).map((s) => s.key))
   // The lock: free it for the next minute – or keep it while we wait after a block (as long as the site asked, ≥ 15 min)
-  if (locked) await db.rpc('hold_search', { seconds: blocked ? Math.max(BLOCK_WAIT, retryAfter) : 0 })
+  const wait = !blocked ? 0 : /bot check/i.test(blocked) ? BOT_WAIT : Math.max(BLOCK_WAIT, retryAfter)
+  if (locked) await db.rpc('hold_search', { seconds: wait })
 
   const tried = finished.size
   const took = Date.now() - start

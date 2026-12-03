@@ -7,7 +7,7 @@ import { findSong } from './_tab4u.js'
 import { findMore } from './_more.js'
 import { findByArtistPage } from './_artistpage.js'
 
-export const SEARCH_VERSION = 2 // up it when the search gets better → old misses are searched again by the timer
+export const SEARCH_VERSION = 3 // (#244/#245: 'ft.' titles, P!nk, 969 artist names) · up it when the search gets better → old misses are searched again by the timer
 
 const HEB = /[֐-׿]/
 function reasonOf(t) {
@@ -17,17 +17,31 @@ function reasonOf(t) {
   return 'not on the sites'
 }
 
-// → { hit, tries, reason, block } · throws on a real block before anything was found (403/429/5xx on a search page)
+// (#245) A slow site (timeout / its server fails) is skipped for this song instead of stopping the whole search
+async function unlessSlow(site, run, trace) {
+  try {
+    return await run()
+  } catch (e) {
+    if (!e.slow) throw e
+    ;(trace.skipped ||= new Set()).add(site)
+    return null
+  }
+}
+
+// → { hit, tries, reason, block, later } · throws on a real block before anything was found (403/429/503/bot check).
+// later = not found, but a site was skipped (slow) → don't call it a miss, search it again later.
 export async function searchSong(song) {
   const trace = {}
   const { title, artist } = song
   const album = song.album || ''
-  let hit = (await findSong(title, artist, trace)) || (await findByArtistPage(title, artist, trace)) ||
+  let hit = (await unlessSlow('Tab4u', () => findSong(title, artist, trace), trace)) ||
+    (await unlessSlow('Tab4u', () => findByArtistPage(title, artist, trace), trace)) ||
     (await findMore(title, artist, album, { trace }))
   let tries = 1
   if (!hit && !HEB.test(title + artist)) {
     tries = 2
     hit = await findMore(title, artist, album, { deep: true, trace })
   }
-  return { hit, tries, reason: hit ? null : reasonOf(trace), block: trace.block || null }
+  const later = !hit && trace.skipped?.size ? [...trace.skipped] : null
+  return { hit, tries, reason: hit ? null : reasonOf(trace), block: trace.block || null, later }
 }

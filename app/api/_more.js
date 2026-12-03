@@ -128,11 +128,12 @@ export async function findMore(title, artist, album = '', { deep = false, trace 
   // 2nd try: a shorter title only if it's different (the same search pages come from memory anyway)
   const titles = deep ? [...new Set([clean, plainTitle(title)].filter(Boolean))] : [clean]
   let block = null
-  const safe = (p) => p.catch((e) => { block ||= e; return null })
+  // (#245) a slow site = skip it for this song (the song is searched again later); a block = stop
+  const safe = (p, site) => p.catch((e) => { if (e.slow) (trace.skipped ||= new Set()).add(site); else block ||= e; return null })
   const hits = []
   trace.won = false
   for (const t of titles) {
-    hits.push(...await Promise.all([safe(chordie(t, artist, trace)), safe(chordsAndTabs(t, artist, album, trace, deep))]))
+    hits.push(...await Promise.all([safe(chordie(t, artist, trace), 'Chordie'), safe(chordsAndTabs(t, artist, album, trace, deep), 'Chords-and-tabs')]))
     if (hits.some(Boolean)) break
   }
   const best = hits.filter(Boolean).sort((a, b) => b.exact - a.exact || b.marks - a.marks)[0]

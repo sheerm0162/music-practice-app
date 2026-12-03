@@ -31,6 +31,21 @@ def main():
         heb = [n for n in fba.tab4u_names(artist, names, known_url) if HEB.search(n) and sound(artist, n) >= 0.9]
         if heb and heb[0] in known_url:
             out[artist] = {"name": heb[0], "song": known_url[heb[0]]}
+    # (#245) + the hand-checked English names from Wikidata / MusicBrainz (data/artist-en.json, #242): 'Itay Levi' →
+    # 'איתי לוי' even when no playlist had that spelling yet. Only artists we have a Tab4u song page for.
+    extra = ROOT / "data" / "artist-en.json"
+    added = 0
+    if extra.exists():
+        for x in json.loads(extra.read_text()):
+            url = known_url.get(x["he"])
+            if not url:
+                continue
+            for en in x["en"]:
+                k = en.strip().lower()
+                if k and not HEB.search(k) and k not in out:
+                    out[k] = {"name": x["he"], "song": url}
+                    added += 1
+    print(f"+{added} English names from data/artist-en.json")
     OUT.write_text("// Made by tools/artist_names.py (#185) – English playlist artist -> Tab4u Hebrew name + one of their song pages.\n"
                    "// Don't edit by hand; run the tool again after new songs are found.\n"
                    "export default " + json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n")

@@ -14,6 +14,7 @@ def wikitext(page):
         return json.load(r).get("parse", {}).get("wikitext", "")
 
 def plain(cell):
+    cell = re.sub(r"^\s*(?:[a-z-]+=[^|]*\|\s*)+", "", cell)  # table code before the name: 'rowspan=2| ', 'data-sort-value=Flack| '
     cell = re.sub(r"<ref[\s\S]*?(?:/>|</ref>)|\{\{[^{}]*\}\}|<[^>]+>", "", cell)
     cell = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", cell)
     return re.sub(r"\s+", " ", cell.replace('"', "").replace("''", "")).strip()

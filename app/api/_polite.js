@@ -4,7 +4,7 @@
 // Pages read in the last 10 minutes come from memory (the 2nd try asks for many of the same search pages).
 
 const UA = 'GuitarPracticeTool/0.6 (personal learning project)'
-const GAP = { 'www.tab4u.com': 1500, 'www.chordie.com': 3000, 'www.chords-and-tabs.net': 3000 }
+const GAP = { 'www.tab4u.com': 1500, 'www.chordie.com': 3000, 'www.chords-and-tabs.net': 3000, 'www.azchords.com': 4000 }
 const KEEP_MS = 10 * 60 * 1000
 const MAX_PAGES = 400
 

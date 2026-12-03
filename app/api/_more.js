@@ -44,7 +44,12 @@ async function get(url, songPage = false, trace = {}) {
   return page
 }
 
+// (#243) Stylized names the sites write plainly: 'P!nk' → Pink, 'Ke$ha' → Kesha
+const STYLED = { 'p!nk': 'Pink', 'ke$ha': 'Kesha', 'jaÿ-z': 'Jay-Z' }
+const plainArtist = (artist) => artist.split(/(\s*(?:,|;|&|\bfeat\.?\s)\s*)/i).map((a) => STYLED[a.trim().toLowerCase()] || a).join('')
+
 async function chordie(title, artist, trace = {}) {
+  artist = plainArtist(artist)
   const page = await get('https://www.chordie.com/search/?query=' + encodeURIComponent(cleanTitle(title)))
   const re = /class="search-result-title search-result-song-link" href="(\/source-songs\/\d+\/)"[^>]*>\s*<span id="[^"]*">([\s\S]*?)<\/span>\s*<span class="search-result-artist">([\s\S]*?)<\/span>/g
   for (const [, href, t, a] of page.matchAll(re)) {
@@ -86,6 +91,7 @@ export function sameSong(name, title, artist, album, anyArtist = false) {
 }
 
 async function chordsAndTabs(title, artist, album, trace = {}, anyArtist = false) {
+  artist = plainArtist(artist)
   const q = cleanTitle(title)
   const page = await get('https://www.chords-and-tabs.net/songs/search/' + encodeURIComponent(q.replace(/['’`]/g, '')).replace(/%20/g, '+')) // (#215) the search finds nothing with an apostrophe
   const links = new Set([...page.matchAll(/href="(\/song\/name\/[^"]+)"/g)].map((m) => m[1]))

@@ -14,12 +14,7 @@ import { supabase } from '../supabase.js'
 const EXPORTIFY = 'https://exportify.net/'
 const TMM = 'https://www.tunemymusic.com/transfer'
 const SCREENS = 6 // (#227) the 'Ready' screen left the setup (Sheer) – My Playlist shows the same stage card
-const SYNC_MS = 12000 // time for the 3 "how it works" cards (#136)
-const HOW = [
-  { title: 'Your songs → your chords', text: 'We find the chords of the songs in your playlist and show which ones you can play now.' },
-  { title: 'One chord at a time', text: 'We pick the next chord that opens the most songs for you – easy chords first.' },
-  { title: 'A little every day', text: "Today's practice gives you a few minutes: a chord, a song, a quiz. Mark songs as you learn them." },
-]
+const SYNC_MS = 6000 // (#269) 6 s: just the 2 numbers now (it was 12 s for the 3 "how it works" cards, #136)
 
 const LEVELS = [
   // Sheer (#132): New / Beginner / Not a beginner – the next screen lets you fix the exact chords
@@ -151,22 +146,14 @@ function SyncScreen({ songs, library, knownChords, check, next }) {
     <div className="welcome-sync" role="status">
       <span className="spin"><Record size={150} /></span>
       <h2>Syncing your playlist…</h2>
-      {/* (#191) Sheer's phone test: say up front that finding all the chords takes a while */}
-      {!check?.failed && songs.length > songs.filter((s) => s.chords).length && (
-        <p className="muted sync-note">Finding chords for all your songs takes a few minutes.</p>
-      )}
+      {/* (#269) less text (Sheer: "a bit messy"): no "takes a few minutes" note and no "How it works" cards – the disc,
+          the 2 numbers and Skip. The "Your playlist is ready" pop-up (#266) tells when the search is over. */}
       {check?.failed ? <p className="muted">We couldn't check the chords now. We'll try again when you're online.</p> : (
         <div className="sync-steps">
           <p className={first < 1 ? 'on' : 'done'}><b>{Math.round(withChords * first)}</b> of your {songs.length} songs have chords</p>
           <p className={second === 0 ? 'wait' : second < 1 ? 'on' : 'done'}><b>{Math.round(can * second)}</b> you can play with your chords</p>
         </div>
       )}
-      {/* How the app works (#136) – one card every 4 seconds while we sync */}
-      <div className="how-card" key={Math.min(2, Math.floor(part * 3))}>
-        <span className="card-kicker">How it works · {Math.min(3, Math.floor(part * 3) + 1)} of 3</span>
-        <b>{HOW[Math.min(2, Math.floor(part * 3))].title}</b>
-        <p>{HOW[Math.min(2, Math.floor(part * 3))].text}</p>
-      </div>
       <button className="link-btn" onClick={next}>Skip</button>
     </div>
   )

@@ -4,12 +4,16 @@ import Icon from './Icon.jsx'
 // (#200) How far the online chord search is: a bar + the time left. Two looks:
 // sheet = slides up from the bottom (after importing / tapping "searching…") · card = a panel (Profile).
 // finding = { total, left, found, start } from MainApp.findMissing
+// (#269) Sheer: "it said 5 min, now it's 6" – the time left never goes up now. A safer first guess (15 s a song), then the
+// real speed of this search, but never more than what was already shown for this search.
+const shownMs = new Map() // start → the smallest time left shown so far
 export function timeLeft({ total, left, start }) {
   const done = total - left
-  // ~10 s a song until a few songs are done, then the real speed of this search
-  const ms = done >= 3 ? ((Date.now() - start) / done) * left : left * 10000
+  const real = done >= 3 ? ((Date.now() - start) / done) * left : left * 15000
+  const ms = Math.min(real, shownMs.get(start) ?? Infinity)
+  shownMs.set(start, ms)
   const min = Math.round(ms / 60000)
-  return min < 1 ? 'less than a minute' : min === 1 ? 'about 1 min' : min < 60 ? `about ${min} min` : 'about an hour'
+  return min < 1 ? (left > 3 ? 'almost done' : 'less than a minute') : min === 1 ? 'about 1 min' : min < 60 ? `about ${min} min` : 'about an hour'
 }
 
 export default function SearchProgress({ finding, sheet = false, onClose }) {

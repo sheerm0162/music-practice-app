@@ -192,7 +192,8 @@ function NameScreen({ name, setName, next }) {
 //   • YouTube / YouTube Music → our server reads it with the official YouTube API (online + on my computer)
 //   • Apple Music / Spotify → only on my computer (npm run dev): the TuneMyMusic script (personal use only)
 //   • otherwise: a file – Spotify from Exportify (#230), Apple Music from TuneMyMusic
-const SCRIPT_MODE = import.meta.env.DEV
+// (#264) on my computer, localStorage 'pyl:online-flow' = '1' shows the setup the way friends see it online
+const SCRIPT_MODE = import.meta.env.DEV && localStorage.getItem('pyl:online-flow') !== '1'
 const isYouTube = (l) => /^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(l.trim())
 
 function SongsScreen({ songCount, setPlaylistText, check, next }) {
@@ -349,42 +350,56 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
         </div>
       ) : !useFile ? (
         <form className="link-form" onSubmit={getSongs}>
-          <p className="muted">In {appName}: open your playlist → {source === 'apple' ? <><b>⋯</b> → <b>Share Playlist</b> → <b>Copy Link</b></> : <><b>Share</b> → <b>Copy link</b></>}. Then paste it here.</p>
+          {/* (#264) the same tidy order for every music app: numbered steps → the link box → one main button */}
+          <ol className="tmm-steps">
+            <li><span><b>In {appName}:</b> open your playlist → {source === 'apple' ? <><b>⋯</b> → <b>Share Playlist</b> → <b>Copy Link</b></> : <><b>Share</b> → <b>Copy link</b></>}</span></li>
+            <li><span><b>Here:</b> paste the link and tap <b>Get my songs</b></span></li>
+          </ol>
           <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off"
             placeholder={source === 'youtube' ? 'https://music.youtube.com/playlist?list=…' : source === 'spotify' ? 'https://open.spotify.com/playlist/…' : 'https://music.apple.com/…'}
             aria-label="Playlist link" value={link} onChange={(e) => setLink(e.target.value)} />
           <button className="primary" disabled={!link.trim()}>Get my songs</button>
           {source === 'youtube' && <p className="muted small">The playlist must be Public or Unlisted.</p>}
-          {appleByLink && !songCount && <button type="button" className="link-btn" onClick={() => { setAppleFile(true); setError('') }}>More than 300 songs? Use a file instead</button>}
         </form>
       ) : (
         <>
           {fileSteps}
         </>
       )}
-      {source && !songCount && !job && (
-        <button className="link-btn" onClick={() => { if (appleFile) setAppleFile(false); else setSource(null); setError('') }}>{appleFile ? '← Paste a link instead' : '← Another app'}</button>
-      )}
-      {!songCount && !job && (
-        <button className="link-btn" onClick={startWithSamples}>No playlist yet? Start with 31 well-known songs</button>
-      )}
-      {songCount > 0 && sampleStart && <p className="muted small">You can add your own playlist later, in Profile.</p>}
-      {songCount > 0 && appleFile && !job && fileSteps}
-      {songCount > 0 && capped && !appleFile && !job && (
-        <p className="muted small">We got your first 300 songs. <button type="button" className="link-btn inline" onClick={() => setAppleFile(true)}>More than 300 songs? Add them all with a file</button></p>
-      )}
-      {songCount > 0 && !useFile && !job && (
-        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink(''); setSource(null); setSampleStart(false); setAppleFile(false); setCapped(false) }}>
-          <span className="import-label"><Icon name="refresh" /> {sampleStart ? 'Use my own playlist' : 'Use another playlist link'}</span>
-        </button>
-      )}
-      {useFile && !job && (
-        <label className={songCount ? 'import-btn' : 'import-btn welcome-pick'}>
-          <span className="import-label"><Icon name={songCount ? 'refresh' : 'plus'} /> {songCount ? 'Choose another file' : 'Choose the playlist file'}</span>
+      {useFile && !job && !songCount && (
+        <label className="import-btn welcome-pick">
+          <span className="import-label"><Icon name="plus" /> Choose the playlist file</span>
           <input type="file" accept=".csv,.txt" onChange={handleFile} className="sr-only" />
         </label>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && !songCount && <p className="error" role="alert">{error}</p>}
+      {/* (#264) every "other way" in ONE quiet list under the main action (they were 3–4 loose buttons of different widths) */}
+      {!songCount && !job && (
+        <div className="setup-more">
+          <p className="setup-more-title">Other options</p>
+          {appleByLink && !appleFile && <button type="button" onClick={() => { setAppleFile(true); setError('') }}><span>More than 300 songs? Use a file instead</span><Icon name="right" size={16} /></button>}
+          {appleFile && <button type="button" onClick={() => { setAppleFile(false); setError('') }}><span>Paste a link instead (up to 300 songs)</span><Icon name="right" size={16} /></button>}
+          {source && <button type="button" onClick={() => { setSource(null); setAppleFile(false); setError('') }}><span>Use another music app</span><Icon name="right" size={16} /></button>}
+          <button type="button" onClick={startWithSamples}><span>No playlist yet? Start with 31 well-known songs</span><Icon name="right" size={16} /></button>
+        </div>
+      )}
+      {songCount > 0 && sampleStart && <p className="muted small">You can add your own playlist later, in Profile.</p>}
+      {songCount > 0 && appleFile && !job && fileSteps}
+      {songCount > 0 && capped && !appleFile && !job && <p className="muted small">We got the first 300 songs of your playlist.</p>}
+      {songCount > 0 && !useFile && !job && (
+        <div className="setup-more">
+          <p className="setup-more-title">Other options</p>
+          {capped && <button type="button" onClick={() => setAppleFile(true)}><span>More than 300 songs? Add them all with a file</span><Icon name="right" size={16} /></button>}
+          <button type="button" onClick={() => { setPlaylistText(''); setLink(''); setSource(null); setSampleStart(false); setAppleFile(false); setCapped(false) }}><span>{sampleStart ? 'Use my own playlist' : 'Use another playlist'}</span><Icon name="right" size={16} /></button>
+        </div>
+      )}
+      {useFile && !job && songCount > 0 && (
+        <label className="import-btn">
+          <span className="import-label"><Icon name="refresh" /> Choose another file</span>
+          <input type="file" accept=".csv,.txt" onChange={handleFile} className="sr-only" />
+        </label>
+      )}
+      {error && songCount > 0 && <p className="error" role="alert">{error}</p>}
       <p className="muted small">Only you see your playlist in the app.</p>
     </>
   )

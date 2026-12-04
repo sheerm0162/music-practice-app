@@ -1162,3 +1162,13 @@ div.set-row { cursor: default; }
 .dev-table { border-collapse: collapse; font-size: 13px; white-space: nowrap; }
 .dev-table th, .dev-table td { text-align: left; padding: 5px 9px; border-bottom: 1px solid var(--border); }
 .dev-table th { color: var(--muted); font-weight: 700; }
+
+/* (#264) Setup → "Add your playlist": one tidy order for every music app – steps, the main action, then ONE list of
+   other options (they were 3–4 loose buttons of different widths). */
+.link-form .primary, .tmm-open, .welcome-pick { width: 100%; min-height: 52px; }
+.setup-more { display: flex; flex-direction: column; border-radius: 18px; background: var(--card); overflow: hidden; margin-top: 6px; }
+.setup-more-title { margin: 0; padding: 12px 16px 4px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.setup-more button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; font: inherit; font-weight: 700; color: var(--accent); text-align: start; cursor: pointer; }
+.setup-more-title + button { border-top: 0; }
+.setup-more button svg { flex: none; color: var(--muted); }
+.setup-more button:active { background: var(--soft); }

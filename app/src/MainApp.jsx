@@ -139,6 +139,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
   // Songs without chords → the online search finds them (#137, api/find-chords.js), a few songs per call.
   // Each time it finds some, we ask the shared list again, so the chords show up by themselves.
   const [searchDone, setSearchDone] = useState(false) // (#266) the "Your playlist is ready" pop-up
+  const announce = useRef(false) // (#268) a new playlist was checked → say "ready" once its search is over (or when nothing needs searching)
   if (import.meta.env.DEV) window.__pylSearchDone = () => setSearchDone(true) // localhost only: see the pop-up
   const [finding, setFinding] = useState(null) // { found } while it runs · { error } when it couldn't search
   const [findNote, setFindNote] = useState(0) // pop-up: "N songs – this takes a few minutes" (Sheer, #139)
@@ -157,7 +158,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     // Only MY songs without chords (#180) – the same names the search list got (requestMissing). Stops when they're done.
     const searched = searchedKeys()
     let mine = missingKeys(parsePlaylist(text), rows).filter((k) => !searched.has(k))
-    if (!mine.length) { setFinding(null); return }
+    if (!mine.length) { setFinding(null); if (announce.current) { announce.current = false; setSearchDone(true) } return } // (#268) nothing to search: ready right away
     searching.current = true
     let total = 0
     const all = mine.length
@@ -206,7 +207,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
       const now = latestText.current || text
       const d = await lookupSongs(parsePlaylist(now)).catch(() => null)
       if (d && d.chordData.songs.length >= foundCount.current) { setFound(d); saveLookup(d.rows); lastRows.current = { text: now, rows: d.rows } }
-      if (!document.hidden) setSearchDone(true)
+      if (announce.current) { announce.current = false; setSearchDone(true) } // (#268) shows when the app is back on screen, too
     }
     setFinding(null)
   }
@@ -267,6 +268,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
       if (!on) return
       if (!data.preview) saveLookup(d.rows)
       // New playlist → add its missing songs to the search list; every open → go on searching what's left (#136, #137)
+      if (!data.preview && !quiet) announce.current = true // (#268)
       if (!data.preview) (quiet ? Promise.resolve(0) : requestMissing(parsePlaylist(playlistText), d.rows)).then((n) => {
         if (n && import.meta.env.PROD) setFindNote(1) // (#200) opens the progress sheet
         findMissing(playlistText, d.rows)

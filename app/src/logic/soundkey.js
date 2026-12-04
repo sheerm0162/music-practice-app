@@ -1,4 +1,4 @@
-import ARTIST_EN from './artist-en.js'
+import ARTIST_EN, { SAME_SOUND } from './artist-en.js'
 
 // "Sound key" (#155): the same key for a Hebrew name and its English spelling.
 // "מלכת הדור – עומר אדם" and "Malkat Hador – Omer Adam" → "s:mlktdr|mrdm"
@@ -87,7 +87,10 @@ export function otherArtistNames(artist) {
 }
 export function otherArtistKeys(song) {
   const out = new Set()
-  for (const artist of otherArtistNames(song.artist)) {
+  // (#249) all in Hebrew, and the artist's English name sounds the same → the song's own sound key finds
+  // 'אם תרצי | Hanan Ben Ari' for 'אם תרצי | חנן בן ארי'
+  const same = hasHebrew(song.title || '') && SAME_SOUND.has(firstArtist(song.artist || '').trim())
+  for (const artist of [...(same ? [song.artist] : []), ...otherArtistNames(song.artist)]) {
     const other = { title: song.title, artist }
     for (const k of hasHebrew(song.title || '') ? [soundKey(other)] : soundKeyVariants(other)) {
       if (!k) continue

@@ -245,6 +245,8 @@ h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
 .color-card .row { flex-wrap: nowrap; }
 .mascot { flex: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.12)); }
 /* Demo mode (#46) */
+.demo-banner-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.demo-banner .demo-join { width: auto; padding: 6px 12px; font-size: 14px; border-radius: 999px; }
 .demo-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--soft); color: var(--text); border-radius: 14px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; font-weight: 700; }
 .demo-box { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
 .demo-btn { background: linear-gradient(135deg, var(--accent-2), var(--accent)); }
@@ -1146,3 +1148,17 @@ div.set-row { cursor: default; }
 .song-day .card-kicker { color: var(--accent, #7b4ae2); }
 .song-day p { margin: 0; }
 .today-step.bonus .today-label { color: #ffd75e; }
+
+/* (#259) "How was it?" – 5 stars in a bottom card */
+.rate-stars { display: flex; justify-content: center; gap: 4px; margin: 2px 0; }
+.rate-stars button { border: none; background: none; padding: 6px; margin: 0; color: var(--border); cursor: pointer; line-height: 0; border-radius: 12px; transition: transform .12s ease, color .12s ease; }
+.rate-stars button.on { color: var(--orange-2); }
+.rate-stars button:active { transform: scale(1.15); }
+.rate-stars button:focus-visible { outline: 2px solid var(--accent); }
+/* (#260) Hebrew song names in lists: read in their own direction, but stay on the left so the list is tidy */
+.song-title[dir] { text-align: left; }
+/* (#261) Developer: friends' activity table (my computer only) */
+.dev-table-wrap { overflow-x: auto; margin-top: 8px; }
+.dev-table { border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.dev-table th, .dev-table td { text-align: left; padding: 5px 9px; border-bottom: 1px solid var(--border); }
+.dev-table th { color: var(--muted); font-weight: 700; }

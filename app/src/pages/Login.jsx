@@ -5,10 +5,32 @@ import { supabase } from '../supabase.js'
 // Login page (decision #22): email → we email you a code → type the code here.
 // The code is typed INSIDE the app, so it works in the iPhone home-screen app too.
 // join = the sign-up page (/join, #62): the same form, but a new email creates an account.
+// (#254) The phone can reload the page while you read the code email – the form came back empty and asked for a new
+// code. Now the email and the "type your code" step are remembered on this device for an hour (a code lives an hour).
+const SAVED = 'pyl:login-wait'
+const HOUR = 60 * 60 * 1000
+function savedWait() {
+  try {
+    const w = JSON.parse(localStorage.getItem(SAVED) || 'null')
+    return w && w.email && Date.now() - w.at < HOUR ? w : null
+  } catch {
+    return null
+  }
+}
+function saveWait(email) {
+  try {
+    if (email) localStorage.setItem(SAVED, JSON.stringify({ email, at: Date.now() }))
+    else localStorage.removeItem(SAVED)
+  } catch {
+    /* storage blocked */
+  }
+}
+
 export default function Login({ onDemo, join = false, canJoin = false }) {
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(() => savedWait()?.email || '')
   const [code, setCode] = useState('')
-  const [step, setStep] = useState('email') // 'email' → 'code'
+  const [step, setStep] = useState(() => (savedWait() ? 'code' : 'email')) // 'email' → 'code'
+  const [sentAgain, setSentAgain] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,7 +45,17 @@ export default function Login({ onDemo, join = false, canJoin = false }) {
     })
     setBusy(false)
     if (error) setError(friendly(error.message, join))
-    else setStep('code')
+    else { saveWait(email.trim()); setStep('code') }
+  }
+  // (#254) the email is late → a new code, without typing the address again
+  async function sendAgain() {
+    setBusy(true)
+    setError('')
+    setSentAgain(false)
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: join } })
+    setBusy(false)
+    if (error) setError(friendly(error.message, join))
+    else { saveWait(email.trim()); setCode(''); setSentAgain(true) }
   }
 
   async function checkCode(e) {
@@ -33,6 +65,7 @@ export default function Login({ onDemo, join = false, canJoin = false }) {
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
     setBusy(false)
     if (error) setError(friendly(error.message, join))
+    else saveWait(null)
     // On success the app notices the login by itself and opens.
   }
 
@@ -87,7 +120,10 @@ export default function Login({ onDemo, join = false, canJoin = false }) {
           <button className="primary" disabled={busy || code.length < 6}>
             {busy ? 'Checking…' : join ? 'Create my account' : 'Log in'}
           </button>
-          <button type="button" className="link-btn" onClick={() => { setStep('email'); setCode(''); setError('') }}>
+          <button type="button" className="link-btn" disabled={busy} onClick={sendAgain}>
+            {sentAgain ? 'Sent! Check your inbox' : "Didn't get it? Send a new code"}
+          </button>
+          <button type="button" className="link-btn" onClick={() => { saveWait(null); setStep('email'); setCode(''); setError(''); setSentAgain(false) }}>
             ← Use another email
           </button>
         </form>
@@ -110,5 +146,6 @@ function friendly(message, join) {
   if (m.includes('not found')) return "This email doesn't have an account."
   if (m.includes('expired') || m.includes('invalid')) return 'Wrong or old code. Try again or send a new one.'
   if (m.includes('rate') || m.includes('security purposes')) return 'Too many tries. Wait a minute and try again.'
+  if (m.includes('failed to fetch') || m.includes('load failed') || m.includes('network')) return "Couldn't connect. Check your internet and try again."
   return message
 }

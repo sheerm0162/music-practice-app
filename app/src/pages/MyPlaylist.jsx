@@ -79,14 +79,17 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
       </Hero>
 
       {/* (#204) Nothing to play yet → "the empty stage" (Sheer approved v2): learn the chord that opens the most songs, or add songs from our library */}
-      {can === 0 && withChords > 0 && (() => {
+      {/* (#255) Also when NO song has chords yet (a niche playlist, or the search still runs): before, this card and the
+          suggestions were both hidden then – an almost empty app. Now the card shows with one way: add easy songs (Sheer). */}
+      {can === 0 && (withChords > 0 || onAddSong) && (() => {
         const pick = nextChordsToLearn(library, knownChords, marks)[0]
         // One chord opens songs → that chord. Otherwise → the song with the fewest new chords, and those chords.
         const first = library.map((song) => ({ song, need: missingChords(song, knownChords) })).filter((x) => x.need?.length)
           .sort((x, y) => x.need.length - y.need.length)[0]
-        if (!pick && !first) return null
+        const canLearn = !!(pick || first) // a chord to learn exists only when some song has chords
+        if (!canLearn && !onAddSong) return null
         const one = pick?.songs.length > 0
-        const need = one ? [pick.chord] : first.need
+        const need = !canLearn ? [] : one ? [pick.chord] : first.need
         const list = need.length === 1 ? need[0] : need.slice(0, -1).join(', ') + ' and ' + need.at(-1)
         const n = one ? pick.songs.length : 0
         // Fewer than 3 chords → songs with only easy chords, fewest new chords first (#219). (#226) The library now also
@@ -96,15 +99,18 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
           <section className="stage-card">
             {!more && <StageArt />}
             <h3>The stage is ready!</h3>
-            {!more && <p className="stage-sub">But you can't play any song from your playlist yet.{(onAddSong || addSamples) && ' You have 2 options:'}</p>}
-            <button className="way way-learn" onClick={() => goTo('byChord', need[0])}>
-              <span className="way-n">1</span>
-              <span className="way-col"><b>Learn {list}</b><span>{one ? `Unlocks ${n} ${n === 1 ? 'song' : 'songs'} from your playlist` : `Unlocks your first song: ${first.song.title} – ${first.song.artist}`}</span></span>
-              <span className="way-go" aria-hidden="true">›</span>
-            </button>
+            {!more && canLearn && <p className="stage-sub">But you can't play any song from your playlist yet.{(onAddSong || addSamples) && ' You have 2 options:'}</p>}
+            {!more && !canLearn && <p className="stage-sub">{searching ? "We're still looking for your songs' chords." : "Your songs don't have chords yet."} Meanwhile, add easy songs and start playing:</p>}
+            {canLearn && (
+              <button className="way way-learn" onClick={() => goTo('byChord', need[0])}>
+                <span className="way-n">1</span>
+                <span className="way-col"><b>Learn {list}</b><span>{one ? `Unlocks ${n} ${n === 1 ? 'song' : 'songs'} from your playlist` : `Unlocks your first song: ${first.song.title} – ${first.song.artist}`}</span></span>
+                <span className="way-go" aria-hidden="true">›</span>
+              </button>
+            )}
             {onAddSong ? (
               <button className={more ? 'way way-add open' : 'way way-add'} aria-expanded={more} onClick={() => setMore(!more)}>
-                <span className="way-n">2</span>
+                <span className="way-n">{canLearn ? 2 : '+'}</span>
                 <span className="way-col"><b>{easy ? 'Add easy songs' : 'Add songs you can play now'}</b>{!more && <span>{easy ? 'Only easy chords, like G, C and Em' : 'With the chords you know'}</span>}</span>
                 <span className="way-go" aria-hidden="true">{more ? '⌄' : '›'}</span>
               </button>

@@ -130,7 +130,11 @@ export function makePlan(library, knownChords, marks, date, last = null, learnin
   const choicesFor = (chord) => weekChoices(library, knownChords, marks, chord).filter((s) => !isStarted(marks, s)).map(songKey)
   if (learn && !sameDay) {
     const songDone = learn.song && ((songDays[learn.song] || 0) >= goal || stageOf(marks[learn.song]) === 'known' || !fits(learn.song, learn.chord))
-    const noSong = !learn.song && (!choicesFor(learn.chord).length && (learn.days || 0) >= goal)
+    // (#258) A first song in the first week: while I can't play ANY song yet (a beginner's first chords), a chord with
+    // no song moves on after ONE practice day, not the full song goal – the first song step came only on day 7–10.
+    // Once a song is playable, everything is as before (a chord stays until its song is learned).
+    const canPlayAny = playableSongs(library, [...knownChords, learn.chord]).length > 0
+    const noSong = !learn.song && (!choicesFor(learn.chord).length && (learn.days || 0) >= (canPlayAny ? goal : 1))
     if (songDone || noSong) { finished = learn.chord; learn = null } // learned → today a new chord
   }
   // The finished chord counts as known from now on (MainApp saves it), so the next chord is a NEW one

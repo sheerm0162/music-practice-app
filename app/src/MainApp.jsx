@@ -33,13 +33,14 @@ import { supabase } from './supabase.js'
 import { CapoContext, GuitarContext, EasyContext } from './settings.js'
 import { weekStreak, dateStr } from './logic/progress.js'
 import AddToHome, { shouldAskSave, markAskedSave } from './pages/AddToHome.jsx'
+import RateDay from './components/RateDay.jsx'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
 // Also holds "My guitar" + my guitar marks per song (v0.5).
 // About how long the online search takes for n songs while the app is open (#192): ~10 s a song (server logs: 6 songs a ~50 s call)
 
-export default function MainApp({ email, data, demo, onExitDemo }) {
+export default function MainApp({ email, data, demo, onExitDemo, onJoin = null }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
@@ -48,7 +49,7 @@ export default function MainApp({ email, data, demo, onExitDemo }) {
     <EasyContext.Provider value={{ easy, setEasy }}>
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
+        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} onJoin={onJoin} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
     </EasyContext.Provider>
@@ -56,7 +57,7 @@ export default function MainApp({ email, data, demo, onExitDemo }) {
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
+function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar }) {
   const { defaultPlaylistText } = data
   const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
   const { chordData, songLinks, guitarMarks, aliases } = data.personal ? found : data
@@ -313,6 +314,9 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     markAskedSave(done)
     setSaveApp(false)
   }
+  // (#259) "How was it?" – once per account, after the first day with all the steps done (components/RateDay.jsx)
+  const [feedbackAsked, setFeedbackAsked] = usePersistentState('feedbackAsked', false)
+  const [rateOpen, setRateOpen] = useState(false)
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords || inSetup) return
@@ -414,6 +418,7 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
     const all = core.every((s) => done.includes(s.id)) && (!steps.some((s) => s.bonus) || steps.every((s) => done.includes(s.id)))
     if (all) confetti(180)
     else if (done.includes(id)) buzz('step') // a step checked (not unchecked) – #184
+    if (all && done.includes(id) && !demo && !data.preview && !feedbackAsked) setTimeout(() => setRateOpen(true), 3000) // after the party
     if (done.includes(id)) askSave()
     if (all || (dayCount !== 'all' && doneSteps >= dayCount)) setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
   }
@@ -713,7 +718,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       {demo && (
         <div className="demo-banner">
           <span>Demo · sample songs</span>
-          <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+          {/* (#252) the way from the demo to a real account – before, only a small "Exit demo" */}
+          <span className="demo-banner-btns">
+            {onJoin && <button className="primary demo-join" onClick={onJoin}>Create my account</button>}
+            <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+          </span>
         </div>
       )}
       {screen}
@@ -732,6 +741,8 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       {levelUp && <LevelUp pts={levelUp} onClose={() => setLevelUp(null)} />}
       <TabBar tab={tab} goTo={goTo} />
       {saveApp && <AddToHome onClose={closeSave} />}
+      {/* (#259) never on top of another pop-up: it waits until they are closed */}
+      {rateOpen && !saveApp && !levelUp && !inSetup && <RateDay onClose={() => { setRateOpen(false); setFeedbackAsked(true) }} />}
       <DialogHost />
     </div>
   )

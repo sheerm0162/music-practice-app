@@ -5,7 +5,8 @@ import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import Mascot from '../components/Mascot.jsx'
 import { Neck, Record, SmallGuitar } from '../components/Art.jsx'
-import { parsePlaylist, playableSongs } from '../logic/songs.js'
+import { parsePlaylist, playableSongs, toCsv, readPlaylistFile } from '../logic/songs.js'
+import { demoData } from '../demo.js'
 import { supabase } from '../supabase.js'
 
 // Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
@@ -253,19 +254,25 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       setError('The playlist came back empty. Check the link and try again.')
     }
   }
+  // (#251) No playlist (a private "Liked music", a failed export, or none at all) was a dead end – the only button was
+  // "Log out". Now: start with the demo's 31 well-known songs (all of them are in the shared library, so the normal
+  // chord check finds them). Their own playlist can come later: Profile → Replace my playlist / Add another playlist.
+  const [sampleStart, setSampleStart] = useState(false)
+  function startWithSamples() {
+    setError('')
+    setSampleStart(true)
+    setPlaylistText(toCsv(parsePlaylist(demoData().defaultPlaylistText)))
+  }
   function handleFile(event) {
     const file = event.target.files[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
+    readPlaylistFile(file).then((text) => {
       try {
-        takeCsv(reader.result)
+        takeCsv(text)
       } catch {
         setError(`This file doesn't look like a playlist. Choose the .csv file from ${source === 'spotify' ? 'Exportify' : 'TuneMyMusic'}.`)
       }
-    }
-    reader.onerror = () => setError("Couldn't read the file. Please try again.")
-    reader.readAsText(file)
+    }, () => setError("Couldn't read the file. Please try again."))
     event.target.value = '' // so the same file can be picked again
   }
   return (
@@ -328,9 +335,13 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       {source && !songCount && !job && (
         <button className="link-btn" onClick={() => { setSource(null); setError('') }}>← Another app</button>
       )}
+      {!songCount && !job && (
+        <button className="link-btn" onClick={startWithSamples}>No playlist yet? Start with 31 well-known songs</button>
+      )}
+      {songCount > 0 && sampleStart && <p className="muted small">You can add your own playlist later, in Profile.</p>}
       {songCount > 0 && !useFile && !job && (
-        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink(''); setSource(null) }}>
-          <span className="import-label"><Icon name="refresh" /> Use another playlist link</span>
+        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink(''); setSource(null); setSampleStart(false) }}>
+          <span className="import-label"><Icon name="refresh" /> {sampleStart ? 'Use my own playlist' : 'Use another playlist link'}</span>
         </button>
       )}
       {useFile && !job && (

@@ -3,6 +3,7 @@
 // Chordie: the link is the chord sheet itself (/source-songs/…) and the chords come from that same sheet.
 import { fetchPage, cleanTitle, plainTitle, titlesMatch, artistScore, artistParts, difficulty } from './_tab4u.js'
 import AZ_ARTISTS from './_azchords-artists.js'
+import { pausesOn, pauseSite, isBlock } from './_polite.js'
 
 // (#238) The pause between requests (3 s, slower than Tab4u) is kept by each site's queue in _polite.js
 // Chordie lists every artist; 0.8 let 'BTS' match 'Bush' (#181) → stricter here
@@ -158,7 +159,13 @@ export async function findMore(title, artist, album = '', { deep = false, trace 
   const titles = deep ? [...new Set([clean, plainTitle(title)].filter(Boolean))] : [clean]
   let block = null
   // (#245) a slow site = skip it for this song (the song is searched again later); a block = stop
-  const safe = (p, site) => p.catch((e) => { if (e.slow) (trace.skipped ||= new Set()).add(site); else block ||= e; return null })
+  // (#257) one pause per site (when the database has the pause table): a blocked site is paused, the other sites go on
+  const safe = (p, site) => p.catch((e) => {
+    if (e.slow) (trace.skipped ||= new Set()).add(site)
+    else if (pausesOn() && (e.paused || isBlock(e))) { if (!e.paused) pauseSite(site, e); (trace.paused ||= new Set()).add(site) }
+    else block ||= e
+    return null
+  })
   const hits = []
   trace.won = false
   for (const t of titles) {

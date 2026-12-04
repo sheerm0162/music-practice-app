@@ -6,6 +6,7 @@ import { ChordPick } from '../components/Art.jsx'
 import Icon from '../components/Icon.jsx'
 import SongRow, { SWIPE_HELP } from '../components/SongRow.jsx'
 import { playableWithCapo } from '../logic/capo.js'
+import { planSteps } from '../logic/today.js'
 import { useCapoSetting } from '../settings.js'
 
 const LEVEL = { easy: 1, medium: 2, hard: 3 }
@@ -33,6 +34,12 @@ export default function Practice({ library, knownChords, learningChords, marks, 
     <div className="page">
 
       <TodayCard plan={plan} library={library} onToggle={onToggleStep} onOpenSong={onOpenSong} onOpenChord={(c) => goTo('byChord', c)} onOpenQuiz={(mode) => goTo('quiz', mode)} onOpenChanges={(pair) => goTo('rhythm', { tab: 'changes', pair })} onOpenRhythm={(tab, pid) => goTo('rhythm', { tab, pid })} onPickSongs={() => goTo('weekSongs')} />
+
+      {/* (#258) No song in today's practice and nothing playable yet (a beginner's first days) → one quiet line to the
+          easy songs on My Playlist ("The stage is ready"). Gone as soon as there is a song to play. */}
+      {plan && playableSongs(library, knownChords).length === 0 && !planSteps(plan, library).some((x) => x.kind === 'song' || x.kind === 'pick') && (
+        <button className="link-btn" onClick={() => goTo('playlist')}>＋ Want a song to play now? Add an easy one</button>
+      )}
 
       {/* Practice more (#119): three groups, the same tiles */}
       <h3 className="practice-head">Learn</h3>

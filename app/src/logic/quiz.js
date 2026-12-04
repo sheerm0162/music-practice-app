@@ -15,6 +15,8 @@ export const quizChords = (knownChords) => knownChords.filter((c) => chordShapes
 // Hearing needs at least 2 chords that don't sound the same.
 export const canHear = (knownChords) => new Set(quizChords(knownChords).map(notesOf)).size >= 2
 
+const FIRST_CHORDS = ['Em', 'Am', 'C', 'G', 'D', 'E', 'A', 'Dm'] // the same easy chords as songs.js
+
 function shuffle(list, rand) {
   const out = [...list]
   for (let i = out.length - 1; i > 0; i--) {
@@ -41,6 +43,17 @@ function withOptions(chord, mine, mode, rand) {
     if (used.has(notesOf(c))) continue
     used.add(notesOf(c))
     options.push(c)
+  }
+  // (#256) I know ONE chord (a beginner's first days) → the quiz had a single answer button. Only then: ONE of the first
+  // easy chords joins as the wrong answer (a chord a beginner learns next) – 2 buttons side by side, like with 2 known
+  // chords. From 2 known chords on it's my chords only (#217).
+  if (options.length === 1) {
+    for (const c of shuffle(FIRST_CHORDS, rand)) {
+      if (options.length === 2) break
+      if (used.has(notesOf(c)) || chordShapes(c).length === 0) continue
+      used.add(notesOf(c))
+      options.push(c)
+    }
   }
   return { chord, options: shuffle(options, rand) }
 }

@@ -115,9 +115,10 @@ export default function SongRow({ song, knownChords, marks, setMarks, onOpenSong
           {status === 'canPlay' ? <Icon name="check" size={15} /> : status === 'notYet' ? <Icon name="lock" size={15} /> : <Icon name="note" size={15} />}
         </span>
         <div className="song-info clickable" onClick={() => onOpenSong(song)} title="Open song page">
-          <span className="song-title">{song.title}</span>
+          {/* (#260) dir="auto": a long Hebrew name lost its BEGINNING (cut on the wrong side), numbers / "(Live)" jumped sides */}
+          <span className="song-title" dir="auto">{song.title}</span>
           <span className="song-artist">
-            {song.artist}
+            <bdi>{song.artist}</bdi>
             {song.cover && <span title={`Chords from another version: ${song.cover} – please check`}> · <Icon name="mic" size={12} /> {song.cover}</span>}
             {song.sample && <span className="sample-tag">Sample</span>}
             {song.original && ' · original song\'s chords'}

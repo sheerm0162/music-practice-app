@@ -7,15 +7,21 @@ import { resolveKey } from './match.js'
 // 1. Read a playlist file: TuneMyMusic .csv (Apple Music / Spotify, #52) or Apple Music .txt (tab-separated).
 export function parsePlaylist(text) {
   const clean = text.replace(/^﻿/, '')
-  const isCsv = !clean.split(/\r|\n/, 1)[0].includes('\t') // the Apple file has tabs in its first line
+  const first = clean.split(/\r|\n/, 1)[0]
+  const isCsv = !first.includes('\t') // the Apple file has tabs in its first line
+  // (#253) ';' between the columns (files saved by Excel / Numbers in Israel and Europe): more ';' than ',' in the first line
+  const plain = first.replace(/"[^"]*"/g, '')
+  const sep = (plain.match(/;/g) || []).length > (plain.match(/,/g) || []).length ? ';' : ','
   const rows = isCsv
-    ? parseCsv(clean)
+    ? parseCsv(clean, sep)
     : clean.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '').map((line) => line.split('\t'))
   const header = (rows[0] || []).map((h) => h.trim())
   // (#225) case doesn't matter + Exportify's columns ('Track Name', 'Artist Name(s)') – another way out of Spotify
   const col = (...names) => header.findIndex((h) => names.includes(h.toLowerCase()))
-  const nameCol = col('name', 'track name')
-  const artistCol = col('artist', 'artist name', 'artist name(s)')
+  // (#253) other export tools name the columns 'Title' / 'Song' / 'Track' and 'Artists' – tried only when the usual names are missing
+  const or = (a, b) => (a >= 0 ? a : b)
+  const nameCol = or(col('name', 'track name'), col('title', 'song', 'track', 'track title', 'song name', 'song title'))
+  const artistCol = or(col('artist', 'artist name', 'artist name(s)'), col('artists', 'artist(s)', 'artist names', 'performer'))
   const genreCol = col('genre') // used for the recommended guitar (v0.5) – not in the CSV
   const isrcCol = col('isrc') // code of the recording – kept for matching songs (#53)
   const albumCol = col('album', 'album name') // (#210) musicals: the show's name is in the album (Apple file)
@@ -37,6 +43,27 @@ export function parsePlaylist(text) {
   return songs
 }
 
+// (#253) A playlist file's bytes → text. Apple Music on a Mac exports "Unicode Text" = UTF-16 (2 bytes a letter);
+// read as UTF-8 it was garbage → "This isn't a playlist file". The byte-order mark (or a zero in every 2nd byte) tells.
+export function decodePlaylistFile(buffer) {
+  const b = new Uint8Array(buffer)
+  let enc = 'utf-8'
+  if (b[0] === 0xff && b[1] === 0xfe) enc = 'utf-16le'
+  else if (b[0] === 0xfe && b[1] === 0xff) enc = 'utf-16be'
+  else if (b.length > 3 && b[1] === 0 && b[3] === 0) enc = 'utf-16le'
+  else if (b.length > 3 && b[0] === 0 && b[2] === 0) enc = 'utf-16be'
+  return new TextDecoder(enc).decode(b)
+}
+// The picked file → its text (used by the setup and by Home / Profile "Update my playlist")
+export function readPlaylistFile(file) {
+  return new Promise((ok, fail) => {
+    const reader = new FileReader()
+    reader.onload = () => { try { ok(decodePlaylistFile(reader.result)) } catch (e) { fail(e) } }
+    reader.onerror = () => fail(reader.error)
+    reader.readAsArrayBuffer(file)
+  })
+}
+
 // Songs -> CSV text that parsePlaylist can read again (used after adding a second playlist, #71).
 export function toCsv(songs) {
   const cell = (v) => '"' + (v || '').replace(/"/g, '""') + '"'
@@ -44,7 +71,7 @@ export function toCsv(songs) {
 }
 
 // CSV -> rows. Handles names in quotes: "Hello, Goodbye" and "Say ""Hi""".
-function parseCsv(text) {
+function parseCsv(text, sep = ',') {
   const rows = []
   let row = []
   let cell = ''
@@ -56,7 +83,7 @@ function parseCsv(text) {
       else if (text[i + 1] === '"') { cell += '"'; i++ }
       else quoted = false
     } else if (c === '"') quoted = true
-    else if (c === ',') { row.push(cell); cell = '' }
+    else if (c === sep) { row.push(cell); cell = '' }
     else if (c === '\n' || c === '\r') {
       if (cell !== '' || row.length) rows.push([...row, cell])
       row = []

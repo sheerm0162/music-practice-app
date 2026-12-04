@@ -3,7 +3,7 @@
 // - App files (/assets/… have a unique name per version) and fonts: the saved copy first.
 // - Other own files (pictures, icons – same name when they change): internet first, saved copy offline.
 // - Supabase (login, my data) is NEVER saved here – the app handles that itself.
-const CACHE = 'guitar-v4' // v2: also saves the app's code files at install (#51); v3: clears old case-study pictures (#166); v4: + the main app file (#167)
+const CACHE = 'guitar-v5' // v5: the pick icons (#267); v2: also saves the app's code files at install (#51); v3: clears old case-study pictures (#166); v4: + the main app file (#167)
 const START = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png', '/favicon.svg']
 
 // Install: save the start files AND the app's code (JS/CSS in /assets/, fonts) that the page needs.

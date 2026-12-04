@@ -34,6 +34,7 @@ import { CapoContext, GuitarContext, EasyContext } from './settings.js'
 import { weekStreak, dateStr } from './logic/progress.js'
 import AddToHome, { shouldAskSave, markAskedSave } from './pages/AddToHome.jsx'
 import RateDay from './components/RateDay.jsx'
+import SearchDone from './components/SearchDone.jsx'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
@@ -137,6 +138,8 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
   const firstCheck = useRef(true)
   // Songs without chords → the online search finds them (#137, api/find-chords.js), a few songs per call.
   // Each time it finds some, we ask the shared list again, so the chords show up by themselves.
+  const [searchDone, setSearchDone] = useState(false) // (#266) the "Your playlist is ready" pop-up
+  if (import.meta.env.DEV) window.__pylSearchDone = () => setSearchDone(true) // localhost only: see the pop-up
   const [finding, setFinding] = useState(null) // { found } while it runs · { error } when it couldn't search
   const [findNote, setFindNote] = useState(0) // pop-up: "N songs – this takes a few minutes" (Sheer, #139)
   const searching = useRef(false)
@@ -198,6 +201,13 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     const next = nextFind.current
     nextFind.current = null
     if (next) return findMissing(next.text, next.rows) // keeps "searching…" on – no flash of "no chords"
+    // (#266) Sheer: when the whole playlist was searched, refresh the songs once more and say so ("Your playlist is ready")
+    if (!mine.length) {
+      const now = latestText.current || text
+      const d = await lookupSongs(parsePlaylist(now)).catch(() => null)
+      if (d && d.chordData.songs.length >= foundCount.current) { setFound(d); saveLookup(d.rows); lastRows.current = { text: now, rows: d.rows } }
+      if (!document.hidden) setSearchDone(true)
+    }
     setFinding(null)
   }
   // (#231) Sheer: in Safari / Google (no Home Screen app) you had to reload the page to see songs found while you were
@@ -743,6 +753,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
       {saveApp && <AddToHome onClose={closeSave} />}
       {/* (#259) never on top of another pop-up: it waits until they are closed */}
       {rateOpen && !saveApp && !levelUp && !inSetup && <RateDay onClose={() => { setRateOpen(false); setFeedbackAsked(true) }} />}
+      {searchDone && !inSetup && !saveApp && !levelUp && <SearchDone library={library} knownChords={knownChords} onClose={() => setSearchDone(false)} onGo={() => { setSearchDone(false); goTo('playlist', 'canPlay') }} />}
       <DialogHost />
     </div>
   )

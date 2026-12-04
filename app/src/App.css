@@ -1182,3 +1182,11 @@ section.few-card h3 { color: #fff; margin: 0; font-size: 20px; font-weight: 900;
 .few-card .muted { color: #f0eaff; }
 .few-card .suggest-mine { color: #ffe08a; font-weight: 700; }
 .few-card .link-btn { color: #ffe08a; }
+
+/* (#266) "Your playlist is ready" pop-up */
+.search-done { display: flex; flex-direction: column; gap: 10px; }
+.search-done .sd-emoji { font-size: 38px; line-height: 1; }
+.search-done .sd-title { font-size: 21px; font-weight: 900; }
+.search-done .sd-nums { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-done .sd-nums span { background: var(--soft, #f4f2f8); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 14.5px; }
+.search-done .sd-go { width: 100%; min-height: 52px; }

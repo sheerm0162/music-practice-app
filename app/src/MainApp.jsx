@@ -33,6 +33,7 @@ import { supabase } from './supabase.js'
 import { CapoContext, GuitarContext, EasyContext } from './settings.js'
 import { weekStreak, dateStr } from './logic/progress.js'
 import AddToHome, { shouldAskSave, markAskedSave } from './pages/AddToHome.jsx'
+import RateDay from './components/RateDay.jsx'
 import './App.css'
 
 // Holds the "I play with a capo" setting and shares it with every screen.
@@ -313,6 +314,9 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     markAskedSave(done)
     setSaveApp(false)
   }
+  // (#259) "How was it?" – once per account, after the first day with all the steps done (components/RateDay.jsx)
+  const [feedbackAsked, setFeedbackAsked] = usePersistentState('feedbackAsked', false)
+  const [rateOpen, setRateOpen] = useState(false)
   const hasChords = library.some((s) => s.chords)
   useEffect(() => {
     if (!hasChords || inSetup) return
@@ -414,6 +418,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     const all = core.every((s) => done.includes(s.id)) && (!steps.some((s) => s.bonus) || steps.every((s) => done.includes(s.id)))
     if (all) confetti(180)
     else if (done.includes(id)) buzz('step') // a step checked (not unchecked) – #184
+    if (all && done.includes(id) && !demo && !data.preview && !feedbackAsked) setTimeout(() => setRateOpen(true), 3000) // after the party
     if (done.includes(id)) askSave()
     if (all || (dayCount !== 'all' && doneSteps >= dayCount)) setPracticeDays((days) => (days.includes(today) ? days : [...days, today]))
   }
@@ -736,6 +741,8 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
       {levelUp && <LevelUp pts={levelUp} onClose={() => setLevelUp(null)} />}
       <TabBar tab={tab} goTo={goTo} />
       {saveApp && <AddToHome onClose={closeSave} />}
+      {/* (#259) never on top of another pop-up: it waits until they are closed */}
+      {rateOpen && !saveApp && !levelUp && !inSetup && <RateDay onClose={() => { setRateOpen(false); setFeedbackAsked(true) }} />}
       <DialogHost />
     </div>
   )

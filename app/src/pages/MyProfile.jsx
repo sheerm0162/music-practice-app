@@ -61,6 +61,16 @@ function DevUpload() {
       setMsg('✗ ' + (e.message || 'Failed'))
     }
   }
+  // (#261) What friends do – no emails: number, nickname, joined, last active, setup, songs, chords, practice, rating.
+  // Read by an admin-only database function (supabase/11-friends-activity.sql).
+  const [friends, setFriends] = useState(null)
+  async function getFriends() {
+    setMsg('Getting the activity…')
+    const { data, error } = await supabase.rpc('friends_activity')
+    if (error) return setMsg('✗ ' + (/friends_activity/.test(error.message || '') ? 'Run supabase/11-friends-activity.sql in Supabase first' : error.message || 'Failed'))
+    setFriends(data || [])
+    setMsg(`✓ ${data.length} accounts`)
+  }
   // Songs users are missing → search Tab4u on this computer → upload (#136). Users get them the next time they open the app.
   const [search, setSearch] = useState(null) // { at, total, found, last } while it runs
   async function findChords() {
@@ -101,9 +111,28 @@ function DevUpload() {
       <div className="row">
         <button className="link-btn" onClick={upload}>Upload data to cloud</button>
         <button className="link-btn" onClick={getBugs}>Get bug reports</button>
+        <button className="link-btn" onClick={getFriends}>Friends' activity</button>
         <button className="link-btn" disabled={!!search} onClick={findChords}>Find chords for new songs</button>
         <span className="muted small">{msg}</span>
       </div>
+      {friends && (
+        <div className="dev-table-wrap">
+          <table className="dev-table">
+            <thead><tr><th>#</th><th>Name</th><th>Kind</th><th>Joined</th><th>Last active</th><th>Setup</th><th>Songs</th><th>Chords</th><th>Practice days</th><th>Last practice</th><th>Steps today</th><th>Rating</th><th>Reports</th></tr></thead>
+            <tbody>
+              {friends.map((f) => (
+                <tr key={f.user_no}>
+                  <td>{f.user_no}</td><td dir="auto">{f.name || '–'}</td><td>{f.kind}</td><td>{f.joined}</td>
+                  <td>{f.last_active ? new Date(f.last_active).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–'}</td>
+                  <td>{f.setup === 'done' ? 'done' : f.setup == null ? 'not started' : 'step ' + (Number(f.setup) + 1) + ' of 6'}</td>
+                  <td>{f.songs ?? '–'}</td><td>{f.chords ?? 0}</td><td>{f.practice_days ?? 0}</td><td>{f.last_practice || '–'}</td><td>{f.steps_today ?? '–'}</td>
+                  <td>{f.rating ? f.rating + '/5' : '–'}</td><td>{f.reports || 0}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {search && (
         <p className="muted small" role="status">
           Searching Tab4u: {search.at} of {search.total} · found {search.found}{search.last ? ` · last: ${search.last}` : ''} (about 7 seconds a song – keep this page open)

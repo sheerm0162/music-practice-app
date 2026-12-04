@@ -15,6 +15,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { searchSong, SEARCH_VERSION } from './_search.js'
 import { saveKeys, soundKeyToSave } from '../src/logic/match.js'
+import { loadPauses, pausesOn, isPaused, pausedSites, newPauses } from './_polite.js'
 
 const SUPABASE_URL = 'https://kqsnwjtmtpkldgxmgzev.supabase.co'
 const PER_CALL = { app: 6, cron: 30 } // songs per call
@@ -47,10 +48,11 @@ async function mark(db, keys, searched) {
 }
 // (#238) The result of a search: when, which try, which search version, found or the reason it wasn't
 let rich = true
-async function saveResult(db, song, found, reason, again) {
+// version (#257): a miss while a site was paused is saved one version back, so the timer searches it again after the pause
+async function saveResult(db, song, found, reason, again, version = SEARCH_VERSION) {
   const now = new Date().toISOString()
   if (rich) {
-    const row = { searched: true, searched_at: now, tries: (song.tries || 0) + 1, version: SEARCH_VERSION, found, miss_reason: reason }
+    const row = { searched: true, searched_at: now, tries: (song.tries || 0) + 1, version, found, miss_reason: reason }
     if (again) row.again_at = now
     const { error } = await db.from('song_requests').update(row).eq('key', song.key)
     if (!error) return
@@ -77,6 +79,18 @@ export default async function handler(req, res) {
     if (error || !data?.user) { console.warn('find-chords: login check failed', error?.message || 'no user'); return res.status(401).json({ error: 'Log in first.' }) } // (#207) logged, so a stop shows up
     who = 'app'
   } else { console.warn('find-chords: not allowed', req.method); return res.status(401).json({ error: 'Not allowed.' }) }
+
+  // (#257) One pause per site, kept in the database (supabase/10-site-pause.sql) and obeyed by the timer AND the app's
+  // searches: a paused site gets no requests, the other sites go on. No table yet (SQL not run) → the old way (a block
+  // stops everything, only the timer waits). Tab4u paused = nothing to search with (it is the first step for every song).
+  {
+    const { data, error } = await db.from('site_pause').select('site, until, reason').gt('until', new Date().toISOString())
+    loadPauses(error ? null : data || [])
+    if (pausesOn() && isPaused('Tab4u')) {
+      if (who === 'cron') return res.status(200).json({ skipped: 'Tab4u is paused after a block' })
+      return res.status(200).json({ tried: 0, found: 0, done: [], error: 'paused: Tab4u asked us to wait' })
+    }
+  }
 
   // (#238) The timer runs every minute: only one timer call at a time, and none while we wait after a block.
   // No lock function yet (SQL not run) → go on as before.
@@ -105,7 +119,8 @@ export default async function handler(req, res) {
       .eq('searched', false).order('asked', { ascending: false }).order('created_at').limit(PER_CALL.cron))
     if (error) { console.error('find-chords: list failed', error); return res.status(500).json({ error: error.message }) }
     todo = data
-    if (!todo.length) {
+    // (#257) not while a site is paused: old misses would be searched without it (and again after the pause)
+    if (!todo.length && !pausedSites().length) {
       const r = await db.rpc('search_again', { n: AGAIN_PER_CALL, ver: SEARCH_VERSION })
       if (!r.error) again = r.data || []
     }
@@ -121,7 +136,7 @@ export default async function handler(req, res) {
   const list = [...todo.map((s) => ({ s, again: false })), ...again.map((s) => ({ s, again: true }))]
   let next = 0
   async function worker() {
-    while (next < list.length && !blocked && Date.now() - start < TIME_LIMIT[who]) {
+    while (next < list.length && !blocked && !(pausesOn() && isPaused('Tab4u')) && Date.now() - start < TIME_LIMIT[who]) {
       const { s: song, again: isAgain } = list[next++]
       try {
         const r = await searchSong(song)
@@ -140,7 +155,7 @@ export default async function handler(req, res) {
           if (sk) await db.from('song_chords').upsert({ key: sk, content, updated_at: now }, { onConflict: 'key', ignoreDuplicates: true })
           found++
         }
-        await saveResult(db, song, !!r.hit, r.reason, isAgain)
+        await saveResult(db, song, !!r.hit, r.reason, isAgain, r.paused ? SEARCH_VERSION - 1 : SEARCH_VERSION)
         finished.add(song.key)
         if (r.block) blocked = r.block // found it, but a site blocked us on the way → stop after this song
       } catch (e) {
@@ -165,14 +180,21 @@ export default async function handler(req, res) {
   // The lock: free it for the next minute – or keep it while we wait after a block (as long as the site asked, ≥ 15 min)
   const wait = !blocked ? 0 : /bot check/i.test(blocked) ? BOT_WAIT : Math.max(BLOCK_WAIT, retryAfter)
   if (locked) await db.rpc('hold_search', { seconds: wait })
+  // (#257) sites that blocked us during this call → their pause is saved for every later call (timer and app)
+  if (newPauses().length) {
+    const { error } = await db.from('site_pause').upsert(newPauses().map((r) => ({ ...r, set_at: new Date().toISOString() })))
+    if (error) console.error('find-chords: pause not saved', error)
+    else console.warn('find-chords: site paused', newPauses().map((r) => `${r.site} until ${r.until} (${r.reason})`).join('; '))
+  }
+  if (pausesOn() && isPaused('Tab4u') && !blocked) blocked = 'paused: Tab4u asked us to wait'
 
   const tried = finished.size
   const took = Date.now() - start
   if (who === 'app') {
-    console.log('find-chords app', { took: todo.length, tried, found, done: done.length, ms: took, error: blocked, slow: [...slow].join('; ') || undefined })
+    console.log('find-chords app', { took: todo.length, tried, found, done: done.length, ms: took, error: blocked, slow: [...slow].join('; ') || undefined, paused: pausedSites().join(', ') || undefined })
     return res.status(200).json({ tried, found, done, error: blocked })
   }
   const { count } = await db.from('song_requests').select('key', { count: 'exact', head: true }).eq('searched', false)
-  console.log('find-chords', who, { took: todo.length, again: again.length, tried, found, left: count, ms: took, error: blocked, slow: [...slow].join('; ') || undefined })
+  console.log('find-chords', who, { took: todo.length, again: again.length, tried, found, left: count, ms: took, error: blocked, slow: [...slow].join('; ') || undefined, paused: pausedSites().join(', ') || undefined })
   res.status(200).json({ tried, found, again: again.length, left: count ?? 0, error: blocked })
 }

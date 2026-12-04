@@ -6,6 +6,7 @@
 import { findSong } from './_tab4u.js'
 import { findMore } from './_more.js'
 import { findByArtistPage } from './_artistpage.js'
+import { pausesOn, pauseSite, isBlock } from './_polite.js'
 
 export const SEARCH_VERSION = 3 // (#244/#245: 'ft.' titles, P!nk, 969 artist names) · up it when the search gets better → old misses are searched again by the timer
 
@@ -22,13 +23,19 @@ async function unlessSlow(site, run, trace) {
   try {
     return await run()
   } catch (e) {
+    // (#257) a blocked / paused site is skipped for this song, like a slow one – but remembered (trace.paused)
+    if (pausesOn() && (e.paused || isBlock(e))) {
+      if (!e.paused) pauseSite(site, e)
+      ;(trace.paused ||= new Set()).add(site)
+      return null
+    }
     if (!e.slow) throw e
     ;(trace.skipped ||= new Set()).add(site)
     return null
   }
 }
 
-// → { hit, tries, reason, block, later } · throws on a real block before anything was found (403/429/503/bot check).
+// → { hit, tries, reason, block, later, paused } · throws on a real block before anything was found (403/429/503/bot check).
 // later = not found, but a site was skipped (slow) → don't call it a miss, search it again later.
 export async function searchSong(song) {
   const trace = {}
@@ -43,5 +50,7 @@ export async function searchSong(song) {
     hit = await findMore(title, artist, album, { deep: true, trace })
   }
   const later = !hit && trace.skipped?.size ? [...trace.skipped] : null
-  return { hit, tries, reason: hit ? null : reasonOf(trace), block: trace.block || null, later }
+  // (#257) not found while a site was paused → not a final miss: it's searched again after the pause (find-chords.js)
+  const paused = !hit && trace.paused?.size ? [...trace.paused] : null
+  return { hit, tries, reason: hit ? null : paused ? 'site paused' : reasonOf(trace), block: trace.block || null, later, paused }
 }

@@ -201,7 +201,12 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   const [job, setJob] = useState(null) // { lines } while the script runs
   // Where is the playlist? (#149) youtube → paste the link · spotify / apple → TuneMyMusic file (on my computer: the script)
   const [source, setSource] = useState(null)
-  const useFile = (source === 'spotify' || source === 'apple') && !SCRIPT_MODE
+  // (#263) Apple Music: paste the playlist's share link (the first 300 songs come from its public page);
+  // "More than 300 songs?" or a failed read → the file flow (the only way before #263). Spotify stays on the file flow.
+  const [appleFile, setAppleFile] = useState(false)
+  const [capped, setCapped] = useState(false) // the link gave exactly the page's limit → offer the file for the rest
+  const appleByLink = source === 'apple' && !SCRIPT_MODE
+  const useFile = (source === 'spotify' || (source === 'apple' && appleFile)) && !SCRIPT_MODE
   const appName = { youtube: 'YouTube Music', spotify: 'Spotify', apple: 'Apple Music' }[source]
 
   function takeCsv(text) {
@@ -214,6 +219,7 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
     e.preventDefault()
     setError('')
     if (isYouTube(link)) return getYouTube()
+    if (appleByLink) return getApple()
     if (!SCRIPT_MODE) return setError('This is not a YouTube Music link. Check the link, or go back and pick your app.')
     const res = await fetch('/api/tmm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: link }) }).catch(() => null)
     const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app on this computer." }
@@ -254,6 +260,46 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       setError('The playlist came back empty. Check the link and try again.')
     }
   }
+  // (#263) Apple Music share link → our server (api/apple-playlist.js) reads the playlist's public page once
+  async function getApple() {
+    setJob({ lines: [], apple: true })
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const res = await fetch('/api/apple-playlist', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ url: link.trim() }) }).catch(() => null)
+    const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app's server. Check the internet and try again." }
+    setJob(null)
+    if (!res?.ok || !out.csv) {
+      if (out.fallback || (res && res.status >= 500)) setAppleFile(true) // nobody gets stuck: the file steps show right away
+      return setError(out.error || "We couldn't read this link. Use a file instead.")
+    }
+    try {
+      takeCsv(out.csv)
+      setCapped(!!out.capped)
+    } catch {
+      setError('The playlist came back empty. Check the link and try again.')
+    }
+  }
+  const fileSteps = (
+    <>
+      {/* (#190) each step's text in one <span> – the li is a flex row, so loose words became columns on the phone */}
+      {/* (#230) Spotify → Exportify (Sheer: TuneMyMusic didn't work well with Spotify); Apple Music stays on TuneMyMusic */}
+      {source === 'spotify' ? (
+        <ol className="tmm-steps">
+          <li><span><b>In <a href={EXPORTIFY} target="_blank" rel="noopener noreferrer">Exportify</a>:</b> log in with Spotify</span></li>
+          <li><span>Find your playlist → tap <b>Export</b> (a .csv file downloads)</span></li>
+          <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
+        </ol>
+      ) : (
+        <ol className="tmm-steps">
+          <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
+          <li><span><b>In <a href={TMM} target="_blank" rel="noopener noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
+          <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
+        </ol>
+      )}
+      <a className="primary tmm-open" href={source === 'spotify' ? EXPORTIFY : TMM} target="_blank" rel="noopener noreferrer">Open {source === 'spotify' ? 'Exportify' : 'TuneMyMusic'} <Icon name="out" size={16} /></a>
+      {/* (#217) it opens in a new tab – on iPhone Safari jumps to that tab, so it looked like the app was gone */}
+      <p className="muted small">It opens in a new tab. After the file downloads, come back to this tab (Safari: the tabs button).</p>
+    </>
+  )
   // (#251) No playlist (a private "Liked music", a failed export, or none at all) was a dead end – the only button was
   // "Log out". Now: start with the demo's 31 well-known songs (all of them are in the shared library, so the normal
   // chord check finds them). Their own playlist can come later: Profile → Replace my playlist / Add another playlist.
@@ -286,8 +332,8 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
           </p>
           <button className="primary" onClick={next}>Next</button>
         </>
-      ) : job?.youtube ? (
-        <div className="link-progress" role="status"><p><b>Getting your songs from YouTube…</b> A few seconds.</p></div>
+      ) : job?.youtube || job?.apple ? (
+        <div className="link-progress" role="status"><p><b>Getting your songs from {job.apple ? 'Apple Music' : 'YouTube'}…</b> A few seconds.</p></div>
       ) : job ? (
         <div className="link-progress" role="status">
           <p><b>Getting your songs…</b> A browser window opens by itself – no need to touch it. This takes a few minutes.</p>
@@ -303,44 +349,32 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
         </div>
       ) : !useFile ? (
         <form className="link-form" onSubmit={getSongs}>
-          <p className="muted">In {appName}: open your playlist → <b>Share</b> → <b>Copy link</b>. Then paste it here.</p>
+          <p className="muted">In {appName}: open your playlist → {source === 'apple' ? <><b>⋯</b> → <b>Share Playlist</b> → <b>Copy Link</b></> : <><b>Share</b> → <b>Copy link</b></>}. Then paste it here.</p>
           <input className="search" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off"
             placeholder={source === 'youtube' ? 'https://music.youtube.com/playlist?list=…' : source === 'spotify' ? 'https://open.spotify.com/playlist/…' : 'https://music.apple.com/…'}
             aria-label="Playlist link" value={link} onChange={(e) => setLink(e.target.value)} />
           <button className="primary" disabled={!link.trim()}>Get my songs</button>
           {source === 'youtube' && <p className="muted small">The playlist must be Public or Unlisted.</p>}
+          {appleByLink && !songCount && <button type="button" className="link-btn" onClick={() => { setAppleFile(true); setError('') }}>More than 300 songs? Use a file instead</button>}
         </form>
       ) : (
         <>
-          {/* (#190) each step's text in one <span> – the li is a flex row, so loose words became columns on the phone */}
-          {/* (#230) Spotify → Exportify (Sheer: TuneMyMusic didn't work well with Spotify); Apple Music stays on TuneMyMusic */}
-          {source === 'spotify' ? (
-            <ol className="tmm-steps">
-              <li><span><b>In <a href={EXPORTIFY} target="_blank" rel="noopener noreferrer">Exportify</a>:</b> log in with Spotify</span></li>
-              <li><span>Find your playlist → tap <b>Export</b> (a .csv file downloads)</span></li>
-              <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
-            </ol>
-          ) : (
-            <ol className="tmm-steps">
-              <li><span><b>In {appName}:</b> your playlist → Share → <b>Copy link</b></span></li>
-              <li><span><b>In <a href={TMM} target="_blank" rel="noopener noreferrer">TuneMyMusic</a>:</b> paste the link → choose <b>Export to file</b> → <b>CSV</b></span></li>
-              <li><span><b>Back here:</b> tap <b>Choose the playlist file</b> (on iPhone it's in <b>Files → Downloads</b>)</span></li>
-            </ol>
-          )}
-          <a className="primary tmm-open" href={source === 'spotify' ? EXPORTIFY : TMM} target="_blank" rel="noopener noreferrer">Open {source === 'spotify' ? 'Exportify' : 'TuneMyMusic'} <Icon name="out" size={16} /></a>
-          {/* (#217) it opens in a new tab – on iPhone Safari jumps to that tab, so it looked like the app was gone */}
-          <p className="muted small">It opens in a new tab. After the file downloads, come back to this tab (Safari: the tabs button).</p>
+          {fileSteps}
         </>
       )}
       {source && !songCount && !job && (
-        <button className="link-btn" onClick={() => { setSource(null); setError('') }}>← Another app</button>
+        <button className="link-btn" onClick={() => { if (appleFile) setAppleFile(false); else setSource(null); setError('') }}>{appleFile ? '← Paste a link instead' : '← Another app'}</button>
       )}
       {!songCount && !job && (
         <button className="link-btn" onClick={startWithSamples}>No playlist yet? Start with 31 well-known songs</button>
       )}
       {songCount > 0 && sampleStart && <p className="muted small">You can add your own playlist later, in Profile.</p>}
+      {songCount > 0 && appleFile && !job && fileSteps}
+      {songCount > 0 && capped && !appleFile && !job && (
+        <p className="muted small">We got your first 300 songs. <button type="button" className="link-btn inline" onClick={() => setAppleFile(true)}>More than 300 songs? Add them all with a file</button></p>
+      )}
       {songCount > 0 && !useFile && !job && (
-        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink(''); setSource(null); setSampleStart(false) }}>
+        <button className="import-btn" onClick={() => { setPlaylistText(''); setLink(''); setSource(null); setSampleStart(false); setAppleFile(false); setCapped(false) }}>
           <span className="import-label"><Icon name="refresh" /> {sampleStart ? 'Use my own playlist' : 'Use another playlist link'}</span>
         </button>
       )}

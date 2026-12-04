@@ -104,7 +104,7 @@ export default {
 "הנשמות הטהורות": ["The Pure Souls"],
 "הפה והטלפיים": ["Hape Vehatlafaim","The Mouth and Foot"],
 "הפונדקאים": ["The Jerusalem Taverners"],
-"הפיל הכחול": ["The Blue Elephant Band","The Blue Elephant"],
+"הפיל הכחול": ["The Blue Elephant Band","The Blue Elephant","Blue Pill"],
 "הפרברים": ["The Parvarim"],
 "הפרוייקט של עידן רייכל": ["The Idan Raichel Project"],
 "הפרויקט של עידן רייכל": ["The Idan Raichel Project"],

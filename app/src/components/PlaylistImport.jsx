@@ -1,4 +1,5 @@
 import Icon from './Icon.jsx'
+import { readPlaylistFile } from '../logic/songs.js'
 // Two ways to bring songs from a file (#71): update = replace my playlist · add = keep it and add the new songs.
 // Used at the bottom of Home and in My Profile.
 export default function PlaylistImport({ onImport, rows = false }) {
@@ -28,9 +29,8 @@ function ImportButton({ icon, label, hint, onText, row = false }) {
   function handleFile(event) {
     const file = event.target.files[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => onText(reader.result)
-    reader.readAsText(file)
+    // (#253) also Apple Music's own Mac export (UTF-16). A file we can't read at all → '' → "This isn't a playlist file"
+    readPlaylistFile(file).then(onText, () => onText(''))
     event.target.value = '' // so the same file can be picked again
   }
   if (row) {

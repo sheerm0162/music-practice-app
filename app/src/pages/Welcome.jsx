@@ -5,7 +5,7 @@ import Hero from '../components/Hero.jsx'
 import Icon from '../components/Icon.jsx'
 import Mascot from '../components/Mascot.jsx'
 import { Neck, Record, SmallGuitar } from '../components/Art.jsx'
-import { parsePlaylist, playableSongs, toCsv } from '../logic/songs.js'
+import { parsePlaylist, playableSongs, toCsv, readPlaylistFile } from '../logic/songs.js'
 import { demoData } from '../demo.js'
 import { supabase } from '../supabase.js'
 
@@ -266,16 +266,13 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   function handleFile(event) {
     const file = event.target.files[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
+    readPlaylistFile(file).then((text) => {
       try {
-        takeCsv(reader.result)
+        takeCsv(text)
       } catch {
         setError(`This file doesn't look like a playlist. Choose the .csv file from ${source === 'spotify' ? 'Exportify' : 'TuneMyMusic'}.`)
       }
-    }
-    reader.onerror = () => setError("Couldn't read the file. Please try again.")
-    reader.readAsText(file)
+    }, () => setError("Couldn't read the file. Please try again."))
     event.target.value = '' // so the same file can be picked again
   }
   return (

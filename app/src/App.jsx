@@ -27,6 +27,12 @@ function savedSession() {
   }
 }
 
+// (#254) The phone can reload the page while the friend reads the code email (or an in-app browser closes it):
+// the sign-up came back to the intro slides. Now this tab remembers that the slides are done (the form: Login.jsx).
+const JOIN_STEP = 'pyl:join-step'
+const savedJoinStep = () => { try { return sessionStorage.getItem(JOIN_STEP) } catch { return null } }
+const rememberJoinStep = (step) => { try { sessionStorage.setItem(JOIN_STEP, step) } catch { /* storage blocked */ } }
+
 // Sign-up open? (the /join lock, #62) – opened for friends 2026-11-29 (#161)
 const JOIN_OPEN = true
 
@@ -34,7 +40,7 @@ const JOIN_OPEN = true
 function App() {
   const [session, setSession] = useState(undefined) // undefined = still checking
   // /join: 'intro' slides → 'form' (Add to Home Screen comes later, inside the app – #187). In the home-screen app: the form at once.
-  const [joinStep, setJoinStep] = useState(() => (isStandalone() ? 'form' : 'intro'))
+  const [joinStep, setJoinStep] = useState(() => (isStandalone() || savedJoinStep() === 'form' ? 'form' : 'intro'))
   const [ready, setReady] = useState(false) // cloud data copied to this device?
   const [data, setData] = useState(null) // song data – loaded only after login (#45)
   const [dataError, setDataError] = useState(false)
@@ -45,6 +51,9 @@ function App() {
       if (!isDemo()) startDemo()
       window.history.replaceState(null, '', '/')
     }
+    // (#252) The invite link (/join) always shows the sign-up: a friend who tried the demo yesterday got the demo again
+    // instead of the sign-up page (the demo is remembered on the device). Back on the last intro slide (Intro.jsx).
+    else if (window.location.pathname.replace(/\/$/, '') === '/join' && isDemo()) exitDemo()
     const on = isDemo()
     setStoragePrefix(on ? DEMO_PREFIX : '')
     return on
@@ -69,6 +78,14 @@ function App() {
     exitDemo()
     setStoragePrefix('')
     setDemo(false)
+  }
+  // (#252) "Create my account" in the demo banner: leave the demo → straight to the sign-up form
+  function joinFromDemo() {
+    window.history.replaceState(null, '', '/join')
+    rememberJoinStep('form')
+    setJoinStep('form')
+    leaveDemo()
+    window.scrollTo(0, 0)
   }
   const userId = session?.user?.id
 
@@ -119,12 +136,12 @@ function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/case-study') {
     return <CaseStudy onDemo={() => { startDemo(); window.location.href = '/' }} />
   }
-  if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} />
+  if (demo) return <MainApp key="demo" email={null} data={sample} demo onExitDemo={leaveDemo} onJoin={JOIN_OPEN && !session ? joinFromDemo : null} />
   if (session === undefined) return <div className="page"><p className="muted">Loading…</p></div>
   if (!session) {
     // /join = the link for friends: the intro page first, then the sign-up form (#148). Sign-up only on my computer for now (#62).
     const onJoin = window.location.pathname.replace(/\/$/, '') === '/join'
-    const next = (step) => { setJoinStep(step); window.scrollTo(0, 0) }
+    const next = (step) => { rememberJoinStep(step); setJoinStep(step); window.scrollTo(0, 0) }
     // Add to Home Screen is asked later, inside the app (#187) – first they see the app
     if (onJoin && joinStep === 'intro') return <Intro open={JOIN_OPEN} onStart={() => next('form')} onDemo={tryDemo} />
     return <Login onDemo={tryDemo} join={JOIN_OPEN && onJoin} canJoin={JOIN_OPEN} />

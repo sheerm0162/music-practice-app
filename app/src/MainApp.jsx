@@ -39,7 +39,7 @@ import './App.css'
 // Also holds "My guitar" + my guitar marks per song (v0.5).
 // About how long the online search takes for n songs while the app is open (#192): ~10 s a song (server logs: 6 songs a ~50 s call)
 
-export default function MainApp({ email, data, demo, onExitDemo }) {
+export default function MainApp({ email, data, demo, onExitDemo, onJoin = null }) {
   const [useCapo, setUseCapo] = usePersistentState('useCapo', false) // off by default (#36)
   const [guitar, setGuitar] = usePersistentState('guitarType', null) // classical / acoustic / electric
   const [overrides, setOverrides] = usePersistentState('guitarOverrides', {}) // { "title|artist": 'electric' | 'classical' | 'any' }
@@ -48,7 +48,7 @@ export default function MainApp({ email, data, demo, onExitDemo }) {
     <EasyContext.Provider value={{ easy, setEasy }}>
     <CapoContext.Provider value={{ useCapo, setUseCapo }}>
       <GuitarContext.Provider value={{ guitar, overrides, setOverrides }}>
-        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} guitar={guitar} setGuitar={setGuitar} />
+        <MainAppInner email={email} data={data} demo={demo} onExitDemo={onExitDemo} onJoin={onJoin} guitar={guitar} setGuitar={setGuitar} />
       </GuitarContext.Provider>
     </CapoContext.Provider>
     </EasyContext.Provider>
@@ -56,7 +56,7 @@ export default function MainApp({ email, data, demo, onExitDemo }) {
 }
 
 // The main app: remembers which page is open and the user's data.
-function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
+function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar }) {
   const { defaultPlaylistText } = data
   const [found, setFound] = useState(data) // chords, links, marks (a user's own playlist: from the lookup, #61)
   const { chordData, songLinks, guitarMarks, aliases } = data.personal ? found : data
@@ -713,7 +713,11 @@ function MainAppInner({ email, data, demo, onExitDemo, guitar, setGuitar }) {
       {demo && (
         <div className="demo-banner">
           <span>Demo · sample songs</span>
-          <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+          {/* (#252) the way from the demo to a real account – before, only a small "Exit demo" */}
+          <span className="demo-banner-btns">
+            {onJoin && <button className="primary demo-join" onClick={onJoin}>Create my account</button>}
+            <button className="link-btn" onClick={onExitDemo}>Exit demo</button>
+          </span>
         </div>
       )}
       {screen}

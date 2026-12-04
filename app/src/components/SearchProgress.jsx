@@ -22,12 +22,12 @@ export default function SearchProgress({ finding, sheet = false, onClose }) {
       <div className="sp-row">
         <span className="sp-icon"><Icon name="note" size={22} /></span>
         <span className="sp-col">
-          <b id="sp-title">Finding all the chords for your songs</b>
+          <b id="sp-title">Finding chords for your songs</b>
           <span className="muted">{left} of {total} songs left · {timeLeft(finding)}</span>
         </span>
       </div>
       <div className="sp-bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-labelledby="sp-title"><i style={{ width: Math.max(4, percent) + '%' }} /></div>
-      <p className="muted sp-text">{found > 0 && <><b>{found} found so far.</b> </>}All the songs will show up by themselves – you can keep playing.</p>
+      <p className="muted sp-text">{found > 0 && <><b>{found} found so far.</b> </>}The songs we find show up by themselves – you can keep playing.</p>
     </>
   )
   if (!sheet) return <section className="panel sp-card">{body}</section>

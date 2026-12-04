@@ -42,7 +42,7 @@ function DailyQuiz({ mode, plan, onPick, goBack, goTo }) {
     <div className="page">
       <button className="back" onClick={goBack}>← Back</button>
       <Hero tone="chords" kicker={mode === 'see' ? 'See quiz' : 'Listen quiz'} title={solved ? 'Done for today!' : count === 0 ? 'Daily quiz' : again ? 'Second chance' : 'Almost!'}
-        sub={solved ? 'A new question tomorrow' : over ? 'Try again with another chord' : 'Guess right = 1 mark for today'} art={<Neck />} />
+        sub={solved ? 'A new question tomorrow' : over ? 'Try again with another chord' : 'Guess right = 3 points'} art={<Neck />} />
 
       <Question key={over ? count - 1 : count} q={question} mode={mode} picks={over ? [last] : []} over={over} onPick={pick}>
         {!solved && <button className="primary" onClick={() => setAgain(true)}>Second chance</button>}

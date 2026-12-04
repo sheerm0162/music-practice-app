@@ -10,6 +10,7 @@ import { BigFlame, SmallGuitar, ChordPick, WishLines } from '../components/Art.j
 import Icon from '../components/Icon.jsx'
 import TodayCard from '../components/TodayCard.jsx'
 import { useState } from 'react'
+import { askUser } from '../components/AppDialog.jsx'
 
 // Home = my dashboard (#41), new look (#42). Short since #124: streak, this week, today's practice, ONE next step, wishlist.
 // The numbers live on Playlist, the "1 chord away" songs on the Map, the steps on Practice.
@@ -28,12 +29,27 @@ export default function Home({ firstName = '', plan, onToggleStep, library, know
   const today = dateStr()
   const doneDays = week.filter((d) => practiceDays.includes(d)).length
   const practicedToday = practiceDays.includes(today)
-  function togglePracticed() {
+  async function togglePracticed() {
+    // (#256) a second tap by mistake removed today (and its points) at once – now the app's own pop-up asks first
+    if (practicedToday && !(await askUser({ title: 'Remove today?', text: "Today won't count as a practice day.", icon: 'calendar', ok: 'Remove', cancel: 'Keep it' }))) return
     if (!practicedToday) confetti(doneDays + 1 === weekGoal ? 220 : 110) // the weekly goal gets more
     setPracticeDays(practicedToday ? practiceDays.filter((d) => d !== today) : [...practiceDays, today])
   }
 
-  const todaySteps = plan ? planSteps(plan, library).length : 0
+  const steps = plan ? planSteps(plan, library) : []
+  const todaySteps = steps.length
+  // (#256) what today really has – a beginner's first days have 1–3 steps, not always "2 quizzes, a chord practice and your song"
+  const todayParts = (() => {
+    const has = (...kinds) => steps.some((x) => kinds.includes(x.kind))
+    const quizzes = steps.filter((x) => x.kind === 'quiz' || x.kind === 'challenge').length
+    const parts = [
+      quizzes > 1 ? `${quizzes} quizzes` : quizzes === 1 ? 'A quiz' : null,
+      has('chord') ? 'a new chord' : has('changes', 'rhythm') ? 'a chord practice' : null,
+      has('song', 'pick') ? 'your song' : null,
+    ].filter(Boolean)
+    const text = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0] || ''
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  })()
   const todayDone = plan ? planSteps(plan, library).filter((x) => plan.done.includes(x.id)).length : 0
 
   // 3. The one chord that unlocks the most songs
@@ -97,8 +113,8 @@ export default function Home({ firstName = '', plan, onToggleStep, library, know
         <button className="color-card today-mini card-btn" aria-expanded="false" onClick={() => setTodayOpen(true)}>
           <span className="card-col grow">
             <span className="card-kicker">Today's practice</span>
-            <b>{todayDone === todaySteps ? 'All done!' : todayDone === 0 ? `${todaySteps} short steps` : `${todaySteps - todayDone} steps left`}</b>
-            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? '2 quizzes, a chord practice and your song' : 'Keep going'}</span>
+            <b>{todayDone === todaySteps ? 'All done!' : todayDone === 0 ? `${todaySteps} short ${todaySteps === 1 ? 'step' : 'steps'}` : `${todaySteps - todayDone} ${todaySteps - todayDone === 1 ? 'step' : 'steps'} left`}</b>
+            <span className="streak-sub">{todayDone === todaySteps ? 'See you tomorrow' : todayDone === 0 ? todayParts : 'Keep going'}</span>
           </span>
           <span className="today-mini-num">{todayDone}/{todaySteps}</span>
           <Icon name="right" size={20} className="turned" />

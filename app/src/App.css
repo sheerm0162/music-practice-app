@@ -1172,3 +1172,13 @@ div.set-row { cursor: default; }
 .setup-more-title + button { border-top: 0; }
 .setup-more button svg { flex: none; color: var(--muted); }
 .setup-more button:active { background: var(--soft); }
+
+/* (#265) "a few songs you can play" card – option A */
+.few-card { border-radius: 24px; padding: 16px; background: linear-gradient(135deg, #7b4ae2, #b06bd8); color: #fff; display: flex; flex-direction: column; gap: 10px; }
+section.few-card h3 { color: #fff; margin: 0; font-size: 20px; font-weight: 900; line-height: 1.25; }
+.few-card .few-add { align-self: flex-start; background: #fff; color: #5b2fc4; font-weight: 900; font-size: 15px; border: 0; border-radius: 14px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.few-card .few-next { text-align: left; background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 12px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+.few-card .suggest-list li { background: rgba(255, 255, 255, .14); color: #fff; }
+.few-card .muted { color: #f0eaff; }
+.few-card .suggest-mine { color: #ffe08a; font-weight: 700; }
+.few-card .link-btn { color: #ffe08a; }

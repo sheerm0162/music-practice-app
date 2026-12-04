@@ -127,7 +127,24 @@ export default function MyPlaylist({ onShowSearch = null, onAddSong = null, addS
       })()}
 
       {/* (#196) More songs from the library – for everyone who can already play something */}
-      {can > 0 && onAddSong && (
+      {/* (#265) Only a few playable songs (1–9) → a clear, fun card (Sheer picked option A): add songs from our library
+          that use only your chords, and the chord that opens the most of your songs. From 10 songs on: the quiet link below. */}
+      {can > 0 && can < 10 && onAddSong && (() => {
+        const pick = nextChordsToLearn(library, knownChords, marks)[0]
+        const k = knownChords.length
+        return (
+          <section className="few-card">
+            <h3>Your playlist is a bit too cool for {k} {k === 1 ? 'chord' : 'chords'} 😎</h3>
+            <button className="few-add" aria-expanded={more} onClick={() => setMore(!more)}>＋ Add more songs I can play now</button>
+            {more && <LibrarySuggestions knownChords={knownChords} library={library} onAdd={onAddSong} mode="now" first={10} />}
+            {pick?.songs.length > 0 && (
+              <button className="few-next" onClick={() => goTo('byChord', pick.chord)}>🎸 Learn <b>{pick.chord}</b> → {pick.songs.length} more {pick.songs.length === 1 ? 'song' : 'songs'} from your playlist</button>
+            )}
+          </section>
+        )
+      })()}
+
+      {can >= 10 && onAddSong && (
         <section className="panel more-songs">
           {more ? <><h3>Songs you can play</h3><LibrarySuggestions knownChords={knownChords} library={library} onAdd={onAddSong} /></>
             : <button className="link-btn" onClick={() => setMore(true)}>＋ Find more songs you can play</button>}

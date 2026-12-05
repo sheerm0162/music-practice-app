@@ -208,7 +208,7 @@ export function planFits(plan, library, knownChords) {
 export function songDayTask(day, goal) {
   if (day <= 1) return { name: 'Get the chords', task: "The song's chords one by one, then slow changes between them.", done: 'You switch between them without stopping.' }
   if (day >= goal) return { name: 'Play it through', task: 'The whole song: the full chord sheet, or along with the recording.', done: 'Mark it, and the song is learned!' }
-  return { name: 'Get the rhythm', task: "The song's strumming with the metronome, slowly (about 70% of the song's speed).", done: '8 rounds on the beat.' }
+  return { name: 'Get the rhythm', task: 'Play along (below): the song\'s chords with a strum, slowly. Play with the app.', done: '8 rounds on the beat.' }
 }
 
 function practiceStep(plan, kind, rhythm, id) {

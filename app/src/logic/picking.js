@@ -78,7 +78,10 @@ function buffer(ctx, midi, seconds) {
 }
 
 // Play a pattern on a chord, in a loop. onStep(n) when step n is heard (for the lights).
-export function startPattern({ kind, pattern, shape, bpm, click = true, onStep }) {
+// (#276) shapes = a list of chords, one bar each, looping (Play along: the song's chords in order); else one shape.
+export function startPattern({ kind, pattern, shape, shapes = null, bpm, click = true, onStep }) {
+  const list = shapes?.length ? shapes : [shape]
+  const shapeAt = (i) => list[Math.floor(i / pattern.steps.length) % list.length]
   const ctx = audio()
   if (!ctx) return null
   const out = ctx.createGain()
@@ -96,10 +99,10 @@ export function startPattern({ kind, pattern, shape, bpm, click = true, onStep }
 
   // Make all the sounds BEFORE starting, so the first round isn't late (making a sound takes a moment)
   const seconds = kind === 'strum' ? 1.4 : 2.2
-  for (const no of [1, 2, 3, 4, 5, 6]) if (shape.frets[idx(no)] >= 0) buffer(ctx, noteOf(shape, no), seconds)
+  for (const sh of list) for (const no of [1, 2, 3, 4, 5, 6]) if (sh.frets[idx(no)] >= 0) buffer(ctx, noteOf(sh, no), seconds)
   let next = ctx.currentTime + 0.15
 
-  function note(no, time, gain = 1) {
+  function note(no, time, gain = 1, shape = list[0]) {
     const prev = ringing[no]
     if (prev) prev.g.gain.setTargetAtTime(0, time, 0.012) // damp the string's last note
     const src = ctx.createBufferSource()
@@ -124,15 +127,16 @@ export function startPattern({ kind, pattern, shape, bpm, click = true, onStep }
     osc.stop(time + 0.05)
   }
   function play(step, time, i) {
+    const shape = shapeAt(i)
     const first = i % (pattern.beats * pattern.sub) === 0 // beat 1 of the bar
     const accent = first ? 1 : pattern.accent ? 0.55 : 0.82 // waltz: ONE two three
     if (kind === 'strum') {
       if (!step) return
       const strings = [6, 5, 4, 3, 2, 1].filter((no) => shape.frets[idx(no)] >= 0)
       const order = step === 'D' ? strings : strings.slice(-4).reverse() // up strums hit the high strings
-      order.forEach((no, k) => note(no, time + k * 0.012, (step === 'D' ? 0.6 : 0.42) * accent))
+      order.forEach((no, k) => note(no, time + k * 0.012, (step === 'D' ? 0.6 : 0.42) * accent, shape))
     } else {
-      for (const no of stepStrings(step, shape)) note(no, time, (no >= 4 ? 0.9 : 0.75) * (first ? 1 : 0.9))
+      for (const no of stepStrings(step, shape)) note(no, time, (no >= 4 ? 0.9 : 0.75) * (first ? 1 : 0.9), shape)
     }
   }
 

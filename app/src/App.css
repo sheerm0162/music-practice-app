@@ -1191,3 +1191,43 @@ section.few-card h3 { color: #fff; margin: 0; font-size: 20px; font-weight: 900;
 .search-done .sd-nums { display: flex; flex-wrap: wrap; gap: 8px; }
 .search-done .sd-nums span { background: var(--soft, #f4f2f8); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 14.5px; }
 .search-done .sd-go { width: 100%; min-height: 52px; }
+
+/* (#276) Play along – design P1 "purple night" music-player card (the app's violet hero colours, same in dark mode) */
+.play-along { border-radius: 20px; color: #fff; overflow: hidden; box-shadow: var(--shadow);
+  background: radial-gradient(130% 150% at 95% 0%, #c06bff 0%, #7b4ae2 42%, #3f2a9c 78%, #221a63 100%); }
+.pa-bar { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: none; border: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.pa-bar:focus-visible { outline: 3px solid #ff9bb8; outline-offset: -3px; border-radius: 20px; }
+.pa-play { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #7b4ae2; display: grid; place-items: center; font-size: 16px; }
+.pa-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.pa-t b { font-size: 17px; font-weight: 800; }
+.pa-t small { font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa-bars { display: flex; gap: 3px; }
+.pa-bars i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
+.pa-bars i.on { background: #ff9bb8; }
+.pa-bpm { flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1; font-variant-numeric: tabular-nums; }
+.pa-bpm b { font-size: 18px; font-weight: 900; } .pa-bpm small { font-size: 10px; opacity: .75; margin-top: 2px; }
+.pa-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.pa-how { margin: 0; font-size: 14px; opacity: .92; }
+.pa-chords { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; }
+.pa-chords span { text-align: center; padding: 10px 2px; border-radius: 14px; font-weight: 900; font-size: 20px; background: rgba(255,255,255,.12); border: 2px solid transparent; transition: transform .15s; }
+.pa-chords .on { background: #fff; color: #7b4ae2; transform: scale(1.05); }
+.pa-chords .next { border-color: rgba(255,255,255,.55); }
+.pa-steps { display: grid; gap: 4px; }
+.pa-steps span { text-align: center; border-radius: 10px; padding: 6px 0; font-weight: 900; font-size: 18px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.88); }
+.pa-steps span small { display: block; font-size: 11px; font-weight: 700; opacity: .8; }
+.pa-steps span.on { background: #ff9bb8; color: #3f2a9c; }
+.pa-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pa-go { border: none; border-radius: 14px; padding: 10px 18px; background: #fff; color: #7b4ae2; font: inherit; font-weight: 900; cursor: pointer; }
+.pa-seg { display: flex; background: rgba(255,255,255,.14); border-radius: 12px; padding: 3px; }
+.pa-seg button { border: none; background: none; color: #fff; font: inherit; font-weight: 800; padding: 6px 12px; border-radius: 9px; cursor: pointer; }
+.pa-seg button[aria-pressed="true"] { background: #fff; color: #7b4ae2; }
+.play-along select { font: inherit; font-weight: 700; color: #fff; background: rgba(255,255,255,.14); border: none; border-radius: 10px; padding: 7px 8px; max-width: 100%; }
+.play-along select option { color: #1c1830; }
+.pa-speed { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
+.pa-speed input { flex: 1; min-width: 0; accent-color: #ff9bb8; }
+.pa-bpm-v { font-variant-numeric: tabular-nums; min-width: 64px; text-align: end; }
+.pa-status { margin: 0; font-size: 14px; font-weight: 700; opacity: .92; }
+.pa-faster { border: none; background: #fff; color: #7b4ae2; border-radius: 999px; padding: 3px 10px; font: inherit; font-weight: 900; cursor: pointer; }
+.pa-note { margin: 0; font-size: 12px; opacity: .75; }
+.pa-go:focus-visible, .pa-seg button:focus-visible, .play-along select:focus-visible, .pa-speed input:focus-visible, .pa-faster:focus-visible { outline: 3px solid #ff9bb8; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pa-chords span { transition: none; } }

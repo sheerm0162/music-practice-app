@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import { SmallGuitar, ElectricGuitar } from '../components/Art.jsx'
-import { MetronomeToggle } from '../components/Metronome.jsx'
+import PlayAlong from '../components/PlayAlong.jsx'
 import ChordDiagram, { DiagramPic } from '../components/ChordDiagram.jsx'
 import { chordShapes } from '../logic/diagrams.js'
 import { bestCapo } from '../logic/capo.js'
@@ -64,7 +64,6 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
 
   // Tab4u page inside the app (#67). Open as soon as the song page opens (#81).
   const framed = canFrame(song)
-  const [frameOpen, setFrameOpen] = useState(true)
   // Always start at the top of the song page (title + chords), also when ▶ was pressed far down a list.
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -181,21 +180,16 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
         <p className="cover-note">Chords from another version: <b>{song.cover}</b>. Found by song name only – please check it's the right song.</p>
       )}
 
-      {/* (#211) a friend can tell us about wrong / missing chords */}
-      {!demo && <WrongChords key={key} song={song} />}
 
-      <MetronomeToggle />
+      {/* (#276) Play along: the song's chords with a strum / picking, under the chords (#277: Sheer – chords first; it replaced the metronome switch).
+          Today's rhythm day of this song (day 2+) opens it. Capo on → the capo chords. */}
+      {song.chords && <PlayAlong key={key + (capo && useCapo ? '-capo' : '')} chords={capo && useCapo ? capo.chords : song.chords} startOpen={!!songStep && songStep.day > 1} />}
 
       {framed ? (
-        <div>
-          <button className={frameOpen ? 'link-btn' : 'link-btn main'} onClick={() => setFrameOpen(!frameOpen)}><Icon name={frameOpen ? 'close' : 'play'} size={15} /> {frameOpen ? 'Hide chords' : 'Show chords'}</button>{' '}
-          <a className="link-btn" href={link.href} target="_blank" rel="noreferrer">Open on Tab4u <Icon name="out" size={14} /></a>
-          {/* sandbox: the page can't move us away from the app. */}
-          {frameOpen && (
-            <div className={'chord-frame' + (isHebrewPage(song) ? ' hebrew' : '')}>
-              <iframe src={song.url} title={`${song.title} on Tab4u`} sandbox="allow-scripts allow-same-origin allow-popups allow-forms" />
-            </div>
-          )}
+        // (#277) the chord page always shows here (Sheer: no "Hide chords" / "Open on Tab4u" buttons)
+        // sandbox: the page can't move us away from the app.
+        <div className={'chord-frame' + (isHebrewPage(song) ? ' hebrew' : '')}>
+          <iframe src={song.url} title={`${song.title} on Tab4u`} sandbox="allow-scripts allow-same-origin allow-popups allow-forms" />
         </div>
       ) : song.url && song.chords ? (
         // Songs that can't open inside the app (Ultimate Guitar, #142): one big button + every chord's shape here,
@@ -223,6 +217,9 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
           {song.url ? `Play now on ${link.site}` : `Search chords on ${link.site}`}
         </a>
       )}
+
+      {/* (#211) a friend can tell us about wrong / missing chords – (#277) under the chord page */}
+      {!demo && <WrongChords key={key} song={song} />}
 
       {/* Fix link: paste the right Tab4u / Ultimate Guitar page. The dev server reads its chords.
           Only on your computer (npm run dev) – the online app has no server, so the button is hidden there. */}

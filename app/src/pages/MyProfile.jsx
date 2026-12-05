@@ -142,7 +142,7 @@ function DevUpload() {
   )
 }
 
-export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount, songGoal, setSongGoal, finding = null }) {
+export default function MyProfile({ library, knownChords, learningChords, marks, practiceDays, streakWeeks, onOpenSong, removeSamples, firstName, onImport, email, demo, onExitDemo, level, setLevel, guitar, setGuitar, weekGoal, setWeekGoal, dayCount, setDayCount, songGoal, setSongGoal, finding = null, onUpdate = null }) {
   const { useCapo, setUseCapo } = useCapoSetting()
   const { easy, setEasy } = useEasySetting()
 
@@ -212,7 +212,7 @@ export default function MyProfile({ library, knownChords, learningChords, marks,
       {onImport && (
         <section className="set-sec" aria-labelledby="set-songs">
           <h3 className="set-label" id="set-songs">My playlist</h3>
-          <PlaylistImport rows onImport={onImport} />
+          <PlaylistImport rows onOpen={onImport} onUpdate={onUpdate} />
           {removeSamples && <button className="link-btn" onClick={removeSamples}>Remove the sample songs</button>}
         </section>
       )}

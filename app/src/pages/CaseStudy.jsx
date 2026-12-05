@@ -187,7 +187,7 @@ export default function CaseStudy({ onDemo }) {
       <section className="cs-section">
         <h2>How it works</h2>
         <ul className="cs-list">
-          <li><b>Playlist in:</b> a YouTube Music link (official YouTube API), an Apple Music playlist link (up to 300 songs), or a Spotify / Apple Music export file.</li>
+          <li><b>Playlist in:</b> a YouTube Music link (official YouTube API), an Apple Music playlist link (up to 300 songs), or a Spotify / Apple Music export file. "Update my playlist" adds only the new songs.</li>
           <li><b>Chords:</b> a server function (Vercel, free plan) finds each missing song's chord page (Tab4u first, then Chordie and Chords-and-tabs for English songs) and saves the chord names only – while the user explores, and every 30 minutes even when the app is closed (a free GitHub timer). Popular songs are ready ahead of time. Hebrew songs are also found by their English spelling ("Malkat Hador" = מלכת הדור) with a sound-alike key.</li>
           <li><b>Sound:</b> metronome, strumming and picking patterns with the Web Audio API.</li>
           <li><b>App:</b> React + Vite, installable on the iPhone home screen (PWA), hosted on Vercel.</li>

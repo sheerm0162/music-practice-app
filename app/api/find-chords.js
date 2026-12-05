@@ -5,7 +5,7 @@
 // Who can start it:
 //   • the app (POST) – any logged-in user, with THEIR missing songs' keys (#180): a few songs per call, the app calls again.
 //   • the timer (GET) – Supabase pg_cron, every minute (#238, supabase/09-search-again.sql): new songs first; when none are
-//     waiting, old misses are searched again (a better search version, or 30 days later – then less and less often).
+//     waiting, old misses are searched again (a better search version, or (#275) every day – up to 300 a day, longest-waiting first).
 // Needs 2 settings in Vercel (Settings → Environment Variables), added by Sheer – NEVER in the app's code:
 //   SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API keys → secret key) · CRON_SECRET (any long random text)
 //

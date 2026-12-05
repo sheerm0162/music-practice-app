@@ -25,7 +25,8 @@ import Rhythm from './pages/Rhythm.jsx'
 import Practice from './pages/Practice.jsx'
 import PlayByChord from './pages/PlayByChord.jsx'
 import MyProgress from './pages/MyProgress.jsx'
-import Welcome from './pages/Welcome.jsx'
+import Welcome, { SongsScreen } from './pages/Welcome.jsx'
+import { fetchPlaylistCsv, rememberLink } from './logic/playlistLink.js'
 import MyProfile from './pages/MyProfile.jsx'
 import DialogHost, { askUser } from './components/AppDialog.jsx'
 import TabBar from './components/TabBar.jsx'
@@ -85,6 +86,8 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
   const [playlistText, setPlaylistText] = usePersistentState('playlistText', null)
   const latestText = useRef(playlistText) // (#229) the playlist NOW – a long search must not use the copy from when it started
   latestText.current = playlistText
+  const [playlistLinks, setPlaylistLinks] = usePersistentState('playlistLinks', []) // (#271) [{ source, link }] for "Update my playlist"
+  const [importSheet, setImportSheet] = useState(null) // (#270) { mode, update } while the "pick your app" steps are open
   const [sheets, setSheets] = usePersistentState('chordSheets', {}) // pasted chord sheets (not shown any more, #68 – saved ones are kept)
   const [openSong, setOpenSong] = useState(null) // the song shown on the Song page
   const [backTo, setBackTo] = useState('home') // where "Back" goes from the Song page
@@ -450,7 +453,7 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
       const mine = parsePlaylist(playlistText || defaultPlaylistText).map((s) => ({ ...s, isrc: s.isrc || data.isrcs?.[s.title + '|' + s.artist] }))
       const merged = mergePlaylists(mine, songs)
       if (merged.fresh.length === 0) {
-        await askUser({ title: 'Nothing new', text: `You already have all ${inFile} songs in this file.`, icon: 'check', ok: 'Got it' })
+        await askUser({ title: 'Nothing new', text: `All ${inFile} songs in this playlist are already in the app.`, icon: 'check', ok: 'Got it' })
         return
       }
       songs = merged.songs
@@ -468,10 +471,12 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     const ready = buildLibrary(songs, info.chordData, info.songLinks, info.aliases).filter((s) => s.chords).length
     if (adding) {
       const now = ownLibrary.length
-      if (!(await askUser({ title: `${songs.length - now} new songs`, text: `Found ${inFile} songs in the file. Add the new ones?\nYou'll have ${songs.length} songs, ${ready} with chords.`, icon: 'plus', ok: 'Add them', cancel: 'Cancel' }))) return
+      const fresh = songs.length - now
+      // (#272) say how many were already in the app, so it's clear nothing is added twice
+      if (!(await askUser({ title: `${fresh} new ${fresh === 1 ? 'song' : 'songs'}`, text: `Found ${inFile} songs: ${inFile - fresh} are already in the app, ${fresh} ${fresh === 1 ? 'is' : 'are'} new. Add ${fresh === 1 ? 'it' : 'them'}?\nYou'll have ${songs.length} songs, ${ready} with chords.`, icon: 'plus', ok: fresh === 1 ? 'Add it' : 'Add them', cancel: 'Cancel' }))) return
       setPlaylistText(toCsv(songs))
       setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
-      return
+      return true
     }
     const question = noPlaylist ? 'Add them?' : `Replace your current playlist (${ownLibrary.length} songs)?`
     // Songs that only changed their name: move my marks / sheets / guitar choices to the new name (#53)
@@ -491,6 +496,44 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     }
     setPlaylistText(text)
     setTryNo((n) => n + 1) // check again even if the file is the same playlist (#137)
+    return true
+  }
+
+  // (#270) Songs from the "pick your app" steps (Profile / Home) → the same checks as before; the link is remembered (#271)
+  async function importFromSheet(text, meta) {
+    const mode = importSheet?.mode || 'add'
+    setImportSheet(null)
+    window.scrollTo(0, 0)
+    if (await importPlaylist(text, mode)) setPlaylistLinks((links) => rememberLink(links, meta, mode === 'add' && noPlaylist ? 'replace' : mode))
+    if (meta?.capped) await offerRest()
+  }
+  // (#273) An Apple Music link gives only the first 300 songs (the page's limit) → offer a file for the rest.
+  // The file adds only songs that aren't in the app yet, so the first 300 are never added twice.
+  async function offerRest() {
+    if (await askUser({ title: 'More than 300 songs?', text: 'An Apple Music link gives only the first 300 songs. To get the rest, use a file from TuneMyMusic – we add only the songs you don\'t have yet.', icon: 'plus', ok: 'Add the rest with a file', cancel: 'Not now' }))
+      setImportSheet({ mode: 'add', source: 'apple', file: true })
+  }
+  // (#271) Update my playlist: read the saved link(s) again and add only the songs that are new. Songs removed from the
+  // playlist stay in the app (Sheer: keeps marks and progress). No saved link (a file) → the steps, adding only new songs.
+  async function updatePlaylist() {
+    const links = (playlistLinks || []).filter((l) => l.link)
+    if (!links.length) return setImportSheet({ mode: 'add', update: true })
+    toast('Reading your playlist…')
+    const all = []
+    let capped = false
+    for (const l of links) {
+      try {
+        const out = await fetchPlaylistCsv(l.source, l.link)
+        all.push(...parsePlaylist(out.csv))
+        capped ||= out.capped
+      } catch (err) {
+        const again = await askUser({ title: "Couldn't read your playlist", text: err.message + '\nYou can pick the playlist again – only new songs are added.', icon: 'alert', ok: 'Pick it again', cancel: 'Cancel' })
+        if (again) setImportSheet({ mode: 'add', update: true })
+        return
+      }
+    }
+    if (all.length) await importPlaylist(toCsv(all), 'add')
+    if (capped) await offerRest() // new songs are usually at the END of a big playlist – after the first 300
   }
 
   // Add one library song to my playlist (#196): its chords are already in the shared list, so a quiet check shows them
@@ -514,9 +557,10 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
         setName={setFirstName}
         songs={ownLibrary}
         library={library}
-        setPlaylistText={(text) => {
+        setPlaylistText={(text, meta) => {
           setSetupStep(1)
           setPlaylistText(text)
+          setPlaylistLinks(text ? rememberLink([], meta, 'replace') : []) // (#271) for "Update my playlist" later
         }}
         check={check}
         level={level}
@@ -532,6 +576,18 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
         onDone={() => { setSetupStep('done'); goTo('practice') }}
         onLogout={() => { clearDataCache(); supabase.auth.signOut() }}
       />
+    )
+  }
+
+  // (#270) Replace / Add / Update → the setup's own steps (pick the app → link or file), full page with Back
+  if (importSheet) {
+    const t = importSheet.update ? ['Update my playlist', 'Where is your playlist? We add only the new songs'] : importSheet.mode === 'replace' ? ['Replace my playlist', 'Where is your new playlist?'] : ['Add another playlist', 'Where is it? We add only the new songs']
+    return (
+      <div className="page welcome">
+        <div className="welcome-top"><button className="back" onClick={() => setImportSheet(null)}>← Back</button></div>
+        <DialogHost /> {/* (#274) the app's own pop-ups here too (it was the browser's box) */}
+        <SongsScreen songCount={0} setPlaylistText={importFromSheet} importTitle={importSheet.file ? 'Add the rest of your playlist' : t[0]} importSub={t[1]} startSource={importSheet.source || null} startFile={!!importSheet.file} />
+      </div>
     )
   }
 
@@ -586,14 +642,15 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
           streakWeeks={weekStreak(practiceDays, weekGoal)}
           weekGoal={weekGoal}
           goTo={goTo}
-          onImport={demo ? null : importPlaylist} // hidden in the demo (#46) – it has chords only for the sample songs
+          onImport={demo ? null : (mode) => setImportSheet({ mode })} // hidden in the demo (#46) – it has chords only for the sample songs
+          onUpdate={demo || noPlaylist ? null : updatePlaylist}
           onOpenSong={(song) => showSong(song, 'home')}
         />
       )
     }
 
     if (page === 'profile') {
-      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : importPlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} songGoal={songGoal} setSongGoal={setSongGoal} finding={finding} />
+      return <MyProfile library={library} knownChords={knownChords} learningChords={learningChords} marks={marks} practiceDays={practiceDays} streakWeeks={weekStreak(practiceDays, weekGoal)} onOpenSong={(song) => showSong(song, 'profile')} removeSamples={samples && data.personal ? () => setSamples(false) : null} firstName={firstName} onImport={demo || noPlaylist ? null : (mode) => setImportSheet({ mode })} onUpdate={demo || noPlaylist ? null : updatePlaylist} email={email} demo={demo} onExitDemo={onExitDemo} level={level} setLevel={setLevel} guitar={guitar} setGuitar={setGuitar} weekGoal={weekGoal} setWeekGoal={setWeekGoal} dayCount={dayCount} setDayCount={setDayCount} songGoal={songGoal} setSongGoal={setSongGoal} finding={finding} />
     }
 
     if (page === 'chords') {

@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { readPlaylist, knownFor } from './api/_youtube.js'
+import { readApplePlaylist } from './api/_applemusic.js'
 import { loadEnv } from 'vite'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -91,11 +92,34 @@ function youtubeDev(server) {
   })
 }
 
+// (#274) Localhost copy of the online /api/apple-playlist (#263): the same one read of the public share page,
+// so the Apple Music link (and its 300-song limit) works on my computer like for every user
+function appleDev(server) {
+  server.middlewares.use('/api/apple-playlist', (req, res) => {
+    res.setHeader('Content-Type', 'application/json')
+    const send = (code, body) => { res.statusCode = code; res.end(JSON.stringify(body)) }
+    const fromUs = /^http:\/\/localhost(:\d+)?$/.test(req.headers.origin || '')
+    if (req.method !== 'POST' || !LOCAL.has(req.socket.remoteAddress) || !fromUs) return send(403, { error: 'Only from localhost' })
+    const parts = []
+    req.on('data', (d) => parts.push(d))
+    req.on('end', async () => {
+      try {
+        const out = await readApplePlaylist(JSON.parse(Buffer.concat(parts).toString('utf8')).url || '')
+        if (out.error) return send(400, { error: out.error, fallback: !!out.fallback })
+        send(200, out)
+      } catch {
+        send(500, { error: "We couldn't read this link. Use a file instead.", fallback: true })
+      }
+    })
+  })
+}
+
 export default function tmmPlugin() {
   return {
     name: 'tmm-link',
     configureServer(server) {
       youtubeDev(server)
+      appleDev(server)
       server.middlewares.use('/api/tmm', (req, res) => {
         res.setHeader('Content-Type', 'application/json')
         const send = (code, body) => { res.statusCode = code; res.end(JSON.stringify(body)) }

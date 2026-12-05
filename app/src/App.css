@@ -32,6 +32,7 @@ h3 { margin: 12px 0 0; font-size: 16px; color: var(--muted); font-weight: 600; }
   background: var(--card); border: 1px dashed var(--accent); color: var(--accent);
   border-radius: 12px; padding: 12px; text-align: center; font-weight: 600; cursor: pointer;
 }
+button.import-btn { font: inherit; width: 100%; } /* (#270) a button now (it was a file picker label) */
 .import-box { display: flex; flex-direction: column; gap: 8px; }
 .import-hint { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 .filters { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; }

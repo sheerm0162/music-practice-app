@@ -7,7 +7,7 @@ import Mascot from '../components/Mascot.jsx'
 import { Neck, Record, SmallGuitar } from '../components/Art.jsx'
 import { parsePlaylist, playableSongs, toCsv, readPlaylistFile } from '../logic/songs.js'
 import { demoData } from '../demo.js'
-import { supabase } from '../supabase.js'
+import { fetchPlaylistCsv, isYouTube } from '../logic/playlistLink.js'
 
 // Welcome setup for a new user (#106, #111). Every answer is saved right away, so you can leave and come back.
 // step = which screen (saved in the account).
@@ -179,28 +179,31 @@ function NameScreen({ name, setName, next }) {
 //   • YouTube / YouTube Music → our server reads it with the official YouTube API (online + on my computer)
 //   • Apple Music / Spotify → only on my computer (npm run dev): the TuneMyMusic script (personal use only)
 //   • otherwise: a file – Spotify from Exportify (#230), Apple Music from TuneMyMusic
-// (#264) on my computer, localStorage 'pyl:online-flow' = '1' shows the setup the way friends see it online
-const SCRIPT_MODE = import.meta.env.DEV && localStorage.getItem('pyl:online-flow') !== '1'
-const isYouTube = (l) => /^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(l.trim())
+// (#274) on my computer the setup now works like for every user (Sheer); the old TuneMyMusic script only with
+// localStorage 'pyl:script-flow' = '1'
+const SCRIPT_MODE = import.meta.env.DEV && localStorage.getItem('pyl:script-flow') === '1'
 
-function SongsScreen({ songCount, setPlaylistText, check, next }) {
+// (#270) Also used by Profile → Replace / Add / Update (importTitle set): the same app pick → link or file steps.
+// There it hands the songs up and closes, so the "songs added" part never shows; the 31-songs start is setup only.
+export function SongsScreen({ songCount, setPlaylistText, check, next, importTitle = '', importSub = '', startSource = null, startFile = false }) {
   const [error, setError] = useState('')
   const [link, setLink] = useState('')
   const [job, setJob] = useState(null) // { lines } while the script runs
   // Where is the playlist? (#149) youtube → paste the link · spotify / apple → TuneMyMusic file (on my computer: the script)
-  const [source, setSource] = useState(null)
+  const [source, setSource] = useState(startSource)
   // (#263) Apple Music: paste the playlist's share link (the first 300 songs come from its public page);
   // "More than 300 songs?" or a failed read → the file flow (the only way before #263). Spotify stays on the file flow.
-  const [appleFile, setAppleFile] = useState(false)
+  const [appleFile, setAppleFile] = useState(startFile) // (#273) opened right on the file steps for the songs after 300
   const [capped, setCapped] = useState(false) // the link gave exactly the page's limit → offer the file for the rest
   const appleByLink = source === 'apple' && !SCRIPT_MODE
   const useFile = (source === 'spotify' || (source === 'apple' && appleFile)) && !SCRIPT_MODE
   const appName = { youtube: 'YouTube Music', spotify: 'Spotify', apple: 'Apple Music' }[source]
 
-  function takeCsv(text) {
+  function takeCsv(text, capped = false) {
     if (parsePlaylist(text).length === 0) throw new Error('empty')
     setError('')
-    setPlaylistText(text) // the chord check starts by itself, in the background
+    // the chord check starts by itself, in the background; the link is saved for "Update my playlist" (#271)
+    setPlaylistText(text, { source, link: useFile || !link.trim() ? '' : link.trim(), capped })
   }
 
   async function getSongs(e) {
@@ -237,33 +240,31 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   // YouTube / YouTube Music playlist → our server (api/youtube-playlist.js) → the song list
   async function getYouTube() {
     setJob({ lines: [], youtube: true })
-    const token = (await supabase.auth.getSession()).data.session?.access_token
-    const res = await fetch('/api/youtube-playlist', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ url: link.trim() }) }).catch(() => null)
-    const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app's server. Check the internet and try again." }
-    setJob(null)
-    if (!res?.ok || !out.csv) return setError(out.error || 'Something went wrong. Try again.')
     try {
-      takeCsv(out.csv)
-    } catch {
-      setError('The playlist came back empty. Check the link and try again.')
+      const out = await fetchPlaylistCsv('youtube', link)
+      setJob(null)
+      try { takeCsv(out.csv) } catch { setError('The playlist came back empty. Check the link and try again.') }
+    } catch (err) {
+      setJob(null)
+      setError(err.message)
     }
   }
   // (#263) Apple Music share link → our server (api/apple-playlist.js) reads the playlist's public page once
   async function getApple() {
     setJob({ lines: [], apple: true })
-    const token = (await supabase.auth.getSession()).data.session?.access_token
-    const res = await fetch('/api/apple-playlist', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ url: link.trim() }) }).catch(() => null)
-    const out = res ? await res.json().catch(() => ({})) : { error: "Couldn't reach the app's server. Check the internet and try again." }
-    setJob(null)
-    if (!res?.ok || !out.csv) {
-      if (out.fallback || (res && res.status >= 500)) setAppleFile(true) // nobody gets stuck: the file steps show right away
-      return setError(out.error || "We couldn't read this link. Use a file instead.")
-    }
     try {
-      takeCsv(out.csv)
-      setCapped(!!out.capped)
-    } catch {
-      setError('The playlist came back empty. Check the link and try again.')
+      const out = await fetchPlaylistCsv('apple', link)
+      setJob(null)
+      try {
+        takeCsv(out.csv, out.capped)
+        setCapped(out.capped)
+      } catch {
+        setError('The playlist came back empty. Check the link and try again.')
+      }
+    } catch (err) {
+      setJob(null)
+      if (err.fallback) setAppleFile(true) // nobody gets stuck: the file steps show right away
+      setError(err.message)
     }
   }
   const fileSteps = (
@@ -311,8 +312,8 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
   }
   return (
     <>
-      <Hero tone="music" kicker="Your songs" title={songCount ? `${songCount} songs added` : 'Add your playlist'} dir="auto"
-        sub={songCount ? 'We look for their chords while you continue' : !source ? 'Where is your playlist?' : `From ${appName}`} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
+      <Hero tone="music" kicker="Your songs" title={songCount ? `${songCount} songs added` : importTitle || 'Add your playlist'} dir="auto"
+        sub={songCount ? 'We look for their chords while you continue' : !source ? importSub || 'Where is your playlist?' : `From ${appName}`} percent={songCount && check?.percent !== undefined ? check.percent : undefined} art={<Record />} />
       {songCount ? (
         <>
           <p className="muted" role="status">
@@ -361,13 +362,13 @@ function SongsScreen({ songCount, setPlaylistText, check, next }) {
       )}
       {error && !songCount && <p className="error" role="alert">{error}</p>}
       {/* (#264) every "other way" in ONE quiet list under the main action (they were 3–4 loose buttons of different widths) */}
-      {!songCount && !job && (
+      {!songCount && !job && (!importTitle || source) && (
         <div className="setup-more">
           <p className="setup-more-title">Other options</p>
           {appleByLink && !appleFile && <button type="button" onClick={() => { setAppleFile(true); setError('') }}><span>More than 300 songs? Use a file instead</span><Icon name="right" size={16} /></button>}
           {appleFile && <button type="button" onClick={() => { setAppleFile(false); setError('') }}><span>Paste a link instead (up to 300 songs)</span><Icon name="right" size={16} /></button>}
           {source && <button type="button" onClick={() => { setSource(null); setAppleFile(false); setError('') }}><span>Use another music app</span><Icon name="right" size={16} /></button>}
-          <button type="button" onClick={startWithSamples}><span>No playlist yet? Start with 31 well-known songs</span><Icon name="right" size={16} /></button>
+          {!importTitle && <button type="button" onClick={startWithSamples}><span>No playlist yet? Start with 31 well-known songs</span><Icon name="right" size={16} /></button>}
         </div>
       )}
       {songCount > 0 && sampleStart && <p className="muted small">You can add your own playlist later, in Profile.</p>}

@@ -272,8 +272,14 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
       if (!data.preview) saveLookup(d.rows)
       // New playlist → add its missing songs to the search list; every open → go on searching what's left (#136, #137)
       if (!data.preview && !quiet) announce.current = true // (#268)
-      if (!data.preview) (quiet ? Promise.resolve(0) : requestMissing(parsePlaylist(playlistText), d.rows)).then((n) => {
-        if (n && import.meta.env.PROD) setFindNote(1) // (#200) opens the progress sheet
+      // (#279) A normal open (quiet) used to skip this → songs from before the search list (28 Nov) were never searched.
+      // Now a quiet open also sends my songs without chords once a day (no progress sheet, nothing on screen).
+      const day = new Date().toDateString()
+      let sentToday = false
+      try { sentToday = localStorage.getItem('pyl:requested-day') === day } catch { /* blocked – send */ }
+      if (!data.preview) (quiet && sentToday ? Promise.resolve(0) : requestMissing(parsePlaylist(playlistText), d.rows)).then((n) => {
+        try { localStorage.setItem('pyl:requested-day', day) } catch { /* fine */ }
+        if (n && !quiet && import.meta.env.PROD) setFindNote(1) // (#200) opens the progress sheet
         findMissing(playlistText, d.rows)
       })
       show(d)

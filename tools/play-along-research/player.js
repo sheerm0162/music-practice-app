@@ -81,6 +81,13 @@ const STRUMS = {
   // (v8) from a Wonderwall lesson chart (16th notes, 2 bars); small letters = light strokes; the last "a" (U) is the push
   ww_lesson:  { name: 'Wonderwall – lesson pattern (2 bars)', s: 'D-D-D-DUdUD-D-DU' + 'DuD-D-DUDuDuDuDU', swing: 0.08 },
   ww_pre:     { name: 'Wonderwall – pre-chorus (8ths)', s: 'D---D-U-D-U-D-U-', swing: 0.08 },
+  // (v9) from lessons: Riptide "D DU UDU" on every chord (2 beats), chorus with a muted hit, bridge busier
+  rip_verse:  { name: 'Riptide – lesson strum (D DU UDU)', s: 'D-DU-UDUD-DU-UDU', swing: 0.05 },
+  rip_chorus: { name: 'Riptide – chorus (D xU UDU)', s: 'D-xU-UDUD-xU-UDU', swing: 0.05 },
+  rip_bridge: { name: 'Riptide – bridge (busier)', s: 'D-DU-UDUDUDUDUDU', swing: 0.05 },
+  // Let It Be: "D DDU" on every chord (2 beats); Stand by Me: steady 8ths, light ups
+  lib:        { name: 'Let It Be – lesson strum (D DDU)', s: 'D---D-DUD---D-DU' },
+  sbm:        { name: 'Stand by Me – steady 8ths', s: 'D-u-D-u-D-u-D-u-' },
 }
 // Picking: B = the chord's bass string, A = the string above it (alternate bass), 1-3 = the top strings (1 = thinnest)
 const PICKS = {

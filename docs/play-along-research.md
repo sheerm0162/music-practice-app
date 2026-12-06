@@ -58,3 +58,13 @@ Sheer: "not sure it's good enough" → add strum arrows; focus on one song vs on
 - The record is **88.7 BPM**, not 87 (lesson sites) – 4 s of drift over the song.
 - Player v8: strum arrows for every song (↓ ↑, small = light, lit = now); the push (chord changes one 16th early); a different strum for one part (pre-chorus); 2-bar patterns.
 - Lesson for the app: order + length are automatic already; push, per-part strum and odd bars need a hand-made "how it's played" card for top songs.
+
+## 7 Dec – 3 more best versions (same page, now "Play Along Best Versions")
+Riptide, Let It Be, Stand by Me – lessons + structure, fitted to the record (tools/play-along-research/best3.mjs tries several structures per song and keeps the closest).
+| Song | Real speed | Line error (max) | Versions tried | Learned |
+|---|---|---|---|---|
+| Riptide | 102.2 | 0.38 s (1.3) | 12 | "D DU UDU" on every chord; chorus muted hit; F only at bridge end; capo 1; 2-bar break before the bridge |
+| Let It Be | 72.4 | 0.56 s (1.5) | 48 → 18 | 2 chords a bar; walk-down F C/E Dm C Bb F/A G F C; solo 12 bars; live tempo moves |
+| Stand by Me | 120.0 | 0.56 s (1.3) | 2 | one 8-bar loop all song; strings solo 16 bars; no strummed guitar on the record |
+Fair comparison: auto stays near the lyrics by stretching bars (19–71% of changes on a bar line); best versions = 100% steady bars.
+Bug found on the way: I first counted Let It Be's verse twice as long (err 3.7 s) – the fit exposed it.

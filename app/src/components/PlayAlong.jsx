@@ -72,7 +72,7 @@ export default function PlayAlong({ chords, startOpen = false }) {
 
       {open && (
         <div className="pa-body">
-          <p className="pa-how"><b>How it works:</b> the app plays this song's chords in order, one chord a bar, with the {kind === 'pick' ? 'picking' : 'strum'} you choose. Play with it. After 4 clean rounds, go a little faster.</p>
+          {/* (#280) no "How it works" text – Sheer: the card explains itself */}
           <div className="pa-chords" dir="ltr">
             {playable.map((c, i) => (
               <span key={i} className={i === bar ? 'on' : playing && i === (bar + 1) % playable.length ? 'next' : ''}>{c}</span>

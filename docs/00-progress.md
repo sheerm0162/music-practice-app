@@ -55,6 +55,12 @@
 
 **Last update:** 2026-12-05
 
+## 7 Dec, 01:20 – Night plan (Sheer asleep, nothing published)
+1. Bug: why the app never sent 60 of Sheer's misses to the search list → fix on design-2.
+2. Dashboard: upload today's numbers once (Refresh can't fetch live data – no Supabase connector).
+3. Step 1 (automatic play along) deep research; if it reaches the hand-made Riptide level → run it on the whole library (offline file, not published). Best Versions page: add automatic Wonderwall, remove unneeded text.
+Results go in the entry below this one in the morning.
+
 ## 7 Dec, 01:00 – #282 Back gesture published; 110 misses: 60 never reached the search list
 - #282 (B5) live: phone Back goes to the previous screen. Needs a phone test (Android Back + iPhone swipe).
 - 110 'no chords': of Sheer's misses, 60 have NO row in song_requests even after #279 (live since 6 Dec 18:38) → request_songs from the app seems to fail for her list (cause not found yet). Gave Sheer add-missing-7dec.sql (request_songs with the 60). Next: after she runs it, check the console of the live app for 'request_songs failed' and find the cause.

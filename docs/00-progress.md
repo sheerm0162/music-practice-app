@@ -1,5 +1,12 @@
 # Progress – Where We Stopped
 
+> **6 Dec evening – save. Open threads:**
+> 1. **Upload (Sheer):** library 23,037 – Sheer's +10 misses (data/imports/sheer-misses-6dec.json). Profile → Developer → Upload data.
+> 2. **Play along test** – https://claude.ai/artifact/BGPTrff5KhS4uUV6HChN2G : 8 songs, "Now" vs "Like the song" (real chord order from Tab4u rows, Deezer BPM – >170 halved, LRCLIB synced lyrics → each lyric line 1/2/4 bars split evenly). Scripts: scratchpad playtest/ (fetch.mjs, parse.mjs, timeline.mjs). Waiting: Sheer listens → then build into the app (strum + pick, user can slow down) + a per-song strum guess.
+> 3. **Cover check** running on all users' 236 "other artist" misses (scratchpad users/covers.mjs → covers-out.json): same exact title on Tab4u by another singer + lyrics match (LRCLIB vs the page's words, ≥0.6) → add; no lyrics → review list. Then build it into api/_search.js so it never happens again.
+> 4. **S12 Hebrew interface** – after the Play along work (Sheer: yes). Start with a short plan + options/cost.
+> Live: #278 challenge chord, #279 old misses → search once a day, #280 Play along without How it works (case study song.png retaken).
+
 > **6 Dec – next up.** (1) Play along test: real BPM (Deezer) + real chord order from the chord page + timing from synced lyrics (LRCLIB) on 5–10 songs → show Sheer → build. (2) **S12 Hebrew interface** right after the test (Sheer: yes) – start with a short plan + options/cost. Sheer's misses: +10 songs (data/imports/sheer-misses-6dec.json, library 23,037) → Sheer uploads. Idea (not approved): accept covers when the title matches exactly and the original singer is known.
 
 > **6 Dec – #279.** Bug: old misses never reached the search list (a normal open skipped it) → now sent once a day. Sheer's 84 misses: hand search pass 3 running (scratchpad users/pass3.mjs → pass3-out.json); then add the hits to the library → Sheer uploads.

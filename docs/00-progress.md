@@ -55,6 +55,12 @@
 
 **Last update:** 2026-12-05
 
+## 7 Dec, 01:00 – #282 Back gesture published; 110 misses: 60 never reached the search list
+- #282 (B5) live: phone Back goes to the previous screen. Needs a phone test (Android Back + iPhone swipe).
+- 110 'no chords': of Sheer's misses, 60 have NO row in song_requests even after #279 (live since 6 Dec 18:38) → request_songs from the app seems to fail for her list (cause not found yet). Gave Sheer add-missing-7dec.sql (request_songs with the 60). Next: after she runs it, check the console of the live app for 'request_songs failed' and find the cause.
+- Dashboard: 'Updated 3 days ago' at the top is the artifact page's own date, not our Refresh line.
+- Step 1 (v10 automatic play along) is research on 4 songs, not run on the library.
+
 ## "Before we start" checklist
 | # | Step | Status |
 |---|------|--------|

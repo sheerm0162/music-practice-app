@@ -178,21 +178,18 @@ for (const song of SONGS) {
     <div class="strip" dir="ltr"></div>
     <div class="ctl">
       <span class="seg" role="group" aria-label="Strum or pick"><button data-k="strum">Strum</button><button data-k="pick">Pick</button></span>
-      <select id="${id}-pat" aria-label="Pattern"></select>
       <label class="chk"><input type="checkbox" id="${id}-click"> Click</label>
     </div>
     <div class="ctl"><label class="speed" for="${id}-sp">Speed <input type="range" min="40" max="200" value="${song.bpm}" id="${id}-sp"><output>${song.bpm} BPM</output></label></div>
     <div class="links"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(song.title + ' ' + song.artist)}" target="_blank" rel="noopener">Hear the real song ↗</a><a href="${song.url}" target="_blank" rel="noopener">Chord page ↗</a></div>`
   root.append(el)
   let kind = song.defaultKind, mode = null, strum = song.strum, pick = song.pick
-  const range = el.querySelector('input[type=range]'), out = el.querySelector('output'), strip = el.querySelector('.strip'), sel = el.querySelector('select'), clickBox = el.querySelector('input[type=checkbox]')
+  const range = el.querySelector('input[type=range]'), out = el.querySelector('output'), strip = el.querySelector('.strip'), clickBox = el.querySelector('input[type=checkbox]')
   const fillSel = () => {
-    const list = kind === 'pick' ? PICKS : STRUMS, cur = kind === 'pick' ? pick : strum
-    sel.innerHTML = Object.entries(list).map(([k, p]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${p.name}${k === (kind === 'pick' ? song.pick : song.strum) ? ' (this song)' : ''}</option>`).join('')
+    // (v9) no pattern list (Sheer): each song plays its own strum / picking
     el.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.k === kind))
   }
   fillSel()
-  sel.onchange = () => { if (kind === 'pick') pick = sel.value; else strum = sel.value }
   range.oninput = () => { out.textContent = range.value + ' BPM'; el.querySelector('.bv').textContent = range.value }
   el.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => { kind = b.dataset.k; fillSel() }))
   const drawStrip = (tl) => {

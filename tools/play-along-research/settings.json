@@ -1,0 +1,8 @@
+{"Brown Eyed Girl":{"strum":"pop","pick":"travis","style":"Bright pop strum"},
+"Riptide":{"strum":"riptide","pick":"arp","style":"Driving strum"},
+"Shake It Off":{"strum":"backbeat","pick":"arp","style":"Steady 8ths with a muted hit on 2 and 4"},
+"When I Come Around":{"strum":"rock","pick":"travis","transpose":-1,"keyNote":"half a step down, like Green Day tune their guitars (by hand)","style":"Rock: muted down-strums"},
+"Let It Be":{"bpm":69,"bpmNote":"halved by hand (Deezer gave 138)","strum":"ballad","pick":"arp","defaultKind":"pick","style":"Slow ballad, picked"},
+"Stand by Me":{"strum":"pop","pick":"travis","defaultKind":"pick","style":"Bass and fingers (Travis picking)"},
+"Wonderwall":{"bpm":87,"bpmNote":"set by hand (Deezer had none)","strum":"wonderwall","pick":"arp","style":"Light 16th strum with a bounce"},
+"בואי":{"strum":"pop","pick":"arp","style":"Pop strum"}}

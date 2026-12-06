@@ -1,0 +1,36 @@
+# Play along research – sound like the real song (6 Dec)
+
+Goal (Sheer): Play along should sound like the real song – right speed, right chord changes, right rhythm, for strum and pick.
+Test page: https://claude.ai/artifact/BGPTrff5KhS4uUV6HChN2G · code: tools/play-along-research/ (no lyrics or chord pages are saved).
+
+## How we measure ("compare to the real song")
+The synced lyrics (LRCLIB, free, open) give the real second each line starts. Score = how far our line starts are from the
+real ones (seconds), our length vs the real length, % of chord changes on whole/half bars. 23 songs (15 English, 8 Hebrew).
+
+## Versions
+| Version | Idea | Line error | Length vs real |
+|---|---|---|---|
+| v1 (app today) | each chord once, 1 bar, 60 BPM | – | – |
+| v2 | chord page order, each line 1/2/4 bars | 5–67 s | up to +60% |
+| v3 | **the real song leads**: every synced line (repeats included) gets the chords of the page line with the same words | 0.1–0.3 s | ±3 s |
+| v4 | chords on bar lines inside a line; a chord at the end of a line starts the next line | 0.2–0.5 s | ±3 s, 86–100% half bars |
+| v5 | match part of a page row (pages often put 2 sung lines on one row); intro = verse chords when the page has none; line starts on half bars | 0.1–0.8 s | |
+| v6 | play to the real end with the page's solo/outro | | all within a few s (Hotel California 392/391) |
+
+Lines that got chords from the page: 71–100% (Hebrew 85–100%).
+
+## Sound (test page versions 2–3)
+Real shapes (the chord page's own fingering, e.g. Wonderwall's G 320033), the app's string sound, one voice per string,
+accents, swing, a muted "chk", a little room sound. Capo read from the page, also in words ("Capo on the second fret").
+
+## Speed (BPM)
+- Deezer has a BPM for ~half the songs; some are double (Hotel California 147 → 74, Let Her Go 149 → 75).
+- Speed from the lyrics' timing: right 7/13 overall, but **5/5 when the fit is good** (error < 0.15) – e.g. Creep 92.
+- Order: Deezer (halve when > 170, or > 140 and the lyrics say half) → GetSongBPM (free key – Sheer signs up) → lyrics
+  estimate when confident → a guess the user can change.
+
+## Still a guess / next
+- Strum/pick per song: by speed for now (slow → picked, mid → pop, fast → driving). Real patterns need more data.
+- 3-beat songs (waltz) can't be detected yet → GetSongBPM gives the time signature.
+- Key when the page has no capo and the recording differs (Green Day half step down) → GetSongBPM gives the key.
+- Songs with no synced lyrics (~1 in 4 Hebrew): chord page order (v2).

@@ -7,8 +7,9 @@ import { findSong } from './_tab4u.js'
 import { findMore } from './_more.js'
 import { findByArtistPage } from './_artistpage.js'
 import { pausesOn, pauseSite, isBlock } from './_polite.js'
+import { coverByLyrics } from './_covers.js'
 
-export const SEARCH_VERSION = 3 // (#244/#245: 'ft.' titles, P!nk, 969 artist names) · up it when the search gets better → old misses are searched again by the timer
+export const SEARCH_VERSION = 4 // (#281: covers by lyrics, artists' other names, capo in words) · (#244/#245: 'ft.' titles, P!nk, 969 artist names) · up it when the search gets better → old misses are searched again by the timer
 
 const HEB = /[֐-׿]/
 function reasonOf(t) {
@@ -44,6 +45,8 @@ export async function searchSong(song) {
   let hit = (await unlessSlow('Tab4u', () => findSong(title, artist, trace), trace)) ||
     (await unlessSlow('Tab4u', () => findByArtistPage(title, artist, trace), trace)) ||
     (await findMore(title, artist, album, { trace }))
+  // (#281) same name on Tab4u by another singer → a cover? Only if the lyrics match (_covers.js)
+  if (!hit && trace.nearList?.length) hit = await unlessSlow('Tab4u', () => coverByLyrics(title, artist, trace.nearList, trace), trace)
   let tries = 1
   if (!hit && !HEB.test(title + artist)) {
     tries = 2

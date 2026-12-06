@@ -1,5 +1,7 @@
 # Progress – Where We Stopped
 
+> **6 Dec – next up.** (1) Play along test: real BPM (Deezer) + real chord order from the chord page + timing from synced lyrics (LRCLIB) on 5–10 songs → show Sheer → build. (2) **S12 Hebrew interface** right after the test (Sheer: yes) – start with a short plan + options/cost. Sheer's misses: +10 songs (data/imports/sheer-misses-6dec.json, library 23,037) → Sheer uploads. Idea (not approved): accept covers when the title matches exactly and the original singer is known.
+
 > **6 Dec – #279.** Bug: old misses never reached the search list (a normal open skipped it) → now sent once a day. Sheer's 84 misses: hand search pass 3 running (scratchpad users/pass3.mjs → pass3-out.json); then add the hits to the library → Sheer uploads.
 
 > **6 Dec – #278.** Today's strumming/picking challenge now opens on its chord ("on G" → G), not the last chord used. Live. Sheer uploaded the library (23,027 songs; cloud: 61,574 shared songs).

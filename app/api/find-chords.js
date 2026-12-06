@@ -111,7 +111,17 @@ export default async function handler(req, res) {
       if (todo.length >= PER_CALL.app) break
       const { data: row } = await read((c) => db.from('song_requests').select(c + ', searched').eq('key', k).maybeSingle())
       if (row && !row.searched) todo.push(row)
-      else done.push(k)
+      else if (row) done.push(k)
+      else {
+        // (#283) Not on the search list: the app's own add (request_songs) didn't get there (60 of Sheer's misses, 7 Dec).
+        // Used to count as "done" → the phone never asked again. Now the server adds it and searches it.
+        const cut = k.lastIndexOf('|')
+        const song = { key: k, title: k.slice(0, cut), artist: k.slice(cut + 1) }
+        if (cut < 1 || !song.artist) { done.push(k); continue }
+        const { error: e } = await db.from('song_requests').insert(song)
+        if (e && !/duplicate/i.test(e.message || '')) { console.error('find-chords: could not add', k, e.message); continue } // not "done" → asked again next time
+        todo.push({ ...song, isrc: null, album: null, tries: 0 })
+      }
     }
   } else {
     // The timer: new songs of everyone's list first (the most asked first)

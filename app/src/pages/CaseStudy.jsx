@@ -13,7 +13,7 @@ const SHOTS = [
   { src: 'bychord.png', caption: 'Learn a chord – diagram, sound, easier versions' },
   { src: 'practice.png', caption: 'Today\'s practice – 4 short steps + a bonus' },
   { src: 'rhythm.png', caption: 'Rhythm – chord changes, strumming and picking with sound' },
-  { src: 'song.png', caption: 'Song page – its chords, and the full chord sheet inside the app' },
+  { src: 'song.png', caption: 'Song page – its chords, Play along (the app plays the song\'s chords with a strum), then the full chord sheet' },
 ]
 
 // Milestones, each with one testable success goal (the full version history is in docs/01-decisions.md)

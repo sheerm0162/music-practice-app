@@ -34,3 +34,19 @@ accents, swing, a muted "chk", a little room sound. Capo read from the page, als
 - 3-beat songs (waltz) can't be detected yet → GetSongBPM gives the time signature.
 - Key when the page has no capo and the recording differs (Green Day half step down) → GetSongBPM gives the key.
 - Songs with no synced lyrics (~1 in 4 Hebrew): chord page order (v2).
+
+## How to build it into the app (proposal – not started)
+**Rule we keep:** the app never stores lyrics (chord names only). The lyrics are needed only to *line up* the chord page
+with the real song, so the server does that once and saves only the result: a list of `chord · beats · part`
+(e.g. `Em7·4·Intro, G·4, … Cadd9·2·Chorus`) + BPM, capo and the page's finger shapes. No words are saved.
+
+1. **New server route `/api/play-along`** (Vercel, free): for one song → read its chord page (Tab4u, polite queue) +
+   synced lyrics (LRCLIB) + BPM (Deezer) → v6 timeline → save it in `song_chords.content.timeline` → return it.
+2. **On demand:** the first time anyone opens Play along on a song, the app asks the route (a few seconds, "Getting the
+   song's rhythm…"); after that it's saved for everyone. No big batch over 23,000 pages (too much for the sites).
+3. **No synced lyrics / no page rows:** fall back to today's Play along (chord order, a bar each), clearly labelled.
+4. **Player:** today's PlayAlong card + the test page's sound (real shapes, one voice per string, patterns per song,
+   swing, accents), the part name (Intro / Chorus), tap a chord to jump, speed slider starting at the real speed.
+5. **Speed:** Deezer → GetSongBPM (needs Sheer's free key) → lyrics estimate when confident → 80 + "set your speed".
+
+Cost: free (LRCLIB and Deezer need no key). Work: about 2 sessions (route + player), then a phone test.

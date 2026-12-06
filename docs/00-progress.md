@@ -1,5 +1,7 @@
 # Progress – Where We Stopped
 
+> **6 Dec night – worked alone while Sheer was out (docs/todo-6dec.md).** (1) Play along research v3–v6: the real song leads (synced lyrics → order + timing), chords on bar lines, intro/outro; measured on 23 songs: line error 0.1–0.8 s (was 5–67 s), lengths match. Test page v7 https://claude.ai/artifact/BGPTrff5KhS4uUV6HChN2G · write-up + app plan docs/play-along-research.md · code tools/play-along-research/. (2) Cover check done: 11 covers by lyrics + 5 by eye → +12 songs (library 23,049). (3) #281 search fixes (covers by lyrics, other names, capo in words) – tested, on design-2, NOT published. (4) S12 plan docs/s12-hebrew-plan.md. **Sheer next:** Upload data · listen v7 · "publish" #281 · S12 choice · optional GetSongBPM key.
+
 > **6 Dec evening – save. Open threads:**
 > 1. **Upload (Sheer):** library 23,037 – Sheer's +10 misses (data/imports/sheer-misses-6dec.json). Profile → Developer → Upload data.
 > 2. **Play along test** – https://claude.ai/artifact/BGPTrff5KhS4uUV6HChN2G : 8 songs, "Now" vs "Like the song" (real chord order from Tab4u rows, Deezer BPM – >170 halved, LRCLIB synced lyrics → each lyric line 1/2/4 bars split evenly). Scripts: scratchpad playtest/ (fetch.mjs, parse.mjs, timeline.mjs). Waiting: Sheer listens → then build into the app (strum + pick, user can slow down) + a per-song strum guess.

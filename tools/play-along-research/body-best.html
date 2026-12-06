@@ -1,29 +1,21 @@
 <div class="wrap">
-  <h1>Play along: 4 songs done as well as we can</h1>
-  <p class="lead">Each song was built bar by bar from guitar lessons, then measured against the real record. Press <b>▶ Like the song</b>, open the real song in another tab, and start both together. The arrows show the strum: big = full stroke, small = light stroke, ✕ = muted hit, the lit one is playing now.</p>
-  <p class="lead"><b>New: Riptide twice.</b> "Best version" has the feel from the lessons (its own strum for verse, chorus with a muted hit, and bridge). "Without the feel" has the same chords and timing, but one ordinary strum all song, chosen by speed, which is what the automatic version would give every other song.</p>
+  <h1>Play along: hand-made vs automatic</h1>
+  <p class="lead">Press <b>▶ Like the song</b>, open the real song in another tab, and start both together. Arrows show the strum: big = full stroke, small = light, ✕ = muted hit. Tap a chord to play from there.</p>
+  <p class="lead"><b>Hand-made</b> = built from guitar lessons + the record. <b>Automatic</b> = made by code from the chord page + the song's synced lyrics, no person involved. It could run on every song.</p>
   <div id="songs"></div>
   <section class="notes">
-    <h3>How close to the real record</h3>
+    <h3>How close is automatic to hand-made?</h3>
     <table class="cmp">
-      <tr><th>Song</th><th>Real speed</th><th>Line start vs record</th><th>Steady bars</th></tr>
-      <tr><td>Wonderwall</td><td>88.7 BPM</td><td>0.24 s (max 0.6)</td><td>100%</td></tr>
-      <tr><td>Riptide</td><td>102.2 BPM</td><td>0.38 s (max 1.3)</td><td>100%</td></tr>
-      <tr><td>Let It Be</td><td>72.4 BPM</td><td>0.56 s (max 1.5)</td><td>100%</td></tr>
-      <tr><td>Stand by Me</td><td>120.0 BPM</td><td>0.56 s (max 1.3)</td><td>100%</td></tr>
+      <tr><th>Song</th><th>Same chord at the same moment</th><th>Chord changes on time</th></tr>
+      <tr><td>Riptide</td><td><b>90%</b></td><td><b>100%</b></td></tr>
+      <tr><td>Wonderwall</td><td><b>81%</b></td><td>95%</td></tr>
+      <tr><td>Let It Be</td><td>30%</td><td>73%</td></tr>
+      <tr><td>Stand by Me</td><td>23%</td><td>40%</td></tr>
     </table>
-    <p class="small">"Steady bars" = every bar the same length, like a real band. The automatic version stays close to the lyrics by stretching bars, so only 19–71% of its chord changes land on a bar line, which is why it can feel off.</p>
-    <h3>What each song taught us</h3>
     <ul>
-      <li><b>Wonderwall:</b> chord changes come a little <i>before</i> the beat (the "push"), the pre-chorus has a simpler strum, and there's one short 2/4 bar. The record is 88.7 BPM, not the 87 lesson sites say.</li>
-      <li><b>Riptide:</b> the lesson strum "D DU UDU" goes on <i>every</i> chord (Am 2 beats, G 2 beats, C 4 beats). The chorus adds a muted hit, and the F comes only at the end of the bridge (the easy Fmaj7). Capo 1 matches the record's key. I tested 12 versions of the song's structure; a 2-bar break before the bridge fit best.</li>
-      <li><b>Let It Be:</b> two chords a bar everywhere, and the "F C/E Dm C | B♭ F/A G F C" walk-down after the choruses. A live band, no click track: the speed moves a little, so it's the hardest to line up (0.56 s). I tested 48 versions; the guitar solo is 12 bars.</li>
-      <li><b>Stand by Me:</b> the same 8 bars all song long (A 2 bars, F#m 2, D 1, E 1, A 2). The strings solo is 16 bars. The record has no strumming guitar (bass, strings and a scraper), so steady light 8ths is the closest a guitar gets.</li>
-    </ul>
-    <h3>For the app</h3>
-    <ul>
-      <li>The song's structure and timing can be automatic (chord page + synced lyrics). The <b>feel</b> can't: pushes, a different strum for each part, odd bars. A short hand-made "how it's played" card for the top 50–100 songs would cover most plays; other songs keep the automatic version.</li>
-      <li>It's one guitar, not the band: it sounds like the guitar part, not the full record.</li>
+      <li><b>Works well:</b> songs built from steady chord loops. The code finds the song's real speed from the lyric times, finds the loop (or one loop per part), and keeps it steady like a band.</li>
+      <li><b>Not yet:</b> songs whose chord page is messy (extra passing chords, as in Stand by Me) or a live band that speeds up and slows down (Let It Be).</li>
+      <li><b>Never automatic:</b> the feel (the push before the beat, a different strum per part) and the record's key when the chord page uses another one (Riptide's page is 1 fret lower).</li>
     </ul>
   </section>
 </div>

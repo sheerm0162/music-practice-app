@@ -68,3 +68,20 @@ Riptide, Let It Be, Stand by Me – lessons + structure, fitted to the record (t
 | Stand by Me | 120.0 | 0.56 s (1.3) | 2 | one 8-bar loop all song; strings solo 16 bars; no strummed guitar on the record |
 Fair comparison: auto stays near the lyrics by stretching bars (19–71% of changes on a bar line); best versions = 100% steady bars.
 Bug found on the way: I first counted Let It Be's verse twice as long (err 3.7 s) – the fit exposed it.
+
+## 7 Dec night – automatic version v11–v15 (Sheer asleep: "explore deeply; if as good as Riptide best version, run it on the whole library")
+Measured against the 4 hand-made versions: **same chord at the same moment** (any key) and **chord changes on time** (±1 beat). Code: tools/play-along-research/ (decomp.mjs = scoring, ev15.mjs = run all).
+| Version | Idea | Wonderwall | Riptide | Let It Be | Stand by Me |
+|---|---|---|---|---|---|
+| v10 (6 Dec) | each sung line's chords spread evenly | 53 / 90 | 57 / 78 | 35 / 86 | 30 / 40 |
+| v11 | blocks of repeating chords in the stream | 33 / 56 | 61 / 81 | 20 / 68 | 28 / 36 |
+| v12 | one half-bar grid, best-path search | 35 / 94 | 62 / 80 | 13 / 46 | 30 / 44 |
+| v13 | **one steady loop** for the song (noLabels, even lengths) | 34 / 52 | **90 / 100** | 34 / 97 | 25 / 42 |
+| v14 | parts cut by the code, one loop per part | **81 / 95** | 69 / 90 | 36 / 79 | 23 / 40 |
+| **v15** | one loop if it covers ≥ 70% of the page, else v14 parts | **81 / 95** | **90 / 100** | 30 / 73 | 23 / 40 |
+- Tempo was not the problem (with the hand-made tempo the scores barely move); the problem was **where chords sit**: lines start at uneven times but the band keeps a steady grid. Steady loops fix it.
+- Speed (v15): try the music site's BPM, its half and its double, keep the best fit to the lyric times, then count fast songs in half time. Let It Be 70.2 → 73.3 (real 72.4), Brown Eyed Girl 71.7 → 75.7.
+- Loop "coverage" predicts quality: one-loop songs (Riptide 0.95, Shake It Off 1.00, When I Come Around 0.74) get the right loop; multi-part songs (Wonderwall 0.41, Stand by Me 0.48, Let It Be 0.53) need parts.
+- Still bad: messy chord pages (Stand by Me's passing chords), a live band's moving tempo (Let It Be). The record's key is unknown when the page uses another (Riptide page = 1 fret lower).
+- Hebrew pages: chord order in the HTML = sung order (checked on סע לאט: C → C/B → … → C7 bass walk), so they work the same.
+- **Library run** (tools/play-along-research/auto/): every Tab4u song → LRCLIB synced lyric times (exact song check; live versions / medleys skipped) + Deezer BPM/length + the Tab4u page (one page per 2 s) → compute.mjs → play-along-auto.json with **chord names, beats, BPM, start only (no lyrics)**. Tiers: good (one loop + lines matched ≥ 60% + speed fit ≤ 0.2), maybe (several parts), no.

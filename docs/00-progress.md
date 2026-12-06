@@ -55,6 +55,12 @@
 
 **Last update:** 2026-12-05
 
+## 7 Dec, ~02:30 – Night results so far (nothing published)
+- **#283 bug (on design-2, not published):** no row was added to song_requests by anyone since 4 Dec 16:55. The server counted a song with no row as "done" → the phone never asked again. Fix: find-chords adds it itself; phones forget the old "searched" list (searchedKeys2); a failed add is kept in pyl:request-error. **Sheer: run supabase/13-server-adds-songs.sql, then say publish.** The real cause of the failed add is still unknown (could not test while logged in as Sheer).
+- **Dashboard** https://claude.ai/artifact/Rz5JYzepMSuSzyyNgwDtFF updated with 7 Dec numbers: instant 86.5% (was 83.8%), real misses 311, library 23,049. Old "night runs" table removed. Build: scratchpad dash/build-7dec.mjs.
+- **Play along v13 (one steady loop):** Riptide automatic = 90% same chord / 100% changes on time vs hand-made (v10 was 57/78). Works for songs that are one loop (coverage ≥ 0.7); multi-part songs (Wonderwall 53/90 with v10, Stand by Me, Let It Be) not yet. Best Versions page https://claude.ai/artifact/6M4qMsQmTYN4qCxtXFjKJ7 now shows Wonderwall + Riptide automatic next to hand-made, shorter text. Code: scratchpad playtest/v13.mjs, ev13.mjs.
+- **Library run (running):** LRCLIB synced lyrics for all 17,182 Tab4u songs (~1 in 5 have them) → Deezer speed + Tab4u page → compute.mjs → play-along-auto.json (chords + beats only, no lyrics). Scratchpad auto/.
+
 ## 7 Dec, 01:20 – Night plan (Sheer asleep, nothing published)
 1. Bug: why the app never sent 60 of Sheer's misses to the search list → fix on design-2.
 2. Dashboard: upload today's numbers once (Refresh can't fetch live data – no Supabase connector).

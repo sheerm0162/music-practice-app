@@ -3,6 +3,7 @@
 
 // (#238) Every request goes through the site's polite queue (_polite.js) – no sleeps here any more
 import { politeFetch, sleep } from './_polite.js'
+import NAMES from './_artist-names.js'
 export { sleep }
 export const fetchPage = politeFetch
 const unescapeHtml = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -100,9 +101,18 @@ export function artistParts(artist) {
   const parts = a.split(/\s*(?:&|,|;|\band\b|feat\.|\bx\b)\s*|\sו(?=\S)/).map((p) => (p || '').trim()).filter(Boolean)
   return parts.length ? parts : [a]
 }
+let soundIndex = null
+function nameBySound(a) {
+  if (!soundIndex) { soundIndex = new Map(); for (const [k, v] of Object.entries(NAMES)) { const sk = skeleton(k); if (sk.length >= 5 && !soundIndex.has(sk)) soundIndex.set(sk, v.name) } }
+  const sk = skeleton(a)
+  return sk.length >= 5 ? soundIndex.get(sk) : undefined
+}
 export function artistScore(mine, site) {
   let best = 0
-  for (const a of [...artistParts(mine), mine]) {
+  // (#281) the artist's other name from our list ('Ravid Plotnik' = נצ'י נצ' on Tab4u) counts as the same artist
+  // – also when my name is written in the other alphabet ('רביד פלוטניק' finds the 'ravid plotnik' entry by its sound key)
+  const alias = [...artistParts(mine), mine].map((a) => NAMES[a.toLowerCase().trim()]?.name || nameBySound(a)).filter(Boolean)
+  for (const a of [...artistParts(mine), mine, ...alias]) {
     for (const b of [...artistParts(site), site]) {
       if ((norm(a) && norm(a) === norm(b)) || wordsMatch(a, b)) return 1
       // (#181) very short names in the same alphabet must match exactly: 'BTS' and 'Bush' both become 'vs'
@@ -187,7 +197,7 @@ export async function searchTab4u(title, artist, trace = {}) {
     let best = null
     for (const r of await tab4uResults(q)) {
       const score = artistScore(artist, r.artist)
-      if (score < ARTIST_MIN) { if (titlesMatch(title, r.song)) trace.near = true; continue } // same name, other artist
+      if (score < ARTIST_MIN) { if (titlesMatch(title, r.song)) { trace.near = true; (trace.nearList ||= []).push({ url: r.url, artist: r.artist, song: r.song }) } continue } // same name, other artist (#281: kept for the cover check)
       if (!titlesMatch(title, r.song) && !titlesMatch(q, r.song)) {
         const ls = Math.max(looseTitleScore(title, r.song), looseTitleScore(q, r.song))
         if (ls >= LOOSE_MIN && (!loose || ls > loose.ls)) loose = { ls, url: r.url, matchedArtist: r.artist, matchedTitle: r.song }
@@ -211,8 +221,10 @@ export function chordsFromTab4u(page) {
     if (CHORD_RE.test(name)) marks++
     if (CHORD_RE.test(name) && !out.includes(name)) out.push(name)
   }
-  const capo = /קאפו\s*(?:על\s*)?(\d+)|[Cc]apo\s*(\d+)/.exec(page)
-  return { chords: out, capo: capo ? Number(capo[1] || capo[2]) : 0, marks }
+  // (#281) also in words: 'Capo on the second fret' (Wonderwall was read as no capo)
+  const WORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7 }
+  const capo = /קאפו\s*(?:על\s*)?(\d+)|[Cc]apo\s*(\d+)|[Cc]apo(?:\s|&nbsp;)+(?:on(?:\s|&nbsp;)+)?(?:the(?:\s|&nbsp;)+)?(first|second|third|fourth|fifth|sixth|seventh)\b/.exec(page)
+  return { chords: out, capo: capo ? Number(capo[1] || capo[2]) || WORD[capo[3]?.toLowerCase()] || 0 : 0, marks }
 }
 export function difficulty(chords) {
   const simple = new Set(chords)

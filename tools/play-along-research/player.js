@@ -78,6 +78,16 @@ const STRUMS = {
   ballad:     { name: 'Slow ballad', s: 'D-------D---u-d-' },
   wonderwall: { name: 'Wonderwall feel (light, bouncy)', s: 'D-d-D-du-uDu-D-u', swing: 0.18 },
   busy16:     { name: 'Busy 16ths', s: 'D-D-D-DU-UDUD-DU' },
+  // (v8) from a Wonderwall lesson chart (16th notes, 2 bars); small letters = light strokes; the last "a" (U) is the push
+  ww_lesson:  { name: 'Wonderwall – lesson pattern (2 bars)', s: 'D-D-D-DUdUD-D-DU' + 'DuD-D-DUDuDuDuDU', swing: 0.08 },
+  ww_pre:     { name: 'Wonderwall – pre-chorus (8ths)', s: 'D---D-U-D-U-D-U-', swing: 0.08 },
+  // (v9) from lessons: Riptide "D DU UDU" on every chord (2 beats), chorus with a muted hit, bridge busier
+  rip_verse:  { name: 'Riptide – lesson strum (D DU UDU)', s: 'D-DU-UDUD-DU-UDU', swing: 0.05 },
+  rip_chorus: { name: 'Riptide – chorus (D xU UDU)', s: 'D-xU-UDUD-xU-UDU', swing: 0.05 },
+  rip_bridge: { name: 'Riptide – bridge (busier)', s: 'D-DU-UDUDUDUDUDU', swing: 0.05 },
+  // Let It Be: "D DDU" on every chord (2 beats); Stand by Me: steady 8ths, light ups
+  lib:        { name: 'Let It Be – lesson strum (D DDU)', s: 'D---D-DUD---D-DU' },
+  sbm:        { name: 'Stand by Me – steady 8ths', s: 'D-u-D-u-D-u-D-u-' },
 }
 // Picking: B = the chord's bass string, A = the string above it (alternate bass), 1-3 = the top strings (1 = thinnest)
 const PICKS = {
@@ -89,7 +99,7 @@ const human = () => (Math.random() - 0.5) * 0.012 // a few ms early/late, like a
 
 function strings(shape, transpose) { return shape.map((n) => (n == null ? null : n + transpose)) }
 function playStep(kind, pat, step, shape, t, chordStart) {
-  const st = step % 16, acc = ACCENT[st], tok = pat[st]
+  const st = step % 16, acc = ACCENT[st], tok = pat[step % pat.length]
   if (!tok || tok === '-') return
   const on = shape.map((n, i) => (n == null ? null : [i, n])).filter(Boolean) // [string index 0=low E, midi]
   if (kind === 'pick') {
@@ -122,16 +132,20 @@ function start(song, mode, ui, from = 0) {
     if (run !== r) return
     const bpm = ui.bpm(), sixteenth = 60 / bpm / 4
     while (t < ctx.currentTime + 0.25) {
-      const idx = steps[i % steps.length], kind = ui.kind()
+      const cur = steps[i % steps.length], nxt = steps[(i + 1) % steps.length], kind = ui.kind()
+      // (v8) the push: the new chord comes one 16th early (on the "a" before the beat), like the lesson and the record
+      const idx = song.push && kind === 'strum' && mode !== 'now' && nxt !== cur ? nxt : cur
       const shape = strings(song.shapes[tl[idx][0]], mode === 'now' ? 0 : song.transpose)
-      const pat = mode === 'now' ? (kind === 'pick' ? PICKS.arp.s : STRUMS.pop.s) : (kind === 'pick' ? PICKS[ui.pick()].s : STRUMS[ui.strum()].s)
+      const own = ui.strum() === song.strum && song.patBy?.[tl[cur][2]] // (v8) another pattern for one part of the song
+      const sKey = own || ui.strum()
+      const pat = mode === 'now' ? (kind === 'pick' ? PICKS.arp.s : STRUMS.pop.s) : (kind === 'pick' ? PICKS[ui.pick()].s : STRUMS[sKey].s)
       if (idx !== lastChord && kind === 'pick') dampAll(t) // a new chord: let go of the old strings
       lastChord = idx
-      const sw = kind === 'strum' && mode !== 'now' ? (STRUMS[ui.strum()].swing || 0) : 0
+      const sw = kind === 'strum' && mode !== 'now' ? (STRUMS[sKey].swing || 0) : 0
       playStep(kind, typeof pat === 'string' ? pat.split('') : pat, i, shape, t + (i % 2 ? sw * sixteenth : 0))
       if (ui.click() && i % 4 === 0) click(t, i % 16 === 0)
-      const at = i, when = (t - ctx.currentTime) * 1000
-      setTimeout(() => run === r && ui.show(steps[at % steps.length], tl), Math.max(0, when))
+      const at = i, when = (t - ctx.currentTime) * 1000, patNow = typeof pat === 'string' ? pat.split('') : pat, kNow = kind
+      setTimeout(() => { if (run !== r) return; ui.show(idx, tl); ui.arrows(patNow, at, kNow) }, Math.max(0, when))
       t += sixteenth; i++
     }
     r.timer = setTimeout(tick, 50)
@@ -159,25 +173,23 @@ for (const song of SONGS) {
       <button class="mode stop" hidden>■ Stop</button>
     </div>
     <div class="now"><span class="cur">–</span><span class="nxt"></span><span class="sec" dir="auto"></span></div>
+    <div class="arrows" dir="ltr" aria-label="Strum pattern"></div>
     <small class="hint">Tap a chord or a part name below to play from there.</small>
     <div class="strip" dir="ltr"></div>
     <div class="ctl">
       <span class="seg" role="group" aria-label="Strum or pick"><button data-k="strum">Strum</button><button data-k="pick">Pick</button></span>
-      <select id="${id}-pat" aria-label="Pattern"></select>
       <label class="chk"><input type="checkbox" id="${id}-click"> Click</label>
     </div>
     <div class="ctl"><label class="speed" for="${id}-sp">Speed <input type="range" min="40" max="200" value="${song.bpm}" id="${id}-sp"><output>${song.bpm} BPM</output></label></div>
     <div class="links"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(song.title + ' ' + song.artist)}" target="_blank" rel="noopener">Hear the real song ↗</a><a href="${song.url}" target="_blank" rel="noopener">Chord page ↗</a></div>`
   root.append(el)
   let kind = song.defaultKind, mode = null, strum = song.strum, pick = song.pick
-  const range = el.querySelector('input[type=range]'), out = el.querySelector('output'), strip = el.querySelector('.strip'), sel = el.querySelector('select'), clickBox = el.querySelector('input[type=checkbox]')
+  const range = el.querySelector('input[type=range]'), out = el.querySelector('output'), strip = el.querySelector('.strip'), clickBox = el.querySelector('input[type=checkbox]')
   const fillSel = () => {
-    const list = kind === 'pick' ? PICKS : STRUMS, cur = kind === 'pick' ? pick : strum
-    sel.innerHTML = Object.entries(list).map(([k, p]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${p.name}${k === (kind === 'pick' ? song.pick : song.strum) ? ' (this song)' : ''}</option>`).join('')
+    // (v9) no pattern list (Sheer): each song plays its own strum / picking
     el.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.k === kind))
   }
   fillSel()
-  sel.onchange = () => { if (kind === 'pick') pick = sel.value; else strum = sel.value }
   range.oninput = () => { out.textContent = range.value + ' BPM'; el.querySelector('.bv').textContent = range.value }
   el.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => { kind = b.dataset.k; fillSel() }))
   const drawStrip = (tl) => {
@@ -185,7 +197,7 @@ for (const song of SONGS) {
     strip.innerHTML = tl.map(([c, beats, sec], i) => {
       const lab = sec && sec !== last ? `<em class="lab" dir="auto">${sec}</em>` : ''
       last = sec
-      return lab + `<span data-i="${i}" style="width:${Math.max(22, beats * 9)}px">${c}</span>`
+      return lab + `<span data-i="${i}" style="min-width:${Math.max(22, beats * 9, c.length * 8 + 10)}px">${c}</span>`
     }).join('')
   }
   drawStrip(song.tl)
@@ -198,7 +210,22 @@ for (const song of SONGS) {
       strip.querySelectorAll('span[data-i]').forEach((s) => { const i = +s.dataset.i; s.className = i === idx ? 'on' : i < idx ? 'done' : '' })
       strip.querySelector(`span[data-i="${idx}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     },
-    done: () => { mode = null; el.querySelectorAll('.mode').forEach((b) => b.setAttribute('aria-pressed', 'false')); el.querySelector('.stop').hidden = true; drawStrip(song.tl); el.querySelector('.cur').textContent = '–'; el.querySelector('.nxt').textContent = ''; el.querySelector('.sec').textContent = '' },
+    // (v8) the strum arrows (↓ ↑) of this bar, the one playing now lit up; picking shows the strings
+    arrows: (pat, at, k) => {
+      const bar = Math.floor((at % pat.length) / 16) * 16, cnt = ['1', 'e', '&', 'a']
+      const box = el.querySelector('.arrows'), sig = pat.join('') + bar + k
+      if (box.dataset.sig !== sig) {
+        box.dataset.sig = sig
+        box.innerHTML = Array.from({ length: 16 }, (_, j) => {
+          const tok = pat[bar + j] || '-'
+          const sym = k === 'pick' ? (tok === 'B' ? 'B' : tok === 'A' ? 'A' : tok || '·') : { D: '↓', d: '↓', U: '↑', u: '↑', M: '↓', x: '✕' }[tok] || '·'
+          const cls = tok === '-' || tok === '' ? 'rest' : /[du]/.test(tok) ? 'soft' : tok === 'M' ? 'mute' : ''
+          return `<span class="${cls}"><b>${sym}</b><small>${j % 4 ? cnt[j % 4] : j / 4 + 1}</small></span>`
+        }).join('')
+      }
+      box.querySelectorAll('span').forEach((x, j) => x.classList.toggle('on', j === at % 16))
+    },
+    done: () => { mode = null; el.querySelectorAll('.mode').forEach((b) => b.setAttribute('aria-pressed', 'false')); el.querySelector('.stop').hidden = true; drawStrip(song.tl); el.querySelector('.cur').textContent = '–'; el.querySelector('.nxt').textContent = ''; el.querySelector('.sec').textContent = ''; const ab = el.querySelector('.arrows'); ab.innerHTML = ''; ab.dataset.sig = '' },
   }
   el.querySelectorAll('.mode[data-m]').forEach((b) => (b.onclick = () => {
     stopAll(); mode = b.dataset.m; b.setAttribute('aria-pressed', 'true'); el.querySelector('.stop').hidden = false

@@ -9,14 +9,14 @@ global.document = { getElementById: () => fakeEl(), createElement: () => fakeEl(
 eval(fs.readFileSync('songs.js', 'utf8').replace('const SONGS', 'global.SONGS') + fs.readFileSync('player.js', 'utf8').replace(/\/\/ ===== UI =====[\s\S]*$/, ''))
 let errors = 0
 for (const song of SONGS) for (const mode of ['now', 'new']) for (const kind of ['strum', 'pick']) {
-  const ui = { bpm: () => song.bpm, kind: () => kind, strum: () => song.strum, pick: () => song.pick, click: () => true, show() {}, done() {} }
+  const ui = { bpm: () => song.bpm, kind: () => kind, strum: () => song.strum, pick: () => song.pick, click: () => true, show() {}, arrows() {}, done() {} }
   try { start(song, mode, ui); for (let k = 0; k < 200; k++) { now += 0.2 } } catch (e) { errors++; console.log('ERR', song.title, mode, kind, e.message) }
   stopAll()
 }
 // drive the scheduler by calling tick manually many times
 for (const song of SONGS) for (const kind of ['strum', 'pick']) {
   let shown = 0
-  const ui = { bpm: () => song.bpm, kind: () => kind, strum: () => song.strum, pick: () => song.pick, click: () => false, show() { shown++ }, done() {} }
+  const ui = { bpm: () => song.bpm, kind: () => kind, strum: () => song.strum, pick: () => song.pick, click: () => false, show() { shown++ }, arrows(p, at) { if (!p || p.length < 16 || at < 0) throw new Error("bad arrows") }, done() {} }
   try {
     let tickFn = null
     global.setTimeout = (f, ms) => { if (ms === 50) tickFn = f; else f(); return 0 }

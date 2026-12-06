@@ -1,5 +1,7 @@
 # S12 – Hebrew interface: plan and options (6 Dec)
 
+**7 Dec – Sheer: leave it for later.**
+
 Why: the first friends are Israeli and half the library is Hebrew, but every screen is English.
 
 ## How big it is

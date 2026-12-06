@@ -135,6 +135,46 @@ function MainAppInner({ email, data, demo, onExitDemo, onJoin, guitar, setGuitar
     window.scrollTo(0, 0)
   }
 
+  // (#282, B5) The phone's Back gesture: each screen change is a step in the browser's history, so Back (Android button,
+  // iPhone swipe) goes to the previous screen instead of leaving the app. The screens stay in memory; the history only
+  // holds their number. The app's own Back buttons go back in the same history, so the two never disagree.
+  const nav = useRef({ stack: [], idx: 0, restoring: false, going: false })
+  const snap = () => ({ page, openSong, backTo, playlistFilter, rhythmTab, funQuiz, quizFrom, dailyQuiz, chosenChord })
+  const current = useRef(null)
+  current.current = snap()
+  const sameScreen = (a, b) => !!a && !!b && a.page === b.page && (a.page !== 'song' || (!!a.openSong && !!b.openSong && songKey(a.openSong) === songKey(b.openSong)))
+  useEffect(() => {
+    const n = nav.current, s = current.current
+    if (n.restoring) { n.restoring = false; return }
+    if (!n.stack.length) {
+      n.stack = [s]; n.idx = 0
+      try { window.history.replaceState({ ...(window.history.state || {}), pyl: 0 }, '') } catch { /* old browser */ }
+      return
+    }
+    if (sameScreen(n.stack[n.idx], s)) { n.stack[n.idx] = s; return }
+    if (n.idx > 0 && sameScreen(n.stack[n.idx - 1], s)) { n.stack[n.idx - 1] = s; n.going = true; window.history.back(); return } // an in-app Back button
+    n.stack = n.stack.slice(0, n.idx + 1); n.stack.push(s); n.idx++
+    try { window.history.pushState({ pyl: n.idx }, '') } catch { /* old browser */ }
+  }, [page, openSong])
+  useEffect(() => {
+    const onPop = (e) => {
+      const n = nav.current, i = e.state?.pyl
+      if (n.going) { n.going = false; if (typeof i === 'number') n.idx = i; return }
+      // after a reload the screens are gone → Home
+      const s = typeof i === 'number' && n.stack[i] ? n.stack[i] : { ...current.current, page: 'home', openSong: null }
+      if (typeof i === 'number' && n.stack[i]) n.idx = i
+      else { n.stack = [s]; n.idx = 0 }
+      if (sameScreen(current.current, s)) return
+      n.restoring = true
+      setOpenSong(s.openSong); setBackTo(s.backTo); setPlaylistFilter(s.playlistFilter); setRhythmTab(s.rhythmTab)
+      setFunQuiz(s.funQuiz); setQuizFrom(s.quizFrom); setDailyQuiz(s.dailyQuiz); setChosenChord(s.chosenChord)
+      setPage(s.page)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
   // My own playlist (#61): ask the shared list which of my songs have chords.
   // check = { percent, ready } while it runs (null = nothing new to check); failed → tried again when the internet is back.
   const [check, setCheck] = useState(null)

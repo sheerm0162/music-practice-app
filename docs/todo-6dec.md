@@ -11,6 +11,6 @@ Order = what I do first. ✅ done · ⏳ in progress · ⏸ waits for Sheer.
    - covers accepted when the lyrics match (api/_search.js);
    - capo written in words ("Capo on the second fret") in api/_tab4u.js;
    - artists with two names (נצ'י נצ' = רביד פלוטניק) in api/_artist-names.js.
-4. **S12 Hebrew interface** – a short plan with options and cost. ⏸ Sheer chooses.
+4. ✅ plan ready (docs/s12-hebrew-plan.md) – **S12 Hebrew interface** – a short plan with options and cost. ⏸ Sheer chooses.
 
 Waiting for Sheer: Upload data (library 23,037 – her +10 songs).

@@ -1,6 +1,6 @@
 # Progress – Where We Stopped
 
-> **6 Dec – #278.** Today's strumming/picking challenge now opens on its chord ("on G" → G), not the last chord used. Live.
+> **6 Dec – #278.** Today's strumming/picking challenge now opens on its chord ("on G" → G), not the last chord used. Live. Sheer uploaded the library (23,027 songs; cloud: 61,574 shared songs).
 
 > **5 Dec ~12:00 – note.** Sheer thought #276 wasn't published: it was (both addresses serve MainApp-Cm6rYBLa.js with Play along). A Home Screen app keeps the old code until fully closed and reopened (sw.js loads pages internet-first) – tell friends to swipe the app away and reopen after an update.
 >

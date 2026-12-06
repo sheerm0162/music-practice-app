@@ -15,7 +15,10 @@ const STRING_NAMES = { 1: 'e', 2: 'B', 3: 'G', 4: 'D', 5: 'A', 6: 'E' }
 export default function PatternTrainer({ kind, knownChords, learningChords, challenge = null }) {
   const patterns = kind === 'strum' ? STRUMMING : PICKING
   const mine = [...new Set([...knownChords, ...learningChords])].filter((c) => chordShapes(c).length)
-  const chords = mine.length >= 2 ? mine : STARTER
+  const base = mine.length >= 2 ? mine : STARTER
+  // (#278) today's challenge chord (e.g. "on G") is always in the list, even if it isn't one of my chords yet
+  const cc = challenge?.chord && chordShapes(challenge.chord).length ? challenge.chord : null
+  const chords = cc && !base.includes(cc) ? [...base, cc] : base
   const [chord, setChord] = usePersistentState(kind + 'Chord', chords[0])
   const [pid, setPid] = usePersistentState(kind + 'Pattern', patterns[0].id)
   const [bpm, setBpmState] = usePersistentState(kind + 'Bpm', 60)
@@ -23,7 +26,8 @@ export default function PatternTrainer({ kind, knownChords, learningChords, chal
   const [step, setStep] = useState(-1) // -1 = stopped
   const run = useRef(null)
 
-  useEffect(() => { if (challenge) setPid(challenge.pid) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // (#278) opened from today's challenge → its pattern AND its chord (before: only the pattern, the chord stayed the last one used)
+  useEffect(() => { if (challenge) { setPid(challenge.pid); if (cc) setChord(cc) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const pattern = patterns.find((p) => p.id === pid) || patterns[0]
   const now = chords.includes(chord) ? chord : chords[0]
   const shape = chordShapes(now)[0]

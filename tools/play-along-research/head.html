@@ -64,4 +64,14 @@ select option { color: #1e1638; }
 .notes ul { margin: 0; padding-left: 18px; color: var(--muted); display: grid; gap: 4px; }
 .notes b { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .strip span { transition: none; } }
+  .arrows { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin: 8px 0 2px; min-height: 0; }
+  .arrows span { display: grid; place-items: center; padding: 4px 0 2px; border-radius: 6px; background: var(--chip, #f1ecfb); }
+  .arrows span b { font-size: 20px; line-height: 1; color: #6a3fd6; }
+  .arrows span small { font-size: 10px; opacity: .6; }
+  .arrows span:nth-child(4n+1) small { font-weight: 800; opacity: .9; }
+  .arrows span.soft b { font-size: 13px; opacity: .7; }
+  .arrows span.rest b { color: #bbb; }
+  .arrows span.mute b { color: #999; }
+  .arrows span.on { background: #6a3fd6; } .arrows span.on b, .arrows span.on small { color: #fff; opacity: 1; }
+  @media (max-width: 420px) { .arrows span b { font-size: 15px; } .arrows span.soft b { font-size: 11px; } }
 </style>

@@ -1,0 +1,22 @@
+<div class="wrap">
+  <h1>Wonderwall: the best version we can make</h1>
+  <p class="lead">One song, built as carefully as possible, so we learn what the app needs. Press <b>▶ Like the song</b> on the top card, open the real song in another tab, and start both together. The arrows show the strum: big = full stroke, small = light stroke, the lit one is playing now.</p>
+  <div id="songs"></div>
+  <section class="notes">
+    <h3>What we checked, and against what</h3>
+    <ul>
+      <li><b>Lesson chart</b> (Lauren Bateman's Wonderwall chart): two chords a bar, a 16th-note strum, a pre-chorus with a simpler strum, one short 2/4 bar after the first chorus. <b>Hooktheory:</b> 4/4, F# minor (= capo 2 with these shapes), 87 BPM.</li>
+      <li><b>The real record</b> (its synced lyrics give the second each line starts): I built the song bar by bar from the chart (Intro 8 bars, Verse 8, Verse 8, Pre-chorus 8, Chorus 8, a 2-bar post-chorus, Verse, Pre-chorus, Chorus ×3, Outro) and measured it. Every sung line now starts <b>0.24 s</b> from the record on average (at most 0.6 s), and the song is 259 s long, the record 258 s.</li>
+      <li><b>Speed:</b> the record is <b>88.7 BPM</b>, not the 87 the lesson sites say. Over 4 minutes that 1.7 BPM adds up to about 4 seconds of drift, so it's worth measuring.</li>
+      <li><b>The push:</b> the chord changes land one 16th <i>before</i> the beat (the "a"), which gives Wonderwall its bounce. The lesson chart marks those spots. The top card plays them early; the automatic one plays every change on the beat.</li>
+      <li><b>Real shapes:</b> Em7 022033, G 320033, Dsus4 xx0233, A7sus4 x02033, Cadd9 x32033 – the top two strings stay on fret 3 the whole song, the "drone" you hear on the record.</li>
+    </ul>
+    <h3>What this teaches for the app</h3>
+    <ul>
+      <li>Chord order and length from the chord page + synced lyrics already work well (auto: 0.4 s off; hand-checked: 0.24 s).</li>
+      <li>What the auto version can't know yet: the push, a different strum for each part, and the 2/4 bar. These come from people, not from chord pages – a short "how it's played" card per song, for the top songs, would cover most plays.</li>
+      <li>Lesson sites disagree on the strum (I found 4 different Wonderwall patterns), so the app should show its pattern as a suggestion and let you pick another.</li>
+      <li>Still not the record: it's one guitar with no drums, bass or cello. It can sound <i>like</i> the guitar part, not the full band.</li>
+    </ul>
+  </section>
+</div>

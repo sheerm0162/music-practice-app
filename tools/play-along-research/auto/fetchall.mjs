@@ -3,9 +3,10 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const UA = { 'User-Agent': 'PlayYourList/1.0 (guitar practice app)' }
-const lib = JSON.parse(readFileSync('/Users/sheermanor/Desktop/Sheer P/Music Practice App/data/shared-chords.json')).songs.filter((x) => x.site === 'Tab4u' && x.url)
+const lib = JSON.parse(readFileSync('/Users/sheermanor/Desktop/Sheer P/Music Practice App/data/shared-chords.json')).songs.filter((x) => x.site === (process.env.SITE || 'Tab4u') && x.url)
+const PRIO = process.env.SITE ? 'prio-all.json' : 'prio.json', GAP = process.env.SITE ? 3000 : 2000
 const id = (s) => createHash('md5').update(s.title + '|' + s.artist).digest('hex').slice(0, 16)
-const log = (m) => appendFileSync('run.log', new Date().toISOString().slice(11, 19) + ' ' + m + '\n')
+const log = (m) => appendFileSync(process.env.SITE ? 'run-ct.log' : 'run.log', new Date().toISOString().slice(11, 19) + ' ' + m + '\n')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const clean = (t) => t.replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ').replace(/\s+-\s+.*$/, '').trim()
 async function getJson(url, tries = 3) {
@@ -18,7 +19,8 @@ async function getJson(url, tries = 3) {
 const stage = process.argv[2] || 'all'
 if (stage === 'all' || stage === 'lrc') {
   let n = 0, hit = 0
-  const todo = lib.filter((s) => !existsSync('cache/lrc/' + id(s) + '.json'))
+  const pr0 = existsSync(PRIO) ? new Map(JSON.parse(readFileSync(PRIO)).map((k, i) => [k, i])) : new Map()
+  const todo = lib.filter((s) => !existsSync('cache/lrc/' + id(s) + '.json')).sort((a, b) => (pr0.get(id(a)) ?? 1e9) - (pr0.get(id(b)) ?? 1e9))
   log('LRC start ' + todo.length)
   await Promise.all([0, 1, 2, 3].map(async (w) => {
     for (let i = w; i < todo.length; i += 4) {
@@ -56,7 +58,8 @@ if (stage === 'all' || stage === 'dz') {
 }
 // C) Tab4u pages
 if (stage === 'all' || stage === 'page') {
-  const todo = withLrc().filter((s) => !existsSync('cache/page/' + id(s) + '.html'))
+  const pr = existsSync(PRIO) ? new Map(JSON.parse(readFileSync(PRIO)).map((k, i) => [k, i])) : new Map()
+  const todo = withLrc().filter((s) => !existsSync('cache/page/' + id(s) + '.html')).sort((a, b) => (pr.get(id(a)) ?? 1e9) - (pr.get(id(b)) ?? 1e9))
   log('PAGE start ' + todo.length); let n = 0, bad = 0
   for (const s of todo) {
     try {
@@ -65,7 +68,7 @@ if (stage === 'all' || stage === 'page') {
       if (r.ok) writeFileSync('cache/page/' + id(s) + '.html', await r.text())
     } catch (e) { log('PAGE err ' + e.message); await sleep(10000) }
     if (++n % 200 === 0) log(`PAGE ${n}/${todo.length}`)
-    await sleep(2000)
+    await sleep(GAP)
   }
   log('PAGE done ' + n)
 }

@@ -41,7 +41,7 @@ export function sungLines(units, lrc, hint, duration, MODE = "words", FORCE = nu
   const sung = real.map((l, li) => {
     let best = null, bs = 0, bc = null
     lines.forEach((u, ui) => {
-      const whole = sim(u.lyric, l.text) - (u.n - 1) * 0.02, near = u.row >= pos - 1 && u.row <= pos + 3 ? 0.05 : 0
+      const whole = sim(u.lyric, l.text) - (u.n - 1) * 0.02, near = (u.row >= pos - 1 && u.row <= pos + 3 ? 0.05 : 0) + (u.row >= pos && u.row <= pos + 2 ? (globalThis.SEQ ?? 0.06) * (3 - (u.row - pos)) / 3 : 0)
       if (whole + near > bs) { bs = whole + near; best = ui; bc = u.chords }
       if (whole < 0.8) { const sg = segment(u, l.text, null); if (sg && sg.sc + near > bs) { bs = sg.sc + near; best = ui; bc = sg.chords.filter((c) => c.chord) } }
     })

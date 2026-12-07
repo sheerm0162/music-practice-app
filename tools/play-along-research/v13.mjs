@@ -59,8 +59,10 @@ export function v13(units, lrc, hint, duration, o = {}) {
     // loop length: beats of the instances / their loops
     let beats = 0, cycles = 0
     for (const x of ps) if (x.end != null && x.seq.length >= p) { beats += x.end - x.start; cycles += Math.max(1, x.seq.length * (o.covCycles ? best.cov || 1 : 1) / p) }
+    // the last part has no end: count from its chords (first to last rough place) instead
+    for (const x of ps) if (x.end == null && x.seq.length > p) { beats += (x.seq[x.seq.length - 1].b - x.seq[0].b) * (o.denK ?? 1); cycles += (x.seq.length - 1) / p }
     const raw = cycles ? beats / cycles : typical
-    const OK = [4, 8, 12, 16, 24, 32].filter((c) => c >= 2 * p || c >= 16)
+    const OK = (o.odd ? [4, 8, 12, 16, 24, 32] : [4, 8, 16, 32]).filter((c) => c >= 2 * p || c >= 16)
     const C = OK.reduce((a, c) => (Math.abs(Math.log(c / raw)) < Math.abs(Math.log(a / raw)) ? c : a), OK[0])
     // places: the middle of the rough places, then the best lengths in half bars
     const ph = Array.from({ length: p }, () => [])

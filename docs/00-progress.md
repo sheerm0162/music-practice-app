@@ -55,6 +55,11 @@
 
 **Last update:** 2026-12-05
 
+## 7 Dec, ~03:20 – Night update (nothing published)
+- **Play along v15** now: Riptide 90/100, **Wonderwall 84/100**, Let It Be 46/71, Stand by Me 30/27 (same chord / changes on time vs hand-made). New: prefer the next page line when words repeat; loops 1/2/4/8 bars only; loop length from chord density (Delicate C Dm Am F = 1 bar each ✓).
+- **Library run** so far: 3,071 songs with chord page + synced lyric times → **402 good** (one steady loop), 2,082 maybe/no. 101 good songs are in users' playlists. File: data/play-along-auto.json (local only, like all chord data #150; chord names + beats + BPM + start only – no lyrics). Sites: Tab4u + Chords-and-tabs (new parser ct.mjs). Still running.
+- **Listening test for Sheer:** https://claude.ai/artifact/EnvLjY8qriYPMLADjzGXmk – 12 automatic songs from users' playlists (Shape of You, Sorry, Old Town Road, Tuna, Ravid Plotnik, Arik Einstein…). Sheer: say which feel right → decides if it goes into the app.
+
 ## 7 Dec, ~02:30 – Night results so far (nothing published)
 - **#283 bug (on design-2, not published):** no row was added to song_requests by anyone since 4 Dec 16:55. The server counted a song with no row as "done" → the phone never asked again. Fix: find-chords adds it itself; phones forget the old "searched" list (searchedKeys2); a failed add is kept in pyl:request-error. **Sheer: run supabase/13-server-adds-songs.sql, then say publish.** The real cause of the failed add is still unknown (could not test while logged in as Sheer).
 - **Dashboard** https://claude.ai/artifact/Rz5JYzepMSuSzyyNgwDtFF updated with 7 Dec numbers: instant 86.5% (was 83.8%), real misses 311, library 23,049. Old "night runs" table removed. Build: scratchpad dash/build-7dec.mjs.

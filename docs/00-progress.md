@@ -55,6 +55,37 @@
 
 **Last update:** 2026-12-05
 
+## 7 Dec, ~05:15 – NIGHT DONE (nothing published, nothing deployed)
+**Waiting for Sheer:**
+1. **#283** (missing songs never searched): run `supabase/13-server-adds-songs.sql` in Supabase, then say "publish". Also check this morning: Sheer's "no chords" number (the 60 songs added by SQL last night should be searched by now).
+2. **Listen test:** https://claude.ai/artifact/EnvLjY8qriYPMLADjzGXmk (12 automatic songs from users' playlists) + Best Versions https://claude.ai/artifact/6M4qMsQmTYN4qCxtXFjKJ7 (Riptide auto 90%, Wonderwall auto 84%). Say which feel right → then decide: put automatic play along in the app for "good" songs?
+3. Dashboard https://claude.ai/artifact/Rz5JYzepMSuSzyyNgwDtFF shows 7 Dec numbers.
+**Library run result (data/play-along-auto.json, local only):** 16,863 Tab4u + 2,677 Chords-and-tabs songs checked → 8,118 had synced lyric times + chord page → **1,351 good** (one steady loop; 1,170 English, 181 Hebrew; 130 in users' playlists), 5,405 maybe (several parts – only Wonderwall measured: 84%), 1,310 no (speed unclear / lyrics differ). Hebrew songs are mostly "several parts" → fewer good.
+**Next idea if Sheer likes it:** app shows "Like the song" play along for good songs (data → Supabase table, chord names + beats only); maybe tier after more checks.
+
+## 7 Dec, ~03:20 – Night update (nothing published)
+- **Play along v15** now: Riptide 90/100, **Wonderwall 84/100**, Let It Be 46/71, Stand by Me 30/27 (same chord / changes on time vs hand-made). New: prefer the next page line when words repeat; loops 1/2/4/8 bars only; loop length from chord density (Delicate C Dm Am F = 1 bar each ✓).
+- **Library run** so far: 3,071 songs with chord page + synced lyric times → **402 good** (one steady loop), 2,082 maybe/no. 101 good songs are in users' playlists. File: data/play-along-auto.json (local only, like all chord data #150; chord names + beats + BPM + start only – no lyrics). Sites: Tab4u + Chords-and-tabs (new parser ct.mjs). Still running.
+- **Listening test for Sheer:** https://claude.ai/artifact/EnvLjY8qriYPMLADjzGXmk – 12 automatic songs from users' playlists (Shape of You, Sorry, Old Town Road, Tuna, Ravid Plotnik, Arik Einstein…). Sheer: say which feel right → decides if it goes into the app.
+
+## 7 Dec, ~02:30 – Night results so far (nothing published)
+- **#283 bug (on design-2, not published):** no row was added to song_requests by anyone since 4 Dec 16:55. The server counted a song with no row as "done" → the phone never asked again. Fix: find-chords adds it itself; phones forget the old "searched" list (searchedKeys2); a failed add is kept in pyl:request-error. **Sheer: run supabase/13-server-adds-songs.sql, then say publish.** The real cause of the failed add is still unknown (could not test while logged in as Sheer).
+- **Dashboard** https://claude.ai/artifact/Rz5JYzepMSuSzyyNgwDtFF updated with 7 Dec numbers: instant 86.5% (was 83.8%), real misses 311, library 23,049. Old "night runs" table removed. Build: scratchpad dash/build-7dec.mjs.
+- **Play along v13 (one steady loop):** Riptide automatic = 90% same chord / 100% changes on time vs hand-made (v10 was 57/78). Works for songs that are one loop (coverage ≥ 0.7); multi-part songs (Wonderwall 53/90 with v10, Stand by Me, Let It Be) not yet. Best Versions page https://claude.ai/artifact/6M4qMsQmTYN4qCxtXFjKJ7 now shows Wonderwall + Riptide automatic next to hand-made, shorter text. Code: scratchpad playtest/v13.mjs, ev13.mjs.
+- **Library run (running):** LRCLIB synced lyrics for all 17,182 Tab4u songs (~1 in 5 have them) → Deezer speed + Tab4u page → compute.mjs → play-along-auto.json (chords + beats only, no lyrics). Scratchpad auto/.
+
+## 7 Dec, 01:20 – Night plan (Sheer asleep, nothing published)
+1. Bug: why the app never sent 60 of Sheer's misses to the search list → fix on design-2.
+2. Dashboard: upload today's numbers once (Refresh can't fetch live data – no Supabase connector).
+3. Step 1 (automatic play along) deep research; if it reaches the hand-made Riptide level → run it on the whole library (offline file, not published). Best Versions page: add automatic Wonderwall, remove unneeded text.
+Results go in the entry below this one in the morning.
+
+## 7 Dec, 01:00 – #282 Back gesture published; 110 misses: 60 never reached the search list
+- #282 (B5) live: phone Back goes to the previous screen. Needs a phone test (Android Back + iPhone swipe).
+- 110 'no chords': of Sheer's misses, 60 have NO row in song_requests even after #279 (live since 6 Dec 18:38) → request_songs from the app seems to fail for her list (cause not found yet). Gave Sheer add-missing-7dec.sql (request_songs with the 60). Next: after she runs it, check the console of the live app for 'request_songs failed' and find the cause.
+- Dashboard: 'Updated 3 days ago' at the top is the artifact page's own date, not our Refresh line.
+- Step 1 (v10 automatic play along) is research on 4 songs, not run on the library.
+
 ## "Before we start" checklist
 | # | Step | Status |
 |---|------|--------|

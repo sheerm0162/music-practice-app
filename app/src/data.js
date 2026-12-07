@@ -181,7 +181,7 @@ export function missingKeys(songs, rows) {
 
 // (#207) Songs the online search already finished (found or not) – remembered on this device so the app doesn't
 // search them again on every open. Found ones come back with chords from the shared list anyway.
-const SEARCHED = 'searchedKeys'
+const SEARCHED = 'searchedKeys2' // (#283) new name: the old list held songs that were never really searched
 export function searchedKeys() {
   try { return new Set(JSON.parse(localStorage.getItem(SEARCHED) || '[]')) } catch { return new Set() }
 }
@@ -202,7 +202,10 @@ export async function requestMissing(songs, rows) {
   const missing = noChords(songs, rows).map(({ title, artist, isrc, album }) => ({ title, artist, isrc: isrc || null, album: album || null }))
   if (!missing.length) return 0
   const { error } = await supabase.rpc('request_songs', { songs: missing })
-  if (error) console.warn('request_songs failed', error)
+  if (error) {
+    console.warn('request_songs failed', error)
+    try { localStorage.setItem('pyl:request-error', new Date().toISOString() + ' ' + (error.message || error.code || 'error')) } catch { /* fine */ }
+  }
   return missing.length
 }
 

@@ -57,7 +57,7 @@
 
 ## 7 Dec, ~05:15 – NIGHT DONE (nothing published, nothing deployed)
 **Waiting for Sheer:**
-1. **#283** (missing songs never searched): run `supabase/13-server-adds-songs.sql` in Supabase, then say "publish". Also check this morning: Sheer's "no chords" number (the 60 songs added by SQL last night should be searched by now).
+1. ✅ **#283 LIVE** (7 Dec morning, SQL 13 run). Also check this morning: Sheer's "no chords" number (the 60 songs added by SQL last night should be searched by now).
 2. **Listen test:** https://claude.ai/artifact/EnvLjY8qriYPMLADjzGXmk (12 automatic songs from users' playlists) + Best Versions https://claude.ai/artifact/6M4qMsQmTYN4qCxtXFjKJ7 (Riptide auto 90%, Wonderwall auto 84%). Say which feel right → then decide: put automatic play along in the app for "good" songs?
 3. Dashboard https://claude.ai/artifact/Rz5JYzepMSuSzyyNgwDtFF shows 7 Dec numbers.
 **Library run result (data/play-along-auto.json, local only):** 16,863 Tab4u + 2,677 Chords-and-tabs songs checked → 8,118 had synced lyric times + chord page → **1,351 good** (one steady loop; 1,170 English, 181 Hebrew; 130 in users' playlists), 5,405 maybe (several parts – only Wonderwall measured: 84%), 1,310 no (speed unclear / lyrics differ). Hebrew songs are mostly "several parts" → fewer good.

@@ -55,6 +55,14 @@
 
 **Last update:** 2026-12-05
 
+## 7 Dec, ~05:15 – NIGHT DONE (nothing published, nothing deployed)
+**Waiting for Sheer:**
+1. **#283** (missing songs never searched): run `supabase/13-server-adds-songs.sql` in Supabase, then say "publish". Also check this morning: Sheer's "no chords" number (the 60 songs added by SQL last night should be searched by now).
+2. **Listen test:** https://claude.ai/artifact/EnvLjY8qriYPMLADjzGXmk (12 automatic songs from users' playlists) + Best Versions https://claude.ai/artifact/6M4qMsQmTYN4qCxtXFjKJ7 (Riptide auto 90%, Wonderwall auto 84%). Say which feel right → then decide: put automatic play along in the app for "good" songs?
+3. Dashboard https://claude.ai/artifact/Rz5JYzepMSuSzyyNgwDtFF shows 7 Dec numbers.
+**Library run result (data/play-along-auto.json, local only):** 16,863 Tab4u + 2,677 Chords-and-tabs songs checked → 8,118 had synced lyric times + chord page → **1,351 good** (one steady loop; 1,170 English, 181 Hebrew; 130 in users' playlists), 5,405 maybe (several parts – only Wonderwall measured: 84%), 1,310 no (speed unclear / lyrics differ). Hebrew songs are mostly "several parts" → fewer good.
+**Next idea if Sheer likes it:** app shows "Like the song" play along for good songs (data → Supabase table, chord names + beats only); maybe tier after more checks.
+
 ## 7 Dec, ~03:20 – Night update (nothing published)
 - **Play along v15** now: Riptide 90/100, **Wonderwall 84/100**, Let It Be 46/71, Stand by Me 30/27 (same chord / changes on time vs hand-made). New: prefer the next page line when words repeat; loops 1/2/4/8 bars only; loop length from chord density (Delicate C Dm Am F = 1 bar each ✓).
 - **Library run** so far: 3,071 songs with chord page + synced lyric times → **402 good** (one steady loop), 2,082 maybe/no. 101 good songs are in users' playlists. File: data/play-along-auto.json (local only, like all chord data #150; chord names + beats + BPM + start only – no lyrics). Sites: Tab4u + Chords-and-tabs (new parser ct.mjs). Still running.

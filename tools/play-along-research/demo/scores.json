@@ -1,0 +1,409 @@
+{
+ "Shake It Off|Taylor Swift": {
+  "key_best": 7,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.156,
+   "Verse:double": 0.304,
+   "Verse:half": 0.163,
+   "Verse:rot1": 0.164,
+   "Verse:rot2": 0.189
+  }
+ },
+ "Brown Eyed Girl|Van Morrison": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.274,
+   "Verse:double": 0.235,
+   "Verse:half": 0.229,
+   "Verse:rot1": 0.26,
+   "Verse:rot2": 0.291,
+   "Chorus:double": 0.278,
+   "Chorus:half": 0.261,
+   "Chorus:rot1": 0.261,
+   "Chorus:rot2": 0.293,
+   "Intro:double": 0.278,
+   "Intro:half": 0.276,
+   "Intro:rot1": 0.274,
+   "Intro:rot2": 0.274
+  }
+ },
+ "When I Come Around|Green Day": {
+  "key_best": 11,
+  "key_used": 11,
+  "vars": {
+   "orig": 0.471,
+   "Verse:double": 0.457,
+   "Verse:half": 0.455,
+   "Verse:rot1": 0.45,
+   "Verse:rot2": 0.507,
+   "Bridge:double": 0.439,
+   "Bridge:half": 0.439,
+   "Bridge:rot1": 0.439
+  }
+ },
+ "Where Is The Love?|Black Eyed Peas": {
+  "key_best": 10,
+  "key_used": 10,
+  "vars": {
+   "orig": 0.356,
+   "Verse:double": 0.196,
+   "Verse:half": 0.155,
+   "Verse:rot1": 0.356,
+   "Verse:rot2": 0.356
+  }
+ },
+ "Nagha Bashamaim (\u05e0\u05d2\u05e2\u05d4 \u05d1\u05e9\u05de\u05d9\u05dd)|Mashina": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.533,
+   "Verse:double": 0.533,
+   "Verse:half": 0.533,
+   "Verse:rot1": 0.533,
+   "Verse:rot2": 0.533,
+   "Chorus:double": 0.505,
+   "Chorus:half": 0.507,
+   "Chorus:rot1": 0.558,
+   "Chorus:rot2": 0.532,
+   "Intro:double": 0.533,
+   "Intro:half": 0.742,
+   "Intro:rot1": 0.533,
+   "Intro:rot2": 0.546
+  }
+ },
+ "Wish You Were Here|Pink Floyd": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.381,
+   "Verse:double": 0.382,
+   "Verse:half": 0.381,
+   "Verse:rot1": 0.381,
+   "Verse:rot2": 0.381,
+   "Intro:double": 0.355,
+   "Intro:half": 0.346,
+   "Intro:rot1": 0.381,
+   "Intro:rot2": 0.382
+  }
+ },
+ "Good Riddance (Time of Your Life)|Green Day": {
+  "key_best": 7,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.408,
+   "Verse:double": 0.398,
+   "Verse:half": 0.526,
+   "Verse:rot1": 0.413,
+   "Verse:rot2": 0.421,
+   "Chorus:double": 0.404,
+   "Chorus:half": 0.515,
+   "Chorus:rot1": 0.409,
+   "Chorus:rot2": 0.394,
+   "Intro:double": 0.408,
+   "Intro:half": 0.507,
+   "Intro:rot1": 0.408,
+   "Intro:rot2": 0.408
+  }
+ },
+ "Otherside|Red Hot Chili Peppers": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.472,
+   "Verse:double": 0.465,
+   "Verse:half": 0.38,
+   "Verse:rot1": 0.467,
+   "Verse:rot2": 0.464,
+   "Chorus:double": 0.462,
+   "Chorus:half": 0.462,
+   "Chorus:rot1": 0.462,
+   "Chorus:rot2": 0.473,
+   "Bridge:double": 0.472,
+   "Bridge:half": 0.472,
+   "Bridge:rot1": 0.472,
+   "Intro:double": 0.472,
+   "Intro:half": 0.472,
+   "Intro:rot1": 0.472,
+   "Intro:rot2": 0.472
+  }
+ },
+ "Live Forever (Remastered)|Oasis": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.375,
+   "Verse:double": 0.357,
+   "Verse:half": 0.365,
+   "Verse:rot1": 0.382,
+   "Verse:rot2": 0.406,
+   "Chorus:double": 0.413,
+   "Chorus:half": 0.382,
+   "Chorus:rot1": 0.37,
+   "Chorus:rot2": 0.395,
+   "Intro:double": 0.375,
+   "Intro:half": 0.375,
+   "Intro:rot1": 0.375,
+   "Intro:rot2": 0.375
+  }
+ },
+ "\u05de\u05d4 \u05d0\u05ea \u05de\u05e8\u05d2\u05d9\u05e9\u05d4|Idan Amedi": {
+  "key_best": 3,
+  "key_used": 3,
+  "vars": {
+   "orig": 0.469,
+   "Verse:double": 0.469,
+   "Verse:half": 0.469,
+   "Verse:rot1": 0.469,
+   "Verse:rot2": 0.469,
+   "Intro:double": 0.449,
+   "Intro:half": 0.449,
+   "Intro:rot1": 0.469,
+   "Intro:rot2": 0.469
+  }
+ },
+ "Girls Like You|Maroon 5": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.544,
+   "Verse:double": 0.374,
+   "Verse:half": 0.319,
+   "Verse:rot1": 0.535,
+   "Verse:rot2": 0.526
+  }
+ },
+ "Paparazzi|Lady Gaga": {
+  "key_best": 1,
+  "key_used": 1,
+  "vars": {
+   "orig": 0.442,
+   "Verse:double": 0.442,
+   "Verse:half": 0.442,
+   "Verse:rot1": 0.442,
+   "Verse:rot2": 0.442,
+   "Chorus:double": 0.289,
+   "Chorus:half": 0.257,
+   "Chorus:rot1": 0.435,
+   "Chorus:rot2": 0.434
+  }
+ },
+ "Centuries|Fall Out Boy": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.35,
+   "Verse:double": 0.382,
+   "Verse:half": 0.236,
+   "Verse:rot1": 0.235,
+   "Verse:rot2": 0.227
+  }
+ },
+ "Creep|Radiohead": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.496,
+   "Verse:double": 0.398,
+   "Verse:half": 0.334,
+   "Verse:rot1": 0.499,
+   "Verse:rot2": 0.497
+  }
+ },
+ "Dreams|Fleetwood Mac": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.521,
+   "Verse:double": 0.299,
+   "Verse:half": 0.284,
+   "Verse:rot1": 0.521
+  }
+ },
+ "\u05de\u05ea\u05d9 \u05e0\u05ea\u05e0\u05e9\u05e7|Eviatar Banai": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.299,
+   "Verse:double": 0.23,
+   "Verse:half": 0.255,
+   "Verse:rot1": 0.267,
+   "Verse:rot2": 0.294,
+   "Intro:double": 0.299,
+   "Intro:half": 0.299
+  }
+ },
+ "Paint It, Black|The Rolling Stones": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.324,
+   "Verse:double": 0.242,
+   "Verse:half": 0.316,
+   "Verse:rot1": 0.324,
+   "Verse:rot2": 0.319,
+   "Intro:double": 0.324,
+   "Intro:half": 0.324
+  }
+ },
+ "Eleanor Rigby|The Beatles": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.481,
+   "Verse:double": 0.484,
+   "Verse:half": 0.476,
+   "Verse:rot1": 0.452,
+   "Verse:rot2": 0.484,
+   "Chorus:double": 0.476,
+   "Chorus:half": 0.476,
+   "Chorus:rot1": 0.472,
+   "Chorus:rot2": 0.465,
+   "Intro:double": 0.481,
+   "Intro:half": 0.481,
+   "Intro:rot1": 0.481
+  }
+ },
+ "Blank Space|Taylor Swift": {
+  "key_best": 3,
+  "key_used": 3,
+  "vars": {
+   "orig": 0.303,
+   "Verse:double": 0.389,
+   "Verse:half": 0.295,
+   "Verse:rot1": 0.309,
+   "Verse:rot2": 0.299,
+   "Chorus:double": 0.529,
+   "Chorus:half": 0.275,
+   "Chorus:rot1": 0.286,
+   "Chorus:rot2": 0.281,
+   "Intro:double": 0.303,
+   "Intro:half": 0.303
+  }
+ },
+ "Let Her Go|Passenger": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.513,
+   "Verse:double": 0.513,
+   "Verse:half": 0.557,
+   "Verse:rot1": 0.513,
+   "Verse:rot2": 0.513,
+   "Chorus:double": 0.43,
+   "Chorus:half": 0.424,
+   "Chorus:rot1": 0.456,
+   "Chorus:rot2": 0.523,
+   "Intro:double": 0.49,
+   "Intro:half": 0.464,
+   "Intro:rot1": 0.464,
+   "Intro:rot2": 0.52
+  }
+ },
+ "Twist and Shout|The Beatles": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.407,
+   "Verse:double": 0.276,
+   "Verse:half": 0.27,
+   "Verse:rot1": 0.407,
+   "Verse:rot2": 0.408,
+   "Bridge:double": 0.407,
+   "Bridge:half": 0.407
+  }
+ },
+ "\u05d0\u05d5\u05d4\u05d1 \u05dc\u05d4\u05d9\u05d5\u05ea \u05d1\u05d1\u05d9\u05ea|Arik Einstein & Miki Gavrielov": {
+  "key_best": 1,
+  "key_used": 1,
+  "vars": {
+   "orig": 0.348,
+   "Verse:double": 0.353,
+   "Verse:half": 0.323,
+   "Verse:rot1": 0.318,
+   "Verse:rot2": 0.318,
+   "Chorus:double": 0.342,
+   "Chorus:half": 0.291,
+   "Chorus:rot1": 0.341,
+   "Chorus:rot2": 0.317
+  }
+ },
+ "Chasing Cars|Snow Patrol": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.502,
+   "Verse:double": 0.569,
+   "Verse:half": 0.449,
+   "Verse:rot1": 0.502,
+   "Verse:rot2": 0.511
+  }
+ },
+ "Just the Way You Are|Bruno Mars": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.497,
+   "Verse:double": 0.456,
+   "Verse:half": 0.42,
+   "Verse:rot1": 0.497,
+   "Verse:rot2": 0.497
+  }
+ },
+ "Easy On Me|Adele": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.412,
+   "Verse:double": 0.412,
+   "Verse:half": 0.412,
+   "Verse:rot1": 0.412,
+   "Verse:rot2": 0.412,
+   "Chorus:double": 0.383,
+   "Chorus:half": 0.38,
+   "Chorus:rot1": 0.428,
+   "Chorus:rot2": 0.429
+  }
+ },
+ "Sex On Fire|Kings of Leon": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.339,
+   "Verse:double": 0.351,
+   "Verse:half": 0.315,
+   "Verse:rot1": 0.305,
+   "Chorus:double": 0.351,
+   "Chorus:half": 0.304,
+   "Chorus:rot1": 0.313,
+   "Chorus:rot2": 0.304
+  }
+ },
+ "Believer|Imagine Dragons": {
+  "key_best": 0,
+  "key_used": 0,
+  "vars": {
+   "orig": 0.248,
+   "Verse:double": 0.243,
+   "Verse:half": 0.361,
+   "Verse:rot1": 0.253,
+   "Verse:rot2": 0.235
+  }
+ },
+ "Memories|Maroon 5": {
+  "key_best": 4,
+  "key_used": 4,
+  "vars": {
+   "orig": 0.617,
+   "Verse:double": 0.442,
+   "Verse:half": 0.412,
+   "Verse:rot1": 0.617,
+   "Verse:rot2": 0.617,
+   "Intro:double": 0.617,
+   "Intro:half": 0.617,
+   "Intro:rot1": 0.617,
+   "Intro:rot2": 0.617
+  }
+ }
+}

@@ -75,7 +75,7 @@ def main():
         pa = play_along.get(key)
         chords = list(dict.fromkeys(c for c, *_ in pa["tl"])) if pa else src["chords"]
         songs.append({
-            "title": title, "artist": artist, "chords": chords, "capo": src.get("capo", 0),
+            "title": title, "artist": artist, "chords": chords, "capo": pa.get("capo", 0) if pa else src.get("capo", 0),
             "difficulty": src.get("difficulty"), "url": src.get("url"), "site": src.get("site"),
         })
         link = links.get(key) or ({"site": src.get("site"), "url": src.get("url")} if src.get("url") else None)

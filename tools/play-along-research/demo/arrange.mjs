@@ -8,12 +8,25 @@ const { lrcLines, sim, pageUnits } = await import('../playtest/lib.mjs')
 const { sungLines } = await import('../playtest/sung.mjs')
 const { fitTempo2 } = await import('../playtest/steady.mjs')
 const { chordShapes } = await import('../playtest/diagrams-node.mjs')
-const { SPECS } = await import('./specs.mjs?' + Date.now())
+const { SPECS, NEW_STRUMS } = await import('./specs.mjs?' + Date.now())
+// (8 Dec) the push (from the Wonderwall lesson): a strum that ends on an up-stroke moves to the new chord on that up-stroke
+const pushOf = (spec) => spec.push ?? /U$/.test(NEW_STRUMS[spec.strum]?.s || '')
 const A = '../auto/cache/'
 const g = JSON.parse(readFileSync('gather.json')), sum = JSON.parse(readFileSync('summary.json'))
 const OPEN = [40, 45, 50, 55, 59, 64]
 const midi = (s) => s.frets.map((f, i) => (f < 0 ? null : OPEN[i] + (f === 0 ? 0 : f + s.baseFret - 1)))
-const only = process.argv[2]
+const only = process.argv[2] === 'variants' ? null : process.argv[2]
+const VARIANTS = process.argv[2] === 'variants'
+// (8 Dec) loop variants picked by the audio check (choice.json: { song: { Verse: 'double' | 'half' | 'rot1' | 'rot2' } })
+const CHOICE = existsSync('choice.json') ? JSON.parse(readFileSync('choice.json')) : {}
+const VAR = {
+  orig: (l) => l,
+  double: (l) => l.map(([c, b]) => [c, b * 2]),
+  half: (l) => (l.every(([, b]) => b >= 2 && b % 2 === 0) ? l.map(([c, b]) => [c, b / 2]) : null),
+  rot1: (l) => (l.length > 1 ? [...l.slice(1), l[0]] : null),
+  rot2: (l) => (l.length > 2 ? [...l.slice(2), ...l.slice(0, 2)] : null),
+}
+const withLoops = (spec, over) => ({ ...spec, loops: Object.fromEntries(Object.entries(spec.loops).map(([n, l]) => [n, over[n] ? VAR[over[n]](l) || l : l])) })
 
 function lrcOf(r) {
   if (r.k) { const L = JSON.parse(readFileSync(A + 'lrc/' + r.k + '.json')); return { lrc: L.lrc, dur: L.duration } }
@@ -26,9 +39,12 @@ const loopFill = (loop, beats, label) => {
   return out
 }
 
-const result = {}, report = []
+const result = {}, report = [], variants = {}
 for (const r of g) {
-  const spec = SPECS[r.key]; if (!spec || (only && !r.key.includes(only))) continue
+  const spec0 = SPECS[r.key]; if (!spec0 || (only && !r.key.includes(only))) continue
+  const runs = VARIANTS && !spec0.fixed ? [{}].concat(['Verse', 'Chorus', 'Bridge', 'Intro'].filter((n) => spec0.loops[n]).flatMap((n) => ['double', 'half', 'rot1', 'rot2'].filter((v) => VAR[v](spec0.loops[n])).map((v) => ({ [n]: v })))) : [CHOICE[r.key] || {}]
+  for (const over of runs) {
+  const spec = withLoops(spec0, over), vname = Object.entries(over).map(([a, b]) => a + ':' + b).join(',') || 'orig'
   const s = sum[r.key], { lrc, dur: lrcDur } = lrcOf(r)
   const L = lrcLines(lrc).filter((l) => l.text && !/^[\s♪….-]*$/.test(l.text))
   const dur = spec.duration || lrcDur || s.dz.dur
@@ -119,12 +135,15 @@ for (const r of g) {
   const shapes = {}, miss = []
   for (const [c] of tl) if (!shapes[c]) { const sh = chordShapes(c)[0]; if (sh) shapes[c] = midi(sh); else miss.push(c) }
   const sing = blocks.length ? +((blocks[0].t - off) / (bar / 4)).toFixed(2) : null
-  result[r.key] = { bpm: +bpm.toFixed(2), capo: spec.capo || 0, keyNote: spec.keyNote || '', strum: spec.strum, pick: spec.pick || 'arp', patBy: spec.patBy || {}, push: !!spec.push, sing, shapes, tl }
+  if (VARIANTS) { (variants[r.key] ||= []).push({ v: vname, bpm: +bpm.toFixed(2), capo: spec.capo || 0, tl: tl.map(([c, b]) => [c, b]) }); continue }
+  result[r.key] = { bpm: +bpm.toFixed(2), capo: spec.capo || 0, keyNote: spec.keyNote || '', strum: spec.strum, pick: spec.pick || 'arp', patBy: spec.patBy || {}, push: pushOf(spec), sing, shapes, tl }
   const total = tl.reduce((a, x) => a + x[1], 0) * 60 / bpm
   const songChords = new Set(JSON.parse(readFileSync('/Users/sheermanor/Desktop/Sheer P/Music Practice App/app/src/demo/demo-data.json')).autoChords.songs.find((d) => d.title + '|' + d.artist === r.key).chords)
   const extra = [...new Set(tl.map((x) => x[0]))].filter((c) => !songChords.has(c))
   report.push({ key: r.key, bpm: +bpm.toFixed(2), audio, fit: fitBpm && +fitBpm.toFixed(2), off: +off.toFixed(2), parts: blocks.map((b) => b.label + '@' + b.t.toFixed(0) + '(' + b.n + ')').join(' '), maxRes: res.length ? +Math.max(...res.map(Math.abs)).toFixed(2) : null, len: Math.round(total), dur: Math.round(dur || 0), miss, extra })
+  }
 }
+if (VARIANTS) { writeFileSync('variants.json', JSON.stringify(variants)); console.log('variants', Object.values(variants).reduce((a, x) => a + x.length, 0)); process.exit(0) }
 const prev = existsSync('out.json') ? JSON.parse(readFileSync('out.json')) : {}
 writeFileSync('out.json', JSON.stringify({ ...prev, ...result }))
 for (const x of report) console.log(`${x.key}\n   bpm ${x.bpm} (audio ${x.audio}, lyric fit ${x.fit}) start ${x.off}s | worst part start off by ${x.maxRes}s | length ${x.len}s vs record ${x.dur}s${x.miss.length ? ' | NO SHAPE ' + x.miss : ''}${x.extra.length ? ' | not on song page: ' + x.extra : ''}\n   ${x.parts}`)

@@ -55,6 +55,11 @@
 
 **Last update:** 2026-12-05
 
+## 8 Dec – Play along: review + audio check (nothing published)
+- Fable review → ear test (Sheer): audio speed is right. Test pages: exact speed, count-in, 🎤 Singing starts now, ◀ ▶ nudge, intros from the loop start.
+- Audio check on all 6,756 songs → **784 good songs passed**. Listen page: https://claude.ai/artifact/3SMJJZaAJPtV2zqTotJnLv · hand-made: https://claude.ai/artifact/BbEE4NkkGFvXdAdcLvtBVT
+- **Waiting for Sheer:** listen to the 12 passed songs → if OK, plan putting the 784 in the app.
+
 ## 7 Dec, ~05:15 – NIGHT DONE (nothing published, nothing deployed)
 **Waiting for Sheer:**
 1. ✅ **#283 LIVE** (7 Dec morning, SQL 13 run). Also check this morning: Sheer's "no chords" number (the 60 songs added by SQL last night should be searched by now).

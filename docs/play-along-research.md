@@ -91,3 +91,9 @@ Measured against the 4 hand-made versions: **same chord at the same moment** (an
 - **Ear test (Sheer):** Wonderwall + Riptide guitar ahead with the lyric speed, Stand by Me maybe, Let It Be good → **the audio speed is right** (87.25 / 101.15 / 118.72; Let It Be 72.44 both).
 - Done on the test pages: exact decimal speed, 1-bar count-in, "🎤 Singing starts now" tap (jumps to the first sung beat, +0.15 s tap delay), ◀ ▶ ±0.05 s nudge; automatic intros = whole loops from the loop's first chord. Only the first-sung beat number is kept (no lyrics).
 - Next: audio speed + key check for all songs (Deezer preview, numbers only, ~13 h).
+
+## 8 Dec – audio check on all songs (step 3)
+- tools/play-along-research/audio/audio-batch.py: Deezer 30 s preview per song → audio speed, key shift, tuning, chord-match score. Preview deleted right away; numbers only (cache/audio). 6,749 songs, 6,394 with audio, ~4 h. (Run by Sheer with `!` – this session's sandbox blocks the preview server.)
+- apply-audio.py → data/play-along-auto.json: speed = audio speed when within 4%; key moved ±1 fret when sure (margin ≥ 0.08); pass = audio + speed ≤4% + score ≥ 0.3 + key clear.
+- **Result: 784 of 1,351 good songs passed** (+3,799 maybe). Not passed: weak match 1,300, key unclear 400, no preview 370, speed >4% 103. 605 songs read as whole-number BPM (click-track songs) = good sign.
+- Next: Sheer listens to 12 passed songs → first release = good + passed (784) in the app.

@@ -290,7 +290,7 @@ export function SongsScreen({ songCount, setPlaylistText, check, next, importTit
     </>
   )
   // (#251) No playlist (a private "Liked music", a failed export, or none at all) was a dead end – the only button was
-  // "Log out". Now: start with the demo's 31 well-known songs (all of them are in the shared library, so the normal
+  // "Log out". Now: start with the demo's 33 well-known songs (all of them are in the shared library, so the normal
   // chord check finds them). Their own playlist can come later: Profile → Replace my playlist / Add another playlist.
   const [sampleStart, setSampleStart] = useState(false)
   function startWithSamples() {
@@ -368,7 +368,7 @@ export function SongsScreen({ songCount, setPlaylistText, check, next, importTit
           {appleByLink && !appleFile && <button type="button" onClick={() => { setAppleFile(true); setError('') }}><span>More than 300 songs? Use a file instead</span><Icon name="right" size={16} /></button>}
           {appleFile && <button type="button" onClick={() => { setAppleFile(false); setError('') }}><span>Paste a link instead (up to 300 songs)</span><Icon name="right" size={16} /></button>}
           {source && <button type="button" onClick={() => { setSource(null); setAppleFile(false); setError('') }}><span>Use another music app</span><Icon name="right" size={16} /></button>}
-          {!importTitle && <button type="button" onClick={startWithSamples}><span>No playlist yet? Start with 31 well-known songs</span><Icon name="right" size={16} /></button>}
+          {!importTitle && <button type="button" onClick={startWithSamples}><span>No playlist yet? Start with 33 well-known songs</span><Icon name="right" size={16} /></button>}
         </div>
       )}
       {songCount > 0 && sampleStart && <p className="muted small">You can add your own playlist later, in Profile.</p>}

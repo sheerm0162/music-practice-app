@@ -132,7 +132,7 @@ export default function Login({ onDemo, join = false, canJoin = false }) {
       {error && <p className="error">{error}</p>}
 
       <div className="demo-box">
-        <p className="muted">No account? Try the app with 31 sample songs.</p>
+        <p className="muted">No account? Try the app with 33 sample songs.</p>
         <button type="button" className="primary demo-btn" onClick={onDemo}>Try the demo</button>
       </div>
     </div>

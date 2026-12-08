@@ -6,6 +6,9 @@ import { missingChords, songKey, chordSiteLink } from '../logic/songs.js'
 import Hero from '../components/Hero.jsx'
 import { SmallGuitar, ElectricGuitar } from '../components/Art.jsx'
 import PlayAlong from '../components/PlayAlong.jsx'
+import SmartPlayAlong from '../components/SmartPlayAlong.jsx'
+import { isDemo } from '../demo.js'
+import bestPlayAlong from '../demo/playalong-best.json'
 import ChordDiagram, { DiagramPic } from '../components/ChordDiagram.jsx'
 import { chordShapes } from '../logic/diagrams.js'
 import { bestCapo } from '../logic/capo.js'
@@ -183,7 +186,9 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
 
       {/* (#276) Play along: the song's chords with a strum / picking, under the chords (#277: Sheer – chords first; it replaced the metronome switch).
           Today's rhythm day of this song (day 2+) opens it. Capo on → the capo chords. */}
-      {song.chords && <PlayAlong key={key + (capo && useCapo ? '-capo' : '')} chords={capo && useCapo ? capo.chords : song.chords} startOpen={!!songStep && songStep.day > 1} />}
+      {/* (8 Dec) demo only: the hand-checked songs get the smart play along (whole song, record speed + key, its own strum feel) */}
+      {song.chords && isDemo() && bestPlayAlong[key] ? <SmartPlayAlong key={key} song={bestPlayAlong[key]} startOpen={!!songStep && songStep.day > 1} />
+        : song.chords && <PlayAlong key={key + (capo && useCapo ? '-capo' : '')} chords={capo && useCapo ? capo.chords : song.chords} startOpen={!!songStep && songStep.day > 1} />}
 
       {framed ? (
         // (#277) the chord page always shows here (Sheer: no "Hide chords" / "Open on Tab4u" buttons)

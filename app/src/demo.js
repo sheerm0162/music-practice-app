@@ -1,5 +1,5 @@
 // Demo mode (#46): "Try the demo" on the login page – no account, no email.
-// 31 sample songs (chord names + links only, tools/make_demo.py) and a ready-made start
+// 33 sample songs (chord names + links only, tools/make_demo.py) and a ready-made start
 // (5 chords known, a 2-week streak) so a visitor sees every part of the app right away.
 // Saved only on this device under "demo:..." keys – never sent to the cloud, never mixed with real data.
 import demoFiles from './demo/demo-data.json'
@@ -43,6 +43,8 @@ function startState() {
       'Riptide|Vance Joy': { wish: true },
       'Let It Be|The Beatles': { wish: true },
       'Creep|Radiohead': { wish: true },
+      'Wonderwall|Oasis': { wish: true },
+      'Stand by Me|Ben E. King': { wish: true },
     },
     practiceDays: days,
     weekGoalDays: 3,

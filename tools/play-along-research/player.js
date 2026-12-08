@@ -120,17 +120,22 @@ function playStep(kind, pat, step, shape, t, chordStart) {
 // ===== Player (one song at a time) =====
 let run = null
 function stopAll() { if (run) { clearTimeout(run.timer); if (ctx) dampAll(ctx.currentTime); run.ui.done(); run = null } }
-function start(song, mode, ui, from = 0) {
+function start(song, mode, ui, from = 0, opt = {}) {
   stopAll(); engine()
   const tl = mode === 'now' ? song.uniq.map((c) => [c, 4]) : song.tl
   const steps = [] // per 16th: index into tl
   tl.forEach(([, beats], i) => { for (let k = 0; k < beats * 4; k++) steps.push(i) })
   let i = Math.max(0, steps.indexOf(from)), t = ctx.currentTime + 0.12, lastChord = -1
-  const r = { ui, timer: 0 }
+  // (8 Dec) "singing starts now": jump to the first sung beat; skip the time until the first note + a tap delay (0.15 s)
+  if (opt.sing != null) i = Math.round(opt.sing * 4 + (0.12 + 0.15) / (60 / ui.bpm() / 4))
+  // (8 Dec) a 1-bar count-in (4 clicks) before the song's first beat
+  else if (mode === 'new' && from === 0 && ui.countIn()) { const beat = 60 / ui.bpm(); for (let k = 0; k < 4; k++) click(t + k * beat, k === 0); t += 4 * beat }
+  const r = { ui, timer: 0, nudge: 0 }
   run = r
   const tick = () => {
     if (run !== r) return
     const bpm = ui.bpm(), sixteenth = 60 / bpm / 4
+    if (r.nudge) { t = Math.max(ctx.currentTime + 0.02, t + r.nudge); r.nudge = 0 } // (8 Dec) ◀ ▶ fine-tune
     while (t < ctx.currentTime + 0.25) {
       const cur = steps[i % steps.length], nxt = steps[(i + 1) % steps.length], kind = ui.kind()
       // (v8) the push: the new chord comes one 16th early (on the "a" before the beat), like the lesson and the record
@@ -161,7 +166,7 @@ for (const song of SONGS) {
   const id = 's' + SONGS.indexOf(song)
   el.innerHTML = `
     <div class="top"><div><h2 dir="auto">${song.title}</h2><small dir="auto">${song.artist} · ${song.style}</small></div>
-      <div class="bpm"><b class="bv">${song.bpm}</b><small>BPM</small></div></div>
+      <div class="bpm"><b class="bv">${Math.round(song.bpm)}</b><small>BPM</small></div></div>
     <div class="tags">
       <span class="tag ${song.bpmNote === 'unknown' || /hand/.test(song.bpmNote) ? 'warn' : ''}">Speed: ${song.bpmNote === 'unknown' ? 'unknown' : song.bpmNote}</span>
       <span class="tag ${song.timed ? '' : 'warn'}">${song.timed ? 'Follows the real song (synced lyrics)' : 'No synced lyrics: chord page order'}</span>
@@ -179,8 +184,12 @@ for (const song of SONGS) {
     <div class="ctl">
       <span class="seg" role="group" aria-label="Strum or pick"><button data-k="strum">Strum</button><button data-k="pick">Pick</button></span>
       <label class="chk"><input type="checkbox" id="${id}-click"> Click</label>
+      <label class="chk"><input type="checkbox" class="ci" checked> Count-in</label>
     </div>
-    <div class="ctl"><label class="speed" for="${id}-sp">Speed <input type="range" min="40" max="200" value="${song.bpm}" id="${id}-sp"><output>${song.bpm} BPM</output></label></div>
+    ${song.sing != null ? `<div class="ctl sync"><button class="singnow">🎤 Singing starts now</button>
+      <span class="seg" role="group" aria-label="Fine-tune"><button class="nud" data-d="-0.05" title="Guitar 0.05 s earlier">◀ earlier</button><button class="nud" data-d="0.05" title="Guitar 0.05 s later">later ▶</button></span></div>
+    <small class="hint">With the record: start the real song, and tap 🎤 the moment the singing starts – the guitar jumps into place. Then fine-tune with ◀ ▶.</small>` : ''}
+    <div class="ctl"><label class="speed" for="${id}-sp">Speed <input type="range" min="40" max="200" step="0.01" value="${song.bpm}" id="${id}-sp"><output>${song.bpm} BPM</output></label></div>
     <div class="links"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(song.title + ' ' + song.artist)}" target="_blank" rel="noopener">Hear the real song ↗</a><a href="${song.url}" target="_blank" rel="noopener">Chord page ↗</a></div>`
   root.append(el)
   let kind = song.defaultKind, mode = null, strum = song.strum, pick = song.pick
@@ -190,7 +199,7 @@ for (const song of SONGS) {
     el.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.k === kind))
   }
   fillSel()
-  range.oninput = () => { out.textContent = range.value + ' BPM'; el.querySelector('.bv').textContent = range.value }
+  range.oninput = () => { out.textContent = range.value + ' BPM'; el.querySelector('.bv').textContent = Math.round(range.value) }
   el.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => { kind = b.dataset.k; fillSel() }))
   const drawStrip = (tl) => {
     let last = null
@@ -202,7 +211,7 @@ for (const song of SONGS) {
   }
   drawStrip(song.tl)
   const ui = {
-    bpm: () => (mode === 'now' ? 60 : +range.value), kind: () => kind, strum: () => strum, pick: () => pick, click: () => mode === 'now' || clickBox.checked,
+    bpm: () => (mode === 'now' ? 60 : +range.value), kind: () => kind, strum: () => strum, pick: () => pick, click: () => mode === 'now' || clickBox.checked, countIn: () => el.querySelector('.ci').checked,
     show: (idx, tl) => {
       el.querySelector('.cur').textContent = tl[idx][0]
       el.querySelector('.nxt').textContent = 'next: ' + tl[(idx + 1) % tl.length][0]
@@ -233,6 +242,11 @@ for (const song of SONGS) {
     start(song, mode, ui)
   }))
   el.querySelector('.stop').onclick = stopAll
+  el.querySelector('.singnow')?.addEventListener('click', () => {
+    stopAll(); mode = 'new'; el.querySelector('.mode.new').setAttribute('aria-pressed', 'true'); el.querySelector('.stop').hidden = false
+    drawStrip(song.tl); start(song, mode, ui, 0, { sing: song.sing })
+  })
+  el.querySelectorAll('.nud').forEach((b) => (b.onclick = () => { if (run && run.ui === ui) run.nudge += +b.dataset.d }))
   // tap a chord or a part name in the strip → play from there ("Like the song")
   strip.onclick = (e) => {
     const target = e.target.closest('span[data-i], em.lab')

@@ -1,5 +1,5 @@
 {
- "playlist": "Name\tArtist\tGenre\nShake It Off\tTaylor Swift\tPop\nBrown Eyed Girl\tVan Morrison\tRock\nWhen I Come Around\tGreen Day\tAlternative\nWhere Is The Love?\tBlack Eyed Peas\tR&B/Soul\nNagha Bashamaim (נגעה בשמים)\tMashina\tRock\nRiptide\tVance Joy\tAlternative\nWish You Were Here\tPink Floyd\tRock\nGood Riddance (Time of Your Life)\tGreen Day\tAlternative\nOtherside\tRed Hot Chili Peppers\tAlternative\nLive Forever (Remastered)\tOasis\tRock\nמה את מרגישה\tIdan Amedi\tIsraeli\nGirls Like You\tMaroon 5\tPop\nPaparazzi\tLady Gaga\tPop\nעל סבון וחיסכון\tJane Bordeaux\tPop\nCenturies\tFall Out Boy\tAlternative\nCreep\tRadiohead\tAlternative\nDreams\tFleetwood Mac\tRock\nמתי נתנשק\tEviatar Banai\tRock\nLet It Be\tThe Beatles\tRock\nPaint It, Black\tThe Rolling Stones\tRock\nEleanor Rigby\tThe Beatles\tRock\nBlank Space\tTaylor Swift\tPop\nLet Her Go\tPassenger\tPop\nTwist and Shout\tThe Beatles\tRock\nאוהב להיות בבית\tArik Einstein & Miki Gavrielov\tRock\nChasing Cars\tSnow Patrol\tAlternative\nJust the Way You Are\tBruno Mars\tPop\nEasy On Me\tAdele\tPop\nSex On Fire\tKings of Leon\tAlternative\nBeliever\tImagine Dragons\tAlternative\nMemories\tMaroon 5\tPop",
+ "playlist": "Name\tArtist\tGenre\nShake It Off\tTaylor Swift\tPop\nBrown Eyed Girl\tVan Morrison\tRock\nWhen I Come Around\tGreen Day\tAlternative\nWhere Is The Love?\tBlack Eyed Peas\tR&B/Soul\nNagha Bashamaim (נגעה בשמים)\tMashina\tRock\nRiptide\tVance Joy\tAlternative\nWish You Were Here\tPink Floyd\tRock\nGood Riddance (Time of Your Life)\tGreen Day\tAlternative\nOtherside\tRed Hot Chili Peppers\tAlternative\nLive Forever (Remastered)\tOasis\tRock\nמה את מרגישה\tIdan Amedi\tIsraeli\nGirls Like You\tMaroon 5\tPop\nPaparazzi\tLady Gaga\tPop\nעל סבון וחיסכון\tJane Bordeaux\tPop\nCenturies\tFall Out Boy\tAlternative\nCreep\tRadiohead\tAlternative\nDreams\tFleetwood Mac\tRock\nמתי נתנשק\tEviatar Banai\tRock\nLet It Be\tThe Beatles\tRock\nPaint It, Black\tThe Rolling Stones\tRock\nEleanor Rigby\tThe Beatles\tRock\nBlank Space\tTaylor Swift\tPop\nLet Her Go\tPassenger\tPop\nTwist and Shout\tThe Beatles\tRock\nאוהב להיות בבית\tArik Einstein & Miki Gavrielov\tRock\nChasing Cars\tSnow Patrol\tAlternative\nJust the Way You Are\tBruno Mars\tPop\nEasy On Me\tAdele\tPop\nSex On Fire\tKings of Leon\tAlternative\nBeliever\tImagine Dragons\tAlternative\nMemories\tMaroon 5\tPop\nWonderwall\tOasis\t\nStand by Me\tBen E. King\t",
  "manualChords": {
   "songs": []
  },
@@ -450,6 +450,35 @@
     "difficulty": "medium",
     "url": "https://www.tab4u.com/tabs/songs/67912_Maroon_5_-_Memories.html",
     "site": "Tab4u"
+   },
+   {
+    "title": "Wonderwall",
+    "artist": "Oasis",
+    "chords": [
+     "Em7",
+     "G",
+     "Dsus4",
+     "A7sus4",
+     "Cadd9"
+    ],
+    "capo": 2,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/3396_Oasis_-_Wonderwall.html",
+    "site": "Tab4u"
+   },
+   {
+    "title": "Stand by Me",
+    "artist": "Ben E. King",
+    "chords": [
+     "A",
+     "F#m",
+     "D",
+     "E"
+    ],
+    "capo": 0,
+    "difficulty": "medium",
+    "url": "https://www.tab4u.com/tabs/songs/5496_Ben_E__King_-_Stand_by_Me.html",
+    "site": "Tab4u"
    }
   ]
  },
@@ -577,6 +606,14 @@
   "Memories|Maroon 5": {
    "site": "Tab4u",
    "url": "https://www.tab4u.com/tabs/songs/67912_Maroon_5_-_Memories.html"
+  },
+  "Wonderwall|Oasis": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/3396_Oasis_-_Wonderwall.html"
+  },
+  "Stand by Me|Ben E. King": {
+   "site": "Tab4u",
+   "url": "https://www.tab4u.com/tabs/songs/5496_Ben_E__King_-_Stand_by_Me.html"
   }
  },
  "linkFixes": {},

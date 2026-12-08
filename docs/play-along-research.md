@@ -85,3 +85,15 @@ Measured against the 4 hand-made versions: **same chord at the same moment** (an
 - Still bad: messy chord pages (Stand by Me's passing chords), a live band's moving tempo (Let It Be). The record's key is unknown when the page uses another (Riptide page = 1 fret lower).
 - Hebrew pages: chord order in the HTML = sung order (checked on סע לאט: C → C/B → … → C7 bass walk), so they work the same.
 - **Library run** (tools/play-along-research/auto/): every Tab4u song → LRCLIB synced lyric times (exact song check; live versions / medleys skipped) + Deezer BPM/length + the Tab4u page (one page per 2 s) → compute.mjs → play-along-auto.json with **chord names, beats, BPM, start only (no lyrics)**. Tiers: good (one loop + lines matched ≥ 60% + speed fit ≤ 0.2), maybe (several parts), no.
+
+## 8 Dec – review + ear test + start fix (test pages only)
+- Review (Fable agent): the test player ignored the start time and had no count-in; lyric times give speed only ±0.3 s; 12 of 40 songs differ >1.5% from the audio speed (Deezer 30 s preview); key from chord pages right 21/22.
+- **Ear test (Sheer):** Wonderwall + Riptide guitar ahead with the lyric speed, Stand by Me maybe, Let It Be good → **the audio speed is right** (87.25 / 101.15 / 118.72; Let It Be 72.44 both).
+- Done on the test pages: exact decimal speed, 1-bar count-in, "🎤 Singing starts now" tap (jumps to the first sung beat, +0.15 s tap delay), ◀ ▶ ±0.05 s nudge; automatic intros = whole loops from the loop's first chord. Only the first-sung beat number is kept (no lyrics).
+- Next: audio speed + key check for all songs (Deezer preview, numbers only, ~13 h).
+
+## 8 Dec – audio check on all songs (step 3)
+- tools/play-along-research/audio/audio-batch.py: Deezer 30 s preview per song → audio speed, key shift, tuning, chord-match score. Preview deleted right away; numbers only (cache/audio). 6,749 songs, 6,394 with audio, ~4 h. (Run by Sheer with `!` – this session's sandbox blocks the preview server.)
+- apply-audio.py → data/play-along-auto.json: speed = audio speed when within 4%; key moved ±1 fret when sure (margin ≥ 0.08); pass = audio + speed ≤4% + score ≥ 0.3 + key clear.
+- **Result: 784 of 1,351 good songs passed** (+3,799 maybe). Not passed: weak match 1,300, key unclear 400, no preview 370, speed >4% 103. 605 songs read as whole-number BPM (click-track songs) = good sign.
+- Next: Sheer listens to 12 passed songs → first release = good + passed (784) in the app.

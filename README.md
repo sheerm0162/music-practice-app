@@ -31,7 +31,7 @@ Product owner from idea to launch: discovery, scope, priorities, UX, testing and
 
 ## Stack
 
-React + Vite (installable PWA) · Supabase (login, Postgres with row-level security) · Vercel functions (chord search, playlist import) · Web Audio API (metronome, strumming).
+React + Vite (installable PWA) · Supabase (login, Postgres with row-level security) · Vercel functions (chord search, playlist import) · Web Audio API (metronome, strumming, Play along – in the demo, 4 hand-checked songs play like the record).
 
 Folders: `app/` web app and server · `supabase/` SQL · `tools/` data scripts · `docs/` product documents.
 

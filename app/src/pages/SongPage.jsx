@@ -187,7 +187,7 @@ export default function SongPage({ song, knownChords, marks, setMarks, goBack, d
       {/* (#276) Play along: the song's chords with a strum / picking, under the chords (#277: Sheer – chords first; it replaced the metronome switch).
           Today's rhythm day of this song (day 2+) opens it. Capo on → the capo chords. */}
       {/* (8 Dec) demo only: the hand-checked songs get the smart play along (whole song, record speed + key, its own strum feel) */}
-      {song.chords && isDemo() && bestPlayAlong[key] ? <SmartPlayAlong key={key} song={bestPlayAlong[key]} startOpen={!!songStep && songStep.day > 1} />
+      {song.chords && isDemo() && bestPlayAlong[key] ? <SmartPlayAlong key={key} song={bestPlayAlong[key]} pageCapo={song.capo || 0} startOpen={!!songStep && songStep.day > 1} />
         : song.chords && <PlayAlong key={key + (capo && useCapo ? '-capo' : '')} chords={capo && useCapo ? capo.chords : song.chords} startOpen={!!songStep && songStep.day > 1} />}
 
       {framed ? (

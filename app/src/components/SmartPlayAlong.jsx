@@ -7,16 +7,18 @@ import { stopSound } from '../logic/sound.js'
 // to sync with the real record, and ◀ ▶ to fine-tune. Other songs keep the simple PlayAlong.
 const CNT = ['1', 'e', '&', 'a']
 
-export default function SmartPlayAlong({ song, startOpen = false }) {
+export default function SmartPlayAlong({ song, pageCapo = 0, startOpen = false }) {
   const [open, setOpen] = useState(startOpen)
   const [kind, setKind] = useState('strum')
   const [click, setClick] = useState(false)
   const [countIn, setCountIn] = useState(true)
   const [bpm, setBpm] = useState(song.bpm)
+  // (8 Dec) capo switch: off = no capo, the song page's chords; on = the record's key (capo on fret N). Starts like the song page.
+  const [capoOn, setCapoOn] = useState(!!song.capo && pageCapo === song.capo)
   const [idx, setIdx] = useState(-1) // chord playing now (-1 = stopped)
   const [arrows, setArrows] = useState(null) // { pat, at, kind }
   const opts = useRef({})
-  opts.current = { bpm, kind, click, countIn }
+  opts.current = { bpm, kind, click, countIn, capo: capoOn ? song.capo : 0 }
   const strip = useRef(null)
 
   const tl = song.tl
@@ -39,6 +41,7 @@ export default function SmartPlayAlong({ song, startOpen = false }) {
     kind: () => opts.current.kind,
     click: () => opts.current.click,
     countIn: () => opts.current.countIn,
+    transpose: () => opts.current.capo,
     show: (i) => setIdx(i),
     arrows: (pat, at, k) => setArrows({ pat, at, k }),
     done: () => { setIdx(-1); setArrows(null) },
@@ -100,19 +103,23 @@ export default function SmartPlayAlong({ song, startOpen = false }) {
             <label className="pa-chk"><input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} /> Click</label>
             <label className="pa-chk"><input type="checkbox" checked={countIn} onChange={(e) => setCountIn(e.target.checked)} /> Count-in</label>
           </div>
-          <div className="pa-ctl">
+          {song.capo > 0 && (
+            <label className="pa-chk pa-capo"><input type="checkbox" checked={capoOn} onChange={(e) => setCapoOn(e.target.checked)} /> With the record: capo on fret {song.capo}</label>
+          )}
+          {song.sing != null && <div className="pa-ctl">
             <button className="pa-go pa-sing" onClick={() => play(0, { sing: song.sing })}>🎤 Singing starts now</button>
             <span className="pa-seg" role="group" aria-label="Fine-tune">
               <button onClick={() => nudgeSmart(-0.05)} aria-label="Guitar a little earlier">◀ earlier</button>
               <button onClick={() => nudgeSmart(0.05)} aria-label="Guitar a little later">later ▶</button>
             </span>
-          </div>
+          </div>}
           <div className="pa-speed">
             <label htmlFor="spa-speed">Speed</label>
             <input id="spa-speed" type="range" min="40" max="200" step="0.01" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
             <span className="pa-bpm-v">{Math.round(bpm)} BPM</span>
           </div>
-          <p className="pa-note">Play with the real song: start it, and tap 🎤 the moment the singing starts.{song.keyNote ? ` Key: ${song.keyNote}.` : ''}</p>
+          <p className="pa-note">{song.capo > 0 && !capoOn ? `No capo: easy chords, ${song.capo === 1 ? '1 fret' : song.capo + ' frets'} lower than the record. To play with the real song, turn on the capo.`
+            : song.sing != null ? 'Play with the real song: start it, and tap 🎤 the moment the singing starts.' : 'Plays the whole song at the record\'s speed.'}</p>
         </div>
       )}
     </section>

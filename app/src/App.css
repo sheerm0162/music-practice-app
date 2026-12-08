@@ -1250,3 +1250,4 @@ section.few-card h3 { color: #fff; margin: 0; font-size: 20px; font-weight: 900;
 .pa-sing { background: #ff9bb8; color: #3f2a9c; }
 .pa-cell button:focus-visible, .pa-chk input:focus-visible { outline: 3px solid #ff9bb8; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pa-strip { scroll-behavior: auto; } }
+.pa-capo { font-size: 14px; }

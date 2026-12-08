@@ -81,7 +81,7 @@
      "Am",
      "G",
      "C",
-     "Fmaj7"
+     "F"
     ],
     "capo": 0,
     "difficulty": "easy",
@@ -92,10 +92,12 @@
     "title": "Wish You Were Here",
     "artist": "Pink Floyd",
     "chords": [
+     "Em7",
      "G",
      "C",
      "D/F#",
-     "Am"
+     "Am",
+     "A7sus4"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -107,9 +109,8 @@
     "artist": "Green Day",
     "chords": [
      "G",
-     "Cadd9",
-     "D",
      "C",
+     "D",
      "Em"
     ],
     "capo": 0,
@@ -155,8 +156,7 @@
      "Em",
      "Bm",
      "D",
-     "C",
-     "Am"
+     "C"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -184,8 +184,8 @@
      "Bm",
      "G",
      "Em",
-     "D",
-     "C"
+     "C",
+     "D"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -210,7 +210,6 @@
     "title": "Centuries",
     "artist": "Fall Out Boy",
     "chords": [
-     "B",
      "Em",
      "G",
      "C",
@@ -241,9 +240,7 @@
     "artist": "Fleetwood Mac",
     "chords": [
      "F",
-     "G",
-     "Am",
-     "Fmaj7"
+     "G"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -257,9 +254,7 @@
      "G",
      "D",
      "Cmaj7",
-     "Bm",
-     "C",
-     "Em"
+     "Bm"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -274,7 +269,10 @@
      "G",
      "Am",
      "F",
-     "F6"
+     "C/E",
+     "Dm",
+     "Bb",
+     "F/A"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -303,8 +301,7 @@
      "C",
      "Em",
      "Em/D",
-     "Em/C#",
-     "Am"
+     "Em/C#"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -334,8 +331,7 @@
      "D",
      "Em",
      "G",
-     "Bm",
-     "D4"
+     "Bm"
     ],
     "capo": 7,
     "difficulty": "medium",
@@ -348,8 +344,7 @@
     "chords": [
      "D",
      "G",
-     "A",
-     "D9"
+     "A"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -443,8 +438,8 @@
      "Bm",
      "A",
      "F#m",
-     "G",
-     "D"
+     "D",
+     "G"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -459,7 +454,8 @@
      "G",
      "Dsus4",
      "A7sus4",
-     "Cadd9"
+     "Cadd9",
+     "G/F#"
     ],
     "capo": 2,
     "difficulty": "medium",

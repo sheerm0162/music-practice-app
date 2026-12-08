@@ -29,7 +29,17 @@ DEMO = [
     # harder
     "Chasing Cars|Snow Patrol", "Just the Way You Are|Bruno Mars", "Easy On Me|Adele",
     "Sex On Fire|Kings of Leon", "Believer|Imagine Dragons", "Memories|Maroon 5",
+    # (8 Dec) the hand-checked play-along songs ("best version" with feel, demo only)
+    "Wonderwall|Oasis", "Stand by Me|Ben E. King",
 ]
+
+# Songs taken from the hand-checked play-along versions (their chords + capo), not from the chord files
+EXTRA = {
+    "Wonderwall|Oasis": {"chords": ["Em7", "G", "Dsus4", "A7sus4", "Cadd9"], "capo": 2, "difficulty": "medium", "site": "Tab4u",
+                         "url": "https://www.tab4u.com/tabs/songs/3396_Oasis_-_Wonderwall.html"},
+    "Stand by Me|Ben E. King": {"chords": ["A", "F#m", "D", "E"], "capo": 0, "difficulty": "medium", "site": "Tab4u",
+                                "url": "https://www.tab4u.com/tabs/songs/5496_Ben_E__King_-_Stand_by_Me.html"},
+}
 
 
 def load(name):
@@ -57,7 +67,7 @@ def main():
     songs, demo_links, rows = [], {}, ["Name\tArtist\tGenre"]
     for key in DEMO:
         title, artist = key.split("|")
-        src = fixes.get(key) or manual.get(key) or auto.get(key)
+        src = EXTRA.get(key) or fixes.get(key) or manual.get(key) or auto.get(key)
         if not src or not src.get("chords"):
             raise SystemExit(f"No chords for {key}")
         songs.append({

@@ -52,7 +52,7 @@ export default function CaseStudy({ onDemo }) {
         <p className="cs-role"><b>My role:</b> product owner from idea to launch – discovery, scope, priorities, UX, testing and data. Built with Claude Code as my engineer.</p>
         <div className="cs-actions">
           <button className="primary demo-btn" onClick={onDemo}>Try the demo</button>
-          <span className="muted small">No sign-up · 31 sample songs</span>
+          <span className="muted small">No sign-up · 33 sample songs</span>
         </div>
       </header>
 

@@ -64,14 +64,18 @@ def main():
         c = line.split("\t")
         genre.setdefault(c[n] + "|" + c[a], c[g] if g < len(c) else "")
 
+    play_along = json.load(open(os.path.join(ROOT, "app", "src", "demo", "playalong-best.json"), encoding="utf-8"))
     songs, demo_links, rows = [], {}, ["Name\tArtist\tGenre"]
     for key in DEMO:
         title, artist = key.split("|")
         src = EXTRA.get(key) or fixes.get(key) or manual.get(key) or auto.get(key)
         if not src or not src.get("chords"):
             raise SystemExit(f"No chords for {key}")
+        # (8 Dec) the song page shows the same chords as the demo's play along (no two different answers)
+        pa = play_along.get(key)
+        chords = list(dict.fromkeys(c for c, *_ in pa["tl"])) if pa else src["chords"]
         songs.append({
-            "title": title, "artist": artist, "chords": src["chords"], "capo": src.get("capo", 0),
+            "title": title, "artist": artist, "chords": chords, "capo": pa.get("capo", 0) if pa else src.get("capo", 0),
             "difficulty": src.get("difficulty"), "url": src.get("url"), "site": src.get("site"),
         })
         link = links.get(key) or ({"site": src.get("site"), "url": src.get("url")} if src.get("url") else None)

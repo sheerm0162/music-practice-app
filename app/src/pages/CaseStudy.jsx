@@ -122,7 +122,7 @@ export default function CaseStudy({ onDemo }) {
         <ul className="cs-list">
           <li><b>Playlist in:</b> YouTube Music, Apple Music or Spotify.</li>
           <li><b>Chords:</b> a background search finds each song's chords and saves the chord names only.</li>
-          <li><b>Play along:</b> the app plays the song's chords with a strum, and you play with it. In the demo, 4 hand-checked songs play the whole song like the record: its speed, key and own strum.</li>
+          <li><b>Play along:</b> the app plays the song's chords with a strum, and you play with it. In the demo, all 33 songs play the whole song like the record: its speed, key and own strum, each checked bar by bar against the real recording.</li>
           <li><b>Stack:</b> React + Vite (installable PWA), Supabase, Vercel – all free plans.</li>
           <li><b>Built with AI:</b> I owned the problem, scope and every product decision; Claude Code wrote the code.</li>
         </ul>

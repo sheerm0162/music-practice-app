@@ -81,9 +81,9 @@
      "Am",
      "G",
      "C",
-     "Fmaj7"
+     "F"
     ],
-    "capo": 0,
+    "capo": 1,
     "difficulty": "easy",
     "url": "https://www.tab4u.com/tabs/songs/5723_Vance_Joy_-_Riptide.html",
     "site": null
@@ -92,10 +92,12 @@
     "title": "Wish You Were Here",
     "artist": "Pink Floyd",
     "chords": [
+     "Em7",
      "G",
      "C",
      "D/F#",
-     "Am"
+     "Am",
+     "A7sus4"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -107,9 +109,8 @@
     "artist": "Green Day",
     "chords": [
      "G",
-     "Cadd9",
-     "D",
      "C",
+     "D",
      "Em"
     ],
     "capo": 0,
@@ -140,7 +141,6 @@
      "D",
      "Am",
      "C",
-     "Em",
      "F"
     ],
     "capo": 0,
@@ -155,8 +155,7 @@
      "Em",
      "Bm",
      "D",
-     "C",
-     "Am"
+     "C"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -184,10 +183,10 @@
      "Bm",
      "G",
      "Em",
-     "D",
-     "C"
+     "C",
+     "D"
     ],
-    "capo": 0,
+    "capo": 1,
     "difficulty": "medium",
     "url": "https://www.tab4u.com/tabs/songs/7822_Lady_Gaga_-_Paparazzi.html",
     "site": "Tab4u"
@@ -210,7 +209,6 @@
     "title": "Centuries",
     "artist": "Fall Out Boy",
     "chords": [
-     "B",
      "Em",
      "G",
      "C",
@@ -241,9 +239,7 @@
     "artist": "Fleetwood Mac",
     "chords": [
      "F",
-     "G",
-     "Am",
-     "Fmaj7"
+     "G"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -257,9 +253,7 @@
      "G",
      "D",
      "Cmaj7",
-     "Bm",
-     "C",
-     "Em"
+     "Bm"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -274,7 +268,10 @@
      "G",
      "Am",
      "F",
-     "F6"
+     "C/E",
+     "Dm",
+     "Bb",
+     "F/A"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -303,8 +300,7 @@
      "C",
      "Em",
      "Em/D",
-     "Em/C#",
-     "Am"
+     "Em/C#"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -321,7 +317,7 @@
      "A",
      "Em"
     ],
-    "capo": 0,
+    "capo": 3,
     "difficulty": "medium",
     "url": "https://www.tab4u.com/tabs/songs/7847_Taylor_Swift_-_Blank_Space.html",
     "site": "Tab4u"
@@ -334,10 +330,9 @@
      "D",
      "Em",
      "G",
-     "Bm",
-     "D4"
+     "Bm"
     ],
-    "capo": 7,
+    "capo": 0,
     "difficulty": "medium",
     "url": "https://www.tab4u.com/tabs/songs/5187_Passenger_-_Let_Her_Go.html",
     "site": null
@@ -348,8 +343,7 @@
     "chords": [
      "D",
      "G",
-     "A",
-     "D9"
+     "A"
     ],
     "capo": 0,
     "difficulty": "medium",
@@ -440,13 +434,13 @@
     "title": "Memories",
     "artist": "Maroon 5",
     "chords": [
+     "Em",
+     "D",
      "Bm",
-     "A",
-     "F#m",
      "G",
-     "D"
+     "C"
     ],
-    "capo": 0,
+    "capo": 4,
     "difficulty": "medium",
     "url": "https://www.tab4u.com/tabs/songs/67912_Maroon_5_-_Memories.html",
     "site": "Tab4u"
@@ -459,7 +453,8 @@
      "G",
      "Dsus4",
      "A7sus4",
-     "Cadd9"
+     "Cadd9",
+     "G/F#"
     ],
     "capo": 2,
     "difficulty": "medium",

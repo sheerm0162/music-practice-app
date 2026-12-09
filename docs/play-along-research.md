@@ -97,3 +97,64 @@ Measured against the 4 hand-made versions: **same chord at the same moment** (an
 - apply-audio.py → data/play-along-auto.json: speed = audio speed when within 4%; key moved ±1 fret when sure (margin ≥ 0.08); pass = audio + speed ≤4% + score ≥ 0.3 + key clear.
 - **Result: 784 of 1,351 good songs passed** (+3,799 maybe). Not passed: weak match 1,300, key unclear 400, no preview 370, speed >4% 103. 605 songs read as whole-number BPM (click-track songs) = good sign.
 - Next: Sheer listens to 12 passed songs → first release = good + passed (784) in the app.
+
+## 9 Dec – "better versions" of 3 automatic songs (Sheer: the 12 passed songs "sound weird")
+Songs: עוד פעם (Monica Sex), Shape of You, Matilda. Tools: tools/play-along-research/better/ (barscope.py = "bar microscope", cands.py, build.mjs → build2.mjs, mock.js, better2.html = the test page).
+**Round 1** (Sheer: "much better"): real parts instead of one loop, a strum/pick per part, loudness per part. Matilda's speed was wrong (131 → 114) and it's fingerpicked.
+**Round 2** – each record's 30 s clip on the bar grid: chord per beat, bass note per beat, hits per 16th step.
+| Song | Found | Audio match |
+|---|---|---|
+| עוד פעם | whole grid was **1 beat late**; loop G3 Em1 Am2 Em2; מעבר = A Em G D ×2 (D not on the chord page) then Am-Em, G, Am-Em; speed 116.75; straight 8ths | 0.44 → **0.69** |
+| Matilda | chords + bass confirmed bar by bar; record picks steady 8ths (round 1 too busy) | 0.43 (auto) → 0.57 |
+| Shape of You | chords confirmed per beat; 3-3-2 confirmed + clap on beat 4; starts at 0.00 | 0.37 (percussion-heavy, stays low) |
+**Lessons (why "passed" songs sounded weird):**
+1. One loop + one strum for a whole song sounds wrong even with the right chords. Parts + a feel per part + loudness per part matter most.
+2. A lyric line's start is NOT a bar line (pickups / late entries: 0.25–0.9 bar). Never put the grid on line starts. Get the beat phase from the audio (chord per beat must fill whole bars).
+3. Speed: compare the same line in verse 1 vs verse 2 (or chorus 1 vs 2) + the audio; fitting all lines to bars is biased. Check the harmony repeat period (Matilda: 4.2 s = 2 bars at 114, not 131).
+4. 🎤 "Singing starts now" must use the exact beat of the first lyric time (not a bar start) – was up to 1.5 beats off.
+5. Strum per part can be measured: average hits per 16th step (straight 8ths vs 3-3-2 vs 16ths).
+6. Chord pages miss chords (the D) and chord lengths; distorted guitars hide major/minor (A vs Am).
+7. The audio score that "passed" songs (≥ 0.3) is too weak: a right grid gives 0.57–0.69 on guitar songs, a wrong one 0.40–0.46. Percussion-heavy songs stay low even when right.
+8. Fingerpicked song → default to Pick, calm 8ths.
+**Limits:** only the 30 s clip is checked by audio (Deezer and iTunes give the same clip); other parts follow the chord page + lyric timing. עוד פעם's ending is a guess.
+**Status (9 Dec, save):** round 2 is built and tested (all 6 cards play to the end, strum + pick, 0 errors) and **Sheer listened on 9 Dec: "round 2 sounds good!"** – the round 2 method is approved. Test page = the file tools/play-along-research/better/better2.html (open in a browser; round 2 + round 1 card per song). The link https://claude.ai/artifact/CVqzNzumQDgJAMMStVBdnE still shows **round 1** – it belongs to Sheer's personal claude.ai account; the session moved to the work account, so the update was refused (404). To give a link: Sheer switches back to the personal account, or approves a new private page.
+
+### Handoff – the exact corrections per song (data: better/songs-better2.js, built by build.mjs → build2.mjs)
+Format: `tl = [[chord, beats, part], ...]`, `bpm`, `t0` (seconds of beat 0 on the record), `sing` (beat where the singing starts, for 🎤), `patBy` (strum per part), `pickBy`, `volBy`. No lyrics are stored.
+
+**עוד פעם (Monica Sex)** – was: one loop, one strum, grid 1 beat late, no מעבר.
+- bpm 116.75 (was 116.93), t0 0.05, sing 33.37.
+- Loop (8 beats): G 3 · Em 1 · Am 2 · Em 2.
+- Order: intro 4 loops → בית 1 = 6 loops + G3 Em1 → מעבר → פזמון 6 loops → בית 2 8 loops → מעבר ×2 → פזמון 12 loops → נגינה (guess) → סיום (guess) 11 loops + G.
+- מעבר = A Em G D ×2, then Am2 Em2, G4, Am2 Em2. The D is not on the chord page (heard on the record; D vs Dm scored the same, A vs Am unclear under distortion).
+- Strums: verse `D-M-D-M-D-D-D-M-`, מעבר `D-D-D-D-D-D-D-D-`, chorus `D-DuD-DUD-DuD-DU`.
+- Audio match 0.44–0.46 → 0.69. Clip covers 38–70 s of the record only. **Guesses:** נגינה and סיום lengths.
+
+**Shape of You (Ed Sheeran)** – was: right chords, flat feel.
+- bpm 96, t0 0, sing 15.52. Loop: C#m 2 · F#m 2 · A 2 · B 2 (whole song).
+- Parts: Intro 2 loops / Verse / Pre / Chorus / Post / Verse 2 / Pre / Chorus / Post / Bridge / Chorus / Outro – each with its own strum and loudness.
+- Verse strum `D--d--d-D--dx-d-` (3-3-2 + clap/chuck on beat 4). First try of the verse was too quiet (0.09) → changed.
+- Audio match stays ~0.37 (percussion-heavy record) – chords were checked beat by beat instead.
+
+**Matilda (Harry Styles)** – was: 131 bpm (wrong) and strummed.
+- bpm 114.1, t0 0.19, sing 32.16, **Pick by default**.
+- Riff: Dmaj7 · A/G · D/A · A/G. Verse: D · Gmaj7 · D/A · Gmaj7. Chorus ends …Bm · Gmaj7. Bridge uses F#m · Em7 · F# · E.
+- Picking = calm steady 8ths per part (mat_verse / mat_chorus / mat_bridge); round 1's picking was too busy.
+- Audio match 0.43 → 0.57; chords + bass notes confirmed bar by bar.
+
+Round 1 versions are kept on the page under `r1_` pattern names, for comparison.
+
+### How to continue (next session)
+1. Done – Sheer approved round 2 (9 Dec).
+2. If good: do the other 9 automatic songs the same way, **3 at a time** (list: the 12 songs of the listen page; source data in the old scratchpad may be gone – rebuild from the chord page + LRCLIB times + the 30 s preview).
+3. Per song: download the 30 s preview → `barscope.py` (chord + bass per beat, hits per 16th) → fix beat phase and speed → parts from the chord page + lyric times (`bars.mjs`) → strum per part from the hits → build (copy build2.mjs) → `mock.js` play test → page.
+4. Always keep the previous version on the page, and say which parts are guesses.
+5. Do not put the 784 "passed" songs into the app as they are (lesson 7).
+Not allowed: storing lyrics; Songsterr-type sources. "100%" can't be promised – only the 30 s clip is checked by audio.
+
+### 9 Dec – card design (test page better/better3.html; not in the app)
+Sheer asked for the least info on the card and chose **design B "Player"** out of 3 (A = old purple layout, C = light compact; still viewable with ?d=A / ?d=C).
+- Card shows only: song name + singer · big current chord (centre) + next + part name · strum arrows · chord strip · ▶ Now / ▶ Like the song / Stop · Strum / Pick · "− Slower · BPM · Faster +" (5 BPM a tap, works before Play) · "Song speed" (back to the record's speed) · the 2 links.
+- Removed (Sheer): the description line, the "Speed: …" / "Follows the real song" labels, the big BPM number, the Click and Count-in checkboxes (**count-in is always on**, click off), the **🎤 "Singing starts now" button and the ◀ ▶ fine-tune** (Sheer read ◀ ▶ as slower/faster).
+- Rule: Strum / Pick opens on what the record does (Matilda = Pick, עוד פעם + Shape of You = Strum).
+- Still open: the "Tap a chord…" help text, the "▶ Now" button and the 2 links are back "for a sec" – Sheer has not said keep or cut.

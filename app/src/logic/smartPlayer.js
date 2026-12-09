@@ -92,6 +92,23 @@ export const STRUMS = {
   // Let It Be: "D DDU" on every chord (2 beats); Stand by Me: steady 8ths, light ups
   lib:        { name: 'Let It Be – lesson strum (D DDU)', s: 'D---D-DUD---D-DU' },
   sbm:        { name: 'Stand by Me – steady 8ths', s: 'D-u-D-u-D-u-D-u-' },
+  // (8 Dec) demo songs: each song's own strum
+  shake: {name: "Shake It Off – 8ths with a backbeat",s: "D-U-x-U-D-U-x-U-"},
+  folk: {name: "Folk strum (D DU UDU)",s: "D-DU-UDUD-DU-UDU",swing: 0.05},
+  pop8: {name: "Pop strum (D D U U D U)",s: "D---D-U---U-D-U-"},
+  pop2: {name: "Pop strum, 2 chords a bar",s: "D---D-U-D---D-U-"},
+  drive16: {name: "Driving 16ths",s: "D-DUD-DUD-DUD-DU"},
+  soft16: {name: "Soft 16ths",s: "D-dUd-dUD-dUd-dU"},
+  oasis: {name: "Oasis 16ths",s: "D-DUDUDUD-DUDUDU",swing: 0.05},
+  steady8: {name: "Steady 8ths",s: "D-u-D-u-D-u-D-u-"},
+  downs8: {name: "Steady down strokes",s: "D-d-D-d-D-d-D-d-"},
+  funk: {name: "Funky with muted hits",s: "D-xU-UxUD-xU-UxU"},
+  mute8: {name: "Palm-muted 8ths",s: "M-M-M-M-M-M-M-M-"},
+  wica: {name: "Punk 8ths, muted",s: "D-MUD-UMD-MUD-UM"},
+  ballad4: {name: "Ballad, quarter notes",s: "D---D---D---D-u-"},
+  stacc: {name: "Short strokes (like the strings)",s: "D-x-D-x-D-x-D-x-"},
+  stomp: {name: "Stomp (down + hit)",s: "D---x---D-D-x---"},
+  dreams: {name: "Dreams – light 16ths",s: "D-dU-UdUD-dU-UdU",swing: 0.06},
 }
 // Picking: B = the chord's bass string, A = the string above it (alternate bass), 1-3 = the top strings (1 = thinnest)
 export const PICKS = {
@@ -124,7 +141,7 @@ function playStep(kind, pat, step, shape, t, chordStart) {
 // ===== Player (one song at a time) =====
 
 // ===== Player (one song at a time) =====
-// ui: { bpm(), kind(), click(), countIn(), show(idx), arrows(pat, at, kind), done() }
+// ui: { bpm(), kind(), click(), countIn(), transpose(), show(idx), arrows(pat, at, kind), done() }
 let run = null
 export function stopSmart() { if (run) { clearTimeout(run.timer); if (ctx) dampAll(ctx.currentTime); const u = run.ui; run = null; u.done() } }
 export function nudgeSmart(sec) { if (run) run.nudge += sec }
@@ -149,7 +166,7 @@ export function startSmart(song, ui, from = 0, opt = {}) {
       const cur = steps[i], nxt = steps[i + 1] ?? cur, kind = ui.kind()
       // the push: the new chord comes one 16th early (on the "a" before the beat), like the lesson and the record
       const idx = song.push && kind === 'strum' && nxt !== cur ? nxt : cur
-      const shape = strings(song.shapes[tl[idx][0]], song.transpose)
+      const shape = strings(song.shapes[tl[idx][0]], ui.transpose ? ui.transpose() : song.capo || 0) // (8 Dec) capo switch
       const sKey = song.patBy?.[tl[cur][2]] || song.strum // another pattern for one part of the song
       const pat = kind === 'pick' ? PICKS[song.pick].s : STRUMS[sKey].s
       if (idx !== lastChord && kind === 'pick') dampAll(t) // a new chord: let go of the old strings

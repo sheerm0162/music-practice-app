@@ -1,0 +1,227 @@
+{
+ "Shake It Off|Taylor Swift": {
+  "audio_bpm": 80.03,
+  "bpm": 80.02,
+  "shift": 7,
+  "next": 0,
+  "score": 0.181,
+  "margin": 0.027,
+  "dz_duration": 219
+ },
+ "Brown Eyed Girl|Van Morrison": {
+  "audio_bpm": 74.9,
+  "bpm": 75.66,
+  "shift": 0,
+  "next": 7,
+  "score": 0.278,
+  "margin": 0.144,
+  "dz_duration": 183
+ },
+ "When I Come Around|Green Day": {
+  "audio_bpm": 98.49,
+  "bpm": 97.99,
+  "shift": 11,
+  "next": 6,
+  "score": 0.472,
+  "margin": 0.168,
+  "dz_duration": 178
+ },
+ "Where Is The Love?|Black Eyed Peas": {
+  "audio_bpm": 94.09,
+  "bpm": 94,
+  "shift": 10,
+  "next": 3,
+  "score": 0.356,
+  "margin": 0.13,
+  "dz_duration": 272
+ },
+ "Nagha Bashamaim (\u05e0\u05d2\u05e2\u05d4 \u05d1\u05e9\u05de\u05d9\u05dd)|Mashina": {
+  "why": "no preview"
+ },
+ "Wish You Were Here|Pink Floyd": {
+  "audio_bpm": 59.48,
+  "bpm": 60.14,
+  "shift": 0,
+  "next": 7,
+  "score": 0.379,
+  "margin": 0.039,
+  "dz_duration": 334
+ },
+ "Good Riddance (Time of Your Life)|Green Day": {
+  "audio_bpm": 97.17,
+  "bpm": 97.17,
+  "shift": 7,
+  "next": 0,
+  "score": 0.432,
+  "margin": 0.025,
+  "dz_duration": 153
+ },
+ "Otherside|Red Hot Chili Peppers": {
+  "audio_bpm": 122.77,
+  "bpm": 123.8,
+  "shift": 0,
+  "next": 7,
+  "score": 0.471,
+  "margin": 0.147,
+  "dz_duration": 255
+ },
+ "Live Forever (Remastered)|Oasis": {
+  "audio_bpm": 84.52,
+  "bpm": 84.52,
+  "shift": 0,
+  "next": 5,
+  "score": 0.375,
+  "margin": 0.038,
+  "dz_duration": 277
+ },
+ "\u05de\u05d4 \u05d0\u05ea \u05de\u05e8\u05d2\u05d9\u05e9\u05d4|Idan Amedi": {
+  "why": "no preview"
+ },
+ "Girls Like You|Maroon 5": {
+  "audio_bpm": 111.27,
+  "bpm": 114.19,
+  "shift": 0,
+  "next": 7,
+  "score": 0.544,
+  "margin": 0.212,
+  "dz_duration": 236
+ },
+ "Paparazzi|Lady Gaga": {
+  "audio_bpm": 130.9,
+  "bpm": 130.9,
+  "shift": 1,
+  "next": 9,
+  "score": 0.442,
+  "margin": 0.188,
+  "dz_duration": 208
+ },
+ "\u05e2\u05dc \u05e1\u05d1\u05d5\u05df \u05d5\u05d7\u05d9\u05e1\u05db\u05d5\u05df|Jane Bordeaux": {
+  "why": "no preview"
+ },
+ "Centuries|Fall Out Boy": {
+  "audio_bpm": 88.0,
+  "bpm": 87.98,
+  "shift": 0,
+  "next": 4,
+  "score": 0.35,
+  "margin": 0.146,
+  "dz_duration": 231
+ },
+ "Creep|Radiohead": {
+  "why": "no preview"
+ },
+ "Dreams|Fleetwood Mac": {
+  "audio_bpm": 60.04,
+  "bpm": 60.04,
+  "shift": 0,
+  "next": 10,
+  "score": 0.521,
+  "margin": 0.202,
+  "dz_duration": 257
+ },
+ "\u05de\u05ea\u05d9 \u05e0\u05ea\u05e0\u05e9\u05e7|Eviatar Banai": {
+  "why": "no preview"
+ },
+ "Paint It, Black|The Rolling Stones": {
+  "audio_bpm": 79.69,
+  "bpm": 79.69,
+  "shift": 0,
+  "next": 5,
+  "score": 0.323,
+  "margin": 0.146,
+  "dz_duration": 202
+ },
+ "Eleanor Rigby|The Beatles": {
+  "audio_bpm": 138.52,
+  "bpm": 138.34,
+  "shift": 0,
+  "next": 5,
+  "score": 0.481,
+  "margin": 0.275,
+  "dz_duration": 124
+ },
+ "Blank Space|Taylor Swift": {
+  "audio_bpm": 96.01,
+  "bpm": 96,
+  "shift": 3,
+  "next": 8,
+  "score": 0.303,
+  "margin": 0.038,
+  "dz_duration": 232
+ },
+ "Let Her Go|Passenger": {
+  "audio_bpm": 76.28,
+  "bpm": 76.28,
+  "shift": 0,
+  "next": 2,
+  "score": 0.513,
+  "margin": 0.115,
+  "dz_duration": 252
+ },
+ "Twist and Shout|The Beatles": {
+  "audio_bpm": 130.0,
+  "bpm": 129.59,
+  "shift": 0,
+  "next": 7,
+  "score": 0.422,
+  "margin": 0.097,
+  "dz_duration": 153
+ },
+ "\u05d0\u05d5\u05d4\u05d1 \u05dc\u05d4\u05d9\u05d5\u05ea \u05d1\u05d1\u05d9\u05ea|Arik Einstein & Miki Gavrielov": {
+  "why": "no preview"
+ },
+ "Chasing Cars|Snow Patrol": {
+  "audio_bpm": 104.01,
+  "bpm": 101.89,
+  "shift": 0,
+  "next": 7,
+  "score": 0.499,
+  "margin": 0.037,
+  "dz_duration": 267
+ },
+ "Just the Way You Are|Bruno Mars": {
+  "audio_bpm": 108.94,
+  "bpm": 108.94,
+  "shift": 0,
+  "next": 5,
+  "score": 0.497,
+  "margin": 0.225,
+  "dz_duration": 220
+ },
+ "Easy On Me|Adele": {
+  "audio_bpm": 72.47,
+  "bpm": 72.47,
+  "shift": 0,
+  "next": 5,
+  "score": 0.412,
+  "margin": 0.068,
+  "dz_duration": 224
+ },
+ "Sex On Fire|Kings of Leon": {
+  "audio_bpm": 76.71,
+  "bpm": 76.71,
+  "shift": 0,
+  "next": 7,
+  "score": 0.338,
+  "margin": 0.045,
+  "dz_duration": 203
+ },
+ "Believer|Imagine Dragons": {
+  "audio_bpm": 62.5,
+  "bpm": 62.58,
+  "shift": 0,
+  "next": 5,
+  "score": 0.248,
+  "margin": 0.043,
+  "dz_duration": 202
+ },
+ "Memories|Maroon 5": {
+  "audio_bpm": 91.16,
+  "bpm": 91,
+  "shift": 9,
+  "next": 4,
+  "score": 0.617,
+  "margin": 0.327,
+  "dz_duration": 189
+ }
+}

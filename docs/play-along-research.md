@@ -117,7 +117,7 @@ Songs: עוד פעם (Monica Sex), Shape of You, Matilda. Tools: tools/play-alon
 7. The audio score that "passed" songs (≥ 0.3) is too weak: a right grid gives 0.57–0.69 on guitar songs, a wrong one 0.40–0.46. Percussion-heavy songs stay low even when right.
 8. Fingerpicked song → default to Pick, calm 8ths.
 **Limits:** only the 30 s clip is checked by audio (Deezer and iTunes give the same clip); other parts follow the chord page + lyric timing. עוד פעם's ending is a guess.
-**Status (9 Dec, save):** round 2 is built and tested (all 6 cards play to the end, strum + pick, 0 errors) but **Sheer has not listened to round 2 yet**. Test page = the file tools/play-along-research/better/better2.html (open in a browser; round 2 + round 1 card per song). The link https://claude.ai/artifact/CVqzNzumQDgJAMMStVBdnE still shows **round 1** – it belongs to Sheer's personal claude.ai account; the session moved to the work account, so the update was refused (404). To give a link: Sheer switches back to the personal account, or approves a new private page.
+**Status (9 Dec, save):** round 2 is built and tested (all 6 cards play to the end, strum + pick, 0 errors) and **Sheer listened on 9 Dec: "round 2 sounds good!"** – the round 2 method is approved. Test page = the file tools/play-along-research/better/better2.html (open in a browser; round 2 + round 1 card per song). The link https://claude.ai/artifact/CVqzNzumQDgJAMMStVBdnE still shows **round 1** – it belongs to Sheer's personal claude.ai account; the session moved to the work account, so the update was refused (404). To give a link: Sheer switches back to the personal account, or approves a new private page.
 
 ### Handoff – the exact corrections per song (data: better/songs-better2.js, built by build.mjs → build2.mjs)
 Format: `tl = [[chord, beats, part], ...]`, `bpm`, `t0` (seconds of beat 0 on the record), `sing` (beat where the singing starts, for 🎤), `patBy` (strum per part), `pickBy`, `volBy`. No lyrics are stored.
@@ -145,7 +145,7 @@ Format: `tl = [[chord, beats, part], ...]`, `bpm`, `t0` (seconds of beat 0 on th
 Round 1 versions are kept on the page under `r1_` pattern names, for comparison.
 
 ### How to continue (next session)
-1. Sheer listens to round 2 → collect what still sounds off, per song and per part.
+1. Done – Sheer approved round 2 (9 Dec).
 2. If good: do the other 9 automatic songs the same way, **3 at a time** (list: the 12 songs of the listen page; source data in the old scratchpad may be gone – rebuild from the chord page + LRCLIB times + the 30 s preview).
 3. Per song: download the 30 s preview → `barscope.py` (chord + bass per beat, hits per 16th) → fix beat phase and speed → parts from the chord page + lyric times (`bars.mjs`) → strum per part from the hits → build (copy build2.mjs) → `mock.js` play test → page.
 4. Always keep the previous version on the page, and say which parts are guesses.

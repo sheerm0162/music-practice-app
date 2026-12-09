@@ -151,3 +151,10 @@ Round 1 versions are kept on the page under `r1_` pattern names, for comparison.
 4. Always keep the previous version on the page, and say which parts are guesses.
 5. Do not put the 784 "passed" songs into the app as they are (lesson 7).
 Not allowed: storing lyrics; Songsterr-type sources. "100%" can't be promised – only the 30 s clip is checked by audio.
+
+### 9 Dec – card design (test page better/better3.html; not in the app)
+Sheer asked for the least info on the card and chose **design B "Player"** out of 3 (A = old purple layout, C = light compact; still viewable with ?d=A / ?d=C).
+- Card shows only: song name + singer · big current chord (centre) + next + part name · strum arrows · chord strip · ▶ Now / ▶ Like the song / Stop · Strum / Pick · "− Slower · BPM · Faster +" (5 BPM a tap, works before Play) · "Song speed" (back to the record's speed) · the 2 links.
+- Removed (Sheer): the description line, the "Speed: …" / "Follows the real song" labels, the big BPM number, the Click and Count-in checkboxes (**count-in is always on**, click off), the **🎤 "Singing starts now" button and the ◀ ▶ fine-tune** (Sheer read ◀ ▶ as slower/faster).
+- Rule: Strum / Pick opens on what the record does (Matilda = Pick, עוד פעם + Shape of You = Strum).
+- Still open: the "Tap a chord…" help text, the "▶ Now" button and the 2 links are back "for a sec" – Sheer has not said keep or cut.

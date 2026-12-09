@@ -1263,3 +1263,11 @@ section.few-card h3 { color: #fff; margin: 0; font-size: 20px; font-weight: 900;
 .pa-spd output { font-size: 20px; font-weight: 800; min-width: 96px; font-variant-numeric: tabular-nums; }
 .pa-spd button:focus-visible, .pa-link:focus-visible { outline: 3px solid #ff9bb8; outline-offset: 2px; }
 .pa-link { color: #fff; opacity: .85; font-size: 13px; font-weight: 700; }
+/* (9 Dec) Sheer: it must be clear the Play button was pressed – while playing it turns pink with a soft pulsing ring */
+.play-along.smart.b .pa-main .pa-go.on { background: #ff9bb8; color: #221a63; box-shadow: 0 0 0 4px rgba(255,255,255,.35); animation: pa-pulse 1.6s ease-in-out infinite; }
+@keyframes pa-pulse { 50% { box-shadow: 0 0 0 9px rgba(255,155,184,.25); } }
+@media (prefers-reduced-motion: reduce) { .play-along.smart.b .pa-main .pa-go.on { animation: none; } }
+/* (9 Dec) speed row fits one line on small phones */
+.pa-spd { gap: 6px; }
+.pa-spd button { padding: 10px 12px; }
+.pa-spd output { min-width: 0; padding: 0 4px; font-size: 18px; }

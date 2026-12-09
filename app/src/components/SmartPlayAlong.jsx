@@ -94,7 +94,7 @@ export default function SmartPlayAlong({ song, title = '', artist = '', pageCapo
             })}
           </div>
           <div className="pa-ctl pa-main">
-            <button className="pa-go" onClick={playing ? stopSmart : () => play(0)}>{playing ? '■ Stop' : '▶ Play'}</button>
+            <button className={'pa-go' + (playing ? ' on' : '')} aria-pressed={playing} onClick={playing ? stopSmart : () => play(0)}>{playing ? '■ Stop' : '▶ Play'}</button>
           </div>
           <div className="pa-ctl pa-center">
             <span className="pa-seg" role="group" aria-label="Strum or pick">

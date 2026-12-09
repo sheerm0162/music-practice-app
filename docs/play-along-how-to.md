@@ -165,3 +165,16 @@ Still to decide: the "▶ Now" button, the help line and the two links.
 7. **Before each release:** chords + capo on the card = the song page's.
 
 Open questions for Sheer: how many songs get a hand pass; whether a song under the gate shows nothing new or a "beta" label.
+
+## 9. Batch test – 20 songs, fully automatic (9 Dec)
+
+Songs = the ones in the most users' playlists (8 users; in 4–5 playlists each) that have a chord page + lyric times. No hand fixes. Listening page (local): `tools/play-along/out/batch20.html`. Sheer has not listened yet.
+
+| Group | Rule (first guess) | Songs |
+|---|---|---|
+| **A · looks right** (6) | score ≥ 0.5, chords agree ≥ 57%, no speed / bar-line flag | Chandelier 0.62 · Summertime Sadness 0.58 · everything i wanted 0.52 · Boulevard of Broken Dreams 0.51 · Hotel California 0.51 · Snowman 0.50 |
+| **B · unsure** (5) | between | Stay 0.45 · Ruby 0.44 · מנגינה 0.43 · לפני השינה 0.42 · Someone Like You 0.40 |
+| **C · flagged wrong** (9) | chords agree < 40% | Sword from the Stone · עד מחר · בואי נעזוב · מה שלא הספקתי לומר · Piano Man · Pompeii · Rolling in the Deep · Beautiful Escape · I Love It |
+
+Notes: all 20 ran without errors (about 20 s each). Piano Man is in 3/4 – the tool only knows 4 beats a bar. Pompeii, I Love It, Rolling in the Deep are drum/synth-heavy (low scores even if right). Group A songs still have one strum copied to parts outside the clip.
+**Next:** Sheer listens to A (are they really good?) and to 2–3 of C (are they really wrong?) → that sets the gate. Then: 3/4 songs, and teaching the draft chord lengths from the heard chords.

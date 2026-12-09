@@ -117,4 +117,37 @@ Songs: עוד פעם (Monica Sex), Shape of You, Matilda. Tools: tools/play-alon
 7. The audio score that "passed" songs (≥ 0.3) is too weak: a right grid gives 0.57–0.69 on guitar songs, a wrong one 0.40–0.46. Percussion-heavy songs stay low even when right.
 8. Fingerpicked song → default to Pick, calm 8ths.
 **Limits:** only the 30 s clip is checked by audio (Deezer and iTunes give the same clip); other parts follow the chord page + lyric timing. עוד פעם's ending is a guess.
-**Waiting:** Sheer listens to round 2. The page is not updated yet (the session's claude.ai account changed).
+**Status (9 Dec, save):** round 2 is built and tested (all 6 cards play to the end, strum + pick, 0 errors) but **Sheer has not listened to round 2 yet**. Test page = the file tools/play-along-research/better/better2.html (open in a browser; round 2 + round 1 card per song). The link https://claude.ai/artifact/CVqzNzumQDgJAMMStVBdnE still shows **round 1** – it belongs to Sheer's personal claude.ai account; the session moved to the work account, so the update was refused (404). To give a link: Sheer switches back to the personal account, or approves a new private page.
+
+### Handoff – the exact corrections per song (data: better/songs-better2.js, built by build.mjs → build2.mjs)
+Format: `tl = [[chord, beats, part], ...]`, `bpm`, `t0` (seconds of beat 0 on the record), `sing` (beat where the singing starts, for 🎤), `patBy` (strum per part), `pickBy`, `volBy`. No lyrics are stored.
+
+**עוד פעם (Monica Sex)** – was: one loop, one strum, grid 1 beat late, no מעבר.
+- bpm 116.75 (was 116.93), t0 0.05, sing 33.37.
+- Loop (8 beats): G 3 · Em 1 · Am 2 · Em 2.
+- Order: intro 4 loops → בית 1 = 6 loops + G3 Em1 → מעבר → פזמון 6 loops → בית 2 8 loops → מעבר ×2 → פזמון 12 loops → נגינה (guess) → סיום (guess) 11 loops + G.
+- מעבר = A Em G D ×2, then Am2 Em2, G4, Am2 Em2. The D is not on the chord page (heard on the record; D vs Dm scored the same, A vs Am unclear under distortion).
+- Strums: verse `D-M-D-M-D-D-D-M-`, מעבר `D-D-D-D-D-D-D-D-`, chorus `D-DuD-DUD-DuD-DU`.
+- Audio match 0.44–0.46 → 0.69. Clip covers 38–70 s of the record only. **Guesses:** נגינה and סיום lengths.
+
+**Shape of You (Ed Sheeran)** – was: right chords, flat feel.
+- bpm 96, t0 0, sing 15.52. Loop: C#m 2 · F#m 2 · A 2 · B 2 (whole song).
+- Parts: Intro 2 loops / Verse / Pre / Chorus / Post / Verse 2 / Pre / Chorus / Post / Bridge / Chorus / Outro – each with its own strum and loudness.
+- Verse strum `D--d--d-D--dx-d-` (3-3-2 + clap/chuck on beat 4). First try of the verse was too quiet (0.09) → changed.
+- Audio match stays ~0.37 (percussion-heavy record) – chords were checked beat by beat instead.
+
+**Matilda (Harry Styles)** – was: 131 bpm (wrong) and strummed.
+- bpm 114.1, t0 0.19, sing 32.16, **Pick by default**.
+- Riff: Dmaj7 · A/G · D/A · A/G. Verse: D · Gmaj7 · D/A · Gmaj7. Chorus ends …Bm · Gmaj7. Bridge uses F#m · Em7 · F# · E.
+- Picking = calm steady 8ths per part (mat_verse / mat_chorus / mat_bridge); round 1's picking was too busy.
+- Audio match 0.43 → 0.57; chords + bass notes confirmed bar by bar.
+
+Round 1 versions are kept on the page under `r1_` pattern names, for comparison.
+
+### How to continue (next session)
+1. Sheer listens to round 2 → collect what still sounds off, per song and per part.
+2. If good: do the other 9 automatic songs the same way, **3 at a time** (list: the 12 songs of the listen page; source data in the old scratchpad may be gone – rebuild from the chord page + LRCLIB times + the 30 s preview).
+3. Per song: download the 30 s preview → `barscope.py` (chord + bass per beat, hits per 16th) → fix beat phase and speed → parts from the chord page + lyric times (`bars.mjs`) → strum per part from the hits → build (copy build2.mjs) → `mock.js` play test → page.
+4. Always keep the previous version on the page, and say which parts are guesses.
+5. Do not put the 784 "passed" songs into the app as they are (lesson 7).
+Not allowed: storing lyrics; Songsterr-type sources. "100%" can't be promised – only the 30 s clip is checked by audio.

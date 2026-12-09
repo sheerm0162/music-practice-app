@@ -1,24 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { startSmart, stopSmart, nudgeSmart } from '../logic/smartPlayer.js'
+import { startSmart, stopSmart } from '../logic/smartPlayer.js'
 import { stopSound } from '../logic/sound.js'
 
 // (8 Dec, demo only) Smart play along for the hand-checked songs (demo/playalong-best.json): the whole song in its real
-// order and timing, the record's speed and key, and the song's own strum feel per part. Count-in, "🎤 Singing starts now"
-// to sync with the real record, and ◀ ▶ to fine-tune. Other songs keep the simple PlayAlong.
+// order and timing, the record's speed and key, and the song's own strum feel per part. Other songs keep the simple PlayAlong.
+// (9 Dec) Design B "Player" (Sheer's pick): big chord in the middle, play button under it, the least info. Count-in always on,
+// click off, no 🎤 / ◀ ▶, speed by "− Slower / Faster +" (5 BPM a tap) and "Song speed". Strum / Pick opens on what the record does.
 const CNT = ['1', 'e', '&', 'a']
 
-export default function SmartPlayAlong({ song, pageCapo = 0, startOpen = false }) {
+export default function SmartPlayAlong({ song, title = '', artist = '', pageCapo = 0, startOpen = false }) {
   const [open, setOpen] = useState(startOpen)
-  const [kind, setKind] = useState('strum')
-  const [click, setClick] = useState(false)
-  const [countIn, setCountIn] = useState(true)
+  const [kind, setKind] = useState(song.kind || 'strum')
   const [bpm, setBpm] = useState(song.bpm)
   // (8 Dec) capo switch: off = no capo, the song page's chords; on = the record's key (capo on fret N). Starts like the song page.
   const [capoOn, setCapoOn] = useState(!!song.capo && pageCapo === song.capo)
   const [idx, setIdx] = useState(-1) // chord playing now (-1 = stopped)
   const [arrows, setArrows] = useState(null) // { pat, at, kind }
   const opts = useRef({})
-  opts.current = { bpm, kind, click, countIn, capo: capoOn ? song.capo : 0 }
+  opts.current = { bpm, kind, capo: capoOn ? song.capo : 0 }
   const strip = useRef(null)
 
   const tl = song.tl
@@ -39,14 +38,15 @@ export default function SmartPlayAlong({ song, pageCapo = 0, startOpen = false }
   const ui = {
     bpm: () => opts.current.bpm,
     kind: () => opts.current.kind,
-    click: () => opts.current.click,
-    countIn: () => opts.current.countIn,
+    click: () => false,
+    countIn: () => true,
     transpose: () => opts.current.capo,
     show: (i) => setIdx(i),
     arrows: (pat, at, k) => setArrows({ pat, at, k }),
     done: () => { setIdx(-1); setArrows(null) },
   }
-  const play = (from = 0, opt = {}) => { stopSound(); startSmart(song, ui, from, opt) }
+  const play = (from = 0) => { stopSound(); startSmart(song, ui, from) }
+  const step = (d) => setBpm((b) => (d ? Math.min(200, Math.max(40, Math.round(b + d))) : song.bpm))
   const toggle = () => { if (open) stopSmart(); setOpen(!open) }
 
   // the 16 steps of the bar playing now (strum arrows, or the strings when picking)
@@ -64,22 +64,21 @@ export default function SmartPlayAlong({ song, pageCapo = 0, startOpen = false }
 
   let lastPart = null
   return (
-    <section className={'play-along smart' + (open ? ' open' : '')} aria-label="Play along">
+    <section className={'play-along smart b' + (open ? ' open' : '')} aria-label="Play along">
       <button className="pa-bar" onClick={toggle} aria-expanded={open}>
         <span className="pa-play" aria-hidden="true">{playing ? '■' : '▶'}</span>
         <span className="pa-t">
           <b>Play along · like the record</b>
-          <small>{playing ? (tl[idx][2] || '') + ' · ' + tl[idx][0] : `Whole song · its own strum${open ? '' : ' · tap to open'}`}</small>
+          <small>{playing ? (tl[idx][2] || '') + ' · ' + tl[idx][0] : open ? 'Whole song · its own strum' : 'Whole song · tap to open'}</small>
         </span>
-        <span className="pa-bpm"><b>{Math.round(bpm)}</b><small>BPM</small></span>
       </button>
 
       {open && (
         <div className="pa-body">
           <div className="pa-now" dir="ltr">
-            <span className="pa-cur">{playing ? tl[idx][0] : '–'}</span>
+            <span className="pa-cur">{playing ? tl[idx][0] : tl[0][0]}</span>
             <span className="pa-nxt">{playing && tl[idx + 1] ? 'next: ' + tl[idx + 1][0] : ''}</span>
-            <span className="pa-part">{playing ? tl[idx][2] : ''}</span>
+            <span className="pa-part" dir="auto">{playing ? tl[idx][2] : ''}</span>
           </div>
           {cells && <div className="pa-steps" dir="ltr" style={{ gridTemplateColumns: 'repeat(16, 1fr)' }}>{cells}</div>}
           <div className="pa-strip" dir="ltr" ref={strip} aria-label="The song's chords – tap one to play from there">
@@ -94,32 +93,26 @@ export default function SmartPlayAlong({ song, pageCapo = 0, startOpen = false }
               )
             })}
           </div>
-          <div className="pa-ctl">
-            <button className="pa-go" onClick={playing ? stopSmart : () => play(0)}>{playing ? '■ Stop' : '▶ Start'}</button>
+          <div className="pa-ctl pa-main">
+            <button className="pa-go" onClick={playing ? stopSmart : () => play(0)}>{playing ? '■ Stop' : '▶ Play'}</button>
+          </div>
+          <div className="pa-ctl pa-center">
             <span className="pa-seg" role="group" aria-label="Strum or pick">
               <button aria-pressed={kind === 'strum'} onClick={() => setKind('strum')}>Strum</button>
               <button aria-pressed={kind === 'pick'} onClick={() => setKind('pick')}>Pick</button>
             </span>
-            <label className="pa-chk"><input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} /> Click</label>
-            <label className="pa-chk"><input type="checkbox" checked={countIn} onChange={(e) => setCountIn(e.target.checked)} /> Count-in</label>
+          </div>
+          <div className="pa-ctl pa-center pa-spd">
+            <button onClick={() => step(-5)}>− Slower</button>
+            <output aria-live="polite">{Math.round(bpm)} BPM</output>
+            <button onClick={() => step(5)}>Faster +</button>
+            {Math.round(bpm) !== Math.round(song.bpm) && <button onClick={() => step(0)}>Song speed</button>}
           </div>
           {song.capo > 0 && (
-            <label className="pa-chk pa-capo"><input type="checkbox" checked={capoOn} onChange={(e) => setCapoOn(e.target.checked)} /> With the record: capo on fret {song.capo}</label>
+            <label className="pa-chk pa-capo pa-center"><input type="checkbox" checked={capoOn} onChange={(e) => setCapoOn(e.target.checked)} /> With the record: capo on fret {song.capo}</label>
           )}
-          {song.sing != null && <div className="pa-ctl">
-            <button className="pa-go pa-sing" onClick={() => play(0, { sing: song.sing })}>🎤 Singing starts now</button>
-            <span className="pa-seg" role="group" aria-label="Fine-tune">
-              <button onClick={() => nudgeSmart(-0.05)} aria-label="Guitar a little earlier">◀ earlier</button>
-              <button onClick={() => nudgeSmart(0.05)} aria-label="Guitar a little later">later ▶</button>
-            </span>
-          </div>}
-          <div className="pa-speed">
-            <label htmlFor="spa-speed">Speed</label>
-            <input id="spa-speed" type="range" min="40" max="200" step="0.01" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
-            <span className="pa-bpm-v">{Math.round(bpm)} BPM</span>
-          </div>
-          <p className="pa-note">{song.capo > 0 && !capoOn ? `No capo: easy chords, ${song.capo === 1 ? '1 fret' : song.capo + ' frets'} lower than the record. To play with the real song, turn on the capo.`
-            : song.sing != null ? 'Play with the real song: start it, and tap 🎤 the moment the singing starts.' : 'Plays the whole song at the record\'s speed.'}</p>
+          {song.capo > 0 && !capoOn && <p className="pa-note">No capo: easy chords, {song.capo === 1 ? '1 fret' : song.capo + ' frets'} lower than the record.</p>}
+          {title && <a className="pa-link" href={'https://www.youtube.com/results?search_query=' + encodeURIComponent(title + ' ' + artist)} target="_blank" rel="noopener noreferrer">Hear the real song ↗</a>}
         </div>
       )}
     </section>

@@ -44,7 +44,8 @@ for (const r of g) {
   const spec0 = SPECS[r.key]; if (!spec0 || (only && !r.key.includes(only))) continue
   const runs = VARIANTS && !spec0.fixed ? [{}].concat(['Verse', 'Chorus', 'Bridge', 'Intro'].filter((n) => spec0.loops[n]).flatMap((n) => ['double', 'half', 'rot1', 'rot2'].filter((v) => VAR[v](spec0.loops[n])).map((v) => ({ [n]: v })))) : [CHOICE[r.key] || {}]
   for (const over of runs) {
-  const spec = withLoops(spec0, over), vname = Object.entries(over).map(([a, b]) => a + ':' + b).join(',') || 'orig'
+  const OVR = process.env.OVR ? JSON.parse(process.env.OVR) : {}
+  const spec = withLoops(OVR[r.key.split('|')[0]] ? { ...spec0, bpm: OVR[r.key.split('|')[0]], force: 1 } : spec0, over), vname = Object.entries(over).map(([a, b]) => a + ':' + b).join(',') || 'orig'
   const s = sum[r.key], { lrc, dur: lrcDur } = lrcOf(r)
   const L = lrcLines(lrc).filter((l) => l.text && !/^[\s♪….-]*$/.test(l.text))
   const dur = spec.duration || lrcDur || s.dz.dur
@@ -63,7 +64,7 @@ for (const r of g) {
     const tl = spec.fixed.flatMap(([lab, bars]) => loopFill(spec.loops[lab.replace(/ \d+$/, '')] || spec.loops.Verse, bars * 4, lab))
     if (spec.endChord) tl.push([spec.endChord, 4, 'Outro'])
     const shapes = {}; for (const [c] of tl) if (!shapes[c]) { const sh = chordShapes(c)[0]; if (sh) shapes[c] = midi(sh) }
-    result[r.key] = { bpm: +bpm.toFixed(2), capo: spec.capo || 0, keyNote: spec.keyNote || '', strum: spec.strum, pick: spec.pick || 'arp', patBy: spec.patBy || {}, push: false, sing: null, shapes, tl }
+    result[r.key] = { bpm: +bpm.toFixed(2), capo: spec.capo || 0, keyNote: spec.keyNote || '', strum: spec.strum, pick: spec.pick || 'arp', kind: spec.kind || 'strum', patBy: spec.patBy || {}, push: false, sing: null, shapes, tl }
     report.push({ key: r.key, bpm: +bpm.toFixed(2), audio, fit: null, off: 0, parts: 'fixed (no synced lyrics)', maxRes: null, len: Math.round(tl.reduce((a, x) => a + x[1], 0) * 60 / bpm), dur: Math.round(dur || 0), miss: [], extra: [] })
     continue
   }
@@ -136,7 +137,7 @@ for (const r of g) {
   for (const [c] of tl) if (!shapes[c]) { const sh = chordShapes(c)[0]; if (sh) shapes[c] = midi(sh); else miss.push(c) }
   const sing = blocks.length ? +((blocks[0].t - off) / (bar / 4)).toFixed(2) : null
   if (VARIANTS) { (variants[r.key] ||= []).push({ v: vname, bpm: +bpm.toFixed(2), capo: spec.capo || 0, tl: tl.map(([c, b]) => [c, b]) }); continue }
-  result[r.key] = { bpm: +bpm.toFixed(2), capo: spec.capo || 0, keyNote: spec.keyNote || '', strum: spec.strum, pick: spec.pick || 'arp', patBy: spec.patBy || {}, push: pushOf(spec), sing, shapes, tl }
+  result[r.key] = { bpm: +bpm.toFixed(2), capo: spec.capo || 0, keyNote: spec.keyNote || '', strum: spec.strum, pick: spec.pick || 'arp', kind: spec.kind || 'strum', patBy: spec.patBy || {}, push: pushOf(spec), sing, shapes, tl }
   const total = tl.reduce((a, x) => a + x[1], 0) * 60 / bpm
   const songChords = new Set(JSON.parse(readFileSync('/Users/sheermanor/Desktop/Sheer P/Music Practice App/app/src/demo/demo-data.json')).autoChords.songs.find((d) => d.title + '|' + d.artist === r.key).chords)
   const extra = [...new Set(tl.map((x) => x[0]))].filter((c) => !songChords.has(c))

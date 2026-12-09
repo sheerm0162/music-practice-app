@@ -1251,3 +1251,15 @@ section.few-card h3 { color: #fff; margin: 0; font-size: 20px; font-weight: 900;
 .pa-cell button:focus-visible, .pa-chk input:focus-visible { outline: 3px solid #ff9bb8; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pa-strip { scroll-behavior: auto; } }
 .pa-capo { font-size: 14px; }
+
+/* (9 Dec) demo smart play along – design B "Player": big chord in the middle, controls centred under it */
+.play-along.smart.b .pa-body { text-align: center; gap: 14px; }
+.play-along.smart.b .pa-now { flex-direction: column; align-items: center; gap: 4px; min-height: 96px; justify-content: center; }
+.play-along.smart.b .pa-cur { font-size: 64px; line-height: 1; min-width: 0; }
+.play-along.smart.b .pa-part { margin: 6px 0 0; background: #ff9bb8; color: #221a63; text-transform: uppercase; letter-spacing: .06em; font-weight: 900; }
+.play-along.smart.b .pa-center, .play-along.smart.b .pa-main { justify-content: center; }
+.play-along.smart.b .pa-main .pa-go { padding: 14px 34px; font-size: 18px; border-radius: 999px; }
+.pa-spd button { border: none; border-radius: 999px; padding: 10px 16px; background: rgba(255,255,255,.16); color: #fff; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.pa-spd output { font-size: 20px; font-weight: 800; min-width: 96px; font-variant-numeric: tabular-nums; }
+.pa-spd button:focus-visible, .pa-link:focus-visible { outline: 3px solid #ff9bb8; outline-offset: 2px; }
+.pa-link { color: #fff; opacity: .85; font-size: 13px; font-weight: 700; }
